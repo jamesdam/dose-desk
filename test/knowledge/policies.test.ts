@@ -38,4 +38,7 @@ test('possible-same-dose v1 holds the window at the shortest gap a second dose c
   expect(windowDays).toBe(RULES.R4.minIntervalDays);
   expect(source).toMatch(/proposed/i);
   expect(source).toMatch(/QUESTIONS\.md/);
+  // Code review of spec 008 PR C, finding 5: the source states the amended rule, found on any reading, held in a world.
+  expect(source).toMatch(/any reading/);
+  expect(source).toMatch(/only in a world whose dates/);
 });
