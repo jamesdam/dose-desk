@@ -1,7 +1,7 @@
 # 007. Seeded synthetic cases and corruption script
 
 - **Issue:** #8 · **Critical:** no · **Invariants:** 8 (and 4, 5, 7, 9 kept) · **ADRs:** 0007, 0008, 0011
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1a (hand-labelled templates), 2a (commit seed-7 output), 3a (about 300), 4–6 as recorded.
 
 ## Decisions for the human
 
