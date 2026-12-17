@@ -11,7 +11,7 @@
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "cli": "node src/cli.ts",
+    "cli": "node --env-file-if-exists=.env src/cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -28,5 +28,10 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.108",
+    "ai": "7.1.11",
+    "zod": "4.6.7"
   }
 }

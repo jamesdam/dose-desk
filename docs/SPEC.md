@@ -61,7 +61,7 @@ Each invariant gets an automated test, delivered by the task shown. A test name 
 6. **Only `approved` rules affect verdicts.** A `proposed` rule (or brand mapping) only raises a flag. If applying it would change a dose's verdict, that dose becomes `needs_review`, never `counts` or `does_not_count`. Each rule records source and section, version, status and approver. A proposed item counts as approved only through a valid approval record (ADR 0011). `[proposed-only-flags]`
 7. **The model never sees patient names or IDs.** They are masked before any model call by three blocking steps:
    1. Exact removal of the case's known identity values.
-   2. Pattern removal for ID formats, with checksum.
+   2. Pattern removal for ID formats, in any case and with separators, without a checksum (ADR 0007).
    3. A leak scan on the final prompt.
 
    *Test:* scan every logged prompt. `[prompts-masked]`

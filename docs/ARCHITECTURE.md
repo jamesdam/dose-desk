@@ -30,7 +30,7 @@ flowchart LR
   end
 
   subgraph MASK["Masking (ADR 0007)"]
-    M1["1 exact identity removal"] --> M2["2 ID patterns + checksum"] --> M3["3 leak scan (blocks)"]
+    M1["1 exact identity removal"] --> M2["2 ID patterns, no checksum"] --> M3["3 leak scan (blocks)"]
   end
 
   subgraph AGENT["Agent box: model + fixed tools, step budget 8"]
