@@ -329,6 +329,11 @@ function verdictOf(
   return { line, antigen, because: { ...because, dimensions }, status: 'needs_review', splitBy: [first, ...rest], alternatives };
 }
 
+/** A verdict a link splits is held under possible-same-dose, as a plan is, even where no world's walk cited it (spec 008). */
+const heldByLink = (verdict: Verdict) => 'splitBy' in verdict && verdict.splitBy.some((id) => id.startsWith('link:'));
+const cite = (rules: readonly RuleRef[], rule: RuleRef) =>
+  [...new Map([...rules, rule].map((cited) => [cited.id, cited])).values()].sort((a, b) => a.id.localeCompare(b.id));
+
 /** An approved alias reads its entries as its product (ADR 0011), so they are judged as doses and lose their product dimension. */
 const readWith =
   (approved: ReadonlySet<string>) =>
@@ -429,7 +434,12 @@ export function assess(
         .map((entry) => ({ line: entry.line, reading: answered.get(entry.line)! }));
       return {
         ...verdict,
-        because: { ...verdict.because, ...(used.length > 0 && { approvals: used }), ...(pinned.length > 0 && { answers: pinned }) },
+        because: {
+          ...verdict.because,
+          rules: heldByLink(verdict) ? cite(verdict.because.rules, POLICIES['possible-same-dose'].key) : verdict.because.rules,
+          ...(used.length > 0 && { approvals: used }),
+          ...(pinned.length > 0 && { answers: pinned }),
+        },
       };
     });
   });

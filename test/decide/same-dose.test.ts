@@ -123,3 +123,14 @@ test('with P1 approved, a varicella dose that P1 rejects only from one line of t
   expect(varicella.status).toBe('needs_review');
   expect('splitBy' in varicella && varicella.splitBy).toContain(LINK);
 });
+
+// Code review of PR B, finding 2: both one-dose states agree that line 5 counts, but the separate reading makes it a
+// third dose, so the link holds it and the trace must say so.
+test('a later dose split by the link cites possible-same-dose even when both one-dose states agree', () => {
+  const held = assessed(['MMR Priorix 13 Oct 2025', 'MMR Priorix 07 Nov 2025 (South Clinic)', 'MMR Priorix 20 Jan 2026 (South Clinic)'], {
+    approvals: [signedOff(RULES.P2.key)],
+  });
+  const verdict = verdictOn(held, 'S1-L5');
+  expect(verdict).toMatchObject({ status: 'needs_review', splitBy: [LINK] });
+  expect(verdict.because.rules).toContainEqual(POLICY);
+});
