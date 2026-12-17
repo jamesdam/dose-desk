@@ -1,32 +1,31 @@
 # 006. Case UI for routine-01 and hard-01
 
 - **Issue:** #7 · **Critical:** no · **Invariants:** 2 (and 7, 9, 11, 12 kept) · **ADRs:** 0001, 0002, 0007, 0010, 0011
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1b (trim), 2a, 3a.
 
 ## Decisions for the human
 
 1. **ADR 0010, the UI stack** (Proposed).
    - (a) Accept it as written: Vite, React, Tailwind, shadcn/ui on Radix and self-hosted fonts. That is about ten packages plus copied components.
    - (b) Trim it to Vite and React. Styling is plain CSS, with the DESIGN.md tokens as custom properties. Accessibility comes from native elements: radios in a `fieldset`, `details`/`summary` for the why-trace, and `button`. The font is a system stack. ADR 0010 is amended and accepted in PR A.
-   - (c) Replace it with HTML rendered by the Node server and native form posts. There are no runtime packages. Hover and focus highlighting and the live rerun become hand-written, and tests still need a DOM library.
-   - **Recommend (b):** "minimal styling" needs no utility framework. The native elements give radio arrow keys, disclosure and focus for free. React keeps the rerun and highlighting as small state.
-   - Packages for (b), each pinned exactly to a release more than a day old:
+   - (c) Replace it with HTML rendered by the Node server and native form posts. Highlighting and the live rerun become hand-written, and tests still need a DOM library.
+   - **Recommend (b):** "minimal styling" needs no utility framework, and native elements give radio arrow keys, disclosure and focus.
+   - Packages for (b), each pinned exactly to a release more than a day old, all MIT:
      - runtime: `react` and `react-dom` 19.3.1;
      - dev: `@types/react` 19.3.4 and `@types/react-dom` 19.3.0;
-     - dev: `vite` 8.4.4, already installed through `vitest`, now direct for the `ui` script;
-     - tests: `happy-dom` 21.0.4, `@testing-library/react` 16.3.3 and `@testing-library/dom` 10.4.2.
+     - dev: `vite` 8.4.4, already installed through `vitest`, now direct;
+     - tests: `happy-dom` 21.0.4, `@testing-library/react` 16.3.3 and its required peer `@testing-library/dom` 10.4.2.
 
-     All are MIT and actively maintained, by the React team, DefinitelyTyped, the Vite team, happy-dom and the testing-library org. Vite's built-in JSX transform replaces `@vitejs/plugin-react`, since the demo needs no fast refresh.
-   - Alternatives: `jsdom` instead of `happy-dom` (heavier); Preact (smaller, but needs a compatibility layer for testing-library); no testing-library (we would hand-write role queries).
+     Vite's built-in JSX transform replaces `@vitejs/plugin-react`. Alternatives: `jsdom` (heavier), Preact (needs a compatibility layer), no testing-library (we would hand-write role queries).
 2. **Data path.**
-   - (a) A Vite plugin mounts one Node request handler on the dev server, so a single `pnpm ui` serves the screen and the API on localhost. The handler calls `runCase` with `settingsFrom({})`. That is always replay: the script never loads `.env`, there is no model call and no key, and each run is logged as the CLI's are.
-   - (b) A separate `node:http` server, with Vite proxying to it: two processes.
-   - (c) Assessments pre-generated to JSON for each answer: no rerun at all.
+   - (a) A Vite plugin mounts one Node request handler on the dev server, so `pnpm ui` serves the screen and the API on `127.0.0.1`. The handler calls `runCase` with `settingsFrom({})`, so it is always replay: no `.env`, no key, no model call, and each run logged.
+   - (b) A separate `node:http` server, with Vite proxying to it.
+   - (c) Assessments pre-generated to JSON for each answer, with no rerun.
    - **Recommend (a):** one command, and an answer really reruns code after the model step (invariant 12).
 3. **What the screen shows of identity** (ADR 0007).
-   - (a) The evidence column shows each source's lines exactly as the model saw them, masked, so the name and ID read `[REDACTED]`. The header names the case id only.
+   - (a) The evidence column shows each source's lines masked, as the model saw them. The header names the case id only.
    - (b) It shows the original lines.
-   - **Recommend (a):** screenshots go in a public PR. Showing identity belongs with login and roles, which are not designed. The line ids, dates and brands are unchanged by masking.
+   - **Recommend (a):** screenshots go in a public PR, and showing identity belongs with login and roles, which are not designed.
 
 ## Outcome and checks
 
@@ -34,42 +33,83 @@ A nurse runs `pnpm ui`, opens routine-01 or hard-01, traces every row to its sou
 
 | # | PR | Acceptance check |
 | --- | --- | --- |
-| 1 | A | **Local and replay only.** `POST /api/cases/:id/assess` takes `{ "answers": ["S1-L4=2025-04-03"] }`. It parses each answer with `answerFrom` and rejects a bad one with 400. It returns `{ sources, assessment, knowledge }`:<br>• `sources`: the masked lines of S1 and, when present, S2;<br>• `knowledge`: each `{ id, version }` the assessment names, with its status, citations or silence, and approval.<br>A test drives the handler on `127.0.0.1` (test setup allows loopback only). It asserts the assessment equals the CLI's stdout for the same inputs, one run log per request, a missing recording as an error and not a call, and `leaks(payload, identity)` false for all three demo cases. |
-| 2 | A | **Invariant 2.** The DOM is rendered from the routine-01 and hard-01 payloads. Every date on screen is either a reading or earliest date in the assessment, formatted (`3 Apr 2025`), or text inside an evidence line. Every status label is a status the assessment holds for that row. Changing one reading or status in the payload changes exactly that text. An ESLint rule in `web/` bans `Date` outside the one formatter (`Intl.DateTimeFormat`, UTC) and imports from `src/` other than `src/types.ts`, so the browser computes no date, status or rule. |
-| 3 | A | **Split screen.** There are three labelled regions: Evidence, Steps and Assessment. The Steps region lists what the assessment holds: entries read, dimensions, and the question. A header strip reads "Draft for a nurse to check. MMR and varicella only. No contraindication screening." Every status shows an icon, a word and its own border (DESIGN.md). |
-| 4 | B | **Why-trace.** Expanding a verdict or plan row shows its `because`, in trace order, as chips grouped "From the record" (lines, readings, alias → product → antigens, child fields) and "From the rules" (rules with version and status, answers, approvals). On hard-01 the S1-L4 rows show chips for both S1-L3 and S1-L4. Each reading chip (`4 Mar 2025`, `3 Apr 2025`) links by `aria-describedby` to its R2 v1 result from `alternatives` (Doesn't count, 21 days from L3; Counts, 51 days). |
-| 5 | B | **Source spans.** Hovering, focusing or clicking a line chip marks that evidence line (`aria-current`, 2 px brand underline, tint) and scrolls it into view. A row with no line or rule reference renders no chip, and no fact without one is shown. |
-| 6 | C | **Question.** hard-01 shows the policy's text and its answers as radios, with "I don't know" last. Confirm reruns through the API and re-renders from the new assessment: 3 April makes S1-L4 count; 4 March makes it not count; "I don't know" keeps `needs_review` and shows "Your answer: I don't know", taken from the input sent. Arrow keys pick an answer and Enter confirms. |
-| 7 | C | **Visible limits**, each from the payload: an escalation's reason in plain words with its lines (and an `agent_escalated` reason labelled "Commentary"); leads as "Lead, not a dose" with their S2 line; proposed links as "Possible same dose. A person confirms."; awaiting approval and proposed rules as "Proposed, not yet approved"; unsupported entries as "Not covered" with their policy. Component tests use small typed fixtures. The PR has browser screenshots of routine-01, hard-01 before and after each answer, and lead-01. |
+| 1 | A | **Only the API and the web files are served, on loopback.** `vite.config.ts` sets:<br>• `root: 'web'`, `publicDir: false` and `envDir: false`;<br>• `server.host: '127.0.0.1'`, leaving `server.fs.strict` on.<br>One test starts the real dev server from that config on port 0 and asserts:<br>• it is bound to `127.0.0.1`;<br>• `/data/cases/hard-01/identity.json`, `/data/cases/hard-01/booklet.txt`, `/@fs/<repo>/data/cases/hard-01/identity.json`, `/src/agent/model.ts` and `/.env` return no file content;<br>• a foreign `Host` header gets 403. |
+| 2 | A | **The API's boundary.** `POST /api/cases/:id/assess` takes `{ "answers": ["S1-L4=2025-04-03"] }` and returns `{ sources, assessment, knowledge }`:<br>• `sources`: the masked lines of S1 and, when present, S2;<br>• `knowledge`: each `{ id, version }` the assessment names, with its status, citations or silence, and approval.<br>It accepts only a case id that is a directory of `data/cases` (otherwise 404, encoded `../` included). It requires `Content-Type: application/json` (otherwise 415).<br>It answers 400, with a fixed body, for a malformed body, an answer `answerFrom` rejects, and `decide`'s input errors: a line that is no entry, a repeated line, a date that is not a reading. Every other failure, a replay miss included, returns 500 with a fixed body and no error text. The handler never passes an error on to Vite, and every response is JSON.<br>Tests drive the handler on `127.0.0.1` (test setup allows loopback `fetch` only). They assert the assessment equals the CLI's stdout for the same inputs, one run log per request, and each status above. |
+| 3 | A | **Runtime leak scan on what is served.** On every request the handler scans each source's masked lines joined, and all sources joined, as `run.ts` does. It scans the evidence text only, not code's own words, as `log.ts` does. On a hit it returns no lines for the case, and the screen says "Evidence withheld: an identity value was found." Tests: a fixture whose booklet has a case-variant name (`LEO MARCHETTI`) gets the withheld response; the three demo payloads pass `leaks`. |
+| 4 | B, C, D | **Invariant 2.**<br>• Every date-shaped text and every status word on screen is found at a named path of the payload: the assessment, a knowledge item it names, or an evidence line.<br>• A row is one entry line, labelled by its line id, product and readings, with each antigen's status as held. No dose number appears on a verdict row. A plan row may show its `dose`.<br>• The test renders the whole screen. It runs in PRs B, C and D over routine-01, hard-01 unanswered and under each of its three answers, and lead-01.<br>• Mutating any one date or status in the payload changes that text on screen and nothing else.<br>• An ESLint rule in `web/` is a backstop, not the proof: no `Date` or `Temporal` outside the one formatter (`Intl.DateTimeFormat`, UTC), and no import from `src/` but `src/types.ts`. |
+| 5 | B | **Split screen and labels.** There are three labelled regions: Evidence, Steps and Assessment. The Steps region lists what the assessment holds: entries read, dimensions and the question. A header strip reads "Draft for a nurse to check. MMR and varicella only. No contraindication screening." Every status the payload can hold has an icon, a word and its own border: DESIGN.md's four, plus the four below, which are added to DESIGN.md in this PR. |
+| 6 | C | **Why-trace.** Expanding a verdict or plan row shows its `because` in trace order, as chips grouped "From the record" (lines, readings, alias → product → antigens, child fields) and "From the rules" (rules with version and status, answers, and approvals).<br>An approval chip shows the role, the date and "Simulated approval".<br>Each reading chip shows, as visible text beside it and through `aria-describedby`, its alternative's outcome and interval and all of the row's `because.rules`. On hard-01 the S1-L4 measles row shows `4 Mar 2025`: Doesn't count, 21 days from S1-L3, and `3 Apr 2025`: Counts, 51 days. Its rules are exactly R2 v1. |
+| 7 | C | **Source spans.** Expanding a row marks every line in its `because.lines` in the evidence column (`aria-current`, 2 px brand underline, tint) and scrolls the first into view. Hovering or focusing a line chip marks that line. The hard-01 test asserts S1-L3 and S1-L4 are both marked while the S1-L4 row is open. A value with no line or rule reference is not rendered. |
+| 8 | D | **Question.** The component test asserts the structure:<br>• one `fieldset` with the policy's text as its legend;<br>• radios sharing a `name`, labelled from `question.answers`, with "I don't know" last;<br>• inside a form whose submit button is Confirm.<br>Confirm reruns through the API and re-renders from the new assessment: 3 April makes S1-L4 count; 4 March makes it not count; "I don't know" keeps `needs_review` and shows "Your answer: I don't know", taken from the input sent. Arrow keys, Enter, tab order, the visible focus ring and the status-token contrast ratios are checked in the real browser and recorded in Verification. |
+| 9 | D | **Visible limits**, each from the payload:<br>• an escalation's reason in plain words with its lines, and an `agent_escalated` reason labelled "Commentary";<br>• leads as "Lead, not a dose" with their S2 line;<br>• proposed links as "Possible same dose. A person confirms.";<br>• awaiting approval and proposed rules as "Proposed, not yet approved";<br>• unsupported entries as "Not covered" with their policy.<br>Component tests use small typed fixtures. |
+| 10 | A–D | **Screenshots** of what each PR adds (WORKFLOW.md step 7):<br>• A: `curl` output for hard-01 and a refused path;<br>• B: routine-01;<br>• C: hard-01 with the S1-L4 row open;<br>• D: hard-01 under each answer, and lead-01. |
+
+**Labels to approve** (check 5), each with a tint and a contrast ratio recorded in Verification:
+
+| Status | Where held | Label |
+| --- | --- | --- |
+| `extraneous` | verdict | + Extra dose (neutral, solid border) |
+| `due` | plan | → Due (brand teal) |
+| `complete` | plan | ✓ Complete (green, as Counts) |
+| `undecided` | an alternative's outcomes | · No rule decides (neutral, dotted border) |
 
 ## Plan
 
-- **Approach:** `src/server/api.ts` is one request handler over `runCase`, plus the masked lines and the referenced knowledge items. `vite.config.ts` mounts it, and `web/` holds a React screen that renders only the payload. `web/format.ts` is the one place that turns an ISO date into `3 Apr 2025` and a status into its icon and word. Answers stay as screen state and are sent whole on each rerun.
-- **Reuse:** `runCase`, `answerFrom`, `bookletLines`, `recollectionLines`, `mask` and `leaks` from the engine; `Intl.DateTimeFormat`; native form, `details` and `aria-*` behaviour; Vite's dev server middleware. Nothing is hand-written beyond the handler, the components and the CSS.
-- **New dependencies:** as decision 1. They are added at the start of PR A once approved, and recorded in QUESTIONS.md.
+- **Approach:**
+  - `src/server/api.ts` is one request handler. It covers the boundary of checks 2 and 3, `runCase`, the masked lines and the knowledge items the assessment names.
+  - `vite.config.ts` mounts it, with the settings of check 1.
+  - `web/` holds a React screen that renders only the payload.
+  - `web/format.ts` is the one place that turns an ISO date into `3 Apr 2025` and a status into its icon and word.
+  - Answers stay as screen state and are sent whole on each rerun.
+- **Config:**
+  - `vitest.config.ts` includes `web/**/*.test.tsx`, with `happy-dom` as the environment for those files only.
+  - `tsconfig.json` includes `web/` and sets `jsx: react-jsx` and the DOM library.
+  - Test setup lets `fetch` reach loopback only.
+- **Reuse:**
+  - from the engine: `runCase`, `answerFrom`, `bookletLines`, `recollectionLines`, `mask` and `leaks`;
+  - `Intl.DateTimeFormat`;
+  - native form, `fieldset`, `details` and `aria-*` behaviour;
+  - Vite's dev server middleware.
+
+  Nothing is hand-written beyond the handler, the components and the CSS.
+- **New dependencies:** the eight packages of decision 1, approved. They are added at the start of PR A.
 - **Out of scope:**
   - travel and approval inputs in the UI (S5c);
   - "Send to senior nurse" routing;
-  - the "Updated" marker, which would need a diff computed in the browser;
-  - the model's narrative, which the assessment doesn't hold;
-  - the age in the header, which the assessment doesn't hold;
+  - the "Updated" marker;
+  - dose numbers on verdict rows, and one status per vaccine group (both computed);
+  - the model's narrative and the child's age, which the assessment doesn't hold;
+  - the `?` shortcut list;
   - the operations view;
   - Inter and JetBrains Mono files;
   - dark mode, mobile layouts, and a production build or hosting.
 
 ## Tasks
 
-Test-first; tasks in the same group touch disjoint files. Each PR is under about 400 changed lines, excluding the lockfile and fixtures, and each can be demoed on its own: A shows routine-01, B its trace, C hard-01's question.
+Test-first; tasks in the same group touch disjoint files. Each PR is under about 400 changed lines, excluding the lockfile and fixtures, and can be demoed on its own: A with `curl`, B shows routine-01, C its trace, D hard-01's question.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Dependencies; ADR 0010 amended; loopback-only `fetch` in test setup; the API handler and the `ui` script (`src/server/api.ts`, `vite.config.ts`, `test/server/api.test.ts`) | A1 | | [ ] |
-| 2 | A | Screen shell, formatter and assessment rows; the invariant 2 test; the ESLint guard (`web/`, `eslint.config.js`, `web/screen.test.tsx`) | A2 | | [ ] |
-| 3 | B | Why-trace chips and source-span highlighting (`web/trace.tsx`, `web/trace.test.tsx`) | B1 | | [ ] |
-| 4 | C | Question card and rerun through the API (`web/question.tsx`, `web/question.test.tsx`) | C1 | | [ ] |
-| 5 | C | Limits: escalations, leads, proposed links, awaiting approval, unsupported; screenshots (`web/limits.tsx`, `web/limits.test.tsx`) | C2 | | [ ] |
+| 1 | A | Dependencies; ADR 0010 amended; loopback-only `fetch` in test setup; the API handler, its boundary and leak scan; `vite.config.ts` and the `ui` script; the dev-server test (`src/server/api.ts`, `vite.config.ts`, `test/server/api.test.ts`, `test/server/dev-server.test.ts`) | A1 | | [ ] |
+| 2 | B | `vitest.config.ts`, `tsconfig.json` and the ESLint guard for `web/`; screen shell, formatter, rows and the eight labels in DESIGN.md; the invariant 2 test (`web/`, `web/screen.test.tsx`) | B1 | | [ ] |
+| 3 | C | Why-trace chips and source-span marking (`web/trace.tsx`, `web/trace.test.tsx`) | C1 | | [ ] |
+| 4 | D | Question form and rerun through the API (`web/question.tsx`, `web/question.test.tsx`) | D1 | | [ ] |
+| 5 | D | Limits: escalations, leads, proposed links, awaiting approval, unsupported (`web/limits.tsx`, `web/limits.test.tsx`) | D2 | | [ ] |
 
 ## Spec review
+
+Review of `7450859`: REQUEST CHANGES, 1 critical and 9 important. All three decisions were accepted as recommended, 1 as (b) with the eight pins.
+
+- 1 (critical): the dev server served the raw case files. Fixed: Vite's root is `web/`, with `publicDir` and `envDir` off and the host `127.0.0.1`. A test through the real dev server proves the files aren't served (check 1).
+- 2: masked lines were served unscanned. Fixed: a runtime leak scan on the evidence text, which withholds it on a hit (check 3).
+- 3: the API's boundary was loose. Fixed: case ids are validated, errors have fixed bodies with `decide`'s errors as 400, and JSON is required, so a cross-origin post needs a preflight (check 2).
+- 4: check 2 couldn't hold. Reworded: payload paths, the whole screen, all demo states, run in PRs B to D; the lint rule is a backstop (check 4).
+- 5: computed dose numbers and merged statuses. Fixed: rows defined by line and antigen; four more labels listed for approval (checks 4, 5).
+- 6: the R2 link could let the browser pick a rule. Fixed: a reading is described by all the row's rules, as visible text (check 6).
+- 7: approvals now show "Simulated approval" (check 6).
+- 8: keyboard behaviour is proved by native structure in tests, plus the real browser in Verification, with no new package (check 8).
+- 9: expanding a row marks every line it used, and each PR has its own screenshots (checks 7, 10).
+- 10: PR A was split into A (API) and B (screen), and the `web/` test and type config is named (task 2).
 
 ## Verification
 
