@@ -1,5 +1,6 @@
 import { R2 } from '../knowledge/rules.ts';
-import type { Antigen, Assessment, Entry, Escalated, IntervalReading, IsoDate, LineId, Outcome, Verdict } from '../types.ts';
+import type { Antigen, Assessment, Child, Entry, Escalated, IntervalReading, IsoDate, LineId, Outcome, Verdict } from '../types.ts';
+import { addPeriod } from './calendar.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
@@ -41,7 +42,13 @@ function judge(antigen: Antigen, pair: readonly [Entry, Entry], worlds: readonly
   return { ...base, status: 'needs_review', splitBy: split, readings };
 }
 
-export function assess(entries: readonly Entry[]): Assessment {
+export function assess(entries: readonly Entry[], child: Child): Assessment {
+  // The NCIS covers birth to age 17 (QUESTIONS.md).
+  if (child.visit >= addPeriod(child.dob, { years: 18 })) return escalate('outside_ncis_ages', entries);
+  // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
+  const impossible = entries.filter((entry) => entry.readings.some((reading) => reading < child.dob || reading > child.visit));
+  if (impossible.length > 0) return escalate('outside_child_dates', impossible);
+
   const ambiguous = entries.filter((entry) => entry.readings.length > 1);
   const worlds = worldsOf(dimensionsOf(entries));
   if (worlds === 'too many') return escalate('too_many_worlds', ambiguous);
