@@ -1,7 +1,7 @@
 # 009. Operations view, where approving a mapping reruns cases
 
 - **Issue:** #10 · **Critical:** no · **Invariants:** 2, 5, 6, 8, 9, 11, 12 (and 1, 7 kept) · **ADRs:** 0008, 0010, 0011
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1a (code-read pointers, no model, labelled), 2a (computed on request), 3a (approvals as screen state, server-dated), and the review decisions as recorded.
 
 ## Where things stand
 
