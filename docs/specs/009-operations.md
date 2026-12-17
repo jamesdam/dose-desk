@@ -162,6 +162,18 @@ APPROVE WITH CHANGES; seven important findings, all applied:
 
 After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinned 300-case hash still holds.
 
+**PR A2**, run at `f620636` by an independent verifier against `main` at `5cef635`, with a real `pnpm ui` on loopback and `curl`; no key, no model.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 5 | Rerun | `POST /api/ops` with no approvals, then with `alias:MMR-II` approved | 81/159/60, then 111/129/60; exactly 30 changes `needs_review` to `settled`, each with its clinic; the record dated by the server in Singapore time and marked simulated. | Pass |
+| 4 | Refusals | Blank basis, wrong role, unknown item, P4, `possible-same-dose`, a record with its own date, an extra field, a basis with a case's name, malformed JSON, wrong content type, oversized body, foreign Host | Each its fixed status and body; no value echoed. | Pass |
+| 5 | Log and isolation | Tree compared before and after; network watched | One identity-free log line per accepted request, none for a refusal (nothing runs); no other file written; loopback only. | Pass |
+| - | Timing | Timed requests | About 0.4 s with no approvals, 0.7 s with the mapping. | Pass |
+| - | Full check and parity | `pnpm check`; `cmp` against `main`; the case API's three answers | 563 tests; byte-identical; answers unchanged. | Pass |
+
+After the review fixes, at `33e3574`: `pnpm check` exits 0 (568 tests); demo stdout byte-identical to `main`.
+
 ## Code review
 
 **PR A1**, reviewed at `f2277d3`: approve with changes. The reviewer reproduced the pinned hash, found no identity in the payload or the 300 assessments, and confirmed the approval moves exactly the alias's 30 cases.
@@ -169,3 +181,9 @@ After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinn
 - A1-F1: `assessByCode` ignored the leak flag, so a leaking case was assessed, not escalated. Fixed in `e8afd42`.
 - A1-F2: check 2's wording didn't match the code's deferrals to A2. Fixed in `14f1e5f` (and A2 asserts a held reason for every held case under approval).
 - A1-F3: `index.json` visits were cast to dates unchecked and an empty index accepted. Fixed in `943fc3e`.
+
+**PR A2**, reviewed at `f620636`: request changes. Exactly 30 cases change, the other 270 are byte-identical, and every held case keeps a reason.
+
+- A2-F1 (critical): the body reader decoded each chunk separately, so a no-break-space basis split across two chunks passed the blank check and approved the mapping; it also garbled multilingual text. Fixed in `cc329cf` (bytes collected, decoded once, non-UTF-8 refused; the case API shares the fix).
+- A2-F2: extra fields at the body root or in the item were accepted. Fixed in `7bcf2ec`.
+- A2-F3: the server's date assumed the locale rendered YYYY-MM-DD. Fixed in `33e3574` (built from year, month and day parts).
