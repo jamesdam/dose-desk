@@ -260,3 +260,15 @@ test('an identity value in an approval basis is never written, and the run fails
     { event: 'run_failed', reason: 'error' },
   ]);
 });
+
+// Run-log PR re-review R1: the log scan covers only values from outside code, so a name token inside a word code
+// writes (`rubella`, `conflicting-date`) never stops a run, while user input still fails closed.
+test('a patient whose name tokens sit inside code-written words assesses and logs as any other', async () => {
+  const copy = await hard01Copy();
+  await writeFile(join(copy.casesDir, 'hard-01', 'identity.json'), JSON.stringify({ name: 'Ella Ting', id: 'T0000001A' }));
+  await copy.editBooklet((text) => text.replace('Leo Marchetti', 'Ella Ting'));
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', copy.casesDir, ['--runs', runs]);
+  expect(run.stdout).toBe(assessCase('hard-01').stdout);
+  expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
+});

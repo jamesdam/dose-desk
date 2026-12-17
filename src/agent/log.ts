@@ -40,15 +40,36 @@ export type LogEvent =
 export type RunLog = (event: LogEvent) => void;
 
 /**
- * One JSON-lines file per run, so concurrent runs never share a file. Every line passes the leak scan before it is
- * written, since some carry free text the user typed: a line that leaks is replaced by a fixed one, and the run stops.
+ * The values in a line that come from outside code: user input, the case's directory name, model output and text
+ * derived from the booklet. Field names, knowledge keys, statuses and fixed reasons are code's own words, so a name
+ * token inside one (`ella` in `rubella`) is not a leak.
+ */
+function outsideValues(event: LogEvent): unknown {
+  switch (event.event) {
+    case 'run_started':
+      return [event.case, event.answers, event.travel, event.approvals];
+    case 'model_call':
+      return event.request;
+    case 'tool_call':
+      return [event.tool, event.input, event.output];
+    case 'run_finished':
+      return event.narrative;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * One JSON-lines file per run, so concurrent runs never share a file. Every value from outside code passes the leak
+ * scan before its line is written, since some is free text the user typed: a line that leaks is replaced by a fixed
+ * one, and the run stops.
  */
 export function runLog(dir: string, caseId: string, identity: Identity): RunLog {
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${caseId}-${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}.jsonl`);
   const write = (event: LogEvent) => appendFileSync(file, `${JSON.stringify(event)}\n`);
   return (event) => {
-    if (!leaks(event, identity)) return write(event);
+    if (!leaks(outsideValues(event), identity)) return write(event);
     write({ event: 'redacted', of: event.event });
     throw new IdentityLeak('log line');
   };
