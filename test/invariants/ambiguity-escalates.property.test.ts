@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
+import { possibleSameDose } from '../../src/decide/links.ts';
+import { PRODUCTS, ALIASES } from '../../src/knowledge/products.ts';
 import type { Assessment, Entry, IsoDate, LineId } from '../../src/types.ts';
 import { APPROVALS, CHILD, history, pinnedContents, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
 import { CURRENT } from '../knowledge/current.ts';
@@ -15,6 +17,14 @@ const unstamped = <T extends { entries: readonly Entry[] }>(history: T): T => ({
     return copy;
   }),
 });
+/**
+ * The splits left once every date is pinned and every item approved, other than the link of a pair the pinned entries
+ * actually make a conflict: no input settles a link in this slice (spec 008 decision 5), and nothing else may remain.
+ */
+const unsettled = (assessment: Assessment & { kind: 'assessed' }) => {
+  const live = new Set(possibleSameDose(assessment.entries).conflicts.map(([a, b]) => `link:${a}~${b}`));
+  return assessment.verdicts.flatMap((verdict) => ('splitBy' in verdict ? verdict.splitBy.filter((id) => !live.has(id)) : []));
+};
 const pinned = (entries: readonly Entry[], line: LineId, reading: IsoDate) =>
   entries.map((entry): Entry => (entry.line === line ? { ...entry, readings: [reading] } : entry));
 
@@ -42,8 +52,7 @@ test(
         expect(final.kind).toBe('assessed');
         // No input settles a link in this slice (spec 008, decision 2), so a pair still holds its verdicts there, split by
         // link dimensions only; a history with no pair has nothing left to split (QUESTIONS.md, data quality).
-        if (final.kind === 'assessed')
-          for (const verdict of final.verdicts) expect('splitBy' in verdict ? verdict.splitBy.filter((id) => !id.startsWith('link:')) : []).toEqual([]);
+        if (final.kind === 'assessed') expect(unsettled(final)).toEqual([]);
       }),
     );
   },
@@ -80,3 +89,22 @@ test(
   },
   PROPERTY_TIMEOUT_MS,
 );
+
+// Code review of PR C, finding 3: once pinned to 3 April the pair is no conflict, so a link left between its lines is
+// stale and must be reported, as is any split but a live link.
+test('after pinning, a stale link between lines that are no conflict is reported as unsettled', () => {
+  const PRIORIX = { product: PRODUCTS.Priorix.key, alias: ALIASES['alias:Priorix'].key, antigens: PRODUCTS.Priorix.antigens };
+  const entries: Entry[] = [
+    { line: 'S1-L1', ...PRIORIX, readings: ['2025-02-11'] },
+    { line: 'S1-L2', ...PRIORIX, readings: ['2025-04-03'], recorder: 'South Clinic' },
+  ];
+  const final = assess(entries, CHILD, [], [], { ...CURRENT, approvals: APPROVALS });
+  if (final.kind !== 'assessed') throw new Error(final.reason);
+  expect(unsettled(final)).toEqual([]);
+  const [first, ...rest] = final.verdicts;
+  const stale = {
+    ...final,
+    verdicts: [{ ...first!, status: 'needs_review', splitBy: ['link:S1-L1~S1-L2'], alternatives: [] } as const, ...rest],
+  };
+  expect(unsettled(stale)).toEqual(['link:S1-L1~S1-L2']);
+});

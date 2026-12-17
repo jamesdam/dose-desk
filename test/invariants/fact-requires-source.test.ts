@@ -27,13 +27,14 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
   const read = entries.filter((entry) => 'antigens' in entry);
   const unsupported = entries.filter((entry): entry is UnsupportedEntry => !('antigens' in entry));
   const readLines = new Set<string>(read.map((entry) => entry.line));
+  /** A link joins two different read entries of the case. */
+  const linkResolves = (id: string) => {
+    const ends = id.slice('link:'.length).split('~');
+    return ends.length === 2 && ends[0] !== ends[1] && ends.every((line) => readLines.has(line));
+  };
   const dimensionResolves = (id: string) =>
     id.startsWith('link:')
-      ? id.slice('link:'.length).split('~').length === 2 &&
-        id
-          .slice('link:'.length)
-          .split('~')
-          .every((line) => readLines.has(line))
+      ? linkResolves(id)
       : id.startsWith('date:')
         ? lines.has(id.slice('date:'.length) as Entry['line'])
         : id.startsWith('product:')
@@ -258,6 +259,13 @@ test("a conflict pair's link and policy resolve, and broken ones are reported", 
     ],
   };
   expect(dangling(broken)).toEqual(['S1-L1 rule possible-same-dose v1', 'S1-L1 split link:S1-L1~S1-L2 untraced', 'S1-L2 dimension link:S1-L1~S1-L9']);
+
+  // Code review of PR C, finding 3: a link must join two different lines.
+  const selfLinked: Assessment = {
+    ...assessment,
+    verdicts: [{ ...held!, because: { ...held!.because, dimensions: [...held!.because.dimensions, 'link:S1-L1~S1-L1'] } }],
+  };
+  expect(dangling(selfLinked)).toEqual(['S1-L1 dimension link:S1-L1~S1-L1']);
 });
 
 test(
