@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { qualityOf } from '../../src/data/quality.ts';
 import { assessCase, hard01Copy } from '../cli.ts';
-import { assessGenerated, generatedIds } from '../generated.ts';
+import { assessGenerated, dosePointerIds, generatedIds } from '../generated.ts';
 
 const withDuplicates = async (possibleDuplicates: unknown, runs?: string) => {
   const copy = await hard01Copy();
@@ -91,8 +91,11 @@ test('no S5a pair is merged: each keeps its entries and verdicts, and is propose
     if (found.length === 0) continue;
     const assessment = await assessGenerated(id);
     if (assessment.kind !== 'assessed') throw new Error(`${id}: expected an assessment, got ${assessment.reason}`);
-    const doseLines = assessment.entries.map((entry) => entry.line);
-    expect(new Set(doseLines).size, id).toBe(doseLines.length);
+    // One entry per dose line: exactly the lines code pointed at, none dropped and none merged.
+    expect(
+      assessment.entries.map((entry) => entry.line),
+      id,
+    ).toEqual(await dosePointerIds(id));
     for (const pair of found) {
       pairs++;
       for (const line of pair)

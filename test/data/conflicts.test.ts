@@ -1,10 +1,13 @@
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { qualityOf } from '../../src/data/quality.ts';
-import type { Assessment, Plan, ProposedLink } from '../../src/types.ts';
-import { assessGenerated, generatedIds } from '../generated.ts';
+import type { Assessment, Entry, Plan, ProposedLink, ReadEntry } from '../../src/types.ts';
+import { assessGenerated, dosePointerIds, generatedIds } from '../generated.ts';
+import before from './duplicate-verdicts.json' with { type: 'json' };
 
 // Spec 008 check 6: the conflict gap is closed on every S5a conflict case, and duplicates keep their verdicts.
+/** Each duplicate case's verdicts, line, antigen and status, as the engine gave them before links existed. */
+const BEFORE_LINKS: Readonly<Record<string, readonly (readonly string[])[]>> = before;
 const POLICY = { id: 'possible-same-dose', version: 1 };
 const MMR = ['measles', 'mumps', 'rubella'];
 type Assessed = Assessment & { kind: 'assessed' };
@@ -43,11 +46,33 @@ test('every S5a conflict holds both lines and its plan under the link, leaves th
       expect(plan.because.rules, id).toContainEqual(POLICY);
     }
     expect(held.question, id).toBeUndefined();
-    // The other vaccine's plan keeps its status, dose, date and lines, unless P1 rejects its dose from only one line of the
-    // pair (task 13); MMRV and R6's consent flag aren't offered while the pair's plan is held.
+    // The other vaccine's doses that P1 rejects from only one line of the pair, found from the booklet's own dates: those
+    // and their plans are held by the link too (task 13).
+    const entries = (await dosePointerIds(id)).map((line) => held.entries.find((entry) => entry.line === line)!);
+    const [first, second] = pair.map((line) => entries.find((entry) => entry.line === line) as ReadEntry);
+    const within = (from: ReadEntry, to: Entry) => {
+      const days = (Date.parse(to.readings[0]) - Date.parse(from.readings[0]!)) / 86_400_000;
+      return days > 0 && days < 28;
+    };
+    const exceptions = entries.filter(
+      (entry): entry is ReadEntry =>
+        'antigens' in entry && entry.antigens.join() !== first!.antigens.join() && within(first!, entry) !== within(second!, entry),
+    );
+    for (const entry of exceptions)
+      for (const verdict of held.verdicts.filter((candidate) => candidate.line === entry.line)) {
+        expect(verdict.status, `${id} ${entry.line}`).toBe('needs_review');
+        expect(splitOf(verdict as { splitBy?: string[] }), id).toContain(link);
+      }
+    const excepted = new Set(exceptions.flatMap((entry) => entry.antigens));
+    // Every other plan keeps its status, dose, date and lines; MMRV and R6's consent flag aren't offered while the pair's
+    // plan is held.
     const before = await assessed(id, unstamped);
     for (const plan of held.plan.filter((candidate) => !antigens.has(candidate.antigen))) {
-      if (splitOf(plan as { splitBy?: string[] }).includes(link)) continue;
+      if (excepted.has(plan.antigen)) {
+        expect(plan.status, `${id} ${plan.antigen}`).toBe('needs_review');
+        expect(splitOf(plan as { splitBy?: string[] }), id).toContain(link);
+        continue;
+      }
       const was = before.plan.find((candidate) => candidate.antigen === plan.antigen)!;
       const shape = ({ status, ...rest }: Plan) => ({ status, ...('dose' in rest && { dose: rest.dose, earliest: rest.earliest }) });
       expect(shape(plan), `${id} ${plan.antigen}`).toEqual(shape(was));
@@ -57,7 +82,13 @@ test('every S5a conflict holds both lines and its plan under the link, leaves th
         plan.because.lines.filter((line) => !was.because.lines.includes(line) && !pair.includes(line)),
         id,
       ).toEqual([]);
-      if (plan.status === 'due') expect(plan.vaccines, id).not.toContain('MMRV');
+      if (plan.status === 'due') {
+        expect(plan.vaccines, id).not.toContain('MMRV');
+        expect(
+          plan.flags.map((flag) => flag.id),
+          id,
+        ).not.toContain('R6');
+      }
     }
   }
 });
@@ -89,6 +120,11 @@ test('every S5a duplicate is proposed, and its verdicts are those the booklet gi
       dimensions.filter((dimension) => dimension.startsWith('link:')),
       id,
     ).toEqual([]);
+    // Every verdict is the one the engine gave before links existed (spec 008 PR A, commit 09c771f).
+    expect(
+      assessment.verdicts.map((verdict) => [verdict.line, verdict.antigen, verdict.status]),
+      id,
+    ).toEqual(BEFORE_LINKS[id]);
     // Spec 003: the later line of a same-day pair does not count, naming the other.
     const later = assessment.verdicts.filter((verdict) => verdict.line === pair[1] && verdict.status !== 'needs_review');
     for (const verdict of later) {
