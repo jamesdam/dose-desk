@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
 import type { Assessment, Entry, IsoDate, LineId } from '../../src/types.ts';
 import { CHILD, history, pinnedContents, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
+import { CURRENT } from '../knowledge/current.ts';
 
 const statuses = (assessment: Assessment) =>
   assessment.kind === 'assessed' ? new Map(assessment.verdicts.map((verdict) => [`${verdict.line} ${verdict.antigen}`, verdict.status])) : assessment;
@@ -16,7 +17,7 @@ test(
   () => {
     fc.assert(
       fc.property(history, ({ entries, travel }) => {
-        const assessment = assess(entries, CHILD, travel);
+        const assessment = assess(entries, CHILD, travel, CURRENT);
         expect(assessment.kind).toBe('assessed');
         if (assessment.kind !== 'assessed') return;
         for (const verdict of assessment.verdicts) expect(verdict.status === 'needs_review').toBe('splitBy' in verdict && verdict.splitBy.length > 0);
@@ -24,12 +25,12 @@ test(
         const settled = assessment.verdicts.filter((verdict) => verdict.status !== 'needs_review');
         for (const entry of entries.filter((candidate) => candidate.readings.length > 1))
           for (const reading of entry.readings) {
-            const after = statuses(assess(pinned(entries, entry.line, reading), CHILD, travel));
+            const after = statuses(assess(pinned(entries, entry.line, reading), CHILD, travel, CURRENT));
             for (const verdict of settled) expect(after instanceof Map && after.get(`${verdict.line} ${verdict.antigen}`)).toBe(verdict.status);
           }
 
         const allPinned = entries.map((entry): Entry => ({ ...entry, readings: [entry.readings[0]] }));
-        const final = assess(allPinned, CHILD, travel);
+        const final = assess(allPinned, CHILD, travel, CURRENT);
         if (final.kind === 'assessed')
           for (const verdict of final.verdicts) expect('splitBy' in verdict ? verdict.splitBy.filter((id) => id.startsWith('date:')) : []).toEqual([]);
       }),
@@ -44,7 +45,7 @@ test(
   () => {
     fc.assert(
       fc.property(withUnsupported, ({ entries, travel, line }) => {
-        const assessment = assess(entries, CHILD, travel);
+        const assessment = assess(entries, CHILD, travel, CURRENT);
         expect(assessment.kind).toBe('assessed');
         if (assessment.kind !== 'assessed') return;
         for (const verdict of assessment.verdicts) expect(verdict.status === 'needs_review').toBe('splitBy' in verdict && verdict.splitBy.length > 0);
@@ -55,6 +56,7 @@ test(
               pinned,
               CHILD,
               travel.filter((used) => pinned.some((entry) => entry.line === used)),
+              CURRENT,
             ),
           );
           for (const verdict of settled) expect(after instanceof Map && after.get(`${verdict.line} ${verdict.antigen}`)).toBe(verdict.status);

@@ -6,6 +6,7 @@ import { bookletLines } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
 import { assess } from './decide/assess.ts';
 import { verify } from './decide/verify.ts';
+import { RULES } from './knowledge/rules.ts';
 import type { Assessment, Identity } from './types.ts';
 
 async function readIdentity(path: string): Promise<Identity> {
@@ -21,5 +22,5 @@ export async function runCase(caseDir: string): Promise<Assessment> {
   const lines = bookletLines(await readFile(join(caseDir, 'booklet.txt'), 'utf8'));
   const { request, maskedLines } = buildRequest(lines, await readIdentity(join(caseDir, 'identity.json')));
   const verified = verify(await replay(request, join(caseDir, 'recordings')), lines, maskedLines);
-  return verified.kind === 'verified' ? assess(verified.entries, child, []) : verified;
+  return verified.kind === 'verified' ? assess(verified.entries, child, [], { rules: RULES }) : verified;
 }

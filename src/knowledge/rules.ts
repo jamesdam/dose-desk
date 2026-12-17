@@ -189,3 +189,7 @@ export const P5 = {
 } as const satisfies Rule & { readonly antigens: readonly Antigen[] };
 
 export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4, P5 } as const satisfies Table<RuleId, Rule>;
+
+type Widened<T> = T extends number ? number : T extends string | boolean ? T : { readonly [K in keyof T]: Widened<T[K]> };
+/** The rules table with its numbers widened, so the engine can be given a variant of a rule's parameters (invariant 6). */
+export type Rules = Widened<typeof RULES>;

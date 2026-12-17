@@ -7,6 +7,7 @@ import { RULES } from '../../src/knowledge/rules.ts';
 import type { Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
+import { CURRENT } from '../knowledge/current.ts';
 
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
@@ -68,7 +69,7 @@ test('an escalation after verification keeps the verified entries, and its refer
     antigens: PRODUCTS.Priorix.antigens,
     readings: ['2019-02-11'],
   };
-  const assessment = assess([entry], CHILD, []);
+  const assessment = assess([entry], CHILD, [], CURRENT);
   expect(assessment).toEqual({ kind: 'escalated', reason: 'outside_child_dates', lines: ['S1-L3'], entries: [entry] });
   expect(dangling(assessment)).toEqual([]);
 });
@@ -90,7 +91,7 @@ test("an unsupported entry's references resolve, and broken ones are reported", 
     read('S1-L3', '2021-03-05'),
     unsupported('S1-L4', '2021-06-01'),
   ];
-  const assessment = assess(entries, CHILD, []);
+  const assessment = assess(entries, CHILD, [], CURRENT);
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   expect(assessment.verdicts.some((verdict) => 'splitBy' in verdict && verdict.splitBy.includes('product:S1-L2'))).toBe(true);
   expect(dangling(assessment)).toEqual([]);
@@ -118,7 +119,7 @@ test(
   () => {
     fc.assert(
       fc.property(fc.oneof(history, withUnsupported), ({ entries, travel }) => {
-        expect(dangling(assess(entries, CHILD, travel))).toEqual([]);
+        expect(dangling(assess(entries, CHILD, travel, CURRENT))).toEqual([]);
       }),
     );
   },
