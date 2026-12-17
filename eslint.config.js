@@ -22,12 +22,25 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['**/src/**', '!**/src/types.ts'], message: 'The screen renders the payload: it imports types only from src/.' }] },
+        {
+          patterns: [
+            { group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' },
+            { group: ['**/src/**', '!**/src/types.ts'], message: 'The screen renders the payload: it imports types only from src/.' },
+          ],
+        },
       ],
       'no-restricted-globals': [
         'error',
         { name: 'Date', message: 'Only web/format.ts formats dates; the screen computes none.' },
         { name: 'Temporal', message: 'The screen computes no date.' },
+      ],
+      // The same globals reached through the global object (review B-F3).
+      'no-restricted-properties': [
+        'error',
+        ...['globalThis', 'window', 'self'].flatMap((object) => [
+          { object, property: 'Date', message: 'Only web/format.ts formats dates; the screen computes none.' },
+          { object, property: 'Temporal', message: 'The screen computes no date.' },
+        ]),
       ],
     },
   },
