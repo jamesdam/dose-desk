@@ -70,6 +70,13 @@ test('an entry escalates unless its alias is approved and its product holds only
   });
 });
 
+// Two product mentions on one line may be two doses merged into one entry, so the line can't be read as one dose.
+test('a line naming a product twice escalates instead of collapsing into one dose', () => {
+  const merged = booklet('Priorix 11 Feb 2025\nM-M-R II M-M-R II 11 Mar 2025\n');
+  const pointers = merged.lines.map((line, index) => ({ source: 'S1', line: index + 1, text: line.text }));
+  expect(check(pointers, merged)).toEqual({ kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L2'] });
+});
+
 test('an unpointed line naming a proposed alias is a coverage gap', () => {
   const doses = booklet('MMR Priorix 11 Feb 2025\nMMR-II given\n');
   expect(check([{ source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' }], doses)).toEqual({ kind: 'escalated', reason: 'coverage_gap', lines: ['S1-L2'] });

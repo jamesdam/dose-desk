@@ -99,13 +99,14 @@ export const ALIASES = {
 } as const satisfies Table<AliasId, Alias>;
 
 /**
- * Aliases written in the text as a run of whole whitespace-delimited tokens, so `M-M-R II` matches but
- * `M-M-R IIb` and `Priorix-Tetra` don't. Matching is case-sensitive, so `MR` never matches `Mr` (ADR 0004).
+ * One alias per place it is written in the text as a run of whole whitespace-delimited tokens, so `M-M-R II` matches
+ * but `M-M-R IIb` and `Priorix-Tetra` don't, and a name written twice is two mentions. Matching is case-sensitive,
+ * so `MR` never matches `Mr` (ADR 0004).
  */
 export function aliasesIn(text: string): Alias[] {
   const tokens = text.split(/\s+/);
-  return Object.values(ALIASES).filter((alias) => {
+  return Object.values(ALIASES).flatMap((alias) => {
     const run = alias.text.split(' ');
-    return tokens.some((_, start) => run.every((token, offset) => tokens[start + offset] === token));
+    return tokens.filter((_, start) => run.every((token, offset) => tokens[start + offset] === token)).map(() => alias);
   });
 }
