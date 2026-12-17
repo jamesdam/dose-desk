@@ -267,7 +267,14 @@ const readWith =
     if ('antigens' in entry || entry.awaitingApproval === undefined || !approved.has(entry.awaitingApproval.id)) return entry;
     const alias = Object.values(ALIASES).find(({ key }) => key.id === entry.awaitingApproval!.id)!;
     const product = PRODUCTS[alias.product.id];
-    return { line: entry.line, product: product.key, alias: entry.awaitingApproval, antigens: product.antigens, readings: entry.readings };
+    return {
+      line: entry.line,
+      product: product.key,
+      alias: entry.awaitingApproval,
+      antigens: product.antigens,
+      readings: entry.readings,
+      ...(entry.recorder !== undefined && { recorder: entry.recorder }),
+    };
   };
 
 /** Whether an entry is the dose, or comes before it in some world's walk order (date, then line), so it can change its verdict. */

@@ -55,6 +55,8 @@ export type UnsupportedEntry = {
   readonly status: 'unsupported';
   readonly policy: KnowledgeRef;
   readonly awaitingApproval?: KnowledgeRef;
+  /** The clinic stamp the line ends with, if any, kept for when an approval reads its product (spec 008). */
+  readonly recorder?: string;
 };
 
 export type Entry = ReadEntry | UnsupportedEntry;
