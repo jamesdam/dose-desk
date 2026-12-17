@@ -1,8 +1,9 @@
-import { PRODUCTS } from '../knowledge/products.ts';
-import { P1, P2, P3, P4, P5, R2, R3, R4, R7, RULES } from '../knowledge/rules.ts';
+import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
+import type { Rules } from '../knowledge/rules.ts';
 import type {
   Alternative,
   Antigen,
+  ApprovalRecord,
   Assessment,
   Because,
   Child,
@@ -15,6 +16,7 @@ import type {
   LineId,
   Outcome,
   ReadEntry,
+  UnsupportedEntry,
   RuleRef,
   Verdict,
 } from '../types.ts';
@@ -22,14 +24,14 @@ import { addPeriod } from './calendar.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
-const ANTIGENS: readonly Antigen[] = [...R2.antigens, ...R3.antigens];
 const IN_FORCE = 'in force';
 
+/** What the engine judges by (ADR 0011): the rules table, and the approvals that pin proposed items in force. */
+export type Knowledge = { readonly rules: Rules; readonly approvals: readonly ApprovalRecord[] };
+
 /** The proposed rules; each that can touch the case is evaluated in force and out of force (ADR 0006). */
-const PROPOSED = [P1, P2, P3, P4, P5] as const;
-type Proposed = (typeof PROPOSED)[number];
-const MMR_RULES = [R2, R7, P2, P3, P5];
-const VARICELLA_RULES = [R3, R4, P2, P3, P4, P5];
+type Proposed = Rules['P1' | 'P2' | 'P3' | 'P4' | 'P5'];
+const proposedOf = ({ P1, P2, P3, P4, P5 }: Rules): readonly Proposed[] => [P1, P2, P3, P4, P5];
 
 /** An unsupported entry's possible contents: each antigen set in the product table, or no dose at all (QUESTIONS.md). */
 const CONTENTS = new Map<string, readonly Antigen[]>([
@@ -45,16 +47,19 @@ const antigensIn = (world: World, entry: Entry): readonly Antigen[] =>
 const sameVaccine = (a: readonly Antigen[], b: readonly Antigen[]) => a.join() === b.join();
 
 /** The rules that can touch the case's doses, in the knowledge base's order: each vaccine's, and P1 when there are two. */
-function rulesFor(entries: readonly Entry[]): RuleRef[] {
+function rulesFor(entries: readonly Entry[], rules: Rules): RuleRef[] {
+  const { R2, R3, R4, R7, P1, P2, P3, P4, P5 } = rules;
   const read = entries.filter((entry) => 'antigens' in entry);
   // An unsupported entry could hold any vaccine, so every vaccine's rules apply, and P1 once there is another entry.
   const open = read.length < entries.length;
   const has = (antigens: readonly Antigen[]) => open || read.some((entry) => entry.antigens.some((antigen) => antigens.includes(antigen)));
   const twoVaccines = (open && entries.length > 1) || read.some((entry) => read.some((other) => !sameVaccine(entry.antigens, other.antigens)));
   const used = new Set<string>(
-    [...(has(R2.antigens) ? MMR_RULES : []), ...(has(R3.antigens) ? VARICELLA_RULES : []), ...(twoVaccines ? [P1] : [])].map((rule) => rule.key.id),
+    [...(has(R2.antigens) ? [R2, R7, P2, P3, P5] : []), ...(has(R3.antigens) ? [R3, R4, P2, P3, P4, P5] : []), ...(twoVaccines ? [P1] : [])].map(
+      (rule) => rule.key.id,
+    ),
   );
-  return Object.values(RULES).flatMap((rule) => (used.has(rule.key.id) ? [rule.key] : []));
+  return Object.values(rules).flatMap((rule) => (used.has(rule.key.id) ? [rule.key] : []));
 }
 
 const lineNumber = (line: LineId) => Number(line.slice('S1-L'.length));
@@ -67,11 +72,16 @@ const escalate = (reason: EngineReason, entries: readonly Entry[], atFault: read
   entries,
 });
 
-/** One dimension per entry with more than one reading, one per unsupported entry, and one per proposed rule evaluated (ADR 0002). */
-const dimensionsOf = (entries: readonly Entry[], evaluated: readonly RuleRef[]): Dimension[] => [
+/**
+ * One dimension per entry with more than one reading, one per unsupported entry, and one per proposed rule evaluated
+ * (ADR 0002); an approved rule's dimension keeps only its in-force reading.
+ */
+const dimensionsOf = (entries: readonly Entry[], evaluated: readonly RuleRef[], rules: Rules, approved: ReadonlySet<string>): Dimension[] => [
   ...entries.filter((entry) => entry.readings.length > 1).map((entry): Dimension => ({ id: `date:${entry.line}`, readings: entry.readings })),
   ...entries.flatMap((entry): Dimension[] => ('antigens' in entry ? [] : [{ id: `product:${entry.line}`, readings: [...CONTENTS.keys()] }])),
-  ...PROPOSED.filter((rule) => evaluated.includes(rule.key)).map((rule): Dimension => ({ id: dimensionOf(rule), readings: [IN_FORCE, 'out of force'] })),
+  ...proposedOf(rules)
+    .filter((rule) => evaluated.includes(rule.key))
+    .map((rule): Dimension => ({ id: dimensionOf(rule), readings: approved.has(rule.key.id) ? [IN_FORCE] : [IN_FORCE, 'out of force'] })),
 ];
 
 /** An entry's date in a world: the reading pinned there, or its only reading. */
@@ -92,13 +102,16 @@ type Judged = {
   readonly interval?: Interval;
   readonly lines?: readonly LineId[];
   readonly consulted: readonly DimensionId[];
+  /** What it consulted, and what every earlier dose in its walk consulted: the series state it was judged in rests on those. */
+  readonly relied: readonly DimensionId[];
 };
 
 /** One possible state of the series in a world: the doses counted so far, and the outcome the previous dose took. */
 type Series = { readonly counted: readonly Entry[]; readonly previousOutcome?: Outcome };
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under its approved and proposed rules. */
-function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: Child, travel: readonly LineId[]): Map<LineId, Judged> {
+function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: Child, travel: readonly LineId[], rules: Rules): Map<LineId, Judged> {
+  const { R2, R3, R4, R7, P1, P2, P3, P4, P5 } = rules;
   const doses = entries.filter((entry) => antigensIn(world, entry).includes(antigen));
   const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
   const judged = new Map<LineId, Judged>();
@@ -106,6 +119,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
   // An undecided dose may yet count or not, so each one forks the series and later doses are judged in both states.
   let states: readonly Series[] = [{ counted: [] }];
   const undecided: LineId[] = [];
+  const relied = new Set<DimensionId>();
   const age = (months: number) => addPeriod(child.dob, months, 'months');
   const varicella = R3.antigens.some((covered) => covered === antigen);
   const minimum = varicella ? R4 : R2;
@@ -116,7 +130,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
     const varicellaUnder13 = varicella && date < addPeriod(child.dob, R3.belowAgeYears, 'years');
     const series = varicellaUnder13 ? R3 : minimum;
     /** The dose measured from an earlier one, under its series rule's minimum interval. */
-    const measured = (baseline: Entry, days: number): Omit<Judged, 'consulted'> => {
+    const measured = (baseline: Entry, days: number): Omit<Judged, 'consulted' | 'relied'> => {
       const interval = { from: baseline.line, days };
       if (varicellaUnder13) {
         if (addPeriod(dateIn(world, baseline), R3.intervalMonths, 'months') <= date) return { outcome: 'counts', rules: [R3.key], interval };
@@ -130,7 +144,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
       const required = minimum.minIntervalDays - (inForce(world, P2) ? grace : 0);
       return { outcome: days >= required ? 'counts' : 'does_not_count', rules: [minimum.key], interval };
     };
-    const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted'> => {
+    const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted' | 'relied'> => {
       const lastCounted = counted.at(-1);
       // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
       if (previous !== undefined && dateIn(world, previous) === date && previousOutcome !== 'does_not_count') return measured(previous, 0);
@@ -165,10 +179,13 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
     const outcomes = states.map(judge);
     const [first] = outcomes;
     // If the series states disagree, the dose turns on how an undecided one is settled, which only P4 can do.
-    const result: Judged = outcomes.every(({ outcome }) => outcome === first!.outcome)
-      ? { ...first!, consulted }
-      : { outcome: 'undecided', rules: [P4.key], lines: [...undecided], consulted: [...consulted, dimensionOf(P4)] };
-    judged.set(dose.line, result);
+    const agreed = outcomes.every(({ outcome }) => outcome === first!.outcome);
+    if (!agreed) consulted.push(dimensionOf(P4));
+    for (const id of consulted) relied.add(id);
+    judged.set(
+      dose.line,
+      agreed ? { ...first!, consulted, relied: [...relied] } : { outcome: 'undecided', rules: [P4.key], lines: [...undecided], consulted, relied: [...relied] },
+    );
     previous = dose;
     const next = states.flatMap(({ counted }, index): Series[] => {
       const { outcome } = outcomes[index]!;
@@ -225,15 +242,36 @@ function verdictOf(
   return { line, antigen, because: { ...because, dimensions }, status: 'needs_review', splitBy: [first, ...rest], alternatives };
 }
 
-export function assess(entries: readonly Entry[], child: Child, travel: readonly LineId[]): Assessment {
+/** An approved alias reads its entries as its product (ADR 0011), so they are judged as doses and lose their product dimension. */
+const readWith =
+  (approved: ReadonlySet<string>) =>
+  (entry: Entry): Entry => {
+    if ('antigens' in entry || entry.awaitingApproval === undefined || !approved.has(entry.awaitingApproval.id)) return entry;
+    const alias = Object.values(ALIASES).find(({ key }) => key.id === entry.awaitingApproval!.id)!;
+    const product = PRODUCTS[alias.product.id];
+    return { line: entry.line, product: product.key, alias: entry.awaitingApproval, antigens: product.antigens, readings: entry.readings };
+  };
+
+export function assess(verified: readonly Entry[], child: Child, travel: readonly LineId[], { rules, approvals }: Knowledge): Assessment {
+  const { R3, R7, P3 } = rules;
+  // A record pins its item only at the item's current version, so a stale one passed in memory pins nothing (ADR 0011).
+  const current = [...proposedOf(rules), ...Object.values(ALIASES)].map(({ key }) => key);
+  const pinning = approvals.filter(({ item }) => current.some(({ id, version }) => id === item.id && version === item.version));
+  const approved = new Set(pinning.map(({ item }) => item.id));
+  const entries = verified.map(readWith(approved));
+  // The entries an approved alias read: another content could change the verdict of the entry itself, or of a dose it
+  // comes before in some world's walk order (date, then line).
+  const aliasRead = verified.filter(
+    (entry): entry is UnsupportedEntry => !('antigens' in entry) && entry.awaitingApproval !== undefined && approved.has(entry.awaitingApproval.id),
+  );
   // The NCIS covers birth to age 17 (QUESTIONS.md).
   if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries, entries);
   // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
   const impossible = entries.filter((entry) => entry.readings.some((reading) => reading < child.dob || reading > child.visit));
   if (impossible.length > 0) return escalate('outside_child_dates', entries, impossible);
 
-  const rulesEvaluated = rulesFor(entries);
-  const dimensions = dimensionsOf(entries, rulesEvaluated);
+  const rulesEvaluated = rulesFor(entries, rules);
+  const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved);
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
@@ -243,10 +281,10 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
       entries.filter((entry) => entry.readings.length > 1 || !('antigens' in entry)),
     );
 
-  const verdicts = ANTIGENS.flatMap((antigen) => {
+  const verdicts = [...rules.R2.antigens, ...R3.antigens].flatMap((antigen) => {
     // Only read entries get verdicts; an unsupported entry is reported as such and judged only as other doses' evidence.
     const doses = entries.filter((entry): entry is ReadEntry => 'antigens' in entry && entry.antigens.includes(antigen));
-    const walks = new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel)]));
+    const walks = new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel, rules)]));
     return doses.map((dose) => {
       const judgedIn = (world: World) => walks.get(world)!.get(dose.line)!;
       const judged = worlds.map(judgedIn);
@@ -263,7 +301,23 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
           child: ['dob'] as const,
         }),
       };
-      return verdictOf(dose.line, antigen, worlds, judgedIn, because);
+      const verdict = verdictOf(dose.line, antigen, worlds, judgedIn, because);
+      // A verdict relies on a rule approval its walk consulted, and on an alias approval that read the dose itself or an
+      // entry ahead of it in walk order, since that entry's other contents could have changed it.
+      const used = pinning
+        .filter(
+          ({ item }) =>
+            judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||
+            aliasRead.some(
+              (entry) =>
+                entry.awaitingApproval!.id === item.id &&
+                (entry.line === dose.line ||
+                  entry.readings.some((reading) => dose.readings.some((date) => reading < date || (reading === date && byLine(entry.line, dose.line) < 0)))),
+            ),
+        )
+        .map(({ item }) => item)
+        .sort((a, b) => a.id.localeCompare(b.id));
+      return used.length > 0 ? { ...verdict, because: { ...verdict.because, approvals: used } } : verdict;
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));

@@ -189,3 +189,16 @@ export const P5 = {
 } as const satisfies Rule & { readonly antigens: readonly Antigen[] };
 
 export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4, P5 } as const satisfies Table<RuleId, Rule>;
+
+/** A rule with one threshold widened to any number; its key and every other field stay as the table has them. */
+type Varied<Rule, Threshold extends keyof Rule> = Omit<Rule, Threshold> & { readonly [K in Threshold]: number };
+/**
+ * The rules table with only the proposed thresholds a test may vary widened, so the engine can be given a variant of
+ * them (invariant 6) while approved rules and every version stay literal.
+ */
+export type Rules = Omit<typeof RULES, 'P1' | 'P2' | 'P3' | 'P4'> & {
+  readonly P1: Varied<typeof P1, 'minIntervalDays'>;
+  readonly P2: Varied<typeof P2, 'graceDays'>;
+  readonly P3: Varied<typeof P3, 'minAgeMonths'>;
+  readonly P4: Varied<typeof P4, 'minIntervalDays'>;
+};

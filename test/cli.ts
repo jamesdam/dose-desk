@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** Runs the CLI as a separate process with only the environment given: no inherited API keys. */
-export function assessCase(caseId: string, casesDir = 'data/cases') {
-  const run = spawnSync(process.execPath, ['src/cli.ts', 'assess', caseId, '--cases', casesDir], { encoding: 'utf8', env: {} });
+export function assessCase(caseId: string, casesDir = 'data/cases', options: readonly string[] = []) {
+  const run = spawnSync(process.execPath, ['src/cli.ts', 'assess', caseId, '--cases', casesDir, ...options], { encoding: 'utf8', env: {} });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 

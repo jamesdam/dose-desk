@@ -4,6 +4,7 @@ import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES, type RuleId } from '../../src/knowledge/rules.ts';
 import type { DimensionId, LineId, Outcome, ReadEntry, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
+import { CURRENT } from './current.ts';
 
 const DAY_MS = 86_400_000;
 
@@ -166,7 +167,7 @@ test.each(Object.keys(THROUGH_ENGINE) as (keyof typeof THROUGH_ENGINE)[])("%s's 
       readings: [dose.date],
     }));
     const travel = example.doses.flatMap((dose, index) => ('givenForTravel' in dose ? [`S1-L${index + 1}` as LineId] : []));
-    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel);
+    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel, CURRENT);
     const last = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === entries.at(-1)!.line) : [];
     const projected = last.map((verdict): Through =>
       verdict.status === 'needs_review'

@@ -2,7 +2,8 @@ import fc from 'fast-check';
 import { addPeriod } from '../../src/decide/calendar.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
-import type { Child, Entry, IsoDate } from '../../src/types.ts';
+import { RULES } from '../../src/knowledge/rules.ts';
+import type { ApprovalRecord, Child, Entry, IsoDate } from '../../src/types.ts';
 
 // A property runs a hundred histories, each through hundreds of worlds: CPU-bound, so a busy machine can take several
 // times the 5 s default. The timeout only stops a hung run; it never changes what the property asserts.
@@ -50,17 +51,25 @@ export const history = fc
   });
 
 /**
- * A history with one entry unsupported (spec 003 check 6): at least two entries and at most one ambiguous date, so each
- * case stays small while the product dimension multiplies its worlds by three.
+ * A history with one entry unsupported (spec 003 check 6), unmapped or awaiting alias:MMR-II's approval: at least two
+ * entries and at most one ambiguous date, so each case stays small while the product dimension multiplies its worlds by three.
  */
 export const withUnsupported = fc
-  .tuple(history, fc.nat())
+  .tuple(history, fc.nat(), fc.boolean())
   .filter(([{ entries }]) => entries.length > 1 && entries.filter((entry) => entry.readings.length > 1).length <= 1)
-  .map(([{ entries, travel }, pick]) => {
+  .map(([{ entries, travel }, pick, awaiting]) => {
     const line = entries[pick % entries.length]!.line;
     return {
       entries: entries.map((entry): Entry =>
-        entry.line === line ? { line, readings: entry.readings, status: 'unsupported', policy: POLICIES['unknown-product'].key } : entry,
+        entry.line === line
+          ? {
+              line,
+              readings: entry.readings,
+              status: 'unsupported',
+              policy: POLICIES['unknown-product'].key,
+              ...(awaiting && { awaitingApproval: ALIASES['alias:MMR-II'].key }),
+            }
+          : entry,
       ),
       travel,
       line,
@@ -72,3 +81,12 @@ export const pinnedContents = (entries: readonly Entry[], line: Entry['line']): 
   [PRIORIX, VARIVAX, undefined].map((content) =>
     entries.flatMap((entry): Entry[] => (entry.line !== line ? [entry] : content ? [{ line, ...content, readings: entry.readings }] : [])),
   );
+
+/** One valid approval per proposed item, P1 to P5 and alias:MMR-II, in the knowledge base's order. */
+export const APPROVALS: readonly ApprovalRecord[] = [RULES.P1, RULES.P2, RULES.P3, RULES.P4, RULES.P5, ALIASES['alias:MMR-II']].map(({ key }) => ({
+  item: key,
+  role: 'medical lead',
+  basis: 'Synthetic sign-off for the invariant properties',
+  date: '2026-12-17',
+  simulated: true,
+}));

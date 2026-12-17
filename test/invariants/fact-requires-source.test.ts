@@ -4,9 +4,10 @@ import { assess } from '../../src/decide/assess.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
-import type { Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
+import type { ApprovalRecord, Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
-import { CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
+import { APPROVALS, CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
+import { CURRENT } from '../knowledge/current.ts';
 
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
@@ -18,8 +19,8 @@ const resolves = (ref: KnowledgeRef, table: readonly KnowledgeRef[]) => table.so
 const aliasLinks = (alias: KnowledgeRef, product: KnowledgeRef) =>
   Object.values(ALIASES).some((known) => resolves(alias, [known.key]) && resolves(product, [known.product]));
 
-/** Every reference in an assessment that doesn't resolve to the knowledge base or to the case's own entries. */
-function dangling(assessment: Assessment): string[] {
+/** Every reference in an assessment that doesn't resolve to the knowledge base, the case's own entries or the approvals submitted. */
+function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] = []): string[] {
   const entries: readonly Entry[] = assessment.kind === 'assessed' ? assessment.entries : 'entries' in assessment ? assessment.entries : [];
   const lines = new Set(entries.map((entry) => entry.line));
   const proposed = new Set(Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [`rule:${rule.key.id}`] : [])));
@@ -48,6 +49,17 @@ function dangling(assessment: Assessment): string[] {
     if (!aliasLinks(because.alias, because.product)) missing.push(`${line} alias ${because.alias.id}`);
     missing.push(...(because.travel ?? []).filter((used) => !lines.has(used)).map((used) => `${line} travel ${used}`));
     missing.push(...because.dimensions.filter((id) => !dimensionResolves(id)).map((id) => `${line} dimension ${id}`));
+    missing.push(
+      ...(because.approvals ?? [])
+        .filter(
+          (item) =>
+            !resolves(
+              item,
+              submitted.map(({ item }) => item),
+            ),
+        )
+        .map((item) => `${line} approval ${item.id}`),
+    );
     if ('splitBy' in verdict) missing.push(...verdict.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${line} split ${id} untraced`));
   }
   return missing;
@@ -68,7 +80,7 @@ test('an escalation after verification keeps the verified entries, and its refer
     antigens: PRODUCTS.Priorix.antigens,
     readings: ['2019-02-11'],
   };
-  const assessment = assess([entry], CHILD, []);
+  const assessment = assess([entry], CHILD, [], CURRENT);
   expect(assessment).toEqual({ kind: 'escalated', reason: 'outside_child_dates', lines: ['S1-L3'], entries: [entry] });
   expect(dangling(assessment)).toEqual([]);
 });
@@ -90,10 +102,16 @@ test("an unsupported entry's references resolve, and broken ones are reported", 
     read('S1-L3', '2021-03-05'),
     unsupported('S1-L4', '2021-06-01'),
   ];
-  const assessment = assess(entries, CHILD, []);
+  const assessment = assess(entries, CHILD, [], CURRENT);
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   expect(assessment.verdicts.some((verdict) => 'splitBy' in verdict && verdict.splitBy.includes('product:S1-L2'))).toBe(true);
   expect(dangling(assessment)).toEqual([]);
+  // Approved, the alias reads S1-L2 as M-M-R II, and the verdicts that relied on it name the approval.
+  const approval = { item: ALIASES['alias:MMR-II'].key, role: 'medical lead', basis: 'Synthetic', date: '2026-12-17', simulated: true } as const;
+  const approved = assess(entries, CHILD, [], { ...CURRENT, approvals: [approval] });
+  expect(approved.kind === 'assessed' && approved.verdicts.some((verdict) => verdict.because.approvals !== undefined)).toBe(true);
+  expect(dangling(approved, [approval])).toEqual([]);
+  expect(new Set(dangling(approved))).toEqual(new Set(['S1-L2 approval alias:MMR-II', 'S1-L3 approval alias:MMR-II']));
 
   const broken: Assessment = {
     ...assessment,
@@ -117,8 +135,8 @@ test(
   'every reference resolves in generated assessments',
   () => {
     fc.assert(
-      fc.property(fc.oneof(history, withUnsupported), ({ entries, travel }) => {
-        expect(dangling(assess(entries, CHILD, travel))).toEqual([]);
+      fc.property(fc.oneof(history, withUnsupported), fc.subarray([...APPROVALS]), ({ entries, travel }, approvals) => {
+        expect(dangling(assess(entries, CHILD, travel, { ...CURRENT, approvals }), approvals)).toEqual([]);
       }),
     );
   },
