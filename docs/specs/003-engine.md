@@ -267,6 +267,20 @@ Defects: none. After the fixes: `pnpm check` exits 0 (26 files, 163 tests); `har
 
 Defects: the three first-run failures, fixed in F21 and F24 and by amending check 11. After all fixes, at `ce10bd5`: `pnpm check` exits 0 (27 files, 185 tests), and `hard-01` differs from `main` only by the added plan.
 
+**PR 7**, run at `f2437ea` by an independent verifier against `main` at `da236ed`, with CDC's workbook downloaded independently.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile`, then `pnpm check` | Both exited 0; 28 files, 199 tests. | Pass |
+| 2 | Workbook checksum | Download row C1's workbook; `shasum -a 256` | `04aee59f…4b50f9a`, matching C1. | Pass |
+| 3 | All 14 fixture rows | Compare the fixture with the workbook's "FITS Exported TestCases" sheet, serial dates as ISO dates | Ids, birth and assessment dates, doses, products, statuses and forecasts match. Two titles (0544, 0574) lacked a trailing space; restored afterwards. | Pass |
+| 4 | Deviation labels | Compare `singapore.deviation` with the spec's table | All nine match; the other five carry none. | Pass |
+| 5 | The test catches a regression | In scratch, R2's minimum 28 → 29 days; run the conformance file; restore | Exit 1: 0542, 0544, 0573 and 0574 fail. | Pass |
+| 6 | hard-01 unchanged | `cmp` against `origin/main` | Identical (8,079 bytes). | Pass |
+| 7 | Red recorded | Tasks row 15 | `Cannot find module ./cases.ts`. | Pass |
+
+Defects: the two title spaces, fixed. After the fixes: `pnpm check` exits 0 (28 files, 199 tests).
+
 ## Code review
 
 **PR 1**, reviewing `main...76b9136`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
@@ -326,3 +340,10 @@ Accepted deviations: `decide` lives in `inputs.ts` beside the input boundary; `V
 - Important, any unsupported entry reopened every plan: only plans it could change go to review (F21).
 
 Accepted deviations: product choice uses the age on the day the dose would be given, the varicella band the age on the visit (`QUESTIONS.md`); a complete plan cites its series rule and counted lines; the blocker trace is conservative by design.
+
+**PR 7**, reviewing `main...f2437ea`. Verdict: **APPROVE WITH CHANGES → fixed.** No engine fault; two important test findings, both fixed in this PR.
+
+- 1, a dose was compared with CDC only when its case had no deviation: every dose is now compared, and only a proposed rule's `needs_review` may differ from CDC (F30; red with 0542's CDC status mutated).
+- 2, `toContain` on `splitBy` accepted an extra rule: the split must equal exactly the named rule (F31; red with `rule:P5` added to splits).
+
+Accepted departures: the plan check asserts only the R1 flag (0573's plan also carries R6 from PR 6's product reconciliation, which CDSi doesn't test); row C1's terms quote reuses the 2026-12-17 reading, and the verifier confirmed the workbook itself.
