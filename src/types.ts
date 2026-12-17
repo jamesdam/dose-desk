@@ -41,8 +41,11 @@ export type Entry = {
   readonly readings: readonly [IsoDate, ...IsoDate[]];
 };
 
-/** A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003). */
-export type Outcome = 'counts' | 'does_not_count' | 'extraneous';
+/**
+ * A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003); `undecided` is a dose
+ * no approved or in-force rule judges (spec 003, decision 2), so it is never a verdict's status.
+ */
+export type Outcome = 'counts' | 'does_not_count' | 'extraneous' | 'undecided';
 
 /** For one reading of a dimension that splits a verdict, the outcomes the dose has in the worlds with that reading. */
 /** The days from an earlier dose that a dose's interval was measured over. */
@@ -59,7 +62,7 @@ export type Alternative = {
 /**
  * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world; the lines it
  * used (the dose, its baselines, and the doses that completed the series); the dose's product and the alias it was read
- * from; the lines whose travel input decided it, when R7 did; and the dimensions that split it or could have decided it.
+ * from; the lines whose travel input decided it, when R7 did; the child's birth date, when an age did; and the dimensions that split it or could have decided it.
  */
 export type Because = {
   readonly rules: readonly RuleRef[];
@@ -67,11 +70,13 @@ export type Because = {
   readonly product: KnowledgeRef;
   readonly alias: KnowledgeRef;
   readonly travel?: readonly LineId[];
+  /** The child's fields an age that decided it was taken from (spec 003 decision 3). */
+  readonly child?: readonly (keyof Child)[];
   readonly dimensions: readonly DimensionId[];
 };
 
 export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly because: Because } & (
-  | { readonly status: Outcome }
+  | { readonly status: Exclude<Outcome, 'undecided'> }
   | { readonly status: 'needs_review'; readonly splitBy: readonly [DimensionId, ...DimensionId[]]; readonly alternatives: readonly Alternative[] }
 );
 

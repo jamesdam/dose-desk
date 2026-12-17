@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
-import type { Child, Entry, IsoDate, LineId } from '../../src/types.ts';
+import type { Child, Entry, IsoDate, LineId, Verdict } from '../../src/types.ts';
 
 const mmr = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
   line,
@@ -9,7 +9,30 @@ const mmr = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
   antigens: ['measles', 'mumps', 'rubella'],
   readings,
 });
+const varivax = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
+  line,
+  product: { id: 'VARIVAX', version: 1 },
+  alias: { id: 'alias:Varivax', version: 1 },
+  antigens: ['varicella'],
+  readings,
+});
 const R2 = { id: 'R2', version: 1 };
+/** A verdict's status, or for needs_review its split and each alternative's outcomes. */
+const shapeOf = (verdict: Verdict) =>
+  verdict.status === 'needs_review'
+    ? { splitBy: verdict.splitBy, alternatives: verdict.alternatives.map(({ dimension, reading, outcomes }) => [dimension, reading, outcomes]) }
+    : { status: verdict.status, rules: verdict.because.rules };
+const lastShape = (entries: Entry[], child: Child) => {
+  const assessment = assess(entries, child, []);
+  return assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === entries.at(-1)!.line).map(shapeOf) : assessment;
+};
+const P4_SPLIT = (inForce: string) => ({
+  splitBy: ['rule:P4'],
+  alternatives: [
+    ['rule:P4', 'in force', [inForce]],
+    ['rule:P4', 'out of force', ['undecided']],
+  ],
+});
 const CHILD: Child = { dob: '2023-06-15', visit: '2025-12-31' };
 const statusesOf = (entries: Entry[], child = CHILD, travel: LineId[] = []) => {
   const assessment = assess(entries, child, travel);
@@ -97,6 +120,65 @@ test('a dose after two that count is extraneous, naming the doses that counted',
   const verdicts = assessment.kind === 'assessed' ? assessment.verdicts : [];
   expect(verdicts.map((verdict) => verdict.status)).toEqual([...Array(6).fill('counts'), ...Array(3).fill('extraneous')]);
   expect(verdicts.at(-1)!.because).toMatchObject({ rules: [R2], lines: ['S1-L1', 'S1-L2', 'S1-L3'] });
+});
+
+// R3 v2 (Q6, spec 003 decision 2): under 13, a dose 2 three calendar months or more after dose 1 counts. A shorter gap,
+// a same-day entry included, has no approved rule: P4 decides it in force, and out of force it is undecided.
+test.each([
+  { gap: '3 months', second: '2025-05-11', shape: { status: 'counts', rules: [{ id: 'R3', version: 2 }] } },
+  { gap: '3 months less a day', second: '2025-05-10', shape: P4_SPLIT('counts') },
+  { gap: 'no days (same day)', second: '2025-02-11', shape: P4_SPLIT('does_not_count') },
+])('a varicella dose 2 under 13 after $gap', ({ second, shape }) => {
+  expect(lastShape([varivax('S1-L1', '2025-02-11'), varivax('S1-L2', second)], { dob: '2020-05-10', visit: '2025-12-31' })).toEqual([shape]);
+});
+
+// Invariant 3: an undecided dose may yet count or not, so a later dose whose verdict turns on it is needs_review naming
+// P4 and that dose. Here dose 3 is extraneous if the 27-day dose 2 counts and counts if it doesn't.
+test('a dose after an undecided one is needs_review when its verdict depends on whether that one counted', () => {
+  const entries = [varivax('S1-L1', '2025-01-01'), varivax('S1-L2', '2025-01-28'), varivax('S1-L3', '2025-05-01')];
+  const assessment = assess(entries, { dob: '2020-05-10', visit: '2025-12-31' }, []);
+  const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3')! : undefined;
+  expect(third && shapeOf(third)).toEqual({
+    splitBy: ['rule:P4'],
+    alternatives: [
+      ['rule:P4', 'in force', ['counts']],
+      ['rule:P4', 'out of force', ['undecided']],
+    ],
+  });
+  expect(third?.because).toMatchObject({ lines: ['S1-L1', 'S1-L2', 'S1-L3'], dimensions: ['rule:P4', 'rule:P5'] });
+});
+
+// R4 (Q7) is the band for "Age 13-17 years" on the dose date: 28 days counts on the 13th birthday; the day before, R3 v2
+// applies and the short gap is P4's. Either way the trace names the birth date and the band's rule (ADR 0011, check 3).
+test.each([
+  { day: 'on', dob: '2012-03-01', status: 'counts', rules: [{ id: 'R4', version: 1 }] },
+  {
+    day: 'the day before',
+    dob: '2012-03-02',
+    status: 'needs_review',
+    rules: [
+      { id: 'P4', version: 1 },
+      { id: 'R3', version: 2 },
+    ],
+  },
+])('a varicella dose 2 $day the 13th birthday cites its band and the birth date', ({ dob, status, rules }) => {
+  const assessment = assess([varivax('S1-L1', '2025-02-01'), varivax('S1-L2', '2025-03-01')], { dob, visit: '2025-12-31' }, []);
+  const second = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L2') : undefined;
+  expect(second).toMatchObject({ status, because: { rules, child: ['dob'] } });
+});
+
+// P2 v2 extends the 4-day grace to R4, so a gap of 24-27 days at 13-17 is needs_review naming P2.
+test.each(['2025-03-07', '2025-03-10'])('a varicella dose 2 at 15 on %s, 24 or 27 days after dose 1, is needs_review split by P2', (second) => {
+  const child: Child = { dob: '2010-01-15', visit: '2025-12-31' };
+  expect(lastShape([varivax('S1-L1', '2025-02-11'), varivax('S1-L2', second)], child)).toEqual([
+    {
+      splitBy: ['rule:P2'],
+      alternatives: [
+        ['rule:P2', 'in force', ['counts']],
+        ['rule:P2', 'out of force', ['does_not_count']],
+      ],
+    },
+  ]);
 });
 
 // ADR 0002: each world orders its own doses, so an order that depends on a reading is judged in both orders.

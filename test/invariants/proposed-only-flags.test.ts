@@ -3,10 +3,11 @@ import { assess } from '../../src/decide/assess.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import type { Entry } from '../../src/types.ts';
 
-// Invariant 6: a proposed rule's parameter never decides a verdict alone. Here P3's minimum age moves to 9 months.
+// Invariant 6: a proposed rule's parameter never decides a verdict alone. Here P3's minimum age moves to 9 months and
+// P4's minimum interval to 27 days.
 vi.mock('../../src/knowledge/rules.ts', async (importOriginal) => {
   const rules = await importOriginal<typeof import('../../src/knowledge/rules.ts')>();
-  return { ...rules, P3: { ...rules.P3, minAgeMonths: 9 } };
+  return { ...rules, P3: { ...rules.P3, minAgeMonths: 9 }, P4: { ...rules.P4, minIntervalDays: 27 } };
 });
 
 // R7 (Q11) covers a travel dose at "six to eleven months" by its own bounds, whatever P3 says.
@@ -22,4 +23,20 @@ test("changing P3's minimum age never changes an R7 verdict", () => {
   expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => [verdict.status, verdict.because.rules])).toEqual(
     Array(3).fill(['does_not_count', [{ id: 'R7', version: 1 }]]),
   );
+});
+
+// The history in assess.test.ts whose dose 3 turns on an undecided 27-day dose 2: with P4 accepting 27 days it is still
+// needs_review naming P4, so moving P4's threshold across that gap never settles dose 3.
+test("moving P4's threshold across an undecided dose keeps the later dose under review", () => {
+  const varivax = (line: Entry['line'], date: string): Entry => ({
+    line,
+    product: PRODUCTS.VARIVAX.key,
+    alias: ALIASES['alias:Varivax'].key,
+    antigens: PRODUCTS.VARIVAX.antigens,
+    readings: [date],
+  });
+  const entries = [varivax('S1-L1', '2025-01-01'), varivax('S1-L2', '2025-01-28'), varivax('S1-L3', '2025-05-01')];
+  const assessment = assess(entries, { dob: '2020-05-10', visit: '2025-12-31' }, []);
+  const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3') : undefined;
+  expect(third).toMatchObject({ status: 'needs_review', splitBy: ['rule:P4'] });
 });
