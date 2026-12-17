@@ -12,11 +12,18 @@ export type PlanLabel = ({ readonly status: 'due'; readonly dose: 1 | 2 } | { re
   readonly rules: readonly RuleId[];
 };
 
+/**
+ * A dose an injection may change (spec 007 check 5). Its effect on the whole case is stated with its kind in inject.ts,
+ * and a slot sits only where that effect holds, as the comment beside each slot says.
+ */
+export type Slot = { readonly kind: 'unknown-alias'; readonly dose: number };
+
 /** A history in whole days from birth, so placing it at a visit needs no month arithmetic (spec 007, Plan). */
 export type Template = {
   readonly id: string;
   readonly visitAge: number;
   readonly doses: readonly { readonly alias: AliasId; readonly age: number; readonly label: DoseLabel }[];
+  readonly slots?: readonly Slot[];
   /** MMR's plan holds for measles, mumps and rubella alike, since every product here gives all three together. */
   readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel };
 };
@@ -36,6 +43,8 @@ export const TEMPLATES: readonly Template[] = [
     visitAge: 430,
     doses: [{ alias: 'alias:Priorix', age: 400, label: counts('R2') }],
     plans: { mmr: MMR_DUE_2, varicella: VAR_DUE_1 },
+    // Unknown, the only dose could be MMR (MMR due 2, else 1) or varicella (varicella due 2, else 1): every plan is open.
+    slots: [{ kind: 'unknown-alias', dose: 0 }],
   },
   {
     id: 'mmr-and-varicella-same-day',
@@ -56,6 +65,9 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:M-M-R II', age: 520, label: counts('R2') },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: VAR_DUE_2 },
+    // Unknown, the last dose could complete MMR (140 days after dose 1) or varicella (140 days, 3 months or more under
+    // 13), or neither: every plan is open.
+    slots: [{ kind: 'unknown-alias', dose: 2 }],
   },
   {
     id: 'both-complete',
@@ -139,6 +151,8 @@ export const TEMPLATES: readonly Template[] = [
     visitAge: 1550,
     doses: [{ alias: 'alias:Varivax', age: 1500, label: counts('R3') }],
     plans: { mmr: MMR_DUE_1, varicella: VAR_DUE_2 },
+    // Unknown, the only dose could be varicella (due 2, else 1) or MMR (due 2, else 1): every plan is open.
+    slots: [{ kind: 'unknown-alias', dose: 0 }],
   },
   {
     id: 'teen-catch-up',

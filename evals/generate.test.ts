@@ -109,9 +109,18 @@ type Expected = {
   history: { product: { id: string }; date: string }[];
   verdicts: { line: string; antigen: string; status: string; rules: string[] }[];
   plans: { antigen: string; status: string; rules: string[] }[];
-  injections: { kind: string; lines: string[]; readings?: { date: string; status: string; rules: string[]; withinChildDates: boolean }[] }[];
+  injections: {
+    kind: string;
+    lines: string[];
+    readings?: { date: string; status: string; rules: string[]; withinChildDates: boolean }[];
+    written?: string;
+  }[];
   question: string | null;
+  approvals: { item: { id: string; version: number }; verdicts: Expected['verdicts']; plans: Expected['plans'] }[];
 };
+
+const OUTCOME_CHANGING = ['ambiguous-date', 'unknown-alias', 'duplicate', 'conflict'];
+const MMR = ['measles', 'mumps', 'rubella'];
 
 const PARSED = ['dd/mm/yyyy', 'd Mon yyyy'];
 const lineText = (booklet: string[], line: string) => booklet[Number(line.slice('S1-L'.length)) - 1]!;
@@ -275,6 +284,55 @@ describe('seed 7', async () => {
     const found = cases.find(({ expected }) => expected.template === template)!;
     expect(found.expected.injections.filter(({ kind }) => kind === 'ambiguous-date')).toEqual([
       { kind: 'ambiguous-date', lines: [expect.any(String)], readings },
+    ]);
+  });
+
+  // Task 5b: an unknown spelling makes its line unsupported, and every plan it could change open; MMR-II, the proposed
+  // alias, also records the clean outcome its approval gives.
+  test('every unknown alias is written on its line, unsupported, with every plan open, in 30 or more parsed cases', () => {
+    const unknown = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'unknown-alias'));
+    expect(unknown.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    for (const { entry, booklet, expected } of unknown) {
+      const { lines, written } = expected.injections.find(({ kind }) => kind === 'unknown-alias')!;
+      expect(lineText(booklet, lines[0]!), entry.case).toContain(` ${written!} `);
+      for (const { status } of expected.verdicts.filter(({ line }) => line === lines[0])) expect(status).toBe('unsupported');
+      expect(new Set(expected.plans.map(({ status }) => status))).toEqual(new Set(['needs_review']));
+      expect(expected.approvals.map(({ item }) => item.id)).toEqual(written === 'MMR-II' ? ['alias:MMR-II'] : []);
+    }
+  });
+
+  test('10 or more parsed cases write MMR-II with no other outcome-changing injection', () => {
+    const clean = cases.filter(
+      ({ expected }) =>
+        PARSED.includes(expected.format) &&
+        expected.injections
+          .filter(({ kind }) => OUTCOME_CHANGING.includes(kind))
+          .map(({ written }) => written)
+          .join() === 'MMR-II',
+    );
+    expect(clean.length).toBeGreaterThanOrEqual(10);
+  });
+
+  test('the first mmr-complete case with MMR-II records the unsupported line and the outcome once the alias is approved', () => {
+    const found = cases.find(({ expected }) => expected.template === 'mmr-complete' && expected.injections.some(({ kind }) => kind === 'unknown-alias'))!;
+    expect(found.expected.injections).toEqual([{ kind: 'unknown-alias', lines: ['S1-L5'], written: 'MMR-II' }]);
+    expect(lineText(found.booklet, 'S1-L5')).toMatch(/^\S+ MMR-II /);
+    const clean = [
+      ...MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })),
+      { line: 'S1-L4', antigen: 'varicella', status: 'counts', rules: ['R3'] },
+      ...MMR.map((antigen) => ({ line: 'S1-L5', antigen, status: 'counts', rules: ['R2'] })),
+    ];
+    expect(found.expected.verdicts).toEqual([
+      ...clean.slice(0, 4),
+      ...MMR.map((antigen) => ({ line: 'S1-L5', antigen, status: 'unsupported', rules: ['unknown-product'] })),
+    ]);
+    expect(found.expected.plans).toEqual([...MMR, 'varicella'].map((antigen) => ({ antigen, status: 'needs_review', rules: ['unknown-product'] })));
+    expect(found.expected.approvals).toEqual([
+      {
+        item: { id: 'alias:MMR-II', version: 1 },
+        verdicts: clean,
+        plans: [...MMR.map((antigen) => ({ antigen, status: 'complete', rules: ['R2'] })), { antigen: 'varicella', status: 'due', dose: 2, rules: ['R3'] }],
+      },
     ]);
   });
 });
