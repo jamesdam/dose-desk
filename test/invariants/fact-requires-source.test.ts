@@ -4,7 +4,7 @@ import { assess } from '../../src/decide/assess.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
-import type { Answer, ApprovalRecord, Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
+import type { Answer, ApprovalRecord, Assessment, Because, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { APPROVALS, CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
 import { CURRENT } from '../knowledge/current.ts';
@@ -32,6 +32,25 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
       : id.startsWith('product:')
         ? unsupported.some((entry) => `product:${entry.line}` === id)
         : proposed.has(id);
+  /** The approvals and answers a trace cites that weren't submitted or given; an answer must also name one of its entry's readings. */
+  const pinnedMissing = (owner: string, { approvals, answers }: Pick<Because, 'approvals' | 'answers'>) => [
+    ...(approvals ?? [])
+      .filter(
+        (item) =>
+          !resolves(
+            item,
+            submitted.map(({ item }) => item),
+          ),
+      )
+      .map((item) => `${owner} approval ${item.id}`),
+    ...(answers ?? [])
+      .filter(
+        (answer) =>
+          !given.some((other) => other.line === answer.line && other.reading === answer.reading) ||
+          !entries.some((entry) => entry.line === answer.line && entry.readings.includes(answer.reading)),
+      )
+      .map((answer) => `${owner} answer ${answer.line}=${answer.reading}`),
+  ];
   const missing = [
     ...read.filter((entry) => !resolves(entry.product, products)).map((entry) => `${entry.line} product ${entry.product.id}`),
     ...read.filter((entry) => !aliasLinks(entry.alias, entry.product)).map((entry) => `${entry.line} alias ${entry.alias.id}`),
@@ -47,6 +66,17 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
   if (question && !dimensionResolves(question.dimension)) missing.push(`question dimension ${question.dimension}`);
   const proposedItems = [...Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [rule.key] : [])), ...proposedAliases];
   missing.push(...(awaitingApproval ?? []).filter((item) => !resolves(item, proposedItems)).map((item) => `awaiting ${item.id}`));
+  // Spec 003 check 11: every plan date and flag cites rules, lines and dimensions that resolve, and names what splits it.
+  for (const { antigen, because, ...plan } of assessment.plan) {
+    const flags = plan.status === 'due' ? plan.flags : [];
+    missing.push(...[...because.rules, ...flags].filter((rule) => !resolves(rule, rules)).map((rule) => `${antigen} plan rule ${rule.id} v${rule.version}`));
+    missing.push(...flags.filter((flag) => !because.rules.some((rule) => rule.id === flag.id)).map((flag) => `${antigen} plan flag ${flag.id} uncited`));
+    missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${antigen} plan line ${used}`));
+    missing.push(...because.dimensions.filter((id) => !dimensionResolves(id)).map((id) => `${antigen} plan dimension ${id}`));
+    missing.push(...pinnedMissing(`${antigen} plan`, because));
+    if (plan.status === 'needs_review')
+      missing.push(...plan.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${antigen} plan split ${id} untraced`));
+  }
   for (const { line, because, ...verdict } of assessment.verdicts) {
     missing.push(...because.rules.filter((rule) => !resolves(rule, rules)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${line} line ${used}`));
@@ -54,27 +84,7 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
     if (!aliasLinks(because.alias, because.product)) missing.push(`${line} alias ${because.alias.id}`);
     missing.push(...(because.travel ?? []).filter((used) => !lines.has(used)).map((used) => `${line} travel ${used}`));
     missing.push(...because.dimensions.filter((id) => !dimensionResolves(id)).map((id) => `${line} dimension ${id}`));
-    missing.push(
-      ...(because.approvals ?? [])
-        .filter(
-          (item) =>
-            !resolves(
-              item,
-              submitted.map(({ item }) => item),
-            ),
-        )
-        .map((item) => `${line} approval ${item.id}`),
-    );
-    // An answer resolves when the nurse gave it and it names one of the entry's verified readings.
-    missing.push(
-      ...(because.answers ?? [])
-        .filter(
-          (answer) =>
-            !given.some((other) => other.line === answer.line && other.reading === answer.reading) ||
-            !entries.some((entry) => entry.line === answer.line && entry.readings.includes(answer.reading)),
-        )
-        .map((answer) => `${line} answer ${answer.line}=${answer.reading}`),
-    );
+    missing.push(...pinnedMissing(line, because));
     if ('splitBy' in verdict) missing.push(...verdict.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${line} split ${id} untraced`));
   }
   return missing;
@@ -87,6 +97,26 @@ test('hard-01 answered cites an answer that resolves, and an answer not given is
   const assessment: Assessment = JSON.parse(assessCase('hard-01', 'data/cases', ['--answer', 'S1-L4=2025-04-03']).stdout);
   expect(dangling(assessment, [], given)).toEqual([]);
   expect(new Set(dangling(assessment))).toEqual(new Set(['S1-L4 answer S1-L4=2025-04-03']));
+});
+
+// Code review of PR 6, finding 4, and verification defect 3: a plan cites the approval and the answer that chose its
+// baseline (P5 approved; hard-01 answered 4 March), and each resolves only when it was submitted or given.
+test('a plan cites the approval and the answer that chose its baseline, and they resolve only when given', () => {
+  const p5 = APPROVALS.filter(({ item }) => item.id === 'P5');
+  const entries: Entry[] = [
+    { line: 'S1-L1', ...PRIORIX, readings: ['2022-01-01'] },
+    { line: 'S1-L2', ...PRIORIX, readings: ['2022-01-12'] },
+  ];
+  const pinned = assess(entries, { dob: '2020-01-01', visit: '2022-01-20' }, [], [], { ...CURRENT, approvals: p5 });
+  expect(pinned.kind === 'assessed' && pinned.plan[0]!.because.approvals).toEqual([RULES.P5.key]);
+  expect(dangling(pinned, p5)).toEqual([]);
+  expect(dangling(pinned)).toContain('measles plan approval P5');
+
+  const given: Answer[] = [{ line: 'S1-L4', reading: '2025-03-04' }];
+  const answered: Assessment = JSON.parse(assessCase('hard-01', 'data/cases', ['--answer', 'S1-L4=2025-03-04']).stdout);
+  expect(answered.kind === 'assessed' && answered.plan[0]!.because.answers).toEqual(given);
+  expect(dangling(answered, [], given)).toEqual([]);
+  expect(dangling(answered)).toContain('measles plan answer S1-L4=2025-03-04');
 });
 
 test("every reference in hard-01's assessment resolves", () => {

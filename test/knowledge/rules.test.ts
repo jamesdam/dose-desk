@@ -158,14 +158,17 @@ const THROUGH_ENGINE: Record<'R2' | 'R4' | 'R7' | 'P1' | 'P2' | 'P3' | 'P4' | 'P
 const PRIORIX = { product: PRODUCTS.Priorix.key, alias: ALIASES['alias:Priorix'].key, antigens: PRODUCTS.Priorix.antigens };
 const VARIVAX = { product: PRODUCTS.VARIVAX.key, alias: ALIASES['alias:Varivax'].key, antigens: PRODUCTS.VARIVAX.antigens };
 
+const entriesOf = (example: Case) =>
+  example.doses.map((dose, index): ReadEntry => ({
+    line: `S1-L${index + 1}` as LineId,
+    ...(dose.vaccine === 'VAR' ? VARIVAX : PRIORIX),
+    readings: [dose.date],
+  }));
+
 test.each(Object.keys(THROUGH_ENGINE) as (keyof typeof THROUGH_ENGINE)[])("%s's boundary pair gives its exact verdict through the engine", (id) => {
   RULE_EXAMPLES[id].cases.forEach((example, index) => {
     const expected = THROUGH_ENGINE[id][index]!;
-    const entries = example.doses.map((dose, index): ReadEntry => ({
-      line: `S1-L${index + 1}` as LineId,
-      ...(dose.vaccine === 'VAR' ? VARIVAX : PRIORIX),
-      readings: [dose.date],
-    }));
+    const entries = entriesOf(example);
     const travel = example.doses.flatMap((dose, index) => ('givenForTravel' in dose ? [`S1-L${index + 1}` as LineId] : []));
     const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel, [], CURRENT);
     const last = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === entries.at(-1)!.line) : [];
@@ -187,4 +190,19 @@ test.each(Object.keys(THROUGH_ENGINE) as (keyof typeof THROUGH_ENGINE)[])("%s's 
         pairOutcome,
       ]);
   });
+});
+
+// Spec 003 check 11: each plan rule's boundary pair through the engine gives its pair's outcome, planned on the visit.
+test.each(['R1', 'R3', 'R5', 'R6'] as const)("%s's boundary pair gives its outcome through the plan", (id) => {
+  const pair = RULE_EXAMPLES[id];
+  const outcomes = pair.cases.map((example) => {
+    const assessment = assess(entriesOf(example), { dob: example.dob, visit: example.visit }, [], [], CURRENT);
+    if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+    const plan = assessment.plan.find((planned) => planned.antigen === (id === 'R3' ? 'varicella' : 'measles'))!;
+    if (plan.status !== 'due') throw new Error(`${id}: expected a dose due, got ${plan.status}`);
+    if (pair.kind === 'due date') return plan.earliest;
+    if (pair.kind === 'product choice') return plan.vaccines.includes('MMRV');
+    return plan.flags.some((flag) => flag.id === 'R6');
+  });
+  expect(outcomes).toEqual(outcomesOf(pair));
 });
