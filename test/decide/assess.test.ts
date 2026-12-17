@@ -60,6 +60,19 @@ test('a same-day duplicate settles does_not_count and names the other line', () 
   });
 });
 
+// Spec 003 decision 1 holds for a duplicate of any counting dose, judged before the series count, in every world.
+test.each([
+  { name: 'of a counting second dose', dates: ['2025-01-02', '2025-03-03', '2025-03-03'], lines: ['S1-L2', 'S1-L3'] },
+  { name: 'of a 26-day second dose that P2 splits', dates: ['2025-01-02', '2025-01-28', '2025-01-28'], lines: ['S1-L1', 'S1-L2', 'S1-L3'] },
+  { name: 'of a third dose that P5 splits', dates: ['2025-03-01', '2025-03-22', '2025-03-29', '2025-03-29'], lines: ['S1-L3', 'S1-L4'] },
+])('a same-day duplicate $name settles does_not_count, naming the other line', ({ dates, lines }) => {
+  const entries = dates.map((date, index) => mmr(`S1-L${index + 1}`, date));
+  const duplicate = entries.at(-1)!.line;
+  const assessment = assess(entries, CHILD, []);
+  const verdicts = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === duplicate) : [];
+  expect(verdicts.map(({ status, because }) => [status, because.lines])).toEqual(Array(3).fill(['does_not_count', lines]));
+});
+
 // ADR 0003: a dose after the series is complete is extraneous, not counted and not repeated.
 test('a dose after two that count is extraneous', () => {
   expect(statusesOf([mmr('S1-L1', '2025-01-02'), mmr('S1-L2', '2025-03-03'), mmr('S1-L3', '2025-05-02')])).toEqual([

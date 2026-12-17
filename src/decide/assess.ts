@@ -62,6 +62,9 @@ function walk(doses: readonly Entry[], world: World, child: Child, travel: reado
     // P5 in force measures from the previous dose, counted or not (CDSi); out of force, from the last dose that counted.
     const baseline = inForce(world, P5) ? previous : lastCounted;
     const judge = (): Judged => {
+      // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
+      if (previous !== undefined && dateIn(world, previous) === date && judged.get(previous.line)!.outcome !== 'does_not_count')
+        return { outcome: 'does_not_count', rule: R2.key, interval: { from: previous.line, days: 0 } };
       if (counted >= 2) return { outcome: 'extraneous', rule: R2.key };
       // R7's band is its own source's "6 to 11 months", up to the day before 12 months; P3 never moves it.
       const travelDose = travel.includes(dose.line) && date >= age(R7.fromAgeMonths) && date < age(R7.toAgeMonths + 1);
