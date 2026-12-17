@@ -42,6 +42,7 @@ test.each(Object.entries(RULE_EXAMPLES))('%s: its boundary pair is one day apart
 });
 
 // R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart"; the engine judges its pair today.
+// The pair states R2 judged alone. Once S2b wires P2, a 24-27 day gap is needs_review (QUESTIONS.md): a new test, not an edit to this one.
 test("R2's boundary pair gives its expected status through the engine", () => {
   for (const example of RULE_EXAMPLES.R2.cases) {
     const entries = example.doses.map((dose, index): Entry => ({

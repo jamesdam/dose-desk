@@ -20,7 +20,8 @@ export type BoundaryPair = ApprovedPair | ProposedPair;
 
 /**
  * One pair per rule, one day either side of its threshold, for S2b's engine to pass. Dates stay away from month-ends,
- * whose arithmetic S2b settles.
+ * whose arithmetic S2b settles. An approved pair states its rule's verdict judged alone: with a proposed rule in play
+ * (R2's 27 days falls inside P2's grace), the engine's answer is needs_review, which S2b tests as its own case.
  */
 export const RULE_EXAMPLES = {
   R1: {

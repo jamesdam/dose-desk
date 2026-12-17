@@ -8,6 +8,8 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 
 - 2026-12-17: **P1, live-vaccine spacing.** Must two different live vaccines not given on the same day be spaced apart? *Proposal:* same day or at least 28 days apart, no grace, MMR/VAR products only; other live vaccines are outside automated coverage. Precedent: US ACIP and CDSi.
 - 2026-12-17: **P2, grace period.** *Proposal:* no grace by default. A 4-day grace applies only to individually chosen past-dose minimums (for example, repeat MMR spacing), never to P1, R7 or planning future doses. Precedent: US ACIP and CDSi apply it per rule, not globally.
+- 2026-12-17: **Which minimums P2's grace covers (spec 002).** The P2 proposal gives repeat MMR spacing only as an example. *Assumption:* P2 v1 covers R2 alone; widening it to R4 or P4 is a new version for the medical lead to review.
+- 2026-12-17: **R2 under proposed P2 (spec 002, S2b owns).** R2's boundary pair says a repeat MMR dose 27 days after the first does not count, judged by R2 alone. P2 would count it (24-27 days falls inside its 4-day grace). *Assumption:* while P2 is proposed, a repeat MMR gap of 24-27 days is `needs_review`, not `does_not_count` (invariant 6). S2b adds this as a new test; R2's pair is not edited.
 - 2026-12-17: **P3, minimum valid age beyond R7.** *Proposal:* the first birthday is the threshold for a first MMR or varicella dose to count, with no automatic grace. Tests cover the day before and the birthday itself. Precedent: US and UK guidance. Australia accepts first doses from 11 months.
 - 2026-12-17: **P4, past varicella dose 2 under 13 given 4 weeks to 3 months after dose 1.** The NCIS's "3 months apart" plans the next dose; it doesn't say whether a shorter past interval is invalid. *Proposal:* accept a gap of at least 28 days, with no extra grace. Until it's approved, such doses are `needs_review`. Precedent: US ACIP.
 
@@ -32,7 +34,6 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **Past MMRV at 13 or older (spec 002).** Q9 ("The maximum age for MMRV is 12 years") says which product to use; it doesn't say whether a past MMRV dose given at 13 or older counts. *Assumption:* NCIS silent; R5 only plans and doesn't judge that dose. Decision 2 in spec 002.
 - 2026-12-17: **R7's travel reason (spec 002).** R7 (Q11) covers an early dose given for travel, and no evidence type records why a dose was given. *Assumption:* R7 applies only with an explicit `givenForTravel: true` input; a dose before 12 months with no stated reason falls under P3 and is `needs_review` until P3 is approved. How the engine learns the reason is S2b's call.
 - 2026-12-17: **P4 precedent not verified (spec 002).** The precedent for accepting a past varicella dose 2 given 4 weeks or more after dose 1 under 13 is cited as US ACIP, but the CDC pages fetched don't state it (the 2007 MMWR wasn't fetched). *Assumption:* P4 stays `proposed` with precedent F4 marked unverified. Australia's 11-month acceptance (P3) is unverified too, because its handbook refused the fetch, so it isn't cited.
-- 2026-12-17: **Which minimums P2's grace covers (spec 002).** The P2 proposal gives repeat MMR spacing only as an example. *Assumption:* P2 v1 covers R2 alone; widening it to R4 or P4 is a new version for the medical lead to review.
 
 ## Resolved
 
