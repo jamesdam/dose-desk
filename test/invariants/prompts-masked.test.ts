@@ -70,3 +70,15 @@ test('step 3 decodes strings that are JSON before scanning them', () => {
   expect(leaks(JSON.stringify(JSON.stringify({ narrative: 'Marc\nhetti' })), IDENTITY)).toBe(true);
   expect(leaks('{"narrative": "MMR Priorix"}', IDENTITY)).toBe(false);
 });
+
+// Re-review 2: the joined text of a message's parts is scanned as well as each part.
+test('a name split across the text parts of an outbound message is blocked with zero model calls', async () => {
+  const { model, guarded: blocked } = guarded();
+  const content = [
+    { type: 'text' as const, text: 'S1-L1\tLe' },
+    { type: 'text' as const, text: 'o Marc' },
+    { type: 'text' as const, text: 'hetti' },
+  ];
+  await expect(generateText({ model: blocked, messages: [{ role: 'user', content }] })).rejects.toThrow(IdentityLeak);
+  expect(model.doGenerateCalls).toHaveLength(0);
+});

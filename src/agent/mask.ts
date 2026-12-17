@@ -27,18 +27,28 @@ function decoded(text: string): unknown {
   }
 }
 
+/** What a part contributes to the text a reader joins: text and reasoning, and a tool call's arguments. */
+function partText(part: unknown): string {
+  if (typeof part !== 'object' || part === null || !('type' in part)) return '';
+  if ((part.type === 'text' || part.type === 'reasoning') && 'text' in part && typeof part.text === 'string') return part.text;
+  if (part.type === 'tool-call' && 'input' in part) return typeof part.input === 'string' ? part.input : JSON.stringify(part.input);
+  return '';
+}
+
 /**
  * Step 3, the leak scan: strictly wider than step 1. It walks decoded values, every string and key, before anything
  * is serialized, so escaping can't split a value. Each string is compared without case or any non-alphanumeric
  * character against the ID and each name token, found anywhere: `L E O`, `L.E.O.` and `LeoM` all match. A string
- * that is JSON is scanned again once decoded. The full name needs no check of its own, since it contains its tokens.
- * Fail-closed: a word that merely contains a name token blocks too (QUESTIONS.md, leak scan).
+ * that is JSON is scanned again once decoded, and so is the joined text of every list of message or response parts.
+ * The full name needs no check of its own, since it contains its tokens. Fail-closed: a word that merely contains a
+ * name token blocks too (QUESTIONS.md, leak scan).
  */
 export function leaks(value: unknown, { name, id }: Identity): boolean {
   const values = [id, ...name.split(/\s+/)].map(squeezed).filter((token) => token !== '');
   const scan = (item: unknown): boolean => {
     if (typeof item === 'string') return values.some((token) => squeezed(item).includes(token)) || scan(decoded(item));
-    if (Array.isArray(item)) return item.some(scan);
+    // A message's or response's parts can each pass alone while their joined text, as a reader joins it, holds a value.
+    if (Array.isArray(item)) return item.some(scan) || scan(item.map(partText).join(''));
     if (typeof item === 'object' && item !== null) return Object.entries(item).some(([key, nested]) => scan(key) || scan(nested));
     return false;
   };

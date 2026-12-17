@@ -104,3 +104,54 @@ describe.each(Object.entries(ESCAPED))('a response holding a name as %s', (_kind
     expect(leaks(await written(runs), IDENTITY)).toBe(false);
   });
 });
+
+// Re-review 2: each part can pass alone while the text the caller joins holds the name, so the joined text of all parts,
+// in order, is scanned too, and decoded where it is JSON.
+type Part = { type: 'text' | 'reasoning'; text: string } | { type: 'tool-call'; toolCallId: string; toolName: string; input: string };
+const textPart = (text: string): Part => ({ type: 'text', text });
+const SPLIT: Record<string, Part[]> = {
+  'escaped final JSON across two text parts': [textPart('{"narrative": "Le'), textPart('o March\\u0065tti"}')],
+  'plain name across three text parts': [textPart('Le'), textPart('o Marc'), textPart('hetti')],
+  'reasoning and the text after it': [{ type: 'reasoning', text: 'Marc' }, textPart('hetti')],
+  'text and the tool call after it': [textPart('Marc'), { type: 'tool-call', toolCallId: 'c1', toolName: 'readLine', input: '"hetti"' }],
+};
+
+/** The compatible endpoint returns at most one reasoning, one text and the tool calls, in that order. */
+function completionOf(parts: Part[]) {
+  const texts = parts.flatMap((part) => (part.type === 'text' ? [part.text] : []));
+  const reasoning = parts.flatMap((part) => (part.type === 'reasoning' ? [part.text] : []));
+  if (texts.length > 1 || reasoning.length > 1) return undefined;
+  const calls = parts.flatMap((part) =>
+    part.type === 'tool-call' ? [{ id: part.toolCallId, type: 'function', function: { name: part.toolName, arguments: part.input } }] : [],
+  );
+  const message = { role: 'assistant', content: texts[0] ?? null, reasoning_content: reasoning[0], ...(calls.length ? { tool_calls: calls } : {}) };
+  return { ...COMPLETION, choices: [{ index: 0, message, finish_reason: calls.length ? 'tool_calls' : 'stop' }] };
+}
+
+async function failureLines(runs: string) {
+  return (await written(runs)) as Record<string, unknown>[];
+}
+
+// The compatible endpoint can't return several text parts, so record mode is tested on the splits it can return.
+const recordable = Object.entries(SPLIT).filter(([, parts]) => completionOf(parts));
+test.each(recordable)('a name split as %s is one identity_leak failure in record mode, with nothing saved or returned', async (_kind, parts) => {
+  const { result, error, recordings, runs } = await run('record', endpoint(completionOf(parts)).fetch);
+  expect(result).toBeUndefined();
+  expect(error).toBeInstanceOf(IdentityLeak);
+  expect(await readdir(recordings)).toEqual([]);
+  expect(await failureLines(runs)).toMatchObject([{ event: 'failed', reason: 'identity_leak' }]);
+});
+
+describe.each(Object.entries(SPLIT))('a response with a name split as %s', (_kind, parts) => {
+  test('is one identity_leak failure in replay mode, with nothing returned', async () => {
+    const { recordings } = await run('record', endpoint().fetch);
+    const [file] = await readdir(recordings);
+    const path = join(recordings, file!);
+    const recording = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
+    await writeFile(path, JSON.stringify({ ...recording, content: parts }));
+    const { result, error, runs } = await run('replay', undefined, recordings);
+    expect(result).toBeUndefined();
+    expect(error).toBeInstanceOf(IdentityLeak);
+    expect(await failureLines(runs)).toMatchObject([{ event: 'failed', reason: 'identity_leak' }]);
+  });
+});
