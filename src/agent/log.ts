@@ -33,6 +33,8 @@ export type LogEvent =
     }
   | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown; readonly error?: 'failed' | 'over_budget' }
   | { readonly event: 'run_failed'; readonly reason: 'error' }
+  /** One line per operations request (spec 009): the cases are read by code, so there is no model call to log. */
+  | { readonly event: 'ops_run'; readonly reader: 'code'; readonly approvals: readonly ApprovalRecord[]; readonly cases: number }
   | { readonly event: 'redacted'; readonly of: string }
   | { readonly event: 'run_finished'; readonly knowledge: readonly KnowledgeRef[]; readonly assessment: unknown; readonly narrative?: string }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
@@ -61,14 +63,19 @@ function outsideValues(event: LogEvent): unknown {
   }
 }
 
+/** A new log file's path, named for what ran and when, so concurrent runs never share one. */
+export function logFile(dir: string, name: string) {
+  mkdirSync(dir, { recursive: true });
+  return join(dir, `${name}-${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}.jsonl`);
+}
+
 /**
  * One JSON-lines file per run, so concurrent runs never share a file. Every value from outside code passes the leak
  * scan before its line is written, since some is free text the user typed: a line that leaks is replaced by a fixed
  * one, and the run stops.
  */
 export function runLog(dir: string, caseId: string, identity: Identity): RunLog {
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${caseId}-${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}.jsonl`);
+  const file = logFile(dir, caseId);
   const write = (event: LogEvent) => appendFileSync(file, `${JSON.stringify(event)}\n`);
   return (event) => {
     if (!leaks(outsideValues(event), identity)) return write(event);

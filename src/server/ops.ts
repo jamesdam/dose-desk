@@ -1,7 +1,9 @@
+import { appendFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isCalendarDate } from '../data/child.ts';
+import { logFile, type LogEvent } from '../agent/log.ts';
 import { leaks } from '../agent/mask.ts';
 import { qualityOf } from '../data/quality.ts';
 import { approvalsFrom } from '../decide/approvals.ts';
@@ -59,7 +61,7 @@ const TIES = ['escalated', 'possible_same_dose', 'mapping', 'unknown_product', '
 const tieOrder = (held: HeldReason) =>
   held.reason === 'awaiting_approval' ? `${TIES.indexOf(held.kind)} ${held.item.id}` : `${Math.max(0, TIES.indexOf(held.reason))} ${held.reason}`;
 
-const listOf = (cases: readonly string[]): CaseList => ({ count: cases.length, cases });
+const listOf = <Item = string>(cases: readonly Item[]) => ({ count: cases.length, cases });
 
 type Assessed = { readonly row: Row; readonly status: CaseStatus; readonly reasons: readonly HeldReason[]; readonly quality: Quality };
 
@@ -122,6 +124,12 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
         terms: STATUSES.map((status) => ({ status, count: totals[status].count, minutes: MINUTES[status] })),
       },
     },
+    changes: listOf(
+      assessed.flatMap((one, at) => {
+        const { status } = before[at]!;
+        return status === one.status ? [] : [{ case: one.row.case, clinic: one.row.clinic, before: status, after: one.status }];
+      }),
+    ),
   };
 }
 
@@ -158,7 +166,7 @@ export function approvalsSubmitted(body: string, today: IsoDate): ApprovalRecord
  * The operations view's API (spec 009): `POST /api/ops` assesses the S5a cases, read by code with no model, under the
  * mapping approvals sent. Every error has a fixed body, as on the case API.
  */
-export function opsApi({ cases, clock }: { readonly cases: string; readonly runs: string; readonly clock: () => Date }) {
+export function opsApi({ cases, runs, clock }: { readonly cases: string; readonly runs: string; readonly clock: () => Date }) {
   return async (request: IncomingMessage, response: ServerResponse) => {
     const send = (status: number, body: object) => {
       response.writeHead(status, { 'content-type': 'application/json' });
@@ -168,7 +176,12 @@ export function opsApi({ cases, clock }: { readonly cases: string; readonly runs
       if (request.method !== 'POST' || new URL(request.url ?? '/', 'http://127.0.0.1').pathname !== '/api/ops') return send(404, { error: 'not_found' });
       if (!declaresJson(request)) return send(415, { error: 'unsupported_media_type' });
       const approvals = approvalsSubmitted(await bodyOf(request), singaporeDate(clock()));
-      send(200, await opsPayload(approvals, { cases }));
+      const payload = await opsPayload(approvals, { cases });
+      // One line per request, written once the basis has passed the leak scan against every case (invariant 11).
+      const { settled, needs_review, escalated } = payload.totals;
+      const event: LogEvent = { event: 'ops_run', reader: 'code', approvals: payload.approvals, cases: settled.count + needs_review.count + escalated.count };
+      appendFileSync(logFile(runs, 'ops'), `${JSON.stringify(event)}\n`);
+      send(200, payload);
     } catch (error) {
       if (error instanceof TooLarge) send(413, { error: 'too_large' });
       else if (error instanceof InputError) send(400, { error: 'invalid_input' });
