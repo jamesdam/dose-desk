@@ -8,7 +8,7 @@ import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 import type { Antigen, Child, Entry, IsoDate, LineId } from '../../src/types.ts';
 import { CURRENT } from '../knowledge/current.ts';
-import { APPROVALS } from '../invariants/histories.ts';
+import { APPROVALS, PROPERTY_TIMEOUT_MS } from '../invariants/histories.ts';
 
 const approving = (id: string) => ({ ...CURRENT, approvals: APPROVALS.filter(({ item }) => item.id === id) });
 
@@ -110,13 +110,18 @@ test('a planned dose 1 after a travel dose waits until R2 allows it from that do
 });
 
 // The planned VAR dose adds P1's dimension: past the world cap its day can't be checked, so the plan needs review.
-test('a plan whose day would take the worlds past the cap needs review', () => {
-  const ambiguous = Array.from({ length: 9 }, (_, index): Entry => ({
-    ...priorix(`S1-L${index + 1}`, `2021-0${index + 1}-01`),
-    readings: [`2021-0${index + 1}-01`, `2021-0${index + 1}-02`],
-  }));
-  expect(planOf(ambiguous, { dob: '2020-01-01', visit: '2022-01-01' }, 'varicella')).toMatchObject({ status: 'needs_review', splitBy: [] });
-});
+// Enumerates worlds up to the cap, so a loaded machine can pass the default 5 s timeout without any fault.
+test(
+  'a plan whose day would take the worlds past the cap needs review',
+  () => {
+    const ambiguous = Array.from({ length: 9 }, (_, index): Entry => ({
+      ...priorix(`S1-L${index + 1}`, `2021-0${index + 1}-01`),
+      readings: [`2021-0${index + 1}-01`, `2021-0${index + 1}-02`],
+    }));
+    expect(planOf(ambiguous, { dob: '2020-01-01', visit: '2022-01-01' }, 'varicella')).toMatchObject({ status: 'needs_review', splitBy: [] });
+  },
+  PROPERTY_TIMEOUT_MS,
+);
 
 // Code review of PR 6, finding 3: Q9 covers separate MMR and VAR through age 17, so a dose that could first be given at
 // 18 is outside the schedule: the plan needs review and offers nothing.

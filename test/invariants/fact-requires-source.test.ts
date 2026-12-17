@@ -119,6 +119,44 @@ test('a plan cites the approval and the answer that chose its baseline, and they
   expect(dangling(answered)).toContain('measles plan answer S1-L4=2025-03-04');
 });
 
+/** routine-01's booklet lines as the synthetic fixture writes them: line, reading, alias and the product it names. */
+const ROUTINE_01 = [
+  { line: 'S1-L3', readings: ['2024-03-14'], alias: ALIASES['alias:Priorix'].key, product: PRODUCTS.Priorix.key },
+  { line: 'S1-L4', readings: ['2024-03-14'], alias: ALIASES['alias:Varivax'].key, product: PRODUCTS.VARIVAX.key },
+  { line: 'S1-L5', readings: ['2024-06-20'], alias: ALIASES['alias:M-M-R II'].key, product: PRODUCTS['M-M-R II'].key },
+];
+
+/**
+ * Spec 004 check 2: a resolvable link can still name the wrong brand, so routine-01's entries are pinned to the booklet,
+ * each verdict to its entry, and each plan to the lines and rule versions it rests on.
+ */
+function routine01Cites(assessment: Assessment) {
+  if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+  expect(dangling(assessment)).toEqual([]);
+  expect(
+    assessment.entries.map((entry) =>
+      'product' in entry ? { line: entry.line, readings: entry.readings, alias: entry.alias, product: entry.product } : entry,
+    ),
+  ).toEqual(ROUTINE_01);
+  for (const { line, because } of assessment.verdicts) {
+    const entry = ROUTINE_01.find((pinned) => pinned.line === line)!;
+    expect({ product: because.product, alias: because.alias }).toEqual({ product: entry.product, alias: entry.alias });
+  }
+  const [R2, R3, R5] = [
+    { id: 'R2', version: 1 },
+    { id: 'R3', version: 2 },
+    { id: 'R5', version: 2 },
+  ];
+  expect(assessment.plan.map(({ antigen, because }) => [antigen, because.lines, because.rules])).toEqual([
+    ...['measles', 'mumps', 'rubella'].map((antigen) => [antigen, ['S1-L3', 'S1-L5'], [R2]]),
+    ['varicella', ['S1-L4'], [R3, R5]],
+  ]);
+}
+
+test("routine-01's entries, verdicts and plans cite the booklet's own brands and the rules they rest on", () => {
+  routine01Cites(JSON.parse(assessCase('routine-01').stdout));
+});
+
 test("every reference in hard-01's assessment resolves", () => {
   const assessment: Assessment = JSON.parse(assessCase('hard-01').stdout);
   expect(assessment.kind).toBe('assessed');
