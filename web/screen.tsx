@@ -57,9 +57,9 @@ function Steps({ assessment }: { assessment: Assessment }) {
   );
 }
 
-type Rows = { assessment: Extract<Assessment, { kind: 'assessed' }>; knowledge: readonly CitedItem[]; mark: Mark };
+type Rows = Pick<CasePayload, 'knowledge' | 'approvals'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; mark: Mark };
 
-function Verdicts({ assessment, knowledge, mark }: Rows) {
+function Verdicts({ assessment, knowledge, approvals, mark }: Rows) {
   return (
     <table>
       <caption>Doses on the record</caption>
@@ -106,6 +106,7 @@ function Verdicts({ assessment, knowledge, mark }: Rows) {
                           alternatives={verdict.status === 'needs_review' ? verdict.alternatives : []}
                           antigens={'antigens' in entry ? entry.antigens : []}
                           knowledge={knowledge}
+                          approvals={approvals}
                           mark={mark}
                         />
                       </li>
@@ -131,7 +132,7 @@ function Flag({ flag, knowledge }: { flag: KnowledgeRef; knowledge: readonly Cit
   );
 }
 
-function Plans({ assessment, knowledge, mark }: Rows) {
+function Plans({ assessment, knowledge, approvals, mark }: Rows) {
   return (
     <table>
       <caption>Catch-up plan</caption>
@@ -154,6 +155,7 @@ function Plans({ assessment, knowledge, mark }: Rows) {
                 path={`assessment.plan.${index}`}
                 because={plan.because}
                 knowledge={knowledge}
+                approvals={approvals}
                 mark={mark}
               />
             </td>
@@ -175,7 +177,7 @@ function Plans({ assessment, knowledge, mark }: Rows) {
   );
 }
 
-function Result({ assessment, knowledge, mark }: Pick<CasePayload, 'assessment' | 'knowledge'> & { mark: Mark }) {
+function Result({ assessment, knowledge, approvals, mark }: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals'> & { mark: Mark }) {
   if (assessment.kind === 'escalated')
     return (
       <p>
@@ -184,8 +186,8 @@ function Result({ assessment, knowledge, mark }: Pick<CasePayload, 'assessment' 
     );
   return (
     <>
-      <Verdicts assessment={assessment} knowledge={knowledge} mark={mark} />
-      <Plans assessment={assessment} knowledge={knowledge} mark={mark} />
+      <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} mark={mark} />
+      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} mark={mark} />
     </>
   );
 }
@@ -216,7 +218,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
-          <Result assessment={payload.assessment} knowledge={payload.knowledge} mark={mark} />
+          <Result assessment={payload.assessment} knowledge={payload.knowledge} approvals={payload.approvals} mark={mark} />
         </section>
       </main>
     </>

@@ -178,7 +178,13 @@ export type CitedItem =
 export type Sources = { readonly withheld: true } | { readonly S1: readonly Line[]; readonly S2?: readonly RecollectionLine[] };
 
 /** What the case API serves (spec 006 check 2): everything the screen shows comes from here. */
-export type CasePayload = { readonly sources: Sources; readonly assessment: Assessment; readonly knowledge: readonly CitedItem[] };
+export type CasePayload = {
+  readonly sources: Sources;
+  readonly assessment: Assessment;
+  readonly knowledge: readonly CitedItem[];
+  /** The approval records submitted with the request: none until the screen takes approvals. */
+  readonly approvals: readonly ApprovalRecord[];
+};
 
 /** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
 export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1' | 'L2' | 'L3';

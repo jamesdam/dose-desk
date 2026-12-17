@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
 import { answerFrom } from '../src/decide/inputs.ts';
 import { casePayload } from '../src/server/api.ts';
-import type { CasePayload } from '../src/types.ts';
+import type { ApprovalRecord, CasePayload } from '../src/types.ts';
 import { Screen } from './screen.tsx';
 
 afterEach(() => {
@@ -15,9 +15,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function payloadOf(caseId: string, answers: readonly string[] = []): Promise<CasePayload> {
+async function payloadOf(caseId: string, answers: readonly string[] = [], approvals: readonly ApprovalRecord[] = []): Promise<CasePayload> {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  return casePayload(`data/cases/${caseId}`, answers.map(answerFrom), { settings: settingsFrom({}), runs });
+  return casePayload(`data/cases/${caseId}`, { answers: answers.map(answerFrom), approvals }, { settings: settingsFrom({}), runs });
 }
 
 /** The row of a table whose header cell reads `name`, and its expandable trace whose summary starts with `label`. */
@@ -99,18 +99,19 @@ test('hard-01 answered 3 April: the S1-L4 row names the answer that pinned its d
   expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual(['R2 v1 approved', 'Answer: S1-L4 is 3 Apr 2025']);
 });
 
-// No demo case relies on an approval, so this one names the alias approval its product was read with.
-test('an approval chip shows the role, the date and that the approval is simulated', async () => {
-  const payload = await payloadOf('hard-01');
-  const verdict = (payload.assessment as Extract<CasePayload['assessment'], { kind: 'assessed' }>).verdicts[0]!;
-  const approved = {
-    ...payload,
-    assessment: { ...payload.assessment, verdicts: [{ ...verdict, because: { ...verdict.because, approvals: [verdict.because.alias] } }] },
-  };
-  const { container } = render(<Screen caseId="hard-01" payload={approved as CasePayload} />);
-  const { details } = traceOf(container, 'Doses on the record', 'S1-L3', 'measles');
-  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual([
-    'R2 v1 approved',
-    'alias:Priorix v1: medical lead, 17 Dec 2026. Simulated approval',
-  ]);
+// Review C-F1: an approval chip shows the record the engine relied on, never the item's own standing sign-off.
+const P5: ApprovalRecord = {
+  item: { id: 'P5', version: 1 },
+  role: 'medical lead',
+  basis: 'Synthetic sign-off for the test',
+  date: '2026-12-16',
+  simulated: true,
+};
+
+test('hard-01 answered 4 March with P5 approved: each MMR plan row shows the approval record it relied on', async () => {
+  const { container } = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01', ['S1-L4=2025-03-04'], [P5])} />);
+  for (const antigen of ['measles', 'mumps', 'rubella']) {
+    const { details } = traceOf(container, 'Catch-up plan', antigen, '→ Due');
+    expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toContain('P5 v1: medical lead, 16 Dec 2026. Simulated approval');
+  }
 });

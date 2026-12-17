@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import type { Alternative, Antigen, Because, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
+import type { Alternative, Antigen, ApprovalRecord, Because, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
 
 /** Marks evidence lines under a key: an open row's, or the one a chip points at. No lines clears the key. */
@@ -65,13 +65,15 @@ function Rule({ rule, knowledge }: { rule: KnowledgeRef; knowledge: readonly Cit
   );
 }
 
-function Approval({ approved, knowledge }: { approved: KnowledgeRef; knowledge: readonly CitedItem[] }) {
-  const { at, item } = cited(knowledge, approved);
-  if (!('approval' in item)) throw new Error(`${ref(approved)} has no approval.`);
+/** The submitted record that pinned a proposed item in force (ADR 0011), not the item's own status. */
+function Approval({ approved, approvals }: { approved: KnowledgeRef; approvals: readonly ApprovalRecord[] }) {
+  const at = approvals.findIndex(({ item }) => item.id === approved.id && item.version === approved.version);
+  if (at < 0) throw new Error(`The payload holds no approval record for ${ref(approved)}.`);
+  const record = approvals[at]!;
   return (
     <li>
-      {ref(approved)}: <span data-path={`knowledge.${at}.approval.role`}>{item.approval.role}</span>,{' '}
-      <When path={`knowledge.${at}.approval.date`} value={item.approval.date} />. Simulated approval
+      <span data-path={`approvals.${at}.item.id`}>{record.item.id}</span> v<span data-path={`approvals.${at}.item.version`}>{record.item.version}</span>:{' '}
+      <span data-path={`approvals.${at}.role`}>{record.role}</span>, <When path={`approvals.${at}.date`} value={record.date} />. Simulated approval
     </li>
   );
 }
@@ -81,6 +83,7 @@ type Props = {
   /** The payload path of the verdict or plan row whose `because` this is. */
   path: string;
   knowledge: readonly CitedItem[];
+  approvals: readonly ApprovalRecord[];
   mark: Mark;
 } & (
   | { because: Because; alternatives: readonly Alternative[]; antigens: readonly Antigen[] } // a verdict: its dose's product holds the antigens
@@ -92,7 +95,7 @@ type Props = {
  * came from. Opening it marks the row's lines in the evidence column and scrolls the first into view.
  */
 export function Trace(props: Props) {
-  const { summary, path, because, knowledge, mark } = props;
+  const { summary, path, because, knowledge, approvals, mark } = props;
   const key = useId();
   const toggled = (open: boolean) => {
     mark(key, open ? because.lines : []);
@@ -143,7 +146,7 @@ export function Trace(props: Props) {
           </li>
         ))}
         {because.approvals?.map((approved) => (
-          <Approval key={ref(approved)} approved={approved} knowledge={knowledge} />
+          <Approval key={ref(approved)} approved={approved} approvals={approvals} />
         ))}
       </ul>
     </details>
