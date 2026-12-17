@@ -2,7 +2,7 @@
 // each `@ts-expect-error` fails the typecheck if the line below it ever compiles. Exports only keep the fixtures referenced.
 import { R2 } from '../../src/knowledge/rules.ts';
 import type { Product, ProductKey } from '../../src/knowledge/products.ts';
-import type { Citation, Rule, Table } from '../../src/types.ts';
+import type { Citation, Rule, Table, Verdict } from '../../src/types.ts';
 import type { RuleExamples } from './rule-examples.ts';
 
 const key = { id: 'X1', version: 1 } as const;
@@ -49,3 +49,12 @@ export function reassign() {
   // @ts-expect-error knowledge is readonly
   R2.minIntervalDays = 29;
 }
+
+// Spec 003 check 3: a verdict is a derived fact, so it can't exist without its why-trace (ADR 0011).
+const settled = { line: 'S1-L4', antigen: 'measles', status: 'counts' } as const;
+export const traced: Verdict = {
+  ...settled,
+  because: { rules: [{ id: 'R2', version: 1 }], lines: ['S1-L3', 'S1-L4'], product: { id: 'Priorix', version: 1 }, dimensions: [] },
+};
+// @ts-expect-error a verdict without its because trace doesn't compile
+export const untraced: Verdict = settled;

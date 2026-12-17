@@ -14,13 +14,12 @@ test('hard-01: MMR dose 2 needs review because 03/04/2025 has two readings', () 
     ['measles', 'mumps', 'rubella'].map((antigen) => ({
       line: 'S1-L4',
       antigen,
-      previous: 'S1-L3',
-      rule: { id: 'R2', version: 1 },
+      because: { rules: [{ id: 'R2', version: 1 }], lines: ['S1-L3', 'S1-L4'], product: { id: 'Priorix', version: 1 }, dimensions: ['date:S1-L4'] },
       status: 'needs_review',
       splitBy: ['date:S1-L4'],
-      readings: [
-        { line: 'S1-L4', date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
-        { line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
+      alternatives: [
+        { dimension: 'date:S1-L4', reading: '2025-03-04', outcomes: ['does_not_count'] },
+        { dimension: 'date:S1-L4', reading: '2025-04-03', outcomes: ['counts'] },
       ],
     })),
   );

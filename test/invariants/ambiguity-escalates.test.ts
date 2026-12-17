@@ -12,19 +12,14 @@ const mmr = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
   readings,
 });
 
-test('an ambiguous date whose readings agree settles, keeping both readings and no split', () => {
+test('an ambiguous date whose readings agree settles, with no split, and the trace names the date it evaluated', () => {
   // 04/05/2025: 4 May (82 days) or 5 April (53 days) after 11 Feb; both meet R2.
   const assessment = assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-04-05', '2025-05-04')], CHILD);
   expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toEqual({
     line: 'S1-L4',
     antigen: 'measles',
-    previous: 'S1-L3',
-    rule: { id: 'R2', version: 1 },
+    because: { rules: [{ id: 'R2', version: 1 }], lines: ['S1-L3', 'S1-L4'], product: { id: 'Priorix', version: 1 }, dimensions: ['date:S1-L4'] },
     status: 'counts',
-    readings: [
-      { line: 'S1-L4', date: '2025-04-05', intervalDays: 53, outcome: 'counts' },
-      { line: 'S1-L4', date: '2025-05-04', intervalDays: 82, outcome: 'counts' },
-    ],
   });
 });
 

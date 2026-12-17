@@ -38,17 +38,26 @@ export type Entry = {
   readonly readings: readonly [IsoDate, ...IsoDate[]];
 };
 
-export type Outcome = 'counts' | 'does_not_count';
+/** A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003). */
+export type Outcome = 'counts' | 'does_not_count' | 'extraneous';
+
+/** For one reading of a dimension that splits a verdict, the outcomes the dose has in the worlds with that reading. */
+export type Alternative = { readonly dimension: DimensionId; readonly reading: string; readonly outcomes: readonly Outcome[] };
 
 /**
- * One item per reading of the pair's ambiguous entry, with `line` naming that entry; or a single item for the
- * later dose when neither entry is ambiguous. Settled and needs_review verdicts carry the same list.
+ * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world, the lines it
+ * used (the dose and its baselines), the dose's product, and the dimensions evaluated for it.
  */
-export type IntervalReading = { readonly line: LineId; readonly date: IsoDate; readonly intervalDays: number; readonly outcome: Outcome };
+export type Because = {
+  readonly rules: readonly RuleRef[];
+  readonly lines: readonly LineId[];
+  readonly product: KnowledgeRef;
+  readonly dimensions: readonly DimensionId[];
+};
 
-export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly previous: LineId; readonly rule: RuleRef } & (
-  | { readonly status: Outcome; readonly readings: readonly IntervalReading[] }
-  | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly IntervalReading[] }
+export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly because: Because } & (
+  | { readonly status: Outcome }
+  | { readonly status: 'needs_review'; readonly splitBy: readonly [DimensionId, ...DimensionId[]]; readonly alternatives: readonly Alternative[] }
 );
 
 export type EscalationReason =

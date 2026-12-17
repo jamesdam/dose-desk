@@ -30,26 +30,23 @@ test('the earliest dose is a dated baseline with no verdict; each antigen is jud
     verdicts: ['measles', 'mumps', 'rubella'].map((antigen) => ({
       line: 'S1-L4',
       antigen,
-      previous: 'S1-L3',
-      rule: R2,
+      because: { rules: [R2], lines: ['S1-L3', 'S1-L4'], product: { id: 'Priorix', version: 1 }, dimensions: [] },
       status: 'counts',
-      readings: [{ line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' }],
     })),
   });
 });
 
-test('readings that disagree give needs_review, with each reading and its R2 outcome', () => {
+test('readings that disagree give needs_review, with each reading and its outcome', () => {
   const assessment = assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-03-04', '2025-04-03')], CHILD);
   expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toEqual({
     line: 'S1-L4',
     antigen: 'measles',
-    previous: 'S1-L3',
-    rule: R2,
+    because: { rules: [R2], lines: ['S1-L3', 'S1-L4'], product: { id: 'Priorix', version: 1 }, dimensions: ['date:S1-L4'] },
     status: 'needs_review',
     splitBy: ['date:S1-L4'],
-    readings: [
-      { line: 'S1-L4', date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
-      { line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
+    alternatives: [
+      { dimension: 'date:S1-L4', reading: '2025-03-04', outcomes: ['does_not_count'] },
+      { dimension: 'date:S1-L4', reading: '2025-04-03', outcomes: ['counts'] },
     ],
   });
 });
@@ -85,16 +82,12 @@ test('a dose order that depends on how a date is read escalates instead of picki
   });
 });
 
-test("a settled verdict over an ambiguous earlier dose lists that dose's readings and their intervals", () => {
+test('a settled verdict over an ambiguous earlier dose names that date in its trace', () => {
   const assessment = assess([mmr('S1-L1', '2025-03-04', '2025-04-03'), mmr('S1-L2', '2025-06-20')], CHILD);
   expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toMatchObject({
     line: 'S1-L2',
-    previous: 'S1-L1',
     status: 'counts',
-    readings: [
-      { line: 'S1-L1', date: '2025-03-04', intervalDays: 108, outcome: 'counts' },
-      { line: 'S1-L1', date: '2025-04-03', intervalDays: 78, outcome: 'counts' },
-    ],
+    because: { lines: ['S1-L1', 'S1-L2'], dimensions: ['date:S1-L1'] },
   });
 });
 

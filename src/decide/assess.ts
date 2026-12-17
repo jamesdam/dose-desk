@@ -1,5 +1,5 @@
 import { R2 } from '../knowledge/rules.ts';
-import type { Antigen, Assessment, Child, Entry, Escalated, IntervalReading, IsoDate, LineId, Outcome, Verdict } from '../types.ts';
+import type { Alternative, Antigen, Assessment, Because, Child, Entry, Escalated, IsoDate, LineId, Outcome, Verdict } from '../types.ts';
 import { addPeriod } from './calendar.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
@@ -24,22 +24,26 @@ function inOrder([a, b]: readonly [Entry, Entry], world: World): [earlier: Entry
   return dateIn(world, a) <= dateIn(world, b) ? [a, b] : [b, a];
 }
 
+/** Compares a dose's outcome across worlds: settled when they agree, otherwise needs_review with its splitting dimensions. */
+function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], outcomeIn: (world: World) => Outcome, because: Because): Verdict {
+  const [split, ...rest] = splitBy(worlds, outcomeIn);
+  if (split === undefined) return { line, antigen, because, status: outcomeIn(worlds[0]!) };
+  const alternatives = [split, ...rest].flatMap((dimension) =>
+    [...new Set(worlds.map((world) => world.get(dimension)!))].map((reading): Alternative => ({
+      dimension,
+      reading,
+      outcomes: [...new Set(worlds.filter((world) => world.get(dimension) === reading).map(outcomeIn))].sort(),
+    })),
+  );
+  return { line, antigen, because, status: 'needs_review', splitBy: [split, ...rest], alternatives };
+}
+
 function judge(antigen: Antigen, pair: readonly [Entry, Entry], worlds: readonly World[]): Verdict {
   const [earlier, later] = inOrder(pair, worlds[0]!);
   const intervalIn = (world: World) => (Date.parse(dateIn(world, later)) - Date.parse(dateIn(world, earlier))) / DAY_MS;
   const outcomeIn = (world: World): Outcome => (intervalIn(world) >= R2.minIntervalDays ? 'counts' : 'does_not_count');
-  // Each reading item names the pair's ambiguous entry, or the later dose when neither is ambiguous.
-  const shown = pair.find((entry) => entry.readings.length > 1) ?? later;
-  const readings = worlds.map((world): IntervalReading => ({
-    line: shown.line,
-    date: dateIn(world, shown),
-    intervalDays: intervalIn(world),
-    outcome: outcomeIn(world),
-  }));
-  const base = { line: later.line, antigen, previous: earlier.line, rule: R2.key };
-  const split = splitBy(worlds, outcomeIn);
-  if (split.length === 0) return { ...base, status: readings[0]!.outcome, readings };
-  return { ...base, status: 'needs_review', splitBy: split, readings };
+  const dimensions = dimensionsOf(pair).map((dimension) => dimension.id);
+  return verdictOf(later.line, antigen, worlds, outcomeIn, { rules: [R2.key], lines: [earlier.line, later.line], product: later.product, dimensions });
 }
 
 export function assess(entries: readonly Entry[], child: Child): Assessment {
