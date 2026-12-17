@@ -41,9 +41,10 @@ test("every approved rule's threshold wording lies inside one of its own quotes"
   expect(unquoted).toEqual([]);
 });
 
-test('every proposed rule names a precedent row in the extract', () => {
-  const missing = Object.values(RULES).flatMap((rule) =>
-    rule.status === 'proposed' && !quotedTextByRef.has(rule.precedent) ? [`${rule.key.id}: ${rule.precedent}`] : [],
+// A precedent is not Singapore policy, but the medical lead must be able to read what it says.
+test('every precedent a proposed rule names is a row of the extract with verbatim text', () => {
+  const unsupported = Object.values(RULES).flatMap((rule) =>
+    rule.status === 'proposed' ? rule.precedents.filter((ref) => !quotedTextByRef.get(ref)?.length).map((ref) => `${rule.key.id}: ${ref}`) : [],
   );
-  expect(missing).toEqual([]);
+  expect(unsupported).toEqual([]);
 });

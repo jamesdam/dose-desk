@@ -135,7 +135,7 @@ export const P1 = {
   appliesTo: 'both',
   status: 'proposed',
   silence: 'NCIS silent: spacing between two different live vaccines not given on the same day',
-  precedent: 'F1',
+  precedents: ['F1'],
   minIntervalDays: 28,
 } as const satisfies Rule & { readonly minIntervalDays: number };
 
@@ -144,7 +144,7 @@ export const P2 = {
   appliesTo: 'past dose',
   status: 'proposed',
   silence: 'NCIS silent: a grace period on minimum ages or intervals',
-  precedent: 'F2',
+  precedents: ['F2'],
   graceDays: 4,
   // Only past-dose minimums chosen one by one; never P1, R7 or planning (QUESTIONS.md, P2).
   graceFor: ['R2'],
@@ -156,7 +156,7 @@ export const P3 = {
   appliesTo: 'past dose',
   status: 'proposed',
   silence: 'NCIS silent: a minimum age for an MMR or varicella dose to count, beyond R7',
-  precedent: 'F3',
+  precedents: ['F3', 'F5'],
   minAgeMonths: 12,
 } as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly minAgeMonths: number };
 
@@ -166,7 +166,7 @@ export const P4 = {
   appliesTo: 'past dose',
   status: 'proposed',
   silence: 'NCIS silent: whether a past varicella dose 2 under 13, given at least 4 weeks but under 3 months after dose 1, counts',
-  precedent: 'F4',
+  precedents: ['F4'],
   belowAgeYears: 13,
   minIntervalDays: 28,
 } as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly belowAgeYears: number; readonly minIntervalDays: number };

@@ -24,7 +24,7 @@ test('each rule has the status and scope SPEC.md gives it', () => {
   ]);
 });
 
-const refsOf = (rule: Rule) => (rule.status === 'approved' ? rule.sources.map((source) => source.ref) : [rule.precedent]);
+const refsOf = (rule: Rule) => (rule.status === 'approved' ? rule.sources.map((source) => source.ref) : rule.precedents);
 
 // R2 and R7 cite MMR (Q5, Q11); R3, R4 and P4 cite varicella (Q6, Q7); P3 covers a first MMR or varicella dose.
 test('each rule that judges antigens names the ones its source covers', () => {
@@ -37,6 +37,11 @@ test('each rule that judges antigens names the ones its source covers', () => {
     P3: ['measles', 'mumps', 'rubella', 'varicella'],
     P4: ['varicella'],
   });
+});
+
+// P3 covers a first MMR or varicella dose, so it needs a precedent for each: the Green Book (MMR) and the Pink Book (varicella).
+test('P3 names a precedent for each vaccine it covers', () => {
+  expect(RULES.P3.precedents).toEqual(['F3', 'F5']);
 });
 
 test('R2 never judges a varicella pair', () => {

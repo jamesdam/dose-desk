@@ -66,7 +66,7 @@ export type Citation = { readonly ref: Ref; readonly quote: string };
 export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
 
 /** A row of the extract's foreign-precedent section: never Singapore policy (ADR 0006). */
-export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4';
+export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4' | 'F5';
 
 type Approved = { readonly status: 'approved'; readonly sources: readonly [Citation, ...Citation[]]; readonly approval: Approval };
 
@@ -82,10 +82,10 @@ export type AppliesTo = 'plan' | 'past dose' | 'both';
 
 /**
  * An approved rule names the wording of its thresholds ("4 weeks"), which must lie inside one of its quotes;
- * a proposed rule names its external precedent instead.
+ * a proposed rule names its external precedents instead.
  */
 export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (
-  (Approved & { readonly thresholdText: readonly [string, ...string[]] }) | (Proposed & { readonly precedent: PrecedentRef })
+  (Approved & { readonly thresholdText: readonly [string, ...string[]] }) | (Proposed & { readonly precedents: readonly [PrecedentRef, ...PrecedentRef[]] })
 );
 
 /** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */
