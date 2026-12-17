@@ -49,7 +49,7 @@ function Reading({ alternative, path, rules }: { alternative: Alternative; path:
           </span>
         ))}
         {alternative.intervals.map((interval, at) => (
-          <span key={interval.from}>
+          <span key={`${interval.from} ${interval.days}`}>
             , <span data-path={`${path}.intervals.${at}.days`}>{interval.days}</span> days from{' '}
             <span data-path={`${path}.intervals.${at}.from`}>{interval.from}</span>
           </span>

@@ -24,7 +24,7 @@ import type {
   Verdict,
 } from '../types.ts';
 import { addPeriod } from './calendar.ts';
-import { possibleSameDose } from './links.ts';
+import { conflictOn, possibleSameDose } from './links.ts';
 import { offer, planFor, type Draft, type DueDraft } from './plan.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
@@ -156,7 +156,13 @@ function walk(
   let states: readonly Series[] = [{ counted: [], notTheDose: [] }];
   // What forked the series, so a later dose the states disagree on cites it: P4 for an undecided dose, the policy for a link.
   const forkedBy = new Map<DimensionId, RuleRef>();
-  const oneDose = conflicts.filter((pair) => world.get(linkOf(pair)) === ONE_DOSE);
+  // A link is live only in the worlds whose dates make its pair a conflict (spec 008 decision 1).
+  const dated = (line: LineId) =>
+    dateIn(
+      world,
+      entries.find((entry) => entry.line === line)!,
+    );
+  const oneDose = conflicts.filter((pair) => world.get(linkOf(pair)) === ONE_DOSE && conflictOn(dated(pair[0]), dated(pair[1])));
   const undecided: LineId[] = [];
   const relied = new Set<DimensionId>();
   const age = (months: number) => addPeriod(child.dob, months, 'months');
@@ -198,24 +204,42 @@ function walk(
         if (inForce(world, P3)) return { outcome: 'does_not_count', rules: [P3.key] };
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
-      const liveBefore = (excluded?: LineId) =>
-        entries.find(
-          (other) =>
-            other.line !== excluded &&
-            antigensIn(world, other).length > 0 &&
-            !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
-            dateIn(world, other) < date &&
-            daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
-        );
+      const blocks = (other: Dose) =>
+        antigensIn(world, other).length > 0 &&
+        !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
+        dateIn(world, other) < date &&
+        daysBetween(dateIn(world, other), date) < P1.minIntervalDays;
+      const liveBefore = (excluded: readonly LineId[] = []) => entries.find((other) => !excluded.includes(other.line) && blocks(other));
       const conflict = liveBefore();
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
-        // In the one-dose reading one line of a pair is no dose, so P1 decides only if it holds whichever line is the dose
-        // (code review of spec 008 PR B, finding 1).
-        const open = oneDose.find((pair) => (liveBefore(pair[0]) === undefined) !== (liveBefore(pair[1]) === undefined));
-        if (open !== undefined && inForce(world, P1)) {
-          consulted.push(linkOf(open));
-          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: [...open] };
+        // In the one-dose reading one line of each pair is no dose, so P1 decides only if it holds for every joint choice
+        // of which line is the dose (code review of spec 008 PR B finding 1, PR C finding 1). Pairs may share a line, so a
+        // choice counts only if it leaves exactly one dose of every pair (PR C re-review). At index k, a choice holds the
+        // line of pair k that is not the dose.
+        const choices = oneDose
+          .reduce<LineId[][]>((sets, pair) => sets.flatMap((set) => pair.map((notTheDose) => [...set, notTheDose])), [[]])
+          .filter((excluded) => oneDose.every((pair) => pair.filter((line) => excluded.includes(line)).length === 1));
+        const blocked = choices.map((excluded) => liveBefore(excluded) !== undefined);
+        // Three or more lines read as one dose leave no such choice, so which of them is the dose is unknown; unless a
+        // line outside the pairs meets P1, the dose is held (coordinator decision on the PR C re-review).
+        if (inForce(world, P1) && choices.length === 0 && liveBefore(oneDose.flat()) === undefined) {
+          const involved = oneDose.filter((pair) => pair.some((line) => blocks(entries.find((entry) => entry.line === line)!)));
+          consulted.push(...involved.map(linkOf));
+          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: involved.flat() };
+        }
+        if (inForce(world, P1) && new Set(blocked).size > 1) {
+          // The pairs that two choices P1 disagrees on differ in, keeping only the smallest such sets: alone, a pair that
+          // shares a line can't change without its neighbour, and a pair that never matters is left out.
+          const differences = choices.flatMap((one, i) =>
+            choices.flatMap((other, j) => (blocked[i] && !blocked[j] ? [oneDose.filter((_, k) => one[k] !== other[k])] : [])),
+          );
+          const smallest = differences.filter(
+            (difference) => !differences.some((smaller) => smaller.length < difference.length && smaller.every((pair) => difference.includes(pair))),
+          );
+          const open = oneDose.filter((pair) => smallest.some((difference) => difference.includes(pair)));
+          consulted.push(...open.map(linkOf));
+          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: open.flat() };
         }
         if (inForce(world, P1))
           return { outcome: 'does_not_count', rules: [P1.key], interval: { from: conflict.line, days: daysBetween(dateIn(world, conflict), date) } };
@@ -385,6 +409,10 @@ export function assess(
   // The detector reads each entry's dates after answers, as the walk does (spec 008 decision 1).
   const { conflicts } = possibleSameDose(entries.map((entry) => (answered.has(entry.line) ? { ...entry, readings: [answered.get(entry.line)!] } : entry)));
   const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved, answered, conflicts);
+  // The pairs some reading could make a conflict: an answer about either line creates or removes the link, and an
+  // approval that read either line's product created it, so both belong in each line's trace (PR C review, finding 2).
+  const linkable = possibleSameDose(entries).conflicts;
+  const linkedTo = (entry: Entry, dose: Entry) => linkable.some((pair) => pair.includes(entry.line) && pair.includes(dose.line));
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
@@ -425,12 +453,12 @@ export function assess(
         .filter(
           ({ item }) =>
             judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||
-            aliasRead.some((entry) => entry.awaitingApproval!.id === item.id && mayPrecede(entry, dose)),
+            aliasRead.some((entry) => entry.awaitingApproval!.id === item.id && (mayPrecede(entry, dose) || linkedTo(entry, dose))),
         )
         .map(({ item }) => item)
         .sort((a, b) => a.id.localeCompare(b.id));
       const pinned = entries
-        .filter((entry) => answered.has(entry.line) && entry.readings.length > 1 && mayPrecede(entry, dose))
+        .filter((entry) => answered.has(entry.line) && entry.readings.length > 1 && (mayPrecede(entry, dose) || linkedTo(entry, dose)))
         .map((entry) => ({ line: entry.line, reading: answered.get(entry.line)! }));
       return {
         ...verdict,

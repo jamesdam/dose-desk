@@ -43,7 +43,7 @@ export const POLICIES = {
   'possible-same-dose': {
     key: { id: 'possible-same-dose', version: 1 },
     source:
-      'Proposed, not an NCIS fact: QUESTIONS.md, 2026-12-18, when two booklet lines may record one dose (spec 008 decision 1). The window is the shortest gap at which a second dose of either vaccine can count (R2, R4).',
+      'Proposed, not an NCIS fact: QUESTIONS.md, 2026-12-18, when two booklet lines may record one dose (spec 008 decision 1, amended in PR C). A conflict is found when any reading of the two dates falls on different days inside the window, and holds its lines only in a world whose dates do. The window is the shortest gap at which a second dose of either vaccine can count (R2, R4).',
     trigger: 'possible same dose',
     windowDays: 28,
   },

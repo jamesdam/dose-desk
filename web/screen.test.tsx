@@ -3,9 +3,14 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cleanup, render, within } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
-import { answerFrom } from '../src/decide/inputs.ts';
+import { bookletLines } from '../src/data/booklet.ts';
+import { readChild } from '../src/data/child.ts';
+import { writtenDates } from '../src/data/dates.ts';
+import { answerFrom, decide } from '../src/decide/inputs.ts';
+import { readEntry } from '../src/decide/verify.ts';
+import { POLICIES } from '../src/knowledge/policies.ts';
 import { casePayload } from '../src/server/api.ts';
 import type { ApprovalRecord, Because, CasePayload, KnowledgeRef, PlanBecause, ReadEntry } from '../src/types.ts';
 import { shown } from './format.ts';
@@ -326,6 +331,51 @@ test('hard-01 shows Evidence, Steps and Assessment, the limits strip, its entrie
   expect(steps.textContent).toContain('S1-L3, S1-L4');
   expect(steps.textContent).toContain('The date on S1-L4');
   expect(steps.querySelector('[data-path="assessment.question.text"]')).not.toBeNull();
+});
+
+// Spec 008 check 8: a link dimension is labelled as a possible same dose, naming both lines.
+test('a verdict split by a link shows it as a possible same dose of its two lines', async () => {
+  const payload = await payloadOf('hard-01');
+  const assessment = assessed(payload);
+  const linked: CasePayload = {
+    ...payload,
+    assessment: {
+      ...assessment,
+      verdicts: assessment.verdicts.map((verdict) => ('splitBy' in verdict ? { ...verdict, splitBy: [...verdict.splitBy, 'link:S1-L3~S1-L4'] } : verdict)),
+    },
+  };
+  const screen = render(<Screen caseId="hard-01" payload={linked} />);
+  expect(screen.getByRole('region', { name: 'Steps' }).textContent).toContain('Possible same dose: S1-L3 and S1-L4');
+});
+
+// Spec 008 PR C verification: on a stamped hard-01 the link's separate reading holds intervals from S1-L3 of 21 and 51
+// days, so the screen must key each interval by line and days, not line alone.
+test('a stamped hard-01, held by its link, renders with no React key warning', async () => {
+  const payload = await payloadOf('hard-01');
+  const text = ['Name: [REDACTED]', 'Immunisation record', 'MMR Priorix 11 Feb 2025', 'MMR Priorix 03/04/2025 (South Clinic)'];
+  const lines = bookletLines(text.join('\n')).slice(2);
+  const verified = {
+    kind: 'verified',
+    entries: lines.map((line) => readEntry(line)!),
+    written: new Map(lines.map((line) => [line.id, writtenDates(line.text)[0]!.written])),
+    leads: [],
+    links: [],
+  } as const;
+  const assessment = decide(verified, await readChild('data/cases/hard-01/child.json'), { answers: [], travel: [], approvals: [] });
+  const stamped: CasePayload = {
+    ...payload,
+    sources: { S1: bookletLines(text.join('\n')) },
+    assessment,
+    knowledge: [...payload.knowledge, POLICIES['possible-same-dose']],
+  };
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const screen = render(<Screen caseId="hard-01" payload={stamped} />);
+    expect(screen.getByRole('region', { name: 'Steps' }).textContent).toContain('Possible same dose: S1-L3 and S1-L4');
+    expect(errors.mock.calls.map((call) => String(call[0]))).toEqual([]);
+  } finally {
+    errors.mockRestore();
+  }
 });
 
 test('a row is one entry line with its product, readings and each antigen status as held, and no dose number', async () => {

@@ -32,6 +32,7 @@
    - **Decided (a)** (coordinator, for the project owner).
      - **Why not (b).** A second dose given too early with the same brand is exactly that shape, and R2 (approved) already rejects it. `hard-01` is spared only by "in every pairing", since its 3 April reading is 51 days away. Answered as 4 March, or written `04 Mar 2025`, it would be held at `needs_review` on both lines and both MMR plans, with no question and no way out in this slice. S5a hides this only because `mmr-gap-too-short` writes two brands.
      - **Cost of (a) in needless escalations: none on S5a.** A check over the 300 committed booklets found all 30 injected conflicts, each with a stamp on one line only, and no other pair. Its cost is the other way: a dose written twice by one recorder is not held, and is judged by R2 as today.
+   - **Amended in PR C (coordinator, for the project owner): a pair is held in the world's dates, not in every pairing.** The invariant 3 property found that "in every pairing" let an answer create a pair the unanswered assessment never weighed: Varivax on 15 January 2033 stamped North Clinic, and Varivax on 15/01 or 16/01/2033 unstamped, is a duplicate unanswered and a conflict answered 16 January, so a settled verdict changed. A conflict pair now needs *some* pairing of readings on different dates under 28 days apart. Its link dimension is live only in the worlds whose date pins make it a conflict, so no answer can unsettle a verdict. A stamped `hard-01` is held only in its 4 March world: the date question is asked, and answering 3 April settles it. The report, which reads dates as written, lists a pair when some reading conflicts. The demo cases and the 300 S5a assessments are unchanged.
    - **What an answered date does.** The detector reads each entry's readings after answers, as the walk does. An answer that puts a two-recorder pair under 28 days apart makes it a conflict. One that puts it at 28 days or more removes the pair. One that puts both on the same day makes it a duplicate.
    - **One predicate.** The engine's detector, over entries after approvals and answers, is the single definition. The query tool calls the same predicate, so its "same antigens" test is replaced by "share an antigen". An MMR line and an MMRV line on one day are then a pair everywhere.
    - **Knowledge.** The window, the same-product test and the recorder test are not NCIS facts. They are one policy, `possible-same-dose` v1, in `src/knowledge/policies.ts`, with its source note and a `QUESTIONS.md` entry. A policy escalates and can't decide a verdict, which is what the link does. Held verdicts, plans and the report cite its key.
@@ -58,6 +59,7 @@
    - The report holds line ids and knowledge keys, never line text, so no identity value can appear in it.
    - It describes the booklet as written: entries with no approvals and no answers.
    - Nothing in it is scored against ground truth: that is S5d.
+5. **The invariant 3 property beside links** (PR C, decided by the coordinator for the project owner). With no input to settle a link in this slice, the property "once every date is pinned and every item approved, nothing splits" narrows to "anything still `needs_review` is split by `link:` dimensions only". Histories with no pair keep the full assertion. A person confirming a link, a later input, restores it (`QUESTIONS.md`, settling a link).
 
 ## Outcome and checks
 
@@ -98,6 +100,7 @@ Code flags possible duplicates and conflicts across a case's lines and lists eac
   - scoring against ground truth (S5d);
   - the operations view (S5c);
   - changing the model's prompt.
+  - pairing an unsupported entry before its alias is approved (`QUESTIONS.md`, an unsupported entry's stamp). Counterexample: Priorix on 15 Jul 2020, an unmapped product on 15 Jul 2020 stamped North Clinic, Priorix on 3 Aug 2020: line 3 is `does_not_count` (R2) until line 2 reads as Priorix, then `needs_review` under the link.
 
 **PR split:**
 - **PR A, the detector and the report (checks 1–4, 9):** the policy, `recorder`, `links.ts`, the tool, `quality.ts`, the CLI command and the per-type tests. About 350 lines. **Demo:** `pnpm cli quality gen-037 --cases data/generated` shows MMR-II awaiting approval.
@@ -115,21 +118,36 @@ Test-first; tasks in the same group touch disjoint files.
 | 3 | A | The record and the CLI: missing lot, unknown products and approval items, two readings, unread dates, leads; sorted JSON; no identity (`src/data/quality.ts`, `src/cli.ts`, `test/cli-quality.test.ts`) | A2 | `cli-quality.test.ts`: cannot find module `src/data/quality.ts` | [x] |
 | 4 | A | One test per injected problem type on committed S5a cases (`test/data/injected.test.ts`) | A3 | None of its own: it tests tasks 1–3's code on committed cases and passed on its first run (before task 3, its import of `src/data/quality.ts` would fail) | [x] |
 | 5 | B | The `link:` dimension and the two-state fork; a later dose's citation; the plan's lines; the R2 cases through `decide` (`src/decide/assess.ts`, `src/decide/plan.ts`, `test/decide/same-dose.test.ts`) | B1 | `same-dose.test.ts`: line 3 expected `'counts'` to be `'needs_review'`; the later dose's split `[ 'rule:P5' ]` did not include `link:S1-L3~S1-L4` | [x] |
-| 6 | C | All 30 conflict cases and every duplicate case (`test/data/conflicts.test.ts`) | C1 | | [ ] |
-| 7 | C | The `proposedLinks` join in `decide`; invariant 5 over every S5a pair; the C-F4 replacement; demo-case parity (`src/decide/inputs.ts`, `test/invariants/no-auto-merge.test.ts`) | C1 | | [ ] |
-| 8 | C | The screen labels `link:` (`web/screen.tsx`, `web/screen.test.tsx`) | C1 | | [ ] |
+| 6 | C | All 30 conflict cases and every duplicate case (`test/data/conflicts.test.ts`) | C1 | None of its own: it tests PR B's engine and task 7 on committed cases. Its first run failed only on its own over-strict assertion that `gen-050`'s varicella plan keeps its lines exactly; the trace adds line 3, since P1 can block from either line of the pair | [x] |
+| 7 | C | The `proposedLinks` join in `decide`; invariant 5 over every S5a pair; the C-F4 replacement; demo-case parity (`src/decide/inputs.ts`, `test/invariants/no-auto-merge.test.ts`) | C1 | `no-auto-merge.test.ts`: the C-F4 replacement expected `proposedLinks: [['S1-L3', 'S1-L4']]` and found none; the S5a test failed reading `proposedLinks`, undefined | [x] |
+| 8 | C | The screen labels `link:` (`web/screen.tsx`, `web/screen.test.tsx`) | C1 | `screen.test.tsx`: the Steps region did not contain `Possible same dose: S1-L3 and S1-L4` | [x] |
 | 9 | A | Code review 1: an impossible date in either parsed format is listed under `unreadDates` (`src/data/quality.ts`, `test/cli-quality.test.ts`) | A4 | `cli-quality.test.ts`: expected the record to match `{ unreadDates: ['S1-L3', 'S1-L4'] }`; it listed none | [x] |
 | 10 | A | Code review 2: the tool drops repeated line ids, so a pair is never a line with itself and is listed once (`src/agent/tools.ts`, `test/agent/tools.test.ts`) | A4 | `tools.test.ts`: expected three pairs (`S1-L3`–`S1-L3` and `S1-L3`–`S1-L5` twice) to deeply equal one, `S1-L3`–`S1-L5` | [x] |
 | 11 | A | Code review 3: stamp contents are trimmed and a whitespace-only stamp is absent, so padding alone never makes a second recorder (`src/decide/verify.ts`, `test/decide/links.test.ts`) | A4 | `links.test.ts`: expected `{ duplicates: [], conflicts: [ …(1) ] }` to deeply equal no pair: `(Clinic A)` and `( Clinic A )` read as two recorders | [x] |
 | 12 | B | Code review 4: an unsupported entry keeps its recorder, and `readWith` keeps it through alias approval; tests with a distinct recorder and with matching stamps across an approved MMR-II line (`src/decide/verify.ts`, `src/decide/assess.ts`, `src/types.ts`, `test/decide/same-dose.test.ts`) | B1 | `same-dose.test.ts`: the approved MMR-II entry failed to match `{ recorder: 'South Clinic' }` (the stamp was dropped), and matching stamps across the approval gave a conflict instead of none | [x] |
 | 13 | B | Code review of PR B, 1: P1 decides in the one-dose reading only if it holds whichever line of a pair is the dose; otherwise the dose is undecided under P1 and `possible-same-dose`, split by the link (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | B2 | `same-dose.test.ts`: with P1 approved, line 5 expected `'does_not_count'` to be `'needs_review'` | [x] |
 | 14 | B | Code review of PR B, 2: a verdict split by a link cites `possible-same-dose`, as a plan does (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | B3 | `same-dose.test.ts`: line 5's rules `[ { id: 'R2', version: 1 } ]` did not contain `possible-same-dose` | [x] |
-| 15 | C | Before check 6, teach the source invariant the policy and links: a `link:` id resolves to two read entries of the case; `possible-same-dose` resolves only in a trace that also holds a `link:` dimension; the shared histories gain a recorder, so the determinism and ambiguity properties cover link worlds. Nothing it reports for rules is loosened (`test/invariants/fact-requires-source.test.ts`, `test/invariants/histories.ts`) | C0 | | [ ] |
+| 15 | C | Before check 6, teach the source invariant the policy and links: a `link:` id resolves to two read entries of the case; `possible-same-dose` resolves only in a trace that also holds a `link:` dimension; the shared histories gain a recorder, so the determinism and ambiguity properties cover link worlds. Nothing it reports for rules is loosened (`test/invariants/fact-requires-source.test.ts`, `test/invariants/histories.ts`) | C0 | `fact-requires-source.test.ts`: a stamped pair's assessment reported 18 dangling references (the policy in `because.rules` and every `link:` dimension) where none were expected | [x] |
+| 16 | C | Decision 1 amended: a conflict needs some pairing of readings, and its link is live only in the worlds whose dates make it one; the invariant 3 property's counterexample and a stamped `hard-01` (`src/decide/links.ts`, `src/decide/assess.ts`, `test/decide/links.test.ts`, `test/decide/same-dose.test.ts`) | C0 | `links.test.ts`: expected no conflicts to deeply equal `[['S1-L3', 'S1-L4']]`; `same-dose.test.ts`: `S1-L1` answered 16 January expected `'needs_review'` to be `'counts'` | [x] |
+| 17 | C | Code review of PR C, 1: P1 decides in a one-dose world only if it holds for every joint choice of the live pairs; otherwise the dose is held under P1 and the policy, citing each pair whose choice moves it (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | C2 | `same-dose.test.ts`: the 15 March varicella dose expected `'does_not_count'` to be `'needs_review'` | [x] |
+| 18 | C | Code review of PR C, 2: a line's trace names the answers and approvals that create or remove a link to it, even when its partner is later (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | C3 | `same-dose.test.ts`: line 3's `because.answers` answered 4 March expected `undefined` to equal `[{ line: 'S1-L4', reading: '2025-03-04' }]`; its `because.approvals` expected `undefined` to equal `[alias:MMR-II v1]` | [x] |
+| 19 | C | Code review of PR C, 3: invariant 3's remaining splits name an actual conflict of the pinned entries, and the source check rejects a link with a repeated line (`test/invariants/ambiguity-escalates.property.test.ts`, `test/invariants/fact-requires-source.test.ts`) | C4 | `fact-requires-source.test.ts`: a self-link `link:S1-L1~S1-L1` expected `[]` to report it. The invariant 3 check gained `unsettled`, which reports a stale link after pinning to 3 April; the old prefix filter accepted any `link:` id | [x] |
+| 20 | C | Code review of PR C, 4: the generated checks compare entries with every dose pointer, duplicate verdicts with a baseline from before the link, and find P1 exceptions from the booklet dates, checking R6 with MMRV (`test/generated.ts`, `test/invariants/no-auto-merge.test.ts`, `test/data/conflicts.test.ts`) | C5 | Stronger checks over working code, so the red was seen through two mutations of `decide`, then reverted. Dropping each proposed pair's later entry failed `no S5a pair is merged`. Holding each later duplicate line failed `every S5a duplicate is proposed` against the baseline | [x] |
+| 21 | C | Code review of PR C, 5: the policy's source and `QUESTIONS.md` say detection on any conflicting reading, activation only in a world whose dates conflict (`src/knowledge/policies.ts`, `QUESTIONS.md`, `test/knowledge/policies.test.ts`) | C5 | `policies.test.ts`: the source `'Proposed, not an NCIS fact: QUESTIONS…'` did not match `/any reading/` | [x] |
+| 22 | C | PR C verification: the trace keys each interval by line and days, so a line measured twice in one reading renders once each with no duplicate key (`web/trace.tsx`, `web/screen.test.tsx`) | C6 | `screen.test.tsx`: a stamped `hard-01` logged three React errors, `Encountered two children with the same key`, where none were expected | [x] |
+| 23 | C | Re-review of PR C: P1 weighs only choices that keep exactly one dose of every one-dose pair, so overlapping links never drop both lines of one dose; a link is cited when it is in a smallest set of pairs that two disagreeing choices differ in (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | C5 | `same-dose.test.ts`: with P1 approved, Priorix 1, 20 (stamped) and 15 January, then Varivax 1 February 2025, line 6 was `needs_review` citing `possible-same-dose` where `does_not_count` citing P1 alone was expected | [x] |
+| 24 | C | Coordinator decision on the PR C re-review: when no choice keeps one dose of every one-dose pair (three lines pairwise linked) and no line outside the pairs meets P1, the dose is held under P1 and the policy, citing the pairs with a line that meets P1 (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | C5 | `same-dose.test.ts`: with P1 approved, Priorix 1 (North Clinic), 10 (South Clinic) and 20 January, then Varivax 25 January 2025, line 6 was `does_not_count` where `needs_review` was expected | [x] |
 
 **PR B deviations, recorded at its code review:**
 - The `proposedLinks` join moved from task 5 to task 7, beside the C-F4 replacement it would otherwise break. Until PR C, an assessment can hold two lines under a link it doesn't list; the dimension id names both lines, and nothing is merged or asked.
 - MMRV is not offered while the pair's plan is held (check 6).
 - The source invariant doesn't yet resolve the policy or `link:` dimensions; task 15 adds them before check 6 runs.
+
+**PR C deviations:**
+- Decision 1 amended (task 16, decided by the coordinator for the project owner): a conflict needs some pairing of readings, and its link is live only in the worlds whose dates make it one. The demo stdout and the 300 S5a assessments were unchanged by it.
+- The invariant 3 property narrows, once every date is pinned and every item approved, to "anything still `needs_review` is split by `link:` dimensions only" (decision 5). Its property over unsupported entries runs unstamped, and `withUnsupported` keeps the unsupported line unstamped (`QUESTIONS.md`, an unsupported entry's stamp).
+- Check 6's "lines": the other vaccine's plan keeps its status, dose, date and lines, and its trace may add the pair's other line, since P1 can block from either (`gen-050`'s varicella plan names both lines).
+- Task 4 of PR A and task 6 here had no red of their own: each tests code already written, on committed cases.
 
 ## Spec review
 
@@ -175,6 +193,18 @@ After the review fixes, at `b773567`: `pnpm check` exits 0 (511 tests).
 
 After the review fixes, at `95ce6ec`: `pnpm check` exits 0 (521 tests); demo stdout byte-identical to `main`.
 
+**PR C**, run at `3f49e14` by an independent verifier with a real `pnpm ui` on loopback and Orca's browser; no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | All 300 generated cases | Scratch run of the engine's public path; compared with `data/expected/generated` (verification only) | 30 conflicts held under `possible-same-dose` with the link and no question; 30 duplicates proposed and within decision 4's joint check; critical errors 0. | Pass |
+| 6 | Full parity with ground truth | Same | 60 cases differ: all are the unparsed-format cases, escalated `entry_unreadable` exactly as on `main` (needless escalations by spec 007, not critical). | As expected |
+| 1 | Stamped hard-01 | A scratch copy with a stamp on line 4; unanswered, 4 March, 3 April | Question asked; pair held under 4 March; settles under 3 April. | Pass |
+| 8 | Screen | `pnpm ui`; the stamped case in the browser; screenshot | "Possible same dose: S1-L3 and S1-L4", both ids real rows; no identity value. A duplicate React key warning for `S1-L3`. | Pass (warning fixed in `be7c978`) |
+| - | Full check and parity | `pnpm check`; `cmp` against `main` for three assessments and the quality report | 533 tests; all byte-identical. | Pass |
+
+After the review fixes, at `2098a8a`: `pnpm check` exits 0 (537 tests); demo stdout byte-identical to `main`; all 300 generated assessments byte-identical to `5476243`.
+
 ## Code review
 
 **PR A**, reviewed at `b90ca4c`: request changes. Report deterministic and identity-free over all 300 cases; demo output unchanged.
@@ -189,3 +219,13 @@ After the review fixes, at `95ce6ec`: `pnpm check` exits 0 (521 tests); demo std
 - B-F1: with P1 approved, a varicella dose beside a held pair got a confident verdict and plan. Fixed in `023322f` (P1 decides only if it holds for whichever line is the dose).
 - B-F2: a later dose split by the link but agreed in both states cited R2 only. Fixed in `bbc1621` (every verdict a link splits cites `possible-same-dose`).
 - B-F3: the spec's rows and check 6 didn't match the deviations. Fixed in `95ce6ec` (the `proposedLinks` join moved to PR C row 7; check 6 reworded for MMRV and R6 not offered while the pair's plan is held; row 15 teaches `fact-requires-source` the policy and link dimensions).
+
+**PR C**, reviewed at `5476243`: request changes.
+
+- C-F1 (critical): with P1 approved and two live pairs, excluding one line at a time missed the joint choice, giving a confident `does_not_count`. Fixed in `fe324d2` (P1 weighed over joint choices). Its regression on overlapping pairs (both lines of one dose excluded) found on re-review, fixed in `2ed3bb3` (only choices keeping one line of every pair). A history with no consistent choice (three recorders inside 28 days) is held, not guessed, in `2098a8a` (coordinator decision).
+- C-F2: a line's trace omitted the answer that creates or removes its link when the partner is later. Fixed in `3f49e14`.
+- C-F3: narrowed invariant 3 accepted stale and self links. Fixed in `0c6ba41` (remaining splits must be conflicts of the pinned entries; self-links rejected).
+- C-F4: the generated checks could pass with dropped entries or changed verdicts. Fixed in `6c78773` (full pointer list, a pre-link duplicate baseline, P1 exceptions found from booklet dates, R6 with MMRV).
+- C-F5: the policy source contradicted the amended detector. Fixed in `239c002`.
+
+Re-review: C-F2 to C-F5 closed; C-F1 closed after `2ed3bb3`. Size: about 530 lines of code, tests and docs plus a 371-line baseline fixture; accepted unsplit, since the growth is review fixes that belong with the change.

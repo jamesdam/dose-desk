@@ -54,10 +54,12 @@ test('a 15-day one-recorder history stays one recorder whatever the stamp paddin
   expect(possibleSameDose(entriesOf('MMR Priorix 11 Feb 2025', 'MMR Priorix 26 Feb 2025 (  )'))).toEqual(none);
 });
 
-test('a conflict needs every pairing of readings under 28 days, and an answer narrows the readings first', () => {
+// Spec 008 PR C: the pair is possible when some pairing of readings is a conflict; the engine holds it only in the
+// worlds whose dates make it one.
+test('a conflict needs some pairing of readings under 28 days apart, and an answer narrows the readings first', () => {
   const [first, second] = entriesOf('MMR Priorix 11 Feb 2025', 'MMR Priorix 03/04/2025 (South Clinic)');
   // 4 March is 21 days after 11 February, 3 April is 51.
-  expect(possibleSameDose([first!, second!])).toEqual(none);
+  expect(possibleSameDose([first!, second!])).toEqual({ duplicates: [], conflicts: [['S1-L3', 'S1-L4']] });
   expect(possibleSameDose([first!, answered(second!, '2025-03-04')])).toEqual({ duplicates: [], conflicts: [['S1-L3', 'S1-L4']] });
   expect(possibleSameDose([first!, answered(second!, '2025-04-03')])).toEqual(none);
 });

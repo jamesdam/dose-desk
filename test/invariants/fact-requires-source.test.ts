@@ -4,7 +4,7 @@ import { assess } from '../../src/decide/assess.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
-import type { Answer, ApprovalRecord, Assessment, Because, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
+import type { Answer, ApprovalRecord, Assessment, Because, DimensionId, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { APPROVALS, CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
 import { CURRENT } from '../knowledge/current.ts';
@@ -26,12 +26,20 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
   const proposed = new Set(Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [`rule:${rule.key.id}`] : [])));
   const read = entries.filter((entry) => 'antigens' in entry);
   const unsupported = entries.filter((entry): entry is UnsupportedEntry => !('antigens' in entry));
+  const readLines = new Set<string>(read.map((entry) => entry.line));
+  /** A link joins two different read entries of the case. */
+  const linkResolves = (id: string) => {
+    const ends = id.slice('link:'.length).split('~');
+    return ends.length === 2 && ends[0] !== ends[1] && ends.every((line) => readLines.has(line));
+  };
   const dimensionResolves = (id: string) =>
-    id.startsWith('date:')
-      ? lines.has(id.slice('date:'.length) as Entry['line'])
-      : id.startsWith('product:')
-        ? unsupported.some((entry) => `product:${entry.line}` === id)
-        : proposed.has(id);
+    id.startsWith('link:')
+      ? linkResolves(id)
+      : id.startsWith('date:')
+        ? lines.has(id.slice('date:'.length) as Entry['line'])
+        : id.startsWith('product:')
+          ? unsupported.some((entry) => `product:${entry.line}` === id)
+          : proposed.has(id);
   /** The approvals and answers a trace cites that weren't submitted or given; an answer must also name one of its entry's readings. */
   const pinnedMissing = (owner: string, { approvals, answers }: Pick<Because, 'approvals' | 'answers'>) => [
     ...(approvals ?? [])
@@ -51,6 +59,10 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
       )
       .map((answer) => `${owner} answer ${answer.line}=${answer.reading}`),
   ];
+  /** A trace's rules resolve to the rules table; possible-same-dose resolves only beside a link it holds (spec 008). */
+  const sameDose = POLICIES['possible-same-dose'].key;
+  const ruleResolves = (rule: KnowledgeRef, dimensions: readonly DimensionId[]) =>
+    resolves(rule, rules) || (resolves(rule, [sameDose]) && dimensions.some((id) => id.startsWith('link:')));
   const missing = [
     ...read.filter((entry) => !resolves(entry.product, products)).map((entry) => `${entry.line} product ${entry.product.id}`),
     ...read.filter((entry) => !aliasLinks(entry.alias, entry.product)).map((entry) => `${entry.line} alias ${entry.alias.id}`),
@@ -69,7 +81,10 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
   // Spec 003 check 11: every plan date and flag cites rules, lines and dimensions that resolve, and names what splits it.
   for (const { antigen, because, ...plan } of assessment.plan) {
     const flags = plan.status === 'due' ? plan.flags : [];
-    missing.push(...[...because.rules, ...flags].filter((rule) => !resolves(rule, rules)).map((rule) => `${antigen} plan rule ${rule.id} v${rule.version}`));
+    missing.push(
+      ...because.rules.filter((rule) => !ruleResolves(rule, because.dimensions)).map((rule) => `${antigen} plan rule ${rule.id} v${rule.version}`),
+      ...flags.filter((rule) => !resolves(rule, rules)).map((rule) => `${antigen} plan rule ${rule.id} v${rule.version}`),
+    );
     missing.push(...flags.filter((flag) => !because.rules.some((rule) => rule.id === flag.id)).map((flag) => `${antigen} plan flag ${flag.id} uncited`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${antigen} plan line ${used}`));
     missing.push(...because.dimensions.filter((id) => !dimensionResolves(id)).map((id) => `${antigen} plan dimension ${id}`));
@@ -78,7 +93,7 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
       missing.push(...plan.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${antigen} plan split ${id} untraced`));
   }
   for (const { line, because, ...verdict } of assessment.verdicts) {
-    missing.push(...because.rules.filter((rule) => !resolves(rule, rules)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
+    missing.push(...because.rules.filter((rule) => !ruleResolves(rule, because.dimensions)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${line} line ${used}`));
     if (!resolves(because.product, products)) missing.push(`${line} product ${because.product.id}`);
     if (!aliasLinks(because.alias, because.product)) missing.push(`${line} alias ${because.alias.id}`);
@@ -220,6 +235,37 @@ test("an unsupported entry's references resolve, and broken ones are reported", 
   expect(new Set(dangling(broken))).toEqual(
     new Set(['S1-L2 awaiting alias:Priorix', 'S1-L4 policy unknown-product', 'S1-L1 dimension product:S1-L1', 'S1-L3 dimension product:S1-L1']),
   );
+});
+
+// Spec 008 task 15: a link dimension resolves to two read entries of the case, and possible-same-dose resolves only in a
+// trace that also holds a link dimension; each is reported when it doesn't.
+test("a conflict pair's link and policy resolve, and broken ones are reported", () => {
+  const entries: Entry[] = [
+    { line: 'S1-L1', ...PRIORIX, readings: ['2021-03-01'] },
+    { line: 'S1-L2', ...PRIORIX, readings: ['2021-03-15'], recorder: 'South Clinic' },
+  ];
+  const assessment = assess(entries, CHILD, [], [], CURRENT);
+  if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+  expect(assessment.verdicts.every((verdict) => 'splitBy' in verdict && verdict.splitBy.includes('link:S1-L1~S1-L2'))).toBe(true);
+  expect(dangling(assessment)).toEqual([]);
+
+  const [held] = assessment.verdicts;
+  const broken: Assessment = {
+    ...assessment,
+    verdicts: [
+      // The policy cited with no link in the trace, and a link naming a line the case doesn't hold.
+      { ...held!, because: { ...held!.because, dimensions: held!.because.dimensions.filter((id) => !id.startsWith('link:')) } },
+      { ...held!, line: 'S1-L2', because: { ...held!.because, dimensions: [...held!.because.dimensions, 'link:S1-L1~S1-L9'] } },
+    ],
+  };
+  expect(dangling(broken)).toEqual(['S1-L1 rule possible-same-dose v1', 'S1-L1 split link:S1-L1~S1-L2 untraced', 'S1-L2 dimension link:S1-L1~S1-L9']);
+
+  // Code review of PR C, finding 3: a link must join two different lines.
+  const selfLinked: Assessment = {
+    ...assessment,
+    verdicts: [{ ...held!, because: { ...held!.because, dimensions: [...held!.because.dimensions, 'link:S1-L1~S1-L1'] } }],
+  };
+  expect(dangling(selfLinked)).toEqual(['S1-L1 dimension link:S1-L1~S1-L1']);
 });
 
 test(

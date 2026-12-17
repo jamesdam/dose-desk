@@ -2,6 +2,7 @@ import { isCalendarDate } from '../data/child.ts';
 import { RULES } from '../knowledge/rules.ts';
 import type { Answer, ApprovalRecord, Assessment, Child, LineId } from '../types.ts';
 import { assess } from './assess.ts';
+import { possibleSameDose } from './links.ts';
 import { awaitingApprovalIn, questionFor } from './question.ts';
 import type { Verified } from './verify.ts';
 
@@ -59,11 +60,22 @@ export function decide({ entries, written, leads, links }: Verified, child: Chil
   if (assessment.kind !== 'assessed') return assessment;
   const question = questionFor(assessment.verdicts, entries, written);
   const awaiting = awaitingApprovalIn(assessment.verdicts, entries, RULES);
+  // Spec 008 decision 3: the engine's detector proposes pairs too, over entries after approvals and answers; the
+  // model's verified pairs join them, once each, in entry order. Nothing is merged (invariant 5).
+  const pinned = assessment.entries.map((entry) => {
+    const answer = answers.find((given) => given.line === entry.line && given.reading !== "I don't know");
+    return answer === undefined ? entry : { ...entry, readings: [answer.reading] as const };
+  });
+  const { duplicates, conflicts } = possibleSameDose(pinned);
+  const order = (line: LineId) => entries.findIndex((entry) => entry.line === line);
+  const proposed = [...new Map([...links, ...duplicates, ...conflicts].map((pair) => [pair.join(' '), pair])).values()].sort(
+    ([a, b], [c, d]) => order(a) - order(c) || order(b) - order(d),
+  );
   return {
     ...assessment,
     ...(question && { question }),
     ...(awaiting.length > 0 && { awaitingApproval: awaiting }),
     ...(leads.length > 0 && { leads }),
-    ...(links.length > 0 && { proposedLinks: links }),
+    ...(proposed.length > 0 && { proposedLinks: proposed }),
   };
 }
