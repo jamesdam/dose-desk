@@ -173,6 +173,19 @@ Defects: the budget reason (fixed, budget checked before escalation). The run-lo
 
 After the fixes, at `ddc36b9`: `pnpm check` exits 0 (36 files, 293 tests); `hard-01` and `routine-01` byte-identical to `main`.
 
+**PR C**, run at `51b66ab` by an independent verifier against `main` at `9203ea5`, offline, with hand-edited recordings renamed to the hashes the CLI printed.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 38 files, 301 tests. | Pass |
+| 2 | lead-01 | `node src/cli.ts assess lead-01 --runs <scratch>`; scan stdout, log and recording | Assessed; the recollection is a lead, never a dose; no identity value anywhere. | Pass |
+| 3 | The four lead rules | Scratch copies: an S2 pointer moved into `entries`; an S1 dose pointer moved into `leads`; `leads` deleted; `parent.txt` removed | Still a lead, output identical; `coverage_gap` naming `S1-L3`; code lists `S2-L1` as a lead; only `leads` differs. | Pass |
+| 4 | S2 answer and travel | `--answer S2-L1=…`, `--travel S2-L1` | Each exits 1 requiring an S1 line. | Pass |
+| 5 | Proposed links | A valid pair plus a self-pair, an S2 pair, a reversed, a repeated and an unverified pair | Only the valid S1 pair appears, once, sorted; everything else identical. | Pass |
+| 6 | Parity and reds | `cmp` demos against `main`; Tasks rows 8 and 9 | Identical; reds recorded. | Pass |
+
+Defects: none. After the review fixes, at `9f6f18e`: `pnpm check` exits 0 (312 tests); `hard-01` and `routine-01` byte-identical to `main`.
+
 ## Code review
 
 **PR A**, reviewing `351aae9..49f409d`. Verdict: **REQUEST CHANGES → fixed**, approved at `d6630ba` after four re-reviews, each with offline probes (171 identity probes at the last).
@@ -201,3 +214,12 @@ Accepted: the demo recordings answer directly and call no tool; the agent escala
 - Verifier, an identity value in an approval basis reached the log: every line is scanned before it is written, a leaking line becomes a `redacted` event and the run fails closed (L-F3).
 - Re-review, the scan covered code-written words, so a patient named Ella or Ting (inside "rubella", "conflicting-date") could not be assessed; it now covers only values from outside the code (L-F4), and in `run_started` only the case name and each approval's basis (L-F6, a patient named Sim and the key `simulated`).
 - Re-review, a leak thrown in the SDK's step callback was swallowed and the run went on: the loop records the refusal, stops, and throws after the call returns (L-F5).
+
+**PR C**, reviewing `main...51b66ab`. Verdict: **REQUEST CHANGES → fixed**, approved at `9f6f18e` after two re-reviews (18 probes at the last). Two critical and two important findings, then two critical variants.
+
+- Critical, a booklet dose filed as a lead could disappear (an undated "MMR second dose given" line): a verified S1 pointer in `leads` needs a verified entry to cover it (C-F1); every S1 pointer, in either array, now gets the same whole-line check, so a shortened quote escalates `pointer_rejected` (C-F5).
+- Critical, a name split across lines passed the scan because line labels broke the match: each source's masked text is scanned joined before labelling (C-F2), and so is the text of all sources joined in prompt order (C-F6).
+- Important, a malformed `possibleDuplicates` aborted the case: it is validated at the final-answer boundary and escalates `answer_unreadable` (C-F3).
+- Important, nothing proved a tool-found pair stays out of `proposedLinks`: a replay where the query returns the pair and the answer omits it gives no `proposedLinks` and the direct answer's bytes (C-F4).
+
+Accepted: the demo recordings renamed to new hashes (prompt changed, content unchanged); tests with no red recorded as guards; well-formed pairs that fail entry checks dropped; an S2 pointer whose quote doesn't match is ignored, since it can't hide a booklet dose and dose-like recollection lines become leads by code.
