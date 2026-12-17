@@ -137,3 +137,8 @@ test('approving P4 settles a 35-day varicella pair under 13 as counts', () => {
   const P4: ApprovalRecord = { ...P2, item: { id: 'P4', version: 1 } };
   expect(lastVerdicts([varivax('S1-L1', '2022-01-01'), varivax('S1-L2', '2022-02-05')], [P4])).toEqual([['varicella', 'counts', [P4.item]]]);
 });
+
+test('a record for an earlier version pins nothing, even passed in memory', () => {
+  const stale: ApprovalRecord = { ...P2, item: { id: 'P2', version: 1 } };
+  expect(on('S1-L2', assessedWith([MMR_II, stale]).verdicts).map((verdict) => 'splitBy' in verdict && verdict.splitBy)).toEqual(Array(3).fill(['rule:P2']));
+});

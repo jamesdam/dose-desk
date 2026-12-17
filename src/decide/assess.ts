@@ -254,7 +254,10 @@ const readWith =
 
 export function assess(verified: readonly Entry[], child: Child, travel: readonly LineId[], { rules, approvals }: Knowledge): Assessment {
   const { R3, R7, P3 } = rules;
-  const approved = new Set(approvals.map(({ item }) => item.id));
+  // A record pins its item only at the item's current version, so a stale one passed in memory pins nothing (ADR 0011).
+  const current = [...proposedOf(rules), ...Object.values(ALIASES)].map(({ key }) => key);
+  const pinning = approvals.filter(({ item }) => current.some(({ id, version }) => id === item.id && version === item.version));
+  const approved = new Set(pinning.map(({ item }) => item.id));
   const entries = verified.map(readWith(approved));
   // The entries an approved alias read: as long as they are dated on or before a dose, another content could change its verdict.
   const aliasRead = verified.filter(
@@ -300,7 +303,7 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
       const verdict = verdictOf(dose.line, antigen, worlds, judgedIn, because);
       // A verdict relies on a rule approval its walk consulted, and on an alias approval that read an entry dated on or
       // before the dose, since that entry's other contents could have changed it.
-      const used = approvals
+      const used = pinning
         .filter(
           ({ item }) =>
             judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||

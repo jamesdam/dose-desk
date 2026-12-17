@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import type { Knowledge } from '../../src/decide/assess.ts';
-import { RULES } from '../../src/knowledge/rules.ts';
+import { RULES, type Rules } from '../../src/knowledge/rules.ts';
 import type { Entry } from '../../src/types.ts';
 import { CURRENT } from '../knowledge/current.ts';
 
@@ -61,4 +61,14 @@ test("widening P2's grace flags a gap by P2, and never counts it", () => {
   };
   expect(second(CURRENT)).toEqual(Array(3).fill('does_not_count'));
   expect(second({ ...CURRENT, rules: { ...RULES, P2: { ...RULES.P2, graceDays: 9 } } })).toEqual(Array(3).fill(['rule:P2']));
+});
+
+// Code review of PR 4, finding 4: a variant moves only a proposed rule's threshold; an approved rule and every version
+// key stay as the table has them, so neither can drift at the engine's knowledge argument.
+test('a variant can move only a proposed threshold', () => {
+  // @ts-expect-error R2 is approved: its minimum interval is the table's.
+  const approvedDrift: Rules = { ...RULES, R2: { ...RULES.R2, minIntervalDays: 21 } };
+  // @ts-expect-error A rule's version is the table's.
+  const versionDrift: Rules = { ...RULES, P2: { ...RULES.P2, key: { id: 'P2', version: 3 } } };
+  expect([approvedDrift.R2.minIntervalDays, versionDrift.P2.key.version]).toEqual([21, 3]);
 });
