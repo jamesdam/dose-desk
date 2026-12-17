@@ -27,19 +27,34 @@ const refsOf = (rule: Rule) => (rule.status === 'approved' ? rule.sources.map((s
 
 type Case = BoundaryPair['cases'][number];
 const inputDates = (example: Case) => [example.dob, ...example.doses.map((dose) => dose.date), ...('visit' in example ? [example.visit] : [])];
-const outcomeOf = (example: Case) =>
-  'status' in example ? example.status : 'ifInForce' in example ? example.ifInForce : 'earliestDue' in example ? example.earliestDue : example.flag;
 
-test.each(Object.entries(RULE_EXAMPLES))('%s: its boundary pair is one day apart, away from month-ends, cites the rule and changes the outcome', (id, pair) => {
-  const [below, at] = pair.cases;
-  const [belowDates, atDates] = [inputDates(below), inputDates(at)];
-  const differences = belowDates.flatMap((date, index) => (date === atDates[index] ? [] : [(Date.parse(atDates[index]!) - Date.parse(date)) / DAY_MS]));
+function outcomesOf(pair: BoundaryPair): readonly unknown[] {
+  switch (pair.kind) {
+    case 'past dose':
+      return pair.cases.map((example) => ('status' in example ? example.status : example.ifInForce));
+    case 'due date':
+      return pair.cases.map((example) => example.earliestDue);
+    case 'product choice':
+      return pair.cases.map((example) => example.mmrvAllowed);
+    case 'consent flag':
+      return pair.cases.map((example) => example.consentFlag);
+  }
+}
 
-  expect(differences).toEqual([1]);
-  expect([...belowDates, ...atDates].filter((date) => Number(date.slice(8)) > 28)).toEqual([]);
-  expect(refsOf(RULES[id as RuleId])).toContain(pair.cites);
-  expect(outcomeOf(below)).not.toEqual(outcomeOf(at));
-});
+test.each(Object.entries(RULE_EXAMPLES) as [RuleId, BoundaryPair][])(
+  '%s: its boundary pair is one day apart, away from month-ends, cites the rule and changes the outcome',
+  (id, pair) => {
+    const [below, at] = pair.cases;
+    const [belowDates, atDates] = [inputDates(below), inputDates(at)];
+    const differences = belowDates.flatMap((date, index) => (date === atDates[index] ? [] : [(Date.parse(atDates[index]!) - Date.parse(date)) / DAY_MS]));
+
+    expect(differences).toEqual([1]);
+    expect([...belowDates, ...atDates].filter((date) => Number(date.slice(8)) > 28)).toEqual([]);
+    expect(refsOf(RULES[id])).toContain(pair.cites);
+    const [belowOutcome, atOutcome] = outcomesOf(pair);
+    expect(belowOutcome).not.toEqual(atOutcome);
+  },
+);
 
 // R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart"; the engine judges its pair today.
 // The pair states R2 judged alone. Once S2b wires P2, a 24-27 day gap is needs_review (QUESTIONS.md): a new test, not an edit to this one.

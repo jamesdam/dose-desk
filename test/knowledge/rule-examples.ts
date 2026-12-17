@@ -1,4 +1,4 @@
-import type { RULES, RuleId } from '../../src/knowledge/rules.ts';
+import type { RuleId } from '../../src/knowledge/rules.ts';
 import type { IsoDate, PrecedentRef, Ref, Vaccine } from '../../src/types.ts';
 
 type Dose = { readonly vaccine: Vaccine; readonly date: IsoDate; readonly givenForTravel?: true };
@@ -8,15 +8,41 @@ type DoseStatus = 'counts' | 'does_not_count';
 type History = { readonly dob: IsoDate; readonly doses: readonly Dose[] };
 type Pair<Case> = { readonly cites: Ref | PrecedentRef; readonly cases: readonly [Case, Case] };
 
-type ApprovedPair =
-  | ({ readonly kind: 'past dose' } & Pair<History & { readonly status: DoseStatus }>)
-  | ({ readonly kind: 'due date' } & Pair<History & { readonly visit: IsoDate; readonly earliestDue: IsoDate }>)
-  | ({ readonly kind: 'flag' } & Pair<History & { readonly visit: IsoDate; readonly flag: boolean }>);
+type PastDosePair = { readonly kind: 'past dose' } & Pair<History & { readonly status: DoseStatus }>;
+type DueDatePair = { readonly kind: 'due date' } & Pair<History & { readonly visit: IsoDate; readonly earliestDue: IsoDate }>;
+
+/** The dose a plan case proposes to give on its visit date. */
+type Planned = { readonly vaccine: Vaccine; readonly dose: 1 | 2 };
+/** R5: whether the plan may offer MMRV for the planned dose. */
+type ProductChoicePair = { readonly kind: 'product choice' } & Pair<
+  History & { readonly visit: IsoDate; readonly planned: Planned; readonly mmrvAllowed: boolean }
+>;
+/** R6: whether the planned dose needs clinical advice and consent first. */
+type ConsentFlagPair = { readonly kind: 'consent flag' } & Pair<
+  History & { readonly visit: IsoDate; readonly planned: Planned; readonly consentFlag: boolean }
+>;
 
 /** What a proposed rule would decide if it were in force; as proposed, the side where it differs is needs_review (ADR 0006). */
 type ProposedPair = { readonly kind: 'past dose' } & Pair<History & { readonly ifInForce: DoseStatus }>;
 
-export type BoundaryPair = ApprovedPair | ProposedPair;
+/** Each rule's pair carries only the outcome that rule decides; a rule missing here doesn't compile. */
+type PairKinds = {
+  readonly R1: DueDatePair;
+  readonly R2: PastDosePair;
+  readonly R3: DueDatePair;
+  readonly R4: PastDosePair;
+  readonly R5: ProductChoicePair;
+  readonly R6: ConsentFlagPair;
+  readonly R7: PastDosePair;
+  readonly P1: ProposedPair;
+  readonly P2: ProposedPair;
+  readonly P3: ProposedPair;
+  readonly P4: ProposedPair;
+};
+
+export type RuleExamples = { readonly [K in RuleId]: PairKinds[K] };
+
+export type BoundaryPair = RuleExamples[RuleId];
 
 /**
  * One pair per rule, one day either side of its threshold, for S2b's engine to pass. Dates stay away from month-ends,
@@ -85,19 +111,37 @@ export const RULE_EXAMPLES = {
     ],
   },
   R5: {
-    kind: 'flag',
+    kind: 'product choice',
     cites: 'Q9',
     cases: [
-      { dob: '2012-06-15', doses: [], visit: '2025-06-14', flag: false },
-      { dob: '2012-06-15', doses: [], visit: '2025-06-15', flag: true },
+      {
+        dob: '2012-06-15',
+        doses: [
+          { vaccine: 'MMR', date: '2013-06-20' },
+          { vaccine: 'VAR', date: '2013-06-20' },
+        ],
+        visit: '2025-06-14',
+        planned: { vaccine: 'MMRV', dose: 2 },
+        mmrvAllowed: true,
+      },
+      {
+        dob: '2012-06-15',
+        doses: [
+          { vaccine: 'MMR', date: '2013-06-20' },
+          { vaccine: 'VAR', date: '2013-06-20' },
+        ],
+        visit: '2025-06-15',
+        planned: { vaccine: 'MMRV', dose: 2 },
+        mmrvAllowed: false,
+      },
     ],
   },
   R6: {
-    kind: 'flag',
+    kind: 'consent flag',
     cites: 'Q10',
     cases: [
-      { dob: '2021-03-10', doses: [], visit: '2025-03-09', flag: true },
-      { dob: '2021-03-10', doses: [], visit: '2025-03-10', flag: false },
+      { dob: '2021-03-10', doses: [], visit: '2025-03-09', planned: { vaccine: 'MMRV', dose: 1 }, consentFlag: true },
+      { dob: '2021-03-10', doses: [], visit: '2025-03-10', planned: { vaccine: 'MMRV', dose: 1 }, consentFlag: false },
     ],
   },
   R7: {
@@ -182,4 +226,4 @@ export const RULE_EXAMPLES = {
       },
     ],
   },
-} as const satisfies { readonly [K in RuleId]: (typeof RULES)[K] extends { readonly status: 'proposed' } ? ProposedPair : ApprovedPair };
+} as const satisfies RuleExamples;

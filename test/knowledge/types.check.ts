@@ -2,6 +2,7 @@
 // each `@ts-expect-error` fails the typecheck if the line below it ever compiles. Exports only keep the fixtures referenced.
 import { R2 } from '../../src/knowledge/rules.ts';
 import type { Citation, Rule, Table } from '../../src/types.ts';
+import type { RuleExamples } from './rule-examples.ts';
 
 const key = { id: 'X1', version: 1 } as const;
 const sources: readonly [Citation] = [{ ref: 'Q5', quote: '2-dose series at least 4 weeks apart' }];
@@ -27,6 +28,12 @@ export const proposedWithApproval: Rule = { ...proposed, approval };
 export const noPrecedent: Rule = { key, appliesTo: 'past dose', status: 'proposed', silence: 'NCIS silent: fixture gap' };
 // @ts-expect-error a table entry's key is its item's id
 export const misfiled: Table<'X1', Rule> = { X1: { ...approved, key: { id: 'X2', version: 1 } } };
+const flagCases = [
+  { dob: '2024-03-10', doses: [], visit: '2025-01-15', flag: false },
+  { dob: '2024-03-10', doses: [], visit: '2025-01-16', flag: true },
+] as const;
+// @ts-expect-error R1 plans a due date, so its pair can't carry flag outcomes
+export const r1Flags: RuleExamples['R1'] = { kind: 'due date', cites: 'Q4', cases: flagCases };
 
 export function reassign() {
   // @ts-expect-error knowledge is readonly
