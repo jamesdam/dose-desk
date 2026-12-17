@@ -4,12 +4,13 @@ import { assess } from '../../src/decide/assess.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
-import type { Assessment, Entry, KnowledgeRef, UnsupportedEntry } from '../../src/types.ts';
+import type { Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { CHILD, history, PROPERTY_TIMEOUT_MS } from './histories.ts';
 
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
+const PRIORIX = { product: PRODUCTS.Priorix.key, alias: ALIASES['alias:Priorix'].key, antigens: PRODUCTS.Priorix.antigens };
 const policies: readonly KnowledgeRef[] = Object.values(POLICIES).map((policy) => policy.key);
 const proposedAliases: readonly KnowledgeRef[] = Object.values(ALIASES).flatMap((alias) => (alias.status === 'proposed' ? [alias.key] : []));
 const resolves = (ref: KnowledgeRef, table: readonly KnowledgeRef[]) => table.some(({ id, version }) => id === ref.id && version === ref.version);
@@ -70,6 +71,46 @@ test('an escalation after verification keeps the verified entries, and its refer
   const assessment = assess([entry], CHILD, []);
   expect(assessment).toEqual({ kind: 'escalated', reason: 'outside_child_dates', lines: ['S1-L3'], entries: [entry] });
   expect(dangling(assessment)).toEqual([]);
+});
+
+// Spec 003 check 6: an unsupported entry's policy, its alias awaiting approval and its product dimension resolve, and
+// each is reported when it doesn't (an unknown policy version, an approved alias, a product dimension on a read line).
+test("an unsupported entry's references resolve, and broken ones are reported", () => {
+  const read = (line: LineId, date: IsoDate): Entry => ({ line, ...PRIORIX, readings: [date] });
+  const unsupported = (line: LineId, date: IsoDate, awaitingApproval?: KnowledgeRef): UnsupportedEntry => ({
+    line,
+    readings: [date],
+    status: 'unsupported',
+    policy: POLICIES['unknown-product'].key,
+    ...(awaitingApproval && { awaitingApproval }),
+  });
+  const entries = [
+    read('S1-L1', '2021-01-04'),
+    unsupported('S1-L2', '2021-02-22', ALIASES['alias:MMR-II'].key),
+    read('S1-L3', '2021-03-05'),
+    unsupported('S1-L4', '2021-06-01'),
+  ];
+  const assessment = assess(entries, CHILD, []);
+  if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+  expect(assessment.verdicts.some((verdict) => 'splitBy' in verdict && verdict.splitBy.includes('product:S1-L2'))).toBe(true);
+  expect(dangling(assessment)).toEqual([]);
+
+  const broken: Assessment = {
+    ...assessment,
+    entries: [
+      read('S1-L1', '2021-01-04'),
+      unsupported('S1-L2', '2021-02-22', ALIASES['alias:Priorix'].key),
+      read('S1-L3', '2021-03-05'),
+      { ...unsupported('S1-L4', '2021-06-01'), policy: { id: 'unknown-product', version: 9 } },
+    ],
+    verdicts: assessment.verdicts.map((verdict) => ({
+      ...verdict,
+      because: { ...verdict.because, dimensions: [...verdict.because.dimensions, 'product:S1-L1'] },
+    })),
+  };
+  expect(new Set(dangling(broken))).toEqual(
+    new Set(['S1-L2 awaiting alias:Priorix', 'S1-L4 policy unknown-product', 'S1-L1 dimension product:S1-L1', 'S1-L3 dimension product:S1-L1']),
+  );
 });
 
 test(
