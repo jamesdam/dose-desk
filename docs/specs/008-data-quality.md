@@ -1,11 +1,12 @@
 # 008. Duplicate proposals, conflicts and the data-quality report
 
-- **Issue:** #9 · **Critical:** no · **Invariants:** 5 (and 1, 3, 8 kept) · **ADRs:** 0001, 0002, 0007, 0011
+- **Issue:** #9 · **Critical:** no · **Invariants:** 5 (and 1, 2, 3, 8 kept) · **ADRs:** 0001, 0002, 0007, 0011
 - **Approved:**
 
 ## Where things stand
 
 - **Today only the model proposes a link.** Its final answer names pairs (`possibleDuplicates`). `verify` keeps a pair only if it joins two different verified entries, and `decide` lists it under `proposedLinks`. By spec 005 check 10, a link changes no verdict.
+- **The query tool has its own definition.** `findPossibleDuplicates` (`src/agent/tools.ts`) pairs lines with the *same* antigens and a shared date reading.
 - **Generated cases have no recordings,** so S5a's 300 cases can't reach the model step (spec 007).
 
 **What each injected problem needs** (spec 007, check 5):
@@ -15,38 +16,47 @@
 | Ambiguous date | Two readings; `needs_review` and one question when they decide differently | A report entry |
 | Unknown alias | `unsupported`; MMR-II awaits approval | A report entry naming the spelling's approval item, which S5c's rerun uses |
 | Duplicate (same date) | The later line settles `does_not_count`, naming the other (spec 003); decision 4 accepts this | A proposed link found by code, and a report entry |
-| Conflicting record (another date) | Two separate doses with confident verdicts, such as `counts`, `does_not_count` and dose 2 `due`; under decision 4 the confident plan is a critical error (spec 007, PR B verification) | A proposed link that holds both lines and the plans; a report entry |
+| Conflicting record (another date, a clinic stamp on one line) | Two separate doses with confident verdicts, such as `counts`, `does_not_count` and dose 2 `due`; under decision 4 the confident plan is a critical error (spec 007, PR B verification) | A proposed link that holds both lines and the plans; a report entry |
 | Missing lot | Nothing | A report entry |
 | Parent recollection | A lead | A report entry |
 
 ## Decisions for the human
 
-1. **How code finds a possible same dose, with no model.** Among a booklet's dose lines:
-   - (a) **Duplicate:** two lines whose products share an antigen and whose dates share a reading. **Conflict:** two lines of the same product whose readings are all on different dates, fewer than 28 days apart in every pairing. 28 days is the shortest gap at which a second dose of either vaccine can count (R2, R4).
-   - (b) The model's pairs only. They can't run on generated cases, and spec 005 keeps them out of verdicts.
-   - (c) Matching lot numbers. Real booklets often lack lots, and the injected conflict carries a different lot.
-   - **Recommend (a).** It is deterministic and runs on every case.
-   - The window and the same-product test are not NCIS facts, so both are `proposed` with a `QUESTIONS.md` entry.
-   - The three demo cases yield no pair, so their output stays byte-identical:
-     - `hard-01`'s 3 April reading is 51 days after dose 1;
-     - `routine-01`'s two MMR doses are different products, 98 days apart.
+1. **How code finds a possible same dose, with no model.** Among a booklet's dose entries:
+   - **Duplicate:** two entries whose products share an antigen and whose dates share a reading.
+   - **Conflict**, one of:
+     - (a) **Same product, different dates fewer than 28 days apart in every pairing of readings, written by different recorders:** a clinic stamp (text in parentheses at the end of the line) on one line and not the other, or two different stamps. A history written by one recorder keeps R2 (or R4).
+     - (b) The same, without the recorder test.
+     - (c) The model's pairs only. They can't run on generated cases, and spec 005 keeps them out of verdicts.
+     - (d) Matching lot numbers. Real booklets often lack lots, and the injected conflict carries a different lot.
+   - **Decided (a)** (coordinator, for the project owner).
+     - **Why not (b).** A second dose given too early with the same brand is exactly that shape, and R2 (approved) already rejects it. `hard-01` is spared only by "in every pairing", since its 3 April reading is 51 days away. Answered as 4 March, or written `04 Mar 2025`, it would be held at `needs_review` on both lines and both MMR plans, with no question and no way out in this slice. S5a hides this only because `mmr-gap-too-short` writes two brands.
+     - **Cost of (a) in needless escalations: none on S5a.** A check over the 300 committed booklets found all 30 injected conflicts, each with a stamp on one line only, and no other pair. Its cost is the other way: a dose written twice by one recorder is not held, and is judged by R2 as today.
+   - **What an answered date does.** The detector reads each entry's readings after answers, as the walk does. An answer that puts a two-recorder pair under 28 days apart makes it a conflict. One that puts it at 28 days or more removes the pair. One that puts both on the same day makes it a duplicate.
+   - **One predicate.** The engine's detector, over entries after approvals and answers, is the single definition. The query tool calls the same predicate, so its "same antigens" test is replaced by "share an antigen". An MMR line and an MMRV line on one day are then a pair everywhere.
+   - **Knowledge.** The window, the same-product test and the recorder test are not NCIS facts. They are one policy, `possible-same-dose` v1, in `src/knowledge/policies.ts`, with its source note and a `QUESTIONS.md` entry. A policy escalates and can't decide a verdict, which is what the link does. Held verdicts, plans and the report cite its key.
+   - The three demo cases yield no pair, so their output stays byte-identical. None has a stamp, and `routine-01`'s two MMR doses are different products, 98 days apart.
 2. **Does this slice close the conflict gap?**
-   - (a) **Yes.** A conflict pair found by code adds a link dimension, `link:S1-La~S1-Lb`, with two readings:
+   - (a) **Yes.** A conflict pair adds a link dimension, `link:S1-La~S1-Lb`, with two readings:
      - *separate*: today's walk;
-     - *one dose*: no rule decides which date is true, so both lines are `undecided`.
-
-     Both lines, and the plans for their antigens, are then `needs_review`, split by the link. This is decision 4, and nothing is merged.
+     - *one dose*: the series forks into exactly two states, one dose counted at line a's date or one at line b's, never both and never neither. Both lines are `undecided`, citing `possible-same-dose`.
+   - A later dose is judged in both states. If they agree, it takes that outcome with its own rules. If they disagree, it is `undecided`, citing `possible-same-dose` and the link, never P4, which only settles a varicella dose under 13.
+   - A plan with an undecided step is `needs_review`. Its `because.lines` lists both linked lines, never the dimension id.
    - (b) Report the pair but leave the verdicts, which keeps the critical error.
-   - **Recommend (a):** a link the engine itself proposed should hold the lines it joins.
-   - Unchanged in either case:
-     - same-date duplicates keep spec 003's handling, which decision 4 accepts;
-     - a pair only the model names still changes nothing (spec 005 check 10, ADR 0001: the model points, code decides).
-3. **The report's form.**
+   - **Recommend (a):** a link the engine itself proposed should hold the lines it joins. Nothing is merged.
+   - Unchanged in either case: same-date duplicates keep spec 003's handling, which decision 4 accepts, and add no dimension.
+3. **Spec 005 check 10 and the C-F4 test are superseded.**
+   - Check 10's "a pair counts only when the final JSON names it" no longer holds: `proposedLinks` joins the model's verified pairs and the detector's pairs.
+   - The C-F4 test (`test/invariants/no-auto-merge.test.ts`) asserts no `proposedLinks` for Priorix and M-M-R II on 11 Feb, which the detector now finds.
+   - **Replacement assertion:** with the same booklet, the run that called `findPossibleDuplicates` prints the same bytes as the run that didn't. The pair is listed under `proposedLinks` in both, from the engine's detector. So the tool's output still never reaches the assessment.
+   - No other invariant test changes.
+4. **The report's form.**
    - (a) **`pnpm cli quality [<case>] --cases <dir>`** prints JSON from a data-layer function that S5c's precomputation can import. The report needs no model, so it runs on generated cases.
    - (b) A field in each assessment. That needs a model run, which generated cases can't have.
    - (c) A committed report file, which can go stale.
    - **Recommend (a).**
    - The report holds line ids and knowledge keys, never line text, so no identity value can appear in it.
+   - It describes the booklet as written: entries with no approvals and no answers.
    - Nothing in it is scored against ground truth: that is S5d.
 
 ## Outcome and checks
@@ -55,31 +65,32 @@ Code flags possible duplicates and conflicts across a case's lines and lists eac
 
 | # | PR | Acceptance check |
 | --- | --- | --- |
-| 1 | A | **The report.** `pnpm cli quality --cases data/generated` prints one sorted JSON record per case directory, the same bytes each run. A record lists:<br>• `possibleDuplicates` and `possibleConflicts`, as line pairs (decision 1);<br>• `missingLot`: dose lines with no `Lot` label;<br>• `unknownProducts`: lines with no approved alias, with the proposed alias awaiting approval, if any (`alias:MMR-II`);<br>• `twoReadings`: dates that read two ways;<br>• `unreadDates`: date-like text the parser can't read;<br>• `leads`: recollection lines.<br>A dose line is any line after the first that `mayRecordDose` accepts, read without the model. |
-| 2 | A | **One test per injected problem type,** on S5a's committed cases read from `data/generated/` (never `data/expected/`), with no model and no network. Each test names fixed case ids, found from the booklet text, and asserts that problem's report entry:<br>• ambiguous date;<br>• unknown alias: MMR-II with its approval item, and a misspelling;<br>• duplicate;<br>• conflicting record;<br>• missing lot;<br>• recollection.<br>Clean cases list nothing. |
+| 1 | A | **The report.** `pnpm cli quality --cases data/generated` prints one sorted JSON record per case directory, the same bytes each run. A record lists:<br>• `possibleDuplicates` and `possibleConflicts`, as line pairs citing `possible-same-dose` (decision 1);<br>• `missingLot`: dose lines with no `Lot` label;<br>• `unknownProducts`: lines with no approved alias, with the proposed alias awaiting approval, if any (`alias:MMR-II`);<br>• `twoReadings`: dates that read two ways;<br>• `unreadDates`: date-like text the parser can't read;<br>• `leads`: recollection lines.<br>A dose line is any line after the first that `mayRecordDose` accepts. |
+| 2 | A | **One test per injected problem type,** on S5a's committed cases read from `data/generated/` (never `data/expected/`), with no model and no network. Each test names fixed case ids, found from the booklet text, and asserts that problem's report entry:<br>• ambiguous date;<br>• unknown alias: MMR-II with its approval item, and a misspelling;<br>• duplicate;<br>• conflicting record;<br>• missing lot;<br>• recollection.<br>A clean case in a parsed format lists nothing. |
 | 3 | A | **No identity in the report:** `leaks` (`src/agent/mask.ts`) finds no identity value in any case's record. |
-| 4 | B | **The conflict gap is closed** (decision 2). On an S5a conflict case, code points at every dose line, as a stand-in for the model; there are no recordings.<br>• Both linked lines are `needs_review`, split by `link:` only.<br>• The plans for their antigens are `needs_review`.<br>• Every other line and plan is as it would be without the link.<br>On an S5a duplicate case, the link is proposed and every verdict is unchanged. |
-| 5 | B | **Invariant 5: no code path merges records.** `test/invariants/no-auto-merge.test.ts` gains a test over every S5a case with a code-found pair. The assessment keeps one entry per dose line and a verdict for both lines of every pair, and lists the pair under `proposedLinks`. Spec 005's model-named pair test still holds byte for byte. |
-| 6 | B | **Existing output is unchanged.** CLI stdout for `routine-01`, `hard-01` and `lead-01` is byte-identical to `main`. The screen labels a `link:` dimension ("Possible same dose"), and `web/screen.test.tsx` asserts that label. |
-| 7 | A, B | **Ground truth stays out** (invariant 8). The existing scans of `src/`, `web/` and `test/` still pass, and nothing in this slice reads `data/expected/`. |
+| 4 | A | **One predicate, and R2 kept** (decision 1).<br>• The query tool returns the detector's duplicate pairs: an MMR and an MMRV line on one day are a pair.<br>• A same-brand history 15 days apart with no stamp yields no pair.<br>• `hard-01` with line 4 answered 4 March yields no pair.<br>• A two-recorder pair under 28 days apart is a conflict, and is removed by an answer that puts it 28 days or more apart. |
+| 5 | B | **One dose, two states** (decision 2), on hand-built cases with a two-recorder MMR pair 14 days apart:<br>• both lines `undecided` in the *one dose* world, so `needs_review` with `link:` in `splitBy`;<br>• a later dose that counts in both states `counts`, citing R2 only;<br>• a later dose that counts from line a but not from line b is `needs_review`, citing `possible-same-dose`, with no P4;<br>• the plan's `because.lines` holds both line ids and no `~`.<br>Plus the two R2 tests through `decide`: the 15-day one-recorder history and `hard-01` answered 4 March keep line 4 `does_not_count` (R2), with no link. |
+| 6 | C | **The conflict gap is closed** on all 30 S5a conflict cases (code points at every dose line, as a stand-in for the model; there are no recordings). Fixed ids: `gen-050` (MMR) and `gen-017` (varicella under 13).<br>• Both linked lines and the pair's antigen plan are `needs_review`, with `link:` among `splitBy` (with `rule:P4` too for varicella under 13), citing `possible-same-dose`.<br>• The other vaccine's plan is unchanged.<br>• No `question` is present.<br>On every S5a duplicate case, the link is proposed and every verdict is unchanged. |
+| 7 | C | **Invariant 5: no code path merges records.** `test/invariants/no-auto-merge.test.ts` gains a test over every S5a case with a code-found pair. The assessment keeps one entry per dose line and a verdict for both lines of every pair, and lists the pair under `proposedLinks`. The C-F4 test is replaced as decision 3 says. Spec 005's model-named pair test still holds byte for byte. |
+| 8 | C | **Existing output is unchanged.** CLI stdout for `routine-01`, `hard-01` and `lead-01` is byte-identical to `main`. The screen labels a `link:` dimension ("Possible same dose"), and `web/screen.test.tsx` asserts that label. |
+| 9 | A, B, C | **Ground truth stays out** (invariant 8). The existing scans of `src/`, `web/` and `test/` still pass, and nothing in this slice reads `data/expected/`. |
 
 ## Plan
 
 - **Approach:**
-  - **`src/data/quality.ts`:**
-    - `doseLines(lines)` finds dose lines with `mayRecordDose`;
-    - `possibleSameDose(lines)` returns duplicate and conflict pairs, using `aliasesIn` and `writtenDates`;
-    - `qualityOf(caseDir)` builds the record from `booklet.txt` and `parent.txt`.
-  - **`src/cli.ts`** gains `quality`.
-  - **`decide`** joins the code-found pairs with the model's in `proposedLinks`. Each conflict pair becomes a `link:` dimension in `worlds.ts`: in its *one dose* reading, both lines walk as `undecided`, so `assess` and `planFor` already give `needs_review`.
-  - **`src/types.ts`** gains the `link:` dimension id and the report type.
-- **Reuse:**
-  - from the existing code: `mayRecordDose`, `aliasesIn`, `writtenDates`, `dateLikeMatches`, the worlds enumeration, the `undecided` outcome, `sourcesOf` and `leaks`;
-  - from the standard library: `node:fs`.
-  - No new rule code: the window is one proposed number, read from `QUESTIONS.md`'s entry.
-- **Exercising generated cases:** the report reads booklet text with code alone. Engine tests build the model's answer in the test, pointing at every dose line that `doseLines` finds, then call `verify` and `decide`. Nothing reads ground truth.
+  - **`src/knowledge/policies.ts`** gains `possible-same-dose` v1: trigger `possible same dose`, a 28-day window, and its source note (proposed; `QUESTIONS.md`, 2026-12-18; 28 days is R2's and R4's minimum).
+  - **`src/decide/verify.ts`:** `readEntry` is exported and reads a line's stamp into the entry's `recorder`.
+  - **`src/decide/links.ts`:** `possibleSameDose(entries)` returns duplicate and conflict pairs per decision 1.
+  - **`src/agent/tools.ts`:** `findPossibleDuplicates` reads the given lines with `readEntry` and returns the detector's duplicates.
+  - **`src/data/quality.ts`:** `qualityOf(caseDir)` reads dose lines with `mayRecordDose` and `readEntry`, calls `possibleSameDose`, and builds the record from `booklet.txt` and `parent.txt`. **`src/cli.ts`** gains `quality`.
+  - **`src/decide/assess.ts`:** after approvals and answers, `assess` calls `possibleSameDose`. `dimensionsOf` adds one `link:` dimension per conflict pair. `walk` forks the series as decision 2 says, and records the cause of a fork so a disagreeing later dose cites the policy, not P4.
+  - **`src/decide/plan.ts`:** `because.lines` reads both line ids from a `link:` id.
+  - **`src/decide/inputs.ts`:** `decide` joins the detector's pairs with the model's in `proposedLinks`.
+  - **`src/types.ts`:** the `link:` dimension id, `recorder` on an entry, and the report type.
+- **Reuse:** `mayRecordDose`, `readEntry`, `aliasesIn`, `writtenDates`, `dateLikeMatches`, the worlds enumeration, the `undecided` outcome, `sourcesOf`, `leaks`, and `node:fs`.
+- **Exercising generated cases:** the report reads booklet text with code alone. Engine tests build the model's answer in the test, pointing at every dose line, then call `verify` and `decide`. Nothing reads ground truth.
 - **New dependencies:** none.
-- **Clinical facts:** decision 1's window and same-product test are `proposed`, with a `QUESTIONS.md` entry.
+- **Clinical facts:** decision 1's window, same-product test and recorder test are `proposed`, in `possible-same-dose` and `QUESTIONS.md`.
 - **Out of scope:**
   - a person confirming or rejecting a link (a later input, like answers);
   - linking across sources (S2 recollections stay leads);
@@ -89,8 +100,9 @@ Code flags possible duplicates and conflicts across a case's lines and lists eac
   - changing the model's prompt.
 
 **PR split:**
-- **PR A, report (checks 1–3, 7):** `quality.ts`, the CLI command and the six per-type tests. About 300 lines. **Demo:** `pnpm cli quality gen-037 --cases data/generated` shows MMR-II awaiting approval.
-- **PR B, links in the engine (checks 4–7):** the link dimension, the gap closure, the invariant 5 extension and the screen label. About 300 lines. **Demo:** a conflict case before and after, through the test's code-built pointers.
+- **PR A, the detector and the report (checks 1–4, 9):** the policy, `recorder`, `links.ts`, the tool, `quality.ts`, the CLI command and the per-type tests. About 350 lines. **Demo:** `pnpm cli quality gen-037 --cases data/generated` shows MMR-II awaiting approval.
+- **PR B, links in the engine (checks 5, 9):** the link dimension, the walk's fork and its citation, the plan's lines, and the hand-built tests. About 250 lines.
+- **PR C, generated cases and invariants (checks 6–9):** the 30-case check, the invariant 5 extension, the C-F4 replacement, demo parity and the screen label. About 200 lines. **Demo:** a conflict case before and after, through the test's code-built pointers.
 
 ## Tasks
 
@@ -98,14 +110,31 @@ Test-first; tasks in the same group touch disjoint files.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Dose lines and pairs: duplicate and conflict per decision 1, with the demo cases yielding none (`src/data/quality.ts`, `test/data/quality.test.ts`) | A1 | | [ ] |
-| 2 | A | The record and the CLI: missing lot, unknown products and approval items, two readings, unread dates, leads; sorted JSON; no identity (`src/data/quality.ts`, `src/cli.ts`, `test/cli-quality.test.ts`) | A1 | | [ ] |
-| 3 | A | One test per injected problem type on committed S5a cases (`test/data/injected.test.ts`) | A2 | | [ ] |
-| 4 | B | The `link:` dimension: a conflict pair holds both lines and the plans; a duplicate's verdicts are unchanged (`src/decide/worlds.ts`, `src/decide/inputs.ts`, `src/types.ts`, `test/decide/links.test.ts`) | B1 | | [ ] |
-| 5 | B | Invariant 5 over every S5a pair; demo-case parity (`test/invariants/no-auto-merge.test.ts`) | B2 | | [ ] |
-| 6 | B | The screen labels `link:` (`web/screen.tsx`, `web/screen.test.tsx`) | B2 | | [ ] |
+| 1 | A | The policy, the recorder and the detector: pairs per decision 1, the R2 cases yielding none, answers applied, demo cases yielding none (`src/knowledge/policies.ts`, `src/decide/verify.ts`, `src/decide/links.ts`, `src/types.ts`, `test/decide/links.test.ts`) | A1 | | [ ] |
+| 2 | A | The tool uses the detector (`src/agent/tools.ts`, `test/agent/tools.test.ts`) | A2 | | [ ] |
+| 3 | A | The record and the CLI: missing lot, unknown products and approval items, two readings, unread dates, leads; sorted JSON; no identity (`src/data/quality.ts`, `src/cli.ts`, `test/cli-quality.test.ts`) | A2 | | [ ] |
+| 4 | A | One test per injected problem type on committed S5a cases (`test/data/injected.test.ts`) | A3 | | [ ] |
+| 5 | B | The `link:` dimension and the two-state fork; a later dose's citation; the plan's lines; the R2 cases through `decide` (`src/decide/assess.ts`, `src/decide/plan.ts`, `src/decide/inputs.ts`, `test/decide/same-dose.test.ts`) | B1 | | [ ] |
+| 6 | C | All 30 conflict cases and every duplicate case (`test/data/conflicts.test.ts`) | C1 | | [ ] |
+| 7 | C | Invariant 5 over every S5a pair; the C-F4 replacement; demo-case parity (`test/invariants/no-auto-merge.test.ts`) | C1 | | [ ] |
+| 8 | C | The screen labels `link:` (`web/screen.tsx`, `web/screen.test.tsx`) | C1 | | [ ] |
 
 ## Spec review
+
+REQUEST CHANGES at `9f7f30f` (1 critical, 4 important), resolved as follows:
+
+- **C1, the conflict rule overrode R2** (`hard-01` answered or written as 4 March would be held). Fixed by the second-recorder rule (decision 1a, decided by the coordinator for the project owner). The spec states its cost (no needless escalation on S5a, a one-recorder double record goes unheld) and what an answered date does to a pair. Checks 4 and 5 add the two tests: a same-brand 15-day one-recorder history, and `hard-01` answered 4 March.
+- **I1, the engine plan named the wrong files.** Fixed:
+  - the detector runs over entries after approvals and answers, and the report reuses `readEntry`;
+  - task 5 lists `assess.ts`, `plan.ts` and `inputs.ts`, and task 1 lists `verify.ts`;
+  - decision 2 states the two-state fork and what a later dose cites (the policy, never P4);
+  - `because.lines` reads line ids from a `link:` id;
+  - check 5 adds the hand-built later-dose test;
+  - tasks that share a file now sit in different groups.
+- **I2, checks 2 and 4 couldn't pass.** Fixed: check 6 runs over all 30 conflict cases, with `link:` *among* `splitBy`, the other vaccine's plan unchanged and no question. The fixed ids are `gen-050` and `gen-017`. Check 2 reads "a clean case in a parsed format".
+- **I3, two definitions and a contradicted guard.** Fixed: one predicate, the engine's detector, used by the tool too, with "share an antigen" winning (decision 1). Spec 005 check 10 and the C-F4 test are superseded with a replacement assertion (decision 3). No other invariant test changes.
+- **I4, a verdict-changing threshold outside the knowledge layer.** Fixed: the `possible-same-dose` v1 policy holds the window and its source. Held verdicts, plans and the report cite it.
+- **Size:** three PRs, about 350, 250 and 200 lines.
 
 ## Verification
 
