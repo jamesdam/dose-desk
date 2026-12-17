@@ -5,6 +5,7 @@ import type { Child, Entry, IsoDate, LineId } from '../../src/types.ts';
 const mmr = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
   line,
   product: { id: 'Priorix', version: 1 },
+  alias: { id: 'alias:Priorix', version: 1 },
   antigens: ['measles', 'mumps', 'rubella'],
   readings,
 });
@@ -22,13 +23,15 @@ test('R2: a second dose 23 days after the first does not count; 28 and 51 days c
   expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-04-03')])).toEqual(Array(6).fill('counts'));
 });
 
-// Spec 003 check 2: a first dose has no approved minimum age; it counts under R2's series, with P3 evaluated and agreeing.
-test('a first dose at 12 months or older counts, citing R2, with P3 evaluated', () => {
+// Spec 003 check 2: a first dose has no approved minimum age; it counts under R2's series. P3 is evaluated, but at 12
+// months or older it can't change the dose, so the trace names no dimension (check 3).
+test('a first dose at 12 months or older counts, citing R2 and its alias, with no dimension in its trace', () => {
   const assessment = assess([mmr('S1-L3', '2025-02-11')], CHILD, []);
+  expect(assessment.kind === 'assessed' && assessment.rulesEvaluated.map((rule) => rule.id)).toContain('P3');
   expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toEqual({
     line: 'S1-L3',
     antigen: 'measles',
-    because: { rules: [R2], lines: ['S1-L3'], product: { id: 'Priorix', version: 1 }, dimensions: ['rule:P2', 'rule:P3', 'rule:P5'] },
+    because: { rules: [R2], lines: ['S1-L3'], product: { id: 'Priorix', version: 1 }, alias: { id: 'alias:Priorix', version: 1 }, dimensions: [] },
     status: 'counts',
   });
 });
@@ -41,6 +44,12 @@ test('a first dose under 12 months is needs_review naming P3; given for travel a
   const assessment = assess(early, child, []);
   expect(assessment.kind === 'assessed' && 'splitBy' in assessment.verdicts[0]! && assessment.verdicts[0].splitBy).toEqual(['rule:P3']);
   expect(statusesOf(early, child, ['S1-L3'])).toEqual(Array(3).fill('does_not_count'));
+  const travelled = assess(early, child, ['S1-L3']);
+  expect(travelled.kind === 'assessed' && travelled.verdicts[0]!.because).toMatchObject({
+    rules: [{ id: 'R7', version: 1 }],
+    travel: ['S1-L3'],
+    dimensions: [],
+  });
 });
 
 // P5 (F6, F7): CDSi measures from the previous dose, counted or not; out of force, from the last dose that counted.
@@ -48,7 +57,7 @@ test('a third dose 28 days or more after the last counted dose but under 28 afte
   const doses = [mmr('S1-L1', '2025-02-01'), mmr('S1-L2', '2025-02-22'), mmr('S1-L3', '2025-03-13')];
   const assessment = assess(doses, CHILD, []);
   const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3') : undefined;
-  expect(third).toMatchObject({ status: 'needs_review', splitBy: ['rule:P5'], because: { lines: ['S1-L1', 'S1-L2', 'S1-L3'] } });
+  expect(third).toMatchObject({ status: 'needs_review', splitBy: ['rule:P5'], because: { lines: ['S1-L1', 'S1-L2', 'S1-L3'], dimensions: ['rule:P5'] } });
 });
 
 // Spec 003 decision 1: a same-day entry is a previous dose (F7), so it is 0 days from its baseline under either reading of P5.
@@ -74,11 +83,11 @@ test.each([
 });
 
 // ADR 0003: a dose after the series is complete is extraneous, not counted and not repeated.
-test('a dose after two that count is extraneous', () => {
-  expect(statusesOf([mmr('S1-L1', '2025-01-02'), mmr('S1-L2', '2025-03-03'), mmr('S1-L3', '2025-05-02')])).toEqual([
-    ...Array(6).fill('counts'),
-    ...Array(3).fill('extraneous'),
-  ]);
+test('a dose after two that count is extraneous, naming the doses that counted', () => {
+  const assessment = assess([mmr('S1-L1', '2025-01-02'), mmr('S1-L2', '2025-03-03'), mmr('S1-L3', '2025-05-02')], CHILD, []);
+  const verdicts = assessment.kind === 'assessed' ? assessment.verdicts : [];
+  expect(verdicts.map((verdict) => verdict.status)).toEqual([...Array(6).fill('counts'), ...Array(3).fill('extraneous')]);
+  expect(verdicts.at(-1)!.because).toMatchObject({ rules: [R2], lines: ['S1-L1', 'S1-L2', 'S1-L3'] });
 });
 
 // ADR 0002: each world orders its own doses, so an order that depends on a reading is judged in both orders.

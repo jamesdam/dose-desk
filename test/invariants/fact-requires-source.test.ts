@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
-import { PRODUCTS } from '../../src/knowledge/products.ts';
+import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 import type { Assessment, Entry, KnowledgeRef } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
@@ -10,6 +10,9 @@ import { CHILD, history } from './histories.ts';
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
 const resolves = (ref: KnowledgeRef, table: readonly KnowledgeRef[]) => table.some(({ id, version }) => id === ref.id && version === ref.version);
+/** An alias resolves when it is in the table and links to the product the entry or verdict names. */
+const aliasLinks = (alias: KnowledgeRef, product: KnowledgeRef) =>
+  Object.values(ALIASES).some((known) => resolves(alias, [known.key]) && resolves(product, [known.product]));
 
 /** Every reference in an assessment that doesn't resolve to the knowledge base or to the case's own entries. */
 function dangling(assessment: Assessment): string[] {
@@ -19,6 +22,7 @@ function dangling(assessment: Assessment): string[] {
   const dimensionResolves = (id: string) => (id.startsWith('date:') ? lines.has(id.slice('date:'.length) as Entry['line']) : proposed.has(id));
   const missing = [
     ...entries.filter((entry) => !resolves(entry.product, products)).map((entry) => `${entry.line} product ${entry.product.id}`),
+    ...entries.filter((entry) => !aliasLinks(entry.alias, entry.product)).map((entry) => `${entry.line} alias ${entry.alias.id}`),
     ...(assessment.kind === 'escalated' ? assessment.lines.filter((line) => !lines.has(line)).map((line) => `escalation line ${line}`) : []),
   ];
   if (assessment.kind !== 'assessed') return missing;
@@ -26,6 +30,8 @@ function dangling(assessment: Assessment): string[] {
     missing.push(...because.rules.filter((rule) => !resolves(rule, rules)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${line} line ${used}`));
     if (!resolves(because.product, products)) missing.push(`${line} product ${because.product.id}`);
+    if (!aliasLinks(because.alias, because.product)) missing.push(`${line} alias ${because.alias.id}`);
+    missing.push(...(because.travel ?? []).filter((used) => !lines.has(used)).map((used) => `${line} travel ${used}`));
     missing.push(...because.dimensions.filter((id) => !dimensionResolves(id)).map((id) => `${line} dimension ${id}`));
     if ('splitBy' in verdict) missing.push(...verdict.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${line} split ${id} untraced`));
   }
@@ -40,7 +46,13 @@ test("every reference in hard-01's assessment resolves", () => {
 });
 
 test('an escalation after verification keeps the verified entries, and its references resolve', () => {
-  const entry: Entry = { line: 'S1-L3', product: PRODUCTS.Priorix.key, antigens: PRODUCTS.Priorix.antigens, readings: ['2019-02-11'] };
+  const entry: Entry = {
+    line: 'S1-L3',
+    product: PRODUCTS.Priorix.key,
+    alias: ALIASES['alias:Priorix'].key,
+    antigens: PRODUCTS.Priorix.antigens,
+    readings: ['2019-02-11'],
+  };
   const assessment = assess([entry], CHILD, []);
   expect(assessment).toEqual({ kind: 'escalated', reason: 'outside_child_dates', lines: ['S1-L3'], entries: [entry] });
   expect(dangling(assessment)).toEqual([]);

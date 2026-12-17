@@ -8,6 +8,7 @@ const CHILD: Child = { dob: '2023-06-15', visit: '2025-12-31' };
 const mmr = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
   line,
   product: { id: 'Priorix', version: 1 },
+  alias: { id: 'alias:Priorix', version: 1 },
   antigens: ['measles', 'mumps', 'rubella'],
   readings,
 });
@@ -22,7 +23,8 @@ test('an ambiguous date whose readings agree settles, with no split, and the tra
       rules: [{ id: 'R2', version: 1 }],
       lines: ['S1-L3', 'S1-L4'],
       product: { id: 'Priorix', version: 1 },
-      dimensions: ['date:S1-L4', 'rule:P2', 'rule:P3', 'rule:P5'],
+      alias: { id: 'alias:Priorix', version: 1 },
+      dimensions: ['date:S1-L4'],
     },
     status: 'counts',
   });

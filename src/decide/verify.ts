@@ -35,7 +35,7 @@ function readEntry(line: Line): Entry | undefined {
   if (!evaluated(product.antigens)) return undefined;
   const [first, ...rest] = date.readings;
   if (first === undefined) return undefined;
-  return { line: line.id, product: product.key, antigens: product.antigens, readings: [first, ...rest] };
+  return { line: line.id, product: product.key, alias: alias.key, antigens: product.antigens, readings: [first, ...rest] };
 }
 
 const escalate = (reason: VerificationReason, lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });

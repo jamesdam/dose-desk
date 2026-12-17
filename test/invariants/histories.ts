@@ -27,6 +27,7 @@ export const history = fc
       return {
         line: `S1-L${index + 1}`,
         product: { id: 'Priorix', version: 1 },
+        alias: { id: 'alias:Priorix', version: 1 },
         antigens: ['measles', 'mumps', 'rubella'],
         readings: second === undefined ? [date] : ([date, second].sort() as [IsoDate, IsoDate]),
       };

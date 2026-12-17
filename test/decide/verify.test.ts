@@ -9,7 +9,7 @@ const booklet = (text: string) => {
 const hard01 = booklet('Name: [REDACTED]\nImmunisation record\nMMR Priorix 11 Feb 2025\nMMR Priorix 03/04/2025\n');
 const L3 = { source: 'S1', line: 3, text: 'MMR Priorix 11 Feb 2025' };
 const L4 = { source: 'S1', line: 4, text: 'MMR Priorix 03/04/2025' };
-const priorix = { product: { id: 'Priorix', version: 1 }, antigens: ['measles', 'mumps', 'rubella'] };
+const priorix = { product: { id: 'Priorix', version: 1 }, alias: { id: 'alias:Priorix', version: 1 }, antigens: ['measles', 'mumps', 'rubella'] };
 
 const check = (entries: unknown[], { lines, maskedLines } = hard01) => verify({ entries }, lines, maskedLines);
 
@@ -66,7 +66,15 @@ test('an entry escalates unless its alias is approved and its product holds only
   expect(unreadable('VAR Varivax 11 Feb 2025')).toEqual(escalation);
   expect(unreadable('MMR M-M-R II 11 Feb 2025')).toEqual({
     kind: 'verified',
-    entries: [{ line: 'S1-L1', product: { id: 'M-M-R II', version: 1 }, antigens: ['measles', 'mumps', 'rubella'], readings: ['2025-02-11'] }],
+    entries: [
+      {
+        line: 'S1-L1',
+        product: { id: 'M-M-R II', version: 1 },
+        alias: { id: 'alias:M-M-R II', version: 1 },
+        antigens: ['measles', 'mumps', 'rubella'],
+        readings: ['2025-02-11'],
+      },
+    ],
   });
 });
 

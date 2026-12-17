@@ -54,7 +54,13 @@ export function reassign() {
 const settled = { line: 'S1-L4', antigen: 'measles', status: 'counts' } as const;
 export const traced: Verdict = {
   ...settled,
-  because: { rules: [{ id: 'R2', version: 1 }], lines: ['S1-L3', 'S1-L4'], product: { id: 'Priorix', version: 1 }, dimensions: [] },
+  because: {
+    rules: [{ id: 'R2', version: 1 }],
+    lines: ['S1-L3', 'S1-L4'],
+    product: { id: 'Priorix', version: 1 },
+    alias: { id: 'alias:Priorix', version: 1 },
+    dimensions: [],
+  },
 };
 // @ts-expect-error a verdict without its because trace doesn't compile
 export const untraced: Verdict = settled;

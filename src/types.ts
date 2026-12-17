@@ -35,6 +35,8 @@ export type ModelRequest = {
 export type Entry = {
   readonly line: LineId;
   readonly product: KnowledgeRef;
+  /** The approved alias verification read the product from, so the trace links alias → product → antigens. */
+  readonly alias: KnowledgeRef;
   readonly antigens: readonly Antigen[];
   readonly readings: readonly [IsoDate, ...IsoDate[]];
 };
@@ -55,13 +57,16 @@ export type Alternative = {
 };
 
 /**
- * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world, the lines it
- * used (the dose and its baselines), the dose's product, and the dimensions evaluated for it.
+ * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world; the lines it
+ * used (the dose, its baselines, and the doses that completed the series); the dose's product and the alias it was read
+ * from; the lines whose travel input decided it, when R7 did; and the dimensions that split it or could have decided it.
  */
 export type Because = {
   readonly rules: readonly RuleRef[];
   readonly lines: readonly LineId[];
   readonly product: KnowledgeRef;
+  readonly alias: KnowledgeRef;
+  readonly travel?: readonly LineId[];
   readonly dimensions: readonly DimensionId[];
 };
 

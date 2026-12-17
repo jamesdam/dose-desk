@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
-import { PRODUCTS } from '../../src/knowledge/products.ts';
+import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES, type RuleId } from '../../src/knowledge/rules.ts';
 import type { Entry, LineId, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
@@ -46,7 +46,13 @@ test('P3 names a precedent for each vaccine it covers', () => {
 
 // Spec 003 decision 4: no dose is judged before every rule that can change its verdict is wired; varicella's come later.
 test('no varicella dose is judged yet', () => {
-  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRODUCTS.VARIVAX.key, antigens: ['varicella'], readings: [date] });
+  const varicella = (line: LineId, date: string): Entry => ({
+    line,
+    product: PRODUCTS.VARIVAX.key,
+    alias: ALIASES['alias:Varivax'].key,
+    antigens: ['varicella'],
+    readings: [date],
+  });
   expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')], { dob: '2023-06-15', visit: '2025-03-13' }, [])).toMatchObject({
     kind: 'assessed',
     verdicts: [],
@@ -92,6 +98,7 @@ test.each(['R2', 'R7', 'P2', 'P3', 'P5'] as const)("%s's boundary pair gives its
     const entries = example.doses.map((dose, index): Entry => ({
       line: `S1-L${index + 1}` as LineId,
       product: PRODUCTS.Priorix.key,
+      alias: ALIASES['alias:Priorix'].key,
       antigens: PRODUCTS.Priorix.antigens,
       readings: [dose.date],
     }));

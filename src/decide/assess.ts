@@ -5,6 +5,7 @@ import type {
   Assessment,
   Because,
   Child,
+  DimensionId,
   EngineReason,
   Entry,
   Escalated,
@@ -43,52 +44,80 @@ const dimensionsOf = (entries: readonly Entry[]): Dimension[] => [
 
 /** An entry's date in a world: the reading pinned there, or its only reading. */
 const dateIn = (world: World, entry: Entry): IsoDate => world.get(`date:${entry.line}`) ?? entry.readings[0];
-const inForce = (world: World, rule: (typeof PROPOSED)[number]) => world.get(`rule:${rule.key.id}`) === IN_FORCE;
+const dimensionOf = (rule: (typeof PROPOSED)[number]): DimensionId => `rule:${rule.key.id}`;
+const inForce = (world: World, rule: (typeof PROPOSED)[number]) => world.get(dimensionOf(rule)) === IN_FORCE;
 const daysBetween = (from: IsoDate, to: IsoDate) => (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
-/** A dose's outcome in one world, with the rule that decided it and the interval it was measured over. */
-type Judged = { readonly outcome: Outcome; readonly rule: RuleRef; readonly interval?: Interval };
+/**
+ * A dose's outcome in one world: the rule that decided it, the interval it was measured over, the doses that completed
+ * the series before it, and the proposed rules whose reading could have changed it here.
+ */
+type Judged = {
+  readonly outcome: Outcome;
+  readonly rule: RuleRef;
+  readonly interval?: Interval;
+  readonly counted?: readonly LineId[];
+  readonly consulted: readonly DimensionId[];
+};
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under R2 and R7 and the proposed rules. */
 function walk(doses: readonly Entry[], world: World, child: Child, travel: readonly LineId[]): Map<LineId, Judged> {
   const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
   const judged = new Map<LineId, Judged>();
   let previous: Entry | undefined;
-  let lastCounted: Entry | undefined;
-  let counted = 0;
+  const counted: Entry[] = [];
   const age = (months: number) => addPeriod(child.dob, months, 'months');
   for (const dose of ordered) {
     const date = dateIn(world, dose);
-    // P5 in force measures from the previous dose, counted or not (CDSi); out of force, from the last dose that counted.
-    const baseline = inForce(world, P5) ? previous : lastCounted;
-    const judge = (): Judged => {
+    const lastCounted = counted.at(-1);
+    const consulted: DimensionId[] = [];
+    const judge = (): Omit<Judged, 'consulted'> => {
       // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
       if (previous !== undefined && dateIn(world, previous) === date && judged.get(previous.line)!.outcome !== 'does_not_count')
         return { outcome: 'does_not_count', rule: R2.key, interval: { from: previous.line, days: 0 } };
-      if (counted >= 2) return { outcome: 'extraneous', rule: R2.key };
+      if (counted.length >= 2) return { outcome: 'extraneous', rule: R2.key, counted: counted.map((entry) => entry.line) };
       // R7's band is its own source's "6 to 11 months", up to the day before 12 months; P3 never moves it.
       const travelDose = travel.includes(dose.line) && date >= age(R7.fromAgeMonths) && date < age(R7.toAgeMonths + 1);
       if (travelDose) return { outcome: 'does_not_count', rule: R7.key };
-      if (date < age(P3.minAgeMonths) && inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
+      if (date < age(P3.minAgeMonths)) {
+        consulted.push(dimensionOf(P3));
+        if (inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
+      }
+      // P5 in force measures from the previous dose, counted or not (CDSi); out of force, from the last dose that counted.
+      if (previous !== lastCounted) consulted.push(dimensionOf(P5));
+      const baseline = inForce(world, P5) ? previous : lastCounted;
       if (baseline === undefined) return { outcome: 'counts', rule: R2.key };
-      const minimum = R2.minIntervalDays - (inForce(world, P2) ? P2.graceDays : 0);
       const days = daysBetween(dateIn(world, baseline), date);
+      if (days >= R2.minIntervalDays - P2.graceDays && days < R2.minIntervalDays) consulted.push(dimensionOf(P2));
+      const minimum = R2.minIntervalDays - (inForce(world, P2) ? P2.graceDays : 0);
       return { outcome: days >= minimum ? 'counts' : 'does_not_count', rule: R2.key, interval: { from: baseline.line, days } };
     };
-    const result = judge();
+    const result: Judged = { ...judge(), consulted };
     judged.set(dose.line, result);
     previous = dose;
-    if (result.outcome === 'counts') [lastCounted, counted] = [dose, counted + 1];
+    if (result.outcome === 'counts') counted.push(dose);
   }
   return judged;
 }
 
-/** Compares a dose's outcome across worlds: settled when they agree, otherwise needs_review with its splitting dimensions. */
-function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], judgedIn: (world: World) => Judged, because: Because): Verdict {
+/**
+ * Compares a dose's outcome across worlds: settled when they agree, otherwise needs_review with its splitting dimensions.
+ * The trace names only the dimensions that split it or could have decided it: the rules consulted and its lines' dates.
+ */
+function verdictOf(
+  line: LineId,
+  antigen: Antigen,
+  worlds: readonly World[],
+  judgedIn: (world: World) => Judged,
+  because: Omit<Because, 'dimensions'>,
+): Verdict {
   const outcomeIn = (world: World) => judgedIn(world).outcome;
-  const [split, ...rest] = splitBy(worlds, outcomeIn);
-  if (split === undefined) return { line, antigen, because, status: outcomeIn(worlds[0]!) };
-  const alternatives = [split, ...rest].flatMap((dimension) =>
+  const split = splitBy(worlds, outcomeIn);
+  const traced = new Set([...split, ...worlds.flatMap((world) => judgedIn(world).consulted), ...because.lines.map((used): DimensionId => `date:${used}`)]);
+  const dimensions = [...worlds[0]!.keys()].filter((id) => traced.has(id));
+  const [first, ...rest] = split;
+  if (first === undefined) return { line, antigen, because: { ...because, dimensions }, status: outcomeIn(worlds[0]!) };
+  const alternatives = split.flatMap((dimension) =>
     [...new Set(worlds.map((world) => world.get(dimension)!))].map((reading): Alternative => {
       const judged = worlds.filter((world) => world.get(dimension) === reading).map(judgedIn);
       const intervals = new Map(judged.flatMap(({ interval }) => (interval ? [[`${interval.from} ${interval.days}`, interval]] : [])));
@@ -100,7 +129,7 @@ function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], jud
       };
     }),
   );
-  return { line, antigen, because, status: 'needs_review', splitBy: [split, ...rest], alternatives };
+  return { line, antigen, because: { ...because, dimensions }, status: 'needs_review', splitBy: [first, ...rest], alternatives };
 }
 
 export function assess(entries: readonly Entry[], child: Child, travel: readonly LineId[]): Assessment {
@@ -126,11 +155,13 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
     return doses.map((dose) => {
       const judgedIn = (world: World) => walks.get(world)!.get(dose.line)!;
       const judged = worlds.map(judgedIn);
-      const because: Because = {
+      const because = {
         rules: [...new Map(judged.map(({ rule }) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
-        lines: [...new Set([dose.line, ...judged.flatMap(({ interval }) => (interval ? [interval.from] : []))])].sort(byLine),
+        lines: [...new Set([dose.line, ...judged.flatMap(({ interval, counted }) => [...(interval ? [interval.from] : []), ...(counted ?? [])])])].sort(byLine),
         product: dose.product,
-        dimensions: dimensions.map((dimension) => dimension.id),
+        alias: dose.alias,
+        // R7 is decided by the nurse's answer that this dose was given for travel, so the trace names that input.
+        ...(judged.some(({ rule }) => rule.id === R7.key.id) && { travel: [dose.line] }),
       };
       return verdictOf(dose.line, antigen, worlds, judgedIn, because);
     });
