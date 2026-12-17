@@ -114,7 +114,7 @@ Test-first; tasks in the same group touch disjoint files.
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A1 | Seeded stream; determinism: same paths and bytes twice, another seed differs (`evals/random.ts`, `evals/generate.test.ts`) | A1 | `evals/generate.test.ts`: Cannot find module './generate.ts' | [x] |
-| 2 | A1 | Renderer: layout, identity on line 1 only, names that pass the leak and month tests, 20 clinics and one month by allocation, formats with one date per line and no unrecorded ambiguity, `index.json` (`evals/generate.ts`) | A1 | | [ ] |
+| 2 | A1 | Renderer: layout, identity on line 1 only, names that pass the leak and month tests, 20 clinics and one month by allocation, formats with one date per line and no unrecorded ambiguity, `index.json` (`evals/generate.ts`) | A1 | `evals/generate.test.ts`: TypeError: Cannot read properties of undefined (reading 'split'), as no `booklet.txt` was written | [x] |
 | 3 | A1 | Guards: ESLint for `src/`, `web/` and the generator's files, with probes; the ground-truth string scan extended to `web/` and `evals/`; `.prettierignore` and `.gitattributes` (`eslint.config.js`, `test/evals-guard.test.ts`, `test/invariants/no-ground-truth-access.test.ts`) | A2 | | [ ] |
 | 4 | A2 | Templates with hand labels citing rules; the margin test over all 30 placements (`evals/templates.ts`, `evals/templates.test.ts`) | A3 | | [ ] |
 | 5a | B | Ambiguous date, pinned slots only, with both readings and outcomes (`evals/inject.ts`, `evals/inject.test.ts`) | B1 | | [ ] |
