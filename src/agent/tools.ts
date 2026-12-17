@@ -50,7 +50,7 @@ export function toolsFor(lines: readonly (Line | RecollectionLine)[]) {
       inputSchema: z.object({ lines: z.array(lineId) }),
       // The engine's own predicate (spec 008 decision 1), so the model is shown the pairs code would propose.
       execute: async ({ lines: ids }) =>
-        possibleSameDose(ids.flatMap((id) => readEntry({ id: id as LineId, text: textOf(id) }) ?? [])).duplicates.map((lines) => ({
+        possibleSameDose([...new Set(ids)].flatMap((id) => readEntry({ id: id as LineId, text: textOf(id) }) ?? [])).duplicates.map((lines) => ({
           lines,
           shared: readings(lines[0]).filter((reading) => readings(lines[1]).includes(reading)),
         })),

@@ -49,6 +49,11 @@ test('findPossibleDuplicates returns the duplicates of the engine detector', asy
   expect(found).toEqual(duplicates.map((lines) => ({ lines, shared: ['2025-02-11'] })));
 });
 
+// Code review of PR A, finding 2: a repeated id is one line, so it never pairs with itself or doubles a pair.
+test('findPossibleDuplicates reads a repeated line id once', async () => {
+  expect(await call('findPossibleDuplicates', { lines: ['S1-L3', 'S1-L3', 'S1-L5'] })).toEqual([{ lines: ['S1-L3', 'S1-L5'], shared: ['2025-02-11'] }]);
+});
+
 test('compareEvidence gives each line products and readings, and the days between readings', async () => {
   expect(await call('compareEvidence', { first: 'S1-L3', second: 'S1-L4' })).toEqual({
     first: { line: 'S1-L3', products: ['Priorix'], readings: ['2025-02-11'] },
