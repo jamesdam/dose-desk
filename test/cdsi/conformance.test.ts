@@ -23,8 +23,9 @@ test.each(CASES)('CDSi $cdc.CDC_Test_ID: $cdc.Test_Case_Name', ({ cdc, singapore
     const line: LineId = `S1-L${index + 1}`;
     const expected = singapore.statuses[index]!;
     expect(statusOf(line)).toEqual([expected]);
-    // Without a deviation, the status is CDC's own.
-    if (singapore.deviation === undefined) expect(expected).toBe(CDC_STATUS[dose.Evaluation_Status]);
+    // Every dose is compared with CDC's result: only a proposed rule's review may differ from it, never a definite status.
+    if (expected === 'needs_review') expect(singapore.deviation?.names).toMatch(/^P[1-4]$/);
+    else expect(expected).toBe(CDC_STATUS[dose.Evaluation_Status]);
   });
 
   const { deviation } = singapore;
