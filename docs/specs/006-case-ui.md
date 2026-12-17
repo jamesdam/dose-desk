@@ -138,6 +138,21 @@ Review of `7450859`: REQUEST CHANGES, 1 critical and 9 important. All three deci
 
 Defects: the refusal body (fixed). After the fixes, at `07ddbfe`: `pnpm check` exits 0 (345 tests); rechecked on a real `pnpm ui`: refusals return `Not served.`, the three cases equal CLI stdout, and an answer reruns.
 
+**PR B**, run at `e0255d9` by an independent verifier against `main` at `910eae6`, driving a real browser on `pnpm ui` (screenshots of routine-01, hard-01 and lead-01).
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 42 files, 357 tests. | Pass |
+| 2 | Screens against the API | Browser screenshots of each case; `curl` of each payload | Every date and status on screen matches the payload; three labelled regions, the limits strip, rows by line and antigen. | Pass |
+| 3 | Keyboard and focus | Tab through each case and the case list | Focus not visibly indicated on the case list. | Fail (fixed in B-F4) |
+| 4 | Console and loopback | Browser console and network capture; `lsof` | No console error; all 33 requests to `127.0.0.1`; listener on loopback only. | Pass |
+| 5 | Invariant 2 proof | Scratch mutations: flip a status word; shift every date; shift one date | The first two fail the check; shifting one date passed. | Fail (fixed in B-F2) |
+| 6 | CLI parity, red | `cmp` against `main`; the red with the formatter removed | Identical; red recorded. | Pass |
+
+Contrast, text on tint: Counts and Complete 6.49:1, Doesn't count 7.57:1, Needs review 6.38:1, Not covered 8.18:1, Extra dose 9.42:1, Due 6.32:1, No rule decides 7.63:1.
+
+Defects: two (fixed). After the fixes, at `9947502`: `pnpm check` exits 0 (371 tests); every mutant above, and the reviewer's, fails the check; CLI stdout unchanged.
+
 ## Code review
 
 **PR A**, reviewing `6b6c30f..62a8f5b`. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; one important.
@@ -147,3 +162,12 @@ Defects: the refusal body (fixed). After the fixes, at `07ddbfe`: `pnpm check` e
 - Notes taken: a foreign-host test on the API path; a 64 KiB request body limit, refused with 413 (A-F3).
 
 Accepted: each UI package arrives in the PR that first uses it (only `vite` here); the spec 005 network-block test now probes non-loopback addresses, since loopback is allowed; withheld evidence is `{ withheld: true }`; a policy is cited by its source text.
+
+**PR B**, reviewing `main...e0255d9`. Verdict: **REQUEST CHANGES → fixed**, approved at `9947502` on re-review (all five mutants caught). Three important findings.
+
+- The plan dropped flags beside the vaccine options (R6 on MMRV in lead-01 and hard-01 answered 4 March): each flag shows with its id, version and approved wording (B-F1).
+- Check 4 accepted wrong facts (swapped status words, a fixed repeat date, reversed dose numbers, a mislabelled antigen; and the verifier's one-date shift): the test derives expected rows from the payload with its own date formatting, asserts the eight icon-and-word pairs literally, and mutates each date and status alone across all six states (B-F2).
+- The browser lint block replaced the ground-truth import guard, and `globalThis.Date` slipped past: both restored and refused, probed without loading evaluation files (B-F3).
+- Verifier, invisible focus: a `:focus-visible` ring from the tokens (B-F4).
+
+Accepted: payload types in `src/types.ts` and `casePayload` exported for in-process tests; plan fields shown by presence; reason codes shown plainly until PR D; 800 lines, mostly CSS and the strengthened test.
