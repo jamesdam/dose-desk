@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { settingsFrom } from '../agent/model.ts';
-import { answerFrom, InputError } from '../decide/inputs.ts';
+import { answerFrom, InputError, type Inputs } from '../decide/inputs.ts';
 import { POLICIES, type Policy } from '../knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import { RULES } from '../knowledge/rules.ts';
@@ -60,13 +60,16 @@ async function bodyOf(request: IncomingMessage) {
   return body;
 }
 
-/** A case assessed under the answers given, with its masked lines unless an identity value survived masking (ADR 0007). */
-export async function casePayload(caseDir: string, answers: readonly Answer[], agent: Agent): Promise<CasePayload> {
-  const assessment = await runCase(caseDir, { answers, travel: [], approvals: [] }, agent);
+/**
+ * A case assessed under the answers and approval records given, with its masked lines unless an identity value survived
+ * masking (ADR 0007), and the records, so an approval chip shows the sign-off the engine relied on.
+ */
+export async function casePayload(caseDir: string, { answers, approvals }: Pick<Inputs, 'answers' | 'approvals'>, agent: Agent): Promise<CasePayload> {
+  const assessment = await runCase(caseDir, { answers, travel: [], approvals }, agent);
   const identity = await readIdentity(join(caseDir, 'identity.json'));
   const { maskedLines, recollection, leaked } = await sourcesOf(caseDir, await readFile(join(caseDir, 'booklet.txt'), 'utf8'), identity);
   const sources: Sources = leaked ? { withheld: true } : { S1: maskedLines, ...(recollection.masked.length > 0 && { S2: recollection.masked }) };
-  return { sources, assessment, knowledge: knowledgeIn(assessment) };
+  return { sources, assessment, knowledge: knowledgeIn(assessment), approvals };
 }
 
 /**
@@ -90,7 +93,7 @@ export function caseApi({ cases, runs }: { readonly cases: string; readonly runs
       // A JSON body can't come from a plain cross-origin form, and a script must ask first, which the dev server refuses.
       if (request.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') return send(415, { error: 'unsupported_media_type' });
       const answers = answersIn(await bodyOf(request));
-      send(200, await casePayload(join(cases, caseId), answers, agent));
+      send(200, await casePayload(join(cases, caseId), { answers, approvals: [] }, agent));
     } catch (error) {
       if (error instanceof TooLarge) send(413, { error: 'too_large' });
       else if (error instanceof InputError) send(400, { error: 'invalid_input' });

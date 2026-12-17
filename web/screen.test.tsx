@@ -7,26 +7,35 @@ import { afterEach, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
 import { answerFrom } from '../src/decide/inputs.ts';
 import { casePayload } from '../src/server/api.ts';
-import type { CasePayload } from '../src/types.ts';
+import type { ApprovalRecord, Because, CasePayload, KnowledgeRef, PlanBecause, ReadEntry } from '../src/types.ts';
 import { shown } from './format.ts';
 import { Screen } from './screen.tsx';
 
 afterEach(cleanup);
 
-/** A demo case's payload, as the API serves it, under the answers given. */
-async function payloadOf(caseId: string, answers: readonly string[] = []): Promise<CasePayload> {
+/** A demo case's payload, as the API serves it, under the answers and approval records given. */
+async function payloadOf(caseId: string, answers: readonly string[] = [], approvals: readonly ApprovalRecord[] = []): Promise<CasePayload> {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  return casePayload(`data/cases/${caseId}`, answers.map(answerFrom), { settings: settingsFrom({}), runs });
+  return casePayload(`data/cases/${caseId}`, { answers: answers.map(answerFrom), approvals }, { settings: settingsFrom({}), runs });
 }
 
-const SCREENS = [
-  ['routine-01', []],
-  ['hard-01', []],
-  ['hard-01', ['S1-L4=2025-03-04']],
-  ['hard-01', ['S1-L4=2025-04-03']],
-  ['hard-01', ["S1-L4=I don't know"]],
-  ['lead-01', []],
-] as const;
+const P5: ApprovalRecord = {
+  item: { id: 'P5', version: 1 },
+  role: 'medical lead',
+  basis: 'Synthetic sign-off for the test',
+  date: '2026-12-16',
+  simulated: true,
+};
+
+const SCREENS: readonly (readonly [string, readonly string[], readonly ApprovalRecord[]])[] = [
+  ['routine-01', [], []],
+  ['hard-01', [], []],
+  ['hard-01', ['S1-L4=2025-03-04'], []],
+  ['hard-01', ['S1-L4=2025-03-04'], [P5]],
+  ['hard-01', ['S1-L4=2025-04-03'], []],
+  ['hard-01', ["S1-L4=I don't know"], []],
+  ['lead-01', [], []],
+];
 
 const valueAt = (payload: CasePayload, path: string): unknown =>
   path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], payload);
@@ -69,8 +78,8 @@ test('each status shows its DESIGN.md icon and word', () => {
 
 // Spec 006 check 4 (invariant 2): every date-shaped text and every status word on screen sits in an element naming the
 // payload path it came from, and that element shows exactly that value as the test expects it.
-test.each(SCREENS)('%s %j: every date and status on screen is a payload value at a named path', async (caseId, answers) => {
-  const payload = await payloadOf(caseId, answers);
+test.each(SCREENS)('%s %j %j: every date and status on screen is a payload value at a named path', async (caseId, answers, approvals) => {
+  const payload = await payloadOf(caseId, answers, approvals);
   const { container } = render(<Screen caseId={caseId} payload={payload} />);
   const facts = textNodes(container).flatMap((node) =>
     [...(node.textContent ?? '').matchAll(DATE_SHAPED), ...(node.textContent ?? '').matchAll(STATUS_WORDS)].map(() =>
@@ -116,6 +125,9 @@ function expectedTables({ assessment, knowledge }: CasePayload) {
   };
 }
 
+/** A cell as its row reads: a trace's summary, not the trace it opens to. */
+const summarized = (element: Element) => element.querySelector('summary')?.textContent ?? element.textContent;
+
 /** Each table's cells as shown; a status cell lists its labels one per line. */
 const shownTables = (container: HTMLElement) => {
   const table = (name: string) =>
@@ -124,18 +136,84 @@ const shownTables = (container: HTMLElement) => {
       .flatMap((element) => [...element.querySelectorAll('tbody tr')])
       .map((row) =>
         [...row.querySelectorAll('th, td')].map((cell) =>
-          cell.querySelector('li') ? [...cell.querySelectorAll('li')].map((item) => item.textContent).join('|') : cell.textContent,
+          cell.querySelector(':scope > ul') ? [...cell.querySelectorAll(':scope > ul > li')].map(summarized).join('|') : summarized(cell),
         ),
       );
   return { entries: table('Doses on the record'), plan: table('Catch-up plan') };
 };
 
+// Check 6: each row's trace, as the payload says it reads, in screen order: the verdicts by entry, then the plan.
+const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
+const CHILD = { dob: "Child's date of birth", visit: 'Visit date' };
+
+function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
+  const { entries, verdicts, plan } = assessment as Assessed;
+  const item = (key: KnowledgeRef) => knowledge.find((cited) => cited.key.id === key.id && cited.key.version === key.version)!;
+  const rules = (because: Because | PlanBecause) => [
+    'From the rules',
+    ...because.rules.map((rule) => {
+      const cited = item(rule);
+      return `${ref(rule)} ${'status' in cited ? cited.status : 'policy'}`;
+    }),
+    ...(because.answers ?? []).map((answer) => `Answer: ${answer.line} is ${day(answer.reading)}`),
+    ...(because.approvals ?? []).map((approved) => {
+      const record = approvals.find(({ item }) => item.id === approved.id && item.version === approved.version)!;
+      return `${ref(record.item)}: ${record.role}, ${day(record.date)}. Simulated approval`;
+    }),
+  ];
+  return [
+    ...entries.flatMap((entry) =>
+      verdicts
+        .filter((verdict) => verdict.line === entry.line)
+        .map(({ because, ...verdict }) => [
+          'From the record',
+          ...because.lines,
+          ...(because.travel ?? []).map((line) => `Travel: ${line}`),
+          ...(verdict.status === 'needs_review' ? verdict.alternatives : []).map(
+            ({ reading, outcomes, intervals }) =>
+              `${expected(reading)}: ${outcomes.map((outcome) => LABEL[outcome]).join(', ')}` +
+              `${intervals.map(({ days, from }) => `, ${days} days from ${from}`).join('')}. Rules: ${because.rules.map(ref).join(', ')}`,
+          ),
+          `${ref(because.alias)} → ${ref(because.product)} → ${(entry as ReadEntry).antigens.join(', ')}`,
+          ...(because.child ?? []).map((field) => CHILD[field]),
+          ...rules(because),
+        ]),
+    ),
+    ...plan.map(({ because }) => ['From the record', ...because.lines, ...because.child.map((field) => CHILD[field]), ...rules(because)]),
+  ];
+}
+
+const shownTraces = (container: HTMLElement) =>
+  [...container.querySelectorAll('details')].map((trace) => [...trace.querySelectorAll('h4, .chips > li')].map((chip) => chip.textContent));
+
 const outside = (container: HTMLElement) => ['Evidence', 'Steps'].map((name) => within(container).getByRole('region', { name }).textContent);
 
-/** Every date and status the tables show, with the cell it belongs to, so each can be changed alone. */
+/** Every date and status the tables and traces show, with the cell or trace it belongs to, so each can be changed alone. */
 function targets(payload: CasePayload) {
   const { entries, verdicts, plan } = assessed(payload);
+  const traceOf = entries.flatMap((entry) => verdicts.flatMap((verdict, at) => (verdict.line === entry.line ? [at] : [])));
+  const answers = (path: string, because: Because | PlanBecause, trace: number) =>
+    (because.answers ?? []).map((_, at) => ({ path: `${path}.because.answers.${at}.reading`, traces: [trace] }));
+  // An approval record's date shows in the trace of every row that relied on it.
+  const rows = [...traceOf.map((at) => verdicts[at]!.because), ...plan.map((row) => row.because)];
+  const approvalDates = payload.approvals.map(({ item }, at) => ({
+    path: `approvals.${at}.date`,
+    traces: rows.flatMap((because, trace) => (because.approvals?.some(({ id, version }) => id === item.id && version === item.version) ? [trace] : [])),
+  }));
   return [
+    ...verdicts.flatMap((verdict, at) => {
+      const trace = traceOf.indexOf(at);
+      const path = `assessment.verdicts.${at}`;
+      return [
+        ...(verdict.status === 'needs_review' ? verdict.alternatives : []).flatMap((alternative, a) => [
+          { path: `${path}.alternatives.${a}.reading`, traces: [trace] },
+          ...alternative.outcomes.map((_, o) => ({ path: `${path}.alternatives.${a}.outcomes.${o}`, traces: [trace] })),
+        ]),
+        ...answers(path, verdict.because, trace),
+      ];
+    }),
+    ...plan.flatMap((row, at) => answers(`assessment.plan.${at}`, row.because, verdicts.length + at)),
+    ...approvalDates,
     ...entries.flatMap((entry, row) =>
       entry.readings.map((_, at) => ({ path: `assessment.entries.${row}.readings.${at}`, table: 'entries' as const, row, column: 2 })),
     ),
@@ -152,41 +230,59 @@ function targets(payload: CasePayload) {
   ];
 }
 
-// Check 4: the tables read as the payload says, by line and antigen; changing any one date or status changes that cell,
-// as the test expects it, and nothing else.
-test.each(SCREENS)('%s %j: each table cell reads from the payload, and changing one date or status changes only its cell', async (caseId, answers) => {
-  const payload = await payloadOf(caseId, answers);
-  const { container, rerender } = render(<Screen caseId={caseId} payload={payload} />);
-  const before = shownTables(container);
-  expect(before).toEqual(expectedTables(payload));
-  const around = outside(container);
-  for (const { path, table, row, column } of targets(payload)) {
-    const value = valueAt(payload, path) as string;
-    const changed = isDate(value)
-      ? '1999-12-31'
-      : value === 'counts'
-        ? 'does_not_count'
-        : value === 'due'
-          ? 'complete'
-          : value === 'complete'
-            ? 'due'
-            : 'counts';
-    const mutated = structuredClone(payload);
-    const keys = path.split('.');
-    (valueAt(mutated, keys.slice(0, -1).join('.')) as Record<string, unknown>)[keys.at(-1)!] = changed;
-    rerender(<Screen caseId={caseId} payload={mutated} />);
-    const after = shownTables(container);
-    expect(after, path).toEqual(expectedTables(mutated));
-    expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
-    const others = (tables: typeof before) => ({
-      ...tables,
-      [table]: tables[table].map((cells, at) => (at === row ? cells.filter((_, c) => c !== column) : cells)),
-    });
-    expect(others(after), path).toEqual(others(before));
-    expect(outside(container), path).toEqual(around);
-  }
-  rerender(<Screen caseId={caseId} payload={payload} />);
-});
+// Check 4: the tables and traces read as the payload says, by line and antigen; changing any one date or status changes
+// that cell or trace, as the test expects it, and nothing else.
+test.each(SCREENS)(
+  '%s %j %j: each cell and trace reads from the payload, and changing one date or status changes only its own',
+  async (caseId, answers, approvals) => {
+    const payload = await payloadOf(caseId, answers, approvals);
+    const { container, rerender } = render(<Screen caseId={caseId} payload={payload} />);
+    const before = shownTables(container);
+    expect(before).toEqual(expectedTables(payload));
+    const traces = shownTraces(container);
+    expect(traces).toEqual(expectedTraces(payload));
+    const around = outside(container);
+    for (const target of targets(payload)) {
+      const { path } = target;
+      const value = valueAt(payload, path) as string;
+      const changed = isDate(value)
+        ? '1999-12-31'
+        : value === 'counts'
+          ? 'does_not_count'
+          : value === 'due'
+            ? 'complete'
+            : value === 'complete'
+              ? 'due'
+              : 'counts';
+      const mutated = structuredClone(payload);
+      const keys = path.split('.');
+      (valueAt(mutated, keys.slice(0, -1).join('.')) as Record<string, unknown>)[keys.at(-1)!] = changed;
+      rerender(<Screen caseId={caseId} payload={mutated} />);
+      const after = shownTables(container);
+      expect(after, path).toEqual(expectedTables(mutated));
+      expect(shownTraces(container), path).toEqual(expectedTraces(mutated));
+      expect(outside(container), path).toEqual(around);
+      if ('traces' in target) {
+        expect(after, path).toEqual(before);
+        expect(target.traces.length, path).toBeGreaterThan(0);
+        for (const at of target.traces) expect(shownTraces(container)[at], path).not.toEqual(traces[at]);
+        expect(
+          shownTraces(container).filter((_, at) => !target.traces.includes(at)),
+          path,
+        ).toEqual(traces.filter((_, at) => !target.traces.includes(at)));
+        continue;
+      }
+      const { table, row, column } = target;
+      expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
+      const others = (tables: typeof before) => ({
+        ...tables,
+        [table]: tables[table].map((cells, at) => (at === row ? cells.filter((_, c) => c !== column) : cells)),
+      });
+      expect(others(after), path).toEqual(others(before));
+    }
+    rerender(<Screen caseId={caseId} payload={payload} />);
+  },
+);
 
 // Check 5: three labelled regions, the limits strip, and the Steps region holding only what the assessment holds.
 test('hard-01 shows Evidence, Steps and Assessment, the limits strip, its entries, the date that splits and the question', async () => {
@@ -203,11 +299,11 @@ test('hard-01 shows Evidence, Steps and Assessment, the limits strip, its entrie
 test('a row is one entry line with its product, readings and each antigen status as held, and no dose number', async () => {
   const payload = await payloadOf('hard-01');
   const screen = render(<Screen caseId="hard-01" payload={payload} />);
-  const row = screen.getByRole('row', { name: /S1-L4/ });
+  const row = within(screen.getByRole('table', { name: 'Doses on the record' })).getByRole('row', { name: /S1-L4/ });
   expect(row.textContent).toContain('Priorix');
   expect(row.textContent).toContain('4 Mar 2025');
   expect(row.textContent).toContain('3 Apr 2025');
-  expect(row.querySelectorAll('[data-path$=".status"]')).toHaveLength(3);
+  expect(row.querySelectorAll('summary [data-path$=".status"]')).toHaveLength(3);
   expect(row.textContent).not.toMatch(/dose \d/i);
 });
 
