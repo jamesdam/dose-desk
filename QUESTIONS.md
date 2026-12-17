@@ -24,6 +24,12 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **Dose order that depends on an ambiguous date (spec 001, S2b owns).** If reading a date one way changes which dose comes first, the baseline itself depends on the reading. *Assumption:* S1 picks no order; the case escalates as `order_ambiguous` with both lines, on stdout with exit 0. S2b decides how to present it.
 - 2026-12-17: **Malformed model response (spec 001).** The spec defines escalations for bad pointers, not for a response that isn't a list of pointers at all. *Assumption:* it is an error with a non-zero exit, like a replay miss, not an assessment.
 
+- 2026-12-17: **Age bands and "12 years" (spec 002).** Q9 says "The maximum age for MMRV is 12 years" and puts separate MMR/VAR at "13-17 years"; Q6/Q7 split varicella at 13. *Assumption:* "12 years" means up to the day before the 13th birthday, and a band uses the child's age on the date being judged (the dose date for a past dose, the visit date for a plan). R1's "12 months" means on or after the first birthday.
+- 2026-12-17: **Weeks as days (spec 002).** *Assumption:* "4 weeks" is 28 days and "4-8 weeks" is 28–56 days; months stay calendar months (CDSi month-end, S2b).
+- 2026-12-17: **Alias case (spec 002).** The labels write `PRIORIX` and `VARIVAX`; booklets write `Priorix`. *Assumption:* an alias that differs from the label's name only in letter case is approved with the product; any other spelling (`MMR-II`) is `proposed`. Matching itself stays case-sensitive, so `MR` never matches `Mr`.
+- 2026-12-17: **SNOMED CT varicella code (spec 002).** `871919004` (varicella-zoster antigen only) also covers zoster vaccines. *Assumption:* the code records antigen content only, never product identity; antigens come from the label.
+- 2026-12-17: **Product sources are US labels (spec 002).** Priorix, M-M-R II and VARIVAX cite their US labels (FDA/DailyMed), which state product content, not Singapore policy. A Singapore (HSA) label would be preferable but was not checked.
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
