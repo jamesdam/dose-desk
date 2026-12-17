@@ -64,7 +64,7 @@ Serial, test-first, one commit at green per task; each commit passes `pnpm check
 
 | # | PR | Task | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | 1 | `sources.test.ts` and the extract parser; extract intro and row L1; `sources` on R2 and Priorix (check 2) | | [ ] |
+| 1 | 1 | `sources.test.ts` and the extract parser; extract intro and row L1; `sources` on R2 and Priorix (check 2) | `TypeError: Cannot read properties of undefined (reading 'filter')` (no `sources` yet); then `expected [ Array(1) ] to deeply equal []` with `Priorix L1: PRIORIX is a vaccine indicated…` (no row L1) | [x] |
 | 2 | 1 | Status union, key-to-id tie, `appliesTo`, `precedent`; `types.check.ts` (check 1) | | [ ] |
 | 3 | 1 | R1, R3–R7 with verbatim Q10 and Q11 rows and `thresholdText`; `rule-examples.ts`, `rules.test.ts` (checks 3, 4) | | [ ] |
 | 4 | 1 | P1–P4 with F1–F4 rows and `ifInForce` pairs (checks 3, 4) | | [ ] |

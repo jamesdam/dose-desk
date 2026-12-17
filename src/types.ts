@@ -53,9 +53,18 @@ export type Assessment =
   | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
   | Escalated;
 
-export type Source = { readonly document: string; readonly section: string; readonly url: string; readonly quote: string };
+/** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
+export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1';
+
+/** Verbatim text from the quoted part of a ref's row. */
+export type Citation = { readonly ref: Ref; readonly quote: string };
 
 /** A simulated sign-off by the medical lead's role (ADR 0011); not access control. */
 export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
 
-export type ApprovedItem = { readonly key: KnowledgeRef; readonly source: Source; readonly status: 'approved'; readonly approval: Approval };
+export type ApprovedItem = {
+  readonly key: KnowledgeRef;
+  readonly sources: readonly [Citation, ...Citation[]];
+  readonly status: 'approved';
+  readonly approval: Approval;
+};

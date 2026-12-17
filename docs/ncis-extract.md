@@ -1,8 +1,10 @@
-# NCIS extract: MMR and varicella
+# Source extract: MMR and varicella
 
-Source: *National Childhood Immunisation Schedule (NCIS) (from birth to age 17 years)*, "Updated 12 October 2026", 5 pages.
+The verbatim sources behind the knowledge base, one row per ref. Text in quotation marks is verbatim; text outside them is framing or a close paraphrase. Every approved rule cites a Q row, every approved product cites an L row, and every proposed item says where the NCIS or the label is silent. A test checks that each knowledge quote lies inside the quoted text of its row.
+
+NCIS: *National Childhood Immunisation Schedule (NCIS) (from birth to age 17 years)*, "Updated 12 October 2026", 5 pages.
 URL: https://isomer-user-content.by.gov.sg/18/34009f97-7100-4624-8eba-89fd5a2b4e3d/NCIS_October%202026.pdf
-Read on 2026-12-17. Text in quotation marks is verbatim; anything else (Q1, Q10, Q11) is a close paraphrase. Every rule in the knowledge base cites one of them, or says that the NCIS is silent.
+Read on 2026-12-17.
 
 ## What the NCIS says
 
@@ -24,6 +26,14 @@ Read on 2026-12-17. Text in quotation marks is verbatim; anything else (Q1, Q10,
 | Ref | Source | Verbatim |
 | --- | --- | --- |
 | Q11 | [MOH parliamentary answer, Question 1549, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) | Infants aged 6–11 months given an early MMR dose for travel to countries with measles outbreaks or high incidence "should still complete the two-dose MMR vaccine series according to the National Childhood Immunisation Schedule". |
+
+## Product labels
+
+These state what each product contains, not Singapore policy. Read on 2026-12-17.
+
+| Ref | Label, section, manufacturer | Verbatim |
+| --- | --- | --- |
+| L1 | PRIORIX US label, section 1 Indications and Usage, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | "PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older." |
 
 ## Where the NCIS is silent
 
