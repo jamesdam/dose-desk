@@ -31,7 +31,7 @@ export function travelFrom(text: string): LineId {
  * question. An input naming no entry, travel on a dose with no measles antigen, or an answer naming no reading of its
  * entry, is an error.
  */
-export function decide({ entries, written, leads }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
+export function decide({ entries, written, leads, links }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
   const entryOf = (line: LineId) => {
     const entry = entries.find((candidate) => candidate.line === line);
     if (entry === undefined) throw new Error(`${line} names no entry`);
@@ -61,5 +61,6 @@ export function decide({ entries, written, leads }: Verified, child: Child, { an
     ...(question && { question }),
     ...(awaiting.length > 0 && { awaitingApproval: awaiting }),
     ...(leads.length > 0 && { leads }),
+    ...(links.length > 0 && { proposedLinks: links }),
   };
 }

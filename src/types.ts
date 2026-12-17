@@ -7,6 +7,9 @@ export type RecollectionLineId = `S2-L${number}`;
 
 export type RecollectionLine = { readonly id: RecollectionLineId; readonly text: string };
 
+/** Two entries that may be the same dose: a proposal for a person to confirm, never merged (invariant 5). */
+export type ProposedLink = readonly [LineId, LineId];
+
 /** A calendar date as `YYYY-MM-DD`. */
 export type IsoDate = string;
 
@@ -161,6 +164,7 @@ export type Assessment =
       readonly awaitingApproval?: readonly KnowledgeRef[];
       /** Recollection lines a person may follow up; never entries, and absent when there are none (invariant 4). */
       readonly leads?: readonly RecollectionLineId[];
+      readonly proposedLinks?: readonly ProposedLink[];
     }
   | Escalated;
 

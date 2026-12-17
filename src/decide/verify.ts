@@ -1,7 +1,7 @@
 import { dateLikeMatches, mentionsMonth, writtenDates } from '../data/dates.ts';
 import { POLICIES } from '../knowledge/policies.ts';
 import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
-import type { Entry, Escalated, Line, LineId, Pointer, RecollectionLine, RecollectionLineId, VerificationReason } from '../types.ts';
+import type { Entry, Escalated, Line, LineId, Pointer, ProposedLink, RecollectionLine, RecollectionLineId, VerificationReason } from '../types.ts';
 
 /** The verified entries, with each entry's date as the booklet writes it, which a question quotes, and the leads. */
 export type Verified = {
@@ -9,6 +9,7 @@ export type Verified = {
   readonly entries: readonly Entry[];
   readonly written: ReadonlyMap<LineId, string>;
   readonly leads: readonly RecollectionLineId[];
+  readonly links: readonly ProposedLink[];
 };
 
 /** S2, the parent's recollection, as read and as the model saw it; empty when the case has no `parent.txt`. */
@@ -26,6 +27,26 @@ function pointersIn(response: unknown): { entries: Pointer[]; leads: Pointer[] }
   if (!Array.isArray(entries) || !entries.every(isPointer) || !Array.isArray(leads) || !leads.every(isPointer))
     throw new Error('Model response is not a list of pointers: {"entries": [{ source, line, text }], "leads"?: [...]}');
   return { entries, leads };
+}
+
+/** Boundary check on the model's possible duplicates: pairs of line ids, verified against the entries by the caller. */
+function pairsIn(response: unknown): (readonly [unknown, unknown])[] {
+  const { possibleDuplicates = [] } = response as Record<string, unknown>;
+  const isPair = (pair: unknown): pair is [unknown, unknown] => Array.isArray(pair) && pair.length === 2;
+  if (!Array.isArray(possibleDuplicates) || !possibleDuplicates.every(isPair))
+    throw new Error('Model response has possibleDuplicates that are not pairs of line ids: [["S1-L<n>", "S1-L<n>"]]');
+  return possibleDuplicates;
+}
+
+/** A named pair is proposed only as two different entries, each pair and the list in line order, so order and repetition can't change a byte. */
+function proposedLinks(response: unknown, entries: readonly LineId[]): ProposedLink[] {
+  const order = (id: LineId) => entries.indexOf(id);
+  const isEntry = (id: unknown): id is LineId => entries.includes(id as LineId);
+  const pairs = pairsIn(response)
+    .filter((pair): pair is [LineId, LineId] => isEntry(pair[0]) && isEntry(pair[1]) && pair[0] !== pair[1])
+    .map(([first, second]): ProposedLink => (order(first) < order(second) ? [first, second] : [second, first]));
+  const unique = new Map(pairs.map((pair) => [pair.join(' '), pair]));
+  return [...unique.values()].sort(([a, b], [c, d]) => order(a) - order(c) || order(b) - order(d));
 }
 
 // Any sign of a dose counts, so a dose the model skipped can't vanish because its date is in an unparsed format.
@@ -88,12 +109,17 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
       uncovered.map((line) => line.id),
     );
 
+  const entries = read.map(({ entry }) => entry).filter((entry) => entry !== undefined);
   return {
     kind: 'verified',
-    entries: read.map(({ entry }) => entry).filter((entry) => entry !== undefined),
+    entries,
     // A read entry has exactly one written date.
     written: new Map(read.map(({ line }) => [line.id, writtenDates(line.text)[0]!.written])),
     // A recollection line with a sign of a dose is a lead even when the model didn't point at it.
     leads: recollection.lines.filter((line, index) => ledTo.has(index + 1) || mayRecordDose(line.text)).map((line) => line.id),
+    links: proposedLinks(
+      response,
+      entries.map((entry) => entry.line),
+    ),
   };
 }

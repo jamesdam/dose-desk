@@ -25,6 +25,7 @@ test('verified whole-line pointers become entries with every reading, read by co
       ['S1-L4', '03/04/2025'],
     ]),
     leads: [],
+    links: [],
   });
 });
 
@@ -68,12 +69,13 @@ test('a dated line with an unmapped product or a proposed alias is an unsupporte
   const read = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
   const unsupported = { line: 'S1-L1', readings: ['2025-03-04', '2025-04-03'], status: 'unsupported', policy: { id: 'unknown-product', version: 1 } };
   const written = new Map([['S1-L1', '03/04/2025']]);
-  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported], written, leads: [] });
+  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported], written, leads: [], links: [] });
   expect(read('MMR MMR-II 03/04/2025')).toEqual({
     kind: 'verified',
     entries: [{ ...unsupported, awaitingApproval: { id: 'alias:MMR-II', version: 1 } }],
     written,
     leads: [],
+    links: [],
   });
 });
 
@@ -87,6 +89,7 @@ test('an entry with an approved alias is read with its product', () => {
     ],
     written: new Map([['S1-L1', '11 Feb 2025']]),
     leads: [],
+    links: [],
   });
   expect(unreadable('MMR M-M-R II 11 Feb 2025')).toEqual({
     kind: 'verified',
@@ -101,6 +104,7 @@ test('an entry with an approved alias is read with its product', () => {
     ],
     written: new Map([['S1-L1', '11 Feb 2025']]),
     leads: [],
+    links: [],
   });
 });
 
