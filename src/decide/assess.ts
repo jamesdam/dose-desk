@@ -22,7 +22,7 @@ import type {
   Verdict,
 } from '../types.ts';
 import { addPeriod } from './calendar.ts';
-import { planFor } from './plan.ts';
+import { offer, planFor, type Draft, type DueDraft } from './plan.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
@@ -41,15 +41,18 @@ const CONTENTS = new Map<string, readonly Antigen[]>([
   ['none', []],
 ]);
 
+/** What the walk judges: a verified entry, or the dose a plan proposes on its day, which has no product yet. */
+type Dose = Entry | { readonly line: LineId; readonly readings: readonly [IsoDate]; readonly antigens: readonly Antigen[] };
+
 /** An entry's antigens in a world: its product's, or for an unsupported entry the content pinned there. */
-const antigensIn = (world: World, entry: Entry): readonly Antigen[] =>
+const antigensIn = (world: World, entry: Dose): readonly Antigen[] =>
   'antigens' in entry ? entry.antigens : CONTENTS.get(world.get(`product:${entry.line}`)!)!;
 
 /** Two different live vaccines are two products whose antigen sets differ (QUESTIONS.md, P1). */
 const sameVaccine = (a: readonly Antigen[], b: readonly Antigen[]) => a.join() === b.join();
 
 /** The rules that can touch the case's doses, in the knowledge base's order: each vaccine's, and P1 when there are two. */
-function rulesFor(entries: readonly Entry[], rules: Rules): RuleRef[] {
+function rulesFor(entries: readonly Dose[], rules: Rules): RuleRef[] {
   const { R2, R3, R4, R7, P1, P2, P3, P4, P5 } = rules;
   const read = entries.filter((entry) => 'antigens' in entry);
   // An unsupported entry could hold any vaccine, so every vaccine's rules apply, and P1 once there is another entry.
@@ -79,7 +82,7 @@ const escalate = (reason: EngineReason, entries: readonly Entry[], atFault: read
  * (ADR 0002).
  */
 const dimensionsOf = (
-  entries: readonly Entry[],
+  entries: readonly Dose[],
   evaluated: readonly RuleRef[],
   rules: Rules,
   approved: ReadonlySet<string>,
@@ -99,7 +102,7 @@ const dimensionsOf = (
 ];
 
 /** An entry's date in a world: the reading pinned there, or its only reading. */
-const dateIn = (world: World, entry: Entry): IsoDate => world.get(`date:${entry.line}`) ?? entry.readings[0];
+const dateIn = (world: World, entry: Dose): IsoDate => world.get(`date:${entry.line}`) ?? entry.readings[0];
 function dimensionOf(rule: Proposed): DimensionId {
   return `rule:${rule.key.id}`;
 }
@@ -121,15 +124,15 @@ type Judged = {
 };
 
 /** One possible state of the series in a world: the doses counted so far, and the outcome the previous dose took. */
-type Series = { readonly counted: readonly Entry[]; readonly previousOutcome?: Outcome };
+type Series = { readonly counted: readonly Dose[]; readonly previousOutcome?: Outcome };
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under its approved and proposed rules. */
-function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: Child, travel: readonly LineId[], rules: Rules): Map<LineId, Judged> {
+function walk(antigen: Antigen, entries: readonly Dose[], world: World, child: Child, travel: readonly LineId[], rules: Rules): Map<LineId, Judged> {
   const { R2, R3, R4, R7, P1, P2, P3, P4, P5 } = rules;
   const doses = entries.filter((entry) => antigensIn(world, entry).includes(antigen));
   const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
   const judged = new Map<LineId, Judged>();
-  let previous: Entry | undefined;
+  let previous: Dose | undefined;
   // An undecided dose may yet count or not, so each one forks the series and later doses are judged in both states.
   let states: readonly Series[] = [{ counted: [] }];
   const undecided: LineId[] = [];
@@ -144,7 +147,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
     const varicellaUnder13 = varicella && date < addPeriod(child.dob, R3.belowAgeYears, 'years');
     const series = varicellaUnder13 ? R3 : minimum;
     /** The dose measured from an earlier one, under its series rule's minimum interval. */
-    const measured = (baseline: Entry, days: number): Omit<Judged, 'consulted' | 'relied'> => {
+    const measured = (baseline: Dose, days: number): Omit<Judged, 'consulted' | 'relied'> => {
       const interval = { from: baseline.line, days };
       if (varicellaUnder13) {
         if (addPeriod(dateIn(world, baseline), R3.intervalMonths, 'months') <= date) return { outcome: 'counts', rules: [R3.key], interval };
@@ -350,6 +353,49 @@ export function assess(
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));
+  /**
+   * The planned dose must pass the walk itself (code review of PR 6, finding 2): it is added on its day as the next line,
+   * judged in every world, with P1 now that it may be a second vaccine. The plan takes the first day from its earliest
+   * date and the visit on which it counts in every world, and traces what held it back and what it was measured from.
+   */
+  const candidate: LineId = `S1-L${Math.max(0, ...entries.map((entry) => lineNumber(entry.line))) + 1}`;
+  const settle = (draft: DueDraft): Draft => {
+    const antigens = rules.R2.antigens.some((covered) => covered === draft.antigen) ? rules.R2.antigens : R3.antigens;
+    const start = draft.earliest > child.visit ? draft.earliest : child.visit;
+    let held: readonly Judged[] = [];
+    for (let day = start; day < addPeriod(child.dob, 18, 'years'); day = addPeriod(day, 1, 'days')) {
+      const tried: Dose[] = [...entries, { line: candidate, readings: [day], antigens }];
+      const triedWorlds = worldsOf(dimensionsOf(tried, rulesFor(tried, rules), rules, approved, answered));
+      // The planned vaccine can add P1's dimension; past the cap the day can't be checked, so a person decides it.
+      if (triedWorlds === 'too many') return { antigen: draft.antigen, status: 'needs_review', splitBy: [], because: draft.because };
+      const judged = triedWorlds.map((world) => walk(draft.antigen, tried, world, child, travel, rules).get(candidate)!);
+      if (day === start) held = judged.filter(({ outcome }) => outcome !== 'counts');
+      if (judged.some(({ outcome }) => outcome !== 'counts')) continue;
+      const lines = [...held, ...judged].flatMap(({ interval, lines }) => [...(interval ? [interval.from] : []), ...(lines ?? [])]);
+      const traced = new Set([
+        ...draft.because.dimensions,
+        ...[...held, ...judged].flatMap(({ relied }) => relied),
+        ...lines.flatMap((used) => [`date:${used}`, `product:${used}`]),
+      ]);
+      const dimensions = [...triedWorlds[0]!.keys()].filter((id) => traced.has(id));
+      const cited = [
+        ...draft.because.rules,
+        ...held.flatMap(({ rules }) => rules),
+        ...proposedOf(rules).flatMap((rule) => (dimensions.includes(dimensionOf(rule)) ? [rule.key] : [])),
+      ];
+      return {
+        ...draft,
+        earliest: day === start ? draft.earliest : day,
+        because: {
+          ...draft.because,
+          rules: [...new Map(cited.map((rule) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
+          lines: [...new Set([...draft.because.lines, ...lines])].filter((used) => used !== candidate).sort(byLine),
+          dimensions,
+        },
+      };
+    }
+    throw new Error(`${draft.antigen}: no day before age 18 on which the planned dose counts`);
+  };
   const plan = antigens.map((antigen) => {
     const walks = walksOf.get(antigen)!;
     const walkedIn = (world: World) =>
@@ -361,7 +407,10 @@ export function assess(
         ),
         outcome,
       }));
-    return planFor(antigen, worlds, walkedIn, (world) => inForce(world, P5), child, rules);
+    const draft = planFor(antigen, worlds, walkedIn, (world) => inForce(world, P5), child, rules);
+    if (draft.status !== 'due') return draft;
+    const settled = settle(draft);
+    return settled.status === 'due' ? offer(settled, child, rules) : settled;
   });
   return { kind: 'assessed', rulesEvaluated, entries, verdicts, plan };
 }

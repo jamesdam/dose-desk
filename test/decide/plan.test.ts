@@ -8,6 +8,9 @@ import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 import type { Antigen, Child, Entry, IsoDate, LineId } from '../../src/types.ts';
 import { CURRENT } from '../knowledge/current.ts';
+import { APPROVALS } from '../invariants/histories.ts';
+
+const approving = (id: string) => ({ ...CURRENT, approvals: APPROVALS.filter(({ item }) => item.id === id) });
 
 const priorix = (line: LineId, date: IsoDate): Entry => ({
   line,
@@ -23,8 +26,8 @@ const varivax = (line: LineId, date: IsoDate): Entry => ({
   antigens: PRODUCTS.VARIVAX.antigens,
   readings: [date],
 });
-const planOf = (entries: Entry[], child: Child, antigen: Antigen) => {
-  const assessment = assess(entries, child, [], [], CURRENT);
+const planOf = (entries: Entry[], child: Child, antigen: Antigen, knowledge = CURRENT, travel: LineId[] = []) => {
+  const assessment = assess(entries, child, travel, [], knowledge);
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   return assessment.plan.find((plan) => plan.antigen === antigen)!;
 };
@@ -83,4 +86,31 @@ test('a measles dose at 9 months followed by two MMR doses has a settled, comple
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   expect(assessment.plan.filter((plan) => plan.antigen !== 'varicella').map((plan) => plan.status)).toEqual(['complete', 'complete', 'complete']);
   expect(assessment.question).toBeUndefined();
+});
+
+// Code review of PR 6, finding 2: the planned day passes the walk itself, with the planned vaccine among the doses, in
+// every world, whether the rule that limits it is proposed or approved.
+test('a planned VAR dose waits until P1 allows it after a recent MMR dose', () => {
+  for (const knowledge of [CURRENT, approving('P1')]) {
+    const plan = planOf([priorix('S1-L1', '2021-01-10')], { dob: '2020-01-01', visit: '2021-01-11' }, 'varicella', knowledge);
+    expect(plan).toMatchObject({ status: 'due', dose: 1, earliest: '2021-02-07', because: { lines: ['S1-L1'], dimensions: ['rule:P1'] } });
+    expect(plan.because.rules).toContainEqual(RULES.P1.key);
+  }
+});
+
+test('a planned dose 1 after a travel dose waits until R2 allows it from that dose under P5', () => {
+  for (const knowledge of [CURRENT, approving('P5')]) {
+    const plan = planOf([priorix('S1-L1', '2020-12-28')], { dob: '2020-01-01', visit: '2021-01-01' }, 'measles', knowledge, ['S1-L1']);
+    expect(plan).toMatchObject({ status: 'due', dose: 1, earliest: '2021-01-25', because: { lines: ['S1-L1'], dimensions: ['rule:P5'] } });
+    expect(plan.because.rules).toEqual(expect.arrayContaining([RULES.R2.key, RULES.P5.key]));
+  }
+});
+
+// The planned VAR dose adds P1's dimension: past the world cap its day can't be checked, so the plan needs review.
+test('a plan whose day would take the worlds past the cap needs review', () => {
+  const ambiguous = Array.from({ length: 9 }, (_, index): Entry => ({
+    ...priorix(`S1-L${index + 1}`, `2021-0${index + 1}-01`),
+    readings: [`2021-0${index + 1}-01`, `2021-0${index + 1}-02`],
+  }));
+  expect(planOf(ambiguous, { dob: '2020-01-01', visit: '2022-01-01' }, 'varicella')).toMatchObject({ status: 'needs_review', splitBy: [] });
 });
