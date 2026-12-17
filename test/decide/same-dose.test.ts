@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { bookletLines } from '../../src/data/booklet.ts';
+import { writtenDates } from '../../src/data/dates.ts';
+import { assess } from '../../src/decide/assess.ts';
 import { decide } from '../../src/decide/inputs.ts';
 import { possibleSameDose } from '../../src/decide/links.ts';
 import { mayRecordDose, readEntry } from '../../src/decide/verify.ts';
@@ -21,7 +23,8 @@ const MMR_II = signedOff(ALIASES['alias:MMR-II'].key);
 /** Assesses booklet dose lines, written from line 3, as if the model had pointed at every one of them. */
 function assessed(texts: readonly string[], { answers = [], approvals = [] }: { answers?: Answer[]; approvals?: ApprovalRecord[] } = {}) {
   const lines = bookletLines(['Name: [REDACTED]', 'Immunisation record', ...texts].join('\n')).filter((line, index) => index > 0 && mayRecordDose(line.text));
-  const verified = { kind: 'verified', entries: lines.map((line) => readEntry(line)!), written: new Map(), leads: [], links: [] } as const;
+  const written = new Map(lines.map((line) => [line.id, writtenDates(line.text)[0]!.written]));
+  const verified = { kind: 'verified', entries: lines.map((line) => readEntry(line)!), written, leads: [], links: [] } as const;
   const assessment = decide(verified, CHILD, { answers, travel: [], approvals });
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   return assessment;
@@ -133,4 +136,39 @@ test('a later dose split by the link cites possible-same-dose even when both one
   const verdict = verdictOn(held, 'S1-L5');
   expect(verdict).toMatchObject({ status: 'needs_review', splitBy: [LINK] });
   expect(verdict.because.rules).toContainEqual(POLICY);
+});
+
+// Spec 008 PR C, decision 1 amended: a link is live only in the worlds whose dates make the pair a conflict, so an answer
+// can't unsettle a verdict (invariant 3). The counterexample the invariant 3 property found: the readings share 15
+// January, a duplicate, and 16 January is a conflict one day later.
+test('a pair that is a conflict in only some readings is held only there, and settled verdicts survive every answer', () => {
+  const VARIVAX = { product: { id: 'VARIVAX', version: 1 }, alias: { id: 'alias:Varivax', version: 1 }, antigens: ['varicella'] } as const;
+  const child = { dob: '2020-01-15', visit: '2034-12-31' };
+  const entries = [
+    { line: 'S1-L1', ...VARIVAX, readings: ['2033-01-15'], recorder: 'North Clinic' },
+    { line: 'S1-L2', ...VARIVAX, readings: ['2033-01-15', '2033-01-16'] },
+  ] as const;
+  const status = (answer?: string) => {
+    const pinned = entries.map((entry) => (answer && entry.line === 'S1-L2' ? { ...entry, readings: [answer] as const } : entry));
+    const assessment = assess(pinned, child, [], [], { rules: RULES, approvals: [] });
+    if (assessment.kind !== 'assessed') throw new Error(assessment.reason);
+    return new Map(assessment.verdicts.map((verdict) => [verdict.line, verdict.status]));
+  };
+  const unanswered = status();
+  for (const answer of ['2033-01-15', '2033-01-16'])
+    for (const [line, verdict] of unanswered) if (verdict !== 'needs_review') expect(status(answer).get(line), `${line} answered ${answer}`).toBe(verdict);
+  expect(status('2033-01-16').get('S1-L2')).toBe('needs_review');
+});
+
+test('a stamped hard-01 is held only in its 4 March world: the date question is asked, and 3 April settles it', () => {
+  const STAMPED = ['MMR Priorix 11 Feb 2025', 'MMR Priorix 03/04/2025 (South Clinic)'];
+  const unanswered = assessed(STAMPED);
+  expect(unanswered.question).toMatchObject({ dimension: 'date:S1-L4' });
+  const line4 = verdictOn(unanswered, 'S1-L4');
+  expect('splitBy' in line4 && line4.splitBy).toContain('date:S1-L4');
+  const april = assessed(STAMPED, { answers: [{ line: 'S1-L4', reading: '2025-04-03' }] });
+  expect(verdictOn(april, 'S1-L4').status).toBe('counts');
+  expect(dimensionsOf(april).filter((id) => id.startsWith('link:'))).toEqual([]);
+  const march = assessed(STAMPED, { answers: [{ line: 'S1-L4', reading: '2025-03-04' }] });
+  expect(verdictOn(march, 'S1-L4')).toMatchObject({ status: 'needs_review', splitBy: [LINK] });
 });

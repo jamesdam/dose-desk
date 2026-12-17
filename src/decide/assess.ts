@@ -24,7 +24,7 @@ import type {
   Verdict,
 } from '../types.ts';
 import { addPeriod } from './calendar.ts';
-import { possibleSameDose } from './links.ts';
+import { conflictOn, possibleSameDose } from './links.ts';
 import { offer, planFor, type Draft, type DueDraft } from './plan.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
@@ -156,7 +156,13 @@ function walk(
   let states: readonly Series[] = [{ counted: [], notTheDose: [] }];
   // What forked the series, so a later dose the states disagree on cites it: P4 for an undecided dose, the policy for a link.
   const forkedBy = new Map<DimensionId, RuleRef>();
-  const oneDose = conflicts.filter((pair) => world.get(linkOf(pair)) === ONE_DOSE);
+  // A link is live only in the worlds whose dates make its pair a conflict (spec 008 decision 1).
+  const dated = (line: LineId) =>
+    dateIn(
+      world,
+      entries.find((entry) => entry.line === line)!,
+    );
+  const oneDose = conflicts.filter((pair) => world.get(linkOf(pair)) === ONE_DOSE && conflictOn(dated(pair[0]), dated(pair[1])));
   const undecided: LineId[] = [];
   const relied = new Set<DimensionId>();
   const age = (months: number) => addPeriod(child.dob, months, 'months');
