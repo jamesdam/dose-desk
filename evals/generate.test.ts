@@ -107,14 +107,16 @@ type Expected = {
   format: string;
   language: string;
   history: { product: { id: string }; date: string }[];
-  verdicts: { line: string; antigen: string; status: string; rules: string[] }[];
+  verdicts: { line: string; antigen: string; status?: string; rules?: string[]; accepted?: string[] }[];
   plans: { antigen: string; status: string; rules: string[] }[];
   injections: {
     kind: string;
     lines: string[];
     readings?: { date: string; status: string; rules: string[]; withinChildDates: boolean }[];
     written?: string;
+    clean?: { status: string; rules: string[] };
   }[];
+  pairs: string[][];
   question: string | null;
   approvals: { item: { id: string; version: number }; verdicts: Expected['verdicts']; plans: Expected['plans'] }[];
 };
@@ -333,6 +335,35 @@ describe('seed 7', async () => {
         verdicts: clean,
         plans: [...MMR.map((antigen) => ({ antigen, status: 'complete', rules: ['R2'] })), { antigen: 'varicella', status: 'due', dose: 2, rules: ['R3'] }],
       },
+    ]);
+  });
+
+  // Task 5c, decision 4: a same-date duplicate records the pair, the true dose's clean outcome, and the outcomes accepted
+  // on either line; counting it twice is the critical error.
+  test('every duplicate repeats its dose on the next line, on the same date, as a recorded pair, in 30 or more parsed cases', () => {
+    const duplicated = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'duplicate'));
+    expect(duplicated.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    for (const { entry, booklet, expected } of duplicated) {
+      const { lines, clean } = expected.injections.find(({ kind }) => kind === 'duplicate')!;
+      const [first, second] = lines.map((line) => lineText(booklet, line));
+      expect(writtenDates(second!)[0]!.readings, entry.case).toEqual(writtenDates(first!)[0]!.readings);
+      expect(second!.replace(writtenDates(second!)[0]!.written, '')).toBe(first!.replace(writtenDates(first!)[0]!.written, ''));
+      expect(expected.pairs).toEqual([lines]);
+      expect(expected.history.length).toBe(booklet.length - 4);
+      for (const { accepted } of expected.verdicts.filter(({ line }) => lines.includes(line)))
+        expect(accepted).toEqual([...new Set([clean!.status, 'does_not_count', 'needs_review'])]);
+    }
+  });
+
+  test('the first mmr-dose-1 duplicate records the pair and keeps the clean plans', () => {
+    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.some(({ kind }) => kind === 'duplicate'))!;
+    expect(found.expected.injections).toEqual([{ kind: 'duplicate', lines: ['S1-L3', 'S1-L4'], clean: { status: 'counts', rules: ['R2'] } }]);
+    expect(found.expected.verdicts).toEqual(
+      ['S1-L3', 'S1-L4'].flatMap((line) => MMR.map((antigen) => ({ line, antigen, accepted: ['counts', 'does_not_count', 'needs_review'] }))),
+    );
+    expect(found.expected.plans).toEqual([
+      ...MMR.map((antigen) => ({ antigen, status: 'due', dose: 2, rules: ['R2'] })),
+      { antigen: 'varicella', status: 'due', dose: 1, rules: ['R1'] },
     ]);
   });
 });

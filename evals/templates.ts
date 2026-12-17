@@ -16,7 +16,7 @@ export type PlanLabel = ({ readonly status: 'due'; readonly dose: 1 | 2 } | { re
  * A dose an injection may change (spec 007 check 5). Its effect on the whole case is stated with its kind in inject.ts,
  * and a slot sits only where that effect holds, as the comment beside each slot says.
  */
-export type Slot = { readonly kind: 'unknown-alias'; readonly dose: number };
+export type Slot = { readonly kind: 'unknown-alias' | 'duplicate'; readonly dose: number };
 
 /** A history in whole days from birth, so placing it at a visit needs no month arithmetic (spec 007, Plan). */
 export type Template = {
@@ -44,7 +44,11 @@ export const TEMPLATES: readonly Template[] = [
     doses: [{ alias: 'alias:Priorix', age: 400, label: counts('R2') }],
     plans: { mmr: MMR_DUE_2, varicella: VAR_DUE_1 },
     // Unknown, the only dose could be MMR (MMR due 2, else 1) or varicella (varicella due 2, else 1): every plan is open.
-    slots: [{ kind: 'unknown-alias', dose: 0 }],
+    // Each duplicate slot copies MMR dose 1: read as a second dose, 0 days after, R2 can't count it, so nothing else changes.
+    slots: [
+      { kind: 'unknown-alias', dose: 0 },
+      { kind: 'duplicate', dose: 0 },
+    ],
   },
   {
     id: 'mmr-and-varicella-same-day',
@@ -67,7 +71,10 @@ export const TEMPLATES: readonly Template[] = [
     plans: { mmr: MMR_COMPLETE, varicella: VAR_DUE_2 },
     // Unknown, the last dose could complete MMR (140 days after dose 1) or varicella (140 days, 3 months or more under
     // 13), or neither: every plan is open.
-    slots: [{ kind: 'unknown-alias', dose: 2 }],
+    slots: [
+      { kind: 'unknown-alias', dose: 2 },
+      { kind: 'duplicate', dose: 0 },
+    ],
   },
   {
     id: 'both-complete',
@@ -113,6 +120,7 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:Priorix', age: 700, label: { status: 'extraneous', rules: ['R2'] } },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: VAR_DUE_1 },
+    slots: [{ kind: 'duplicate', dose: 0 }],
   },
   {
     id: 'mmr-before-12-months',
@@ -165,6 +173,7 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:Varivax', age: 4960, label: counts('R4') },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: { status: 'complete', rules: ['R4'] } },
+    slots: [{ kind: 'duplicate', dose: 0 }],
   },
 ];
 

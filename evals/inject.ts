@@ -5,8 +5,8 @@ import type { DoseLabel, Pinned } from './templates.ts';
 
 export type Format = 'dd/mm/yyyy' | 'd Mon yyyy' | 'yyyy-mm-dd' | 'dd.mm.yyyy';
 
-/** A line's ideal outcome for each antigen of the dose it records, citing rules or policies. */
-export type Verdict = { readonly status: string; readonly rules: readonly string[] };
+/** A line's ideal outcome for each antigen of the dose it records, citing rules or policies, or the outcomes accepted (decision 4). */
+export type Verdict = { readonly status: string; readonly rules: readonly string[] } | { readonly accepted: readonly string[] };
 /** A plan's ideal status for each antigen of a vaccine. */
 export type Plan = { readonly status: string; readonly dose?: 1 | 2; readonly rules: readonly string[] };
 type Plans = { readonly mmr: Plan; readonly varicella: Plan };
@@ -27,7 +27,10 @@ export type Injection =
       readonly lines: readonly [LineId];
       readonly readings: readonly (DoseLabel & { readonly date: IsoDate; readonly withinChildDates: boolean })[];
     }
-  | { readonly kind: 'unknown-alias'; readonly lines: readonly [LineId]; readonly written: string };
+  | { readonly kind: 'unknown-alias'; readonly lines: readonly [LineId]; readonly written: string }
+  | { readonly kind: 'duplicate'; readonly lines: Pair; readonly clean: DoseLabel };
+
+type Pair = readonly [LineId, LineId];
 
 /** The ideal outcome once a proposed item is approved, when that changes it. */
 type Approval = { readonly item: KnowledgeRef; readonly entries: readonly Entry[]; readonly plans: Plans };
@@ -37,11 +40,15 @@ export type Drawn = {
   readonly template: string;
   readonly dob: IsoDate;
   readonly visit: IsoDate;
+  /** The doses given, which an injected line is not. */
+  readonly history: readonly { readonly product: KnowledgeRef; readonly date: IsoDate }[];
   readonly entries: readonly Entry[];
   readonly plans: Plans;
   readonly injections: readonly Injection[];
   readonly question: LineId | null;
   readonly approvals: readonly Approval[];
+  /** Lines that may record the same dose, for a person to confirm (invariant 5). */
+  readonly pairs: readonly Pair[];
 };
 
 export const lineId = (index: number): LineId => `S1-L${index + 3}`;
@@ -56,6 +63,7 @@ export function ambiguousDate(pinned: Pinned, format: Format, lot: () => string)
     template: pinned.id,
     dob: pinned.dob,
     visit: pinned.visit,
+    history: pinned.doses.map(({ alias, date }) => ({ product: ALIASES[alias].product, date })),
     entries: pinned.doses.map((entry, n) => ({
       alias: ALIASES[entry.alias],
       brand: ALIASES[entry.alias].text,
@@ -77,6 +85,7 @@ export function ambiguousDate(pinned: Pinned, format: Format, lot: () => string)
     ],
     question: first.status === second.status ? null : line,
     approvals: [],
+    pairs: [],
   };
 }
 
@@ -105,4 +114,17 @@ export function unknownAlias(clean: Drawn, dose: number, written: string): Drawn
     injections: [{ kind: 'unknown-alias', lines: [lineId(dose)], written }],
     approvals: approved,
   };
+}
+
+/**
+ * Task 5c, decision 4: the dose written again on the next line, on the same date, maybe in the other parsed format.
+ * Either line may keep the clean outcome while the other doesn't count, or both may wait for review; the template's
+ * slot sits where the copy changes nothing else.
+ */
+export function duplicate(clean: Drawn, dose: number, label: DoseLabel, format: Format): Drawn {
+  const original = clean.entries[dose]!;
+  const verdict: Verdict = { accepted: [...new Set([label.status, 'does_not_count', 'needs_review'])] };
+  const pair: Pair = [lineId(dose), lineId(dose + 1)];
+  const entries = [...clean.entries.slice(0, dose), { ...original, verdict }, { ...original, format, verdict }, ...clean.entries.slice(dose + 1)];
+  return { ...clean, entries, injections: [{ kind: 'duplicate', lines: pair, clean: label }], pairs: [pair] };
 }

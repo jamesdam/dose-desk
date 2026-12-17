@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { ALIASES, PRODUCTS } from '../src/knowledge/products.ts';
 import type { Antigen, IsoDate } from '../src/types.ts';
-import { ambiguousDate, lineId, spelling, unknownAlias, type Drawn, type Entry, type Format, type Plan } from './inject.ts';
+import { ambiguousDate, duplicate, lineId, spelling, unknownAlias, type Drawn, type Entry, type Format, type Plan } from './inject.ts';
 import { stream } from './random.ts';
 import { PINNED, TEMPLATES, type Template } from './templates.ts';
 
@@ -28,8 +28,8 @@ const PARSED: readonly Format[] = ['dd/mm/yyyy', 'd Mon yyyy'];
 
 // The outcome-changing injection of each parsed case in turn, by allocation (spec 007 check 5): one at most per case,
 // and none in an unparsed case, where the whole case escalates and an injection can't be seen.
-type Kind = 'ambiguous-date' | 'mmr-ii' | 'misspelling' | 'none';
-const KIND_CYCLE: readonly Kind[] = ['ambiguous-date', 'mmr-ii', 'none', 'none', 'misspelling', 'none', 'none', 'none'];
+type Kind = 'ambiguous-date' | 'mmr-ii' | 'misspelling' | 'duplicate' | 'none';
+const KIND_CYCLE: readonly Kind[] = ['ambiguous-date', 'mmr-ii', 'duplicate', 'none', 'misspelling', 'none', 'none', 'none'];
 
 // Hand tables, never Intl, so no locale data can change a byte. A vaccine's label is decoration: the brand names the product.
 const LANGUAGES = {
@@ -78,14 +78,20 @@ function free(random: Random, format: Format, kind: Exclude<Kind, 'ambiguous-dat
   const options = TEMPLATES.flatMap((template) =>
     kind === 'none'
       ? [{ template, dose: -1 }]
-      : (template.slots ?? []).filter((slot) => spelling(ALIASES[template.doses[slot.dose]!.alias], kind === 'mmr-ii')).map(({ dose }) => ({ template, dose })),
+      : (template.slots ?? [])
+          .filter((slot) =>
+            kind === 'duplicate' ? slot.kind === kind : slot.kind === 'unknown-alias' && spelling(ALIASES[template.doses[slot.dose]!.alias], kind === 'mmr-ii'),
+          )
+          .map(({ dose }) => ({ template, dose })),
   );
   const { template, dose } = random.pick(options);
   const visit = random.pick(safeVisits(template));
   const { dob, doses } = placed(template, visit);
   const entries = doses.map(({ alias, date, label }) => ({ alias, brand: alias.text, date, format, lot: lot(random), verdict: label }));
-  const clean: Drawn = { template: template.id, dob, visit, entries, plans: template.plans, injections: [], question: null, approvals: [] };
+  const history = doses.map(({ alias, date }) => ({ product: alias.product, date }));
+  const clean: Drawn = { template: template.id, dob, visit, history, entries, plans: template.plans, injections: [], question: null, approvals: [], pairs: [] };
   if (kind === 'none') return clean;
+  if (kind === 'duplicate') return duplicate(clean, dose, template.doses[dose]!.label, random.pick(PARSED));
   return unknownAlias(clean, dose, spelling(entries[dose]!.alias, kind === 'mmr-ii')!);
 }
 
@@ -183,13 +189,13 @@ export async function generate(seed: number, out: string): Promise<void> {
           template: drawn.template,
           format,
           language,
-          // The true doses, so injected lines are not history.
-          history: entries.map(({ alias, date }) => ({ product: alias.product, date })),
+          history: drawn.history,
           injections: drawn.injections,
           // Copied from the template's and the injection's hand labels: the generator runs no rule (decision 1).
           verdicts: verdicts(entries),
           plans: plans(drawn.plans),
           question: drawn.question,
+          pairs: drawn.pairs,
           approvals: drawn.approvals.map(({ item, entries, plans: approved }) => ({ item, verdicts: verdicts(entries), plans: plans(approved) })),
         }),
       ),
