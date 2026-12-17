@@ -5,8 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** Runs the CLI as a separate process with only the environment given (no inherited API keys), logging to a temporary directory. */
-export function assessCase(caseId: string, casesDir = 'data/cases', options: readonly string[] = []) {
-  const runs = mkdtempSync(join(tmpdir(), 'runs-'));
+export function assessCase(caseId: string, casesDir = 'data/cases', options: readonly string[] = [], runs = mkdtempSync(join(tmpdir(), 'runs-'))) {
   const args = ['src/cli.ts', 'assess', caseId, '--cases', casesDir, '--runs', runs, ...options];
   const run = spawnSync(process.execPath, args, { encoding: 'utf8', env: {} });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };

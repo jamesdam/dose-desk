@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { runLog, type RunLog } from './agent/log.ts';
 import { investigate as loop } from './agent/loop.ts';
-import { IdentityLeak, mask } from './agent/mask.ts';
+import { IdentityLeak, leaks, mask } from './agent/mask.ts';
 import { modelFor, type Settings } from './agent/model.ts';
 import { bookletLines, recollectionLines } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
@@ -52,6 +52,12 @@ async function investigate(caseDir: string, booklet: string, identity: Identity,
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
   const recalled = await readRecollection(caseDir);
   const recollection = { lines: recalled, masked: recalled.map((line) => ({ id: line.id, text: mask(line.text, identity) })) };
+  // Masking works line by line, so a value split across two lines survives it in fragments; each source is scanned
+  // joined, before line labels are added or any line reaches the model or a tool.
+  if ([maskedLines, recollection.masked].some((source) => leaks(source.map((line) => line.text).join('\n'), identity))) {
+    log({ event: 'blocked', reason: 'identity_leak' });
+    return { evidence: { kind: 'escalated', reason: 'identity_leak', lines: [] } as const };
+  }
   const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log });
   // A blocked identity value escalates the case; the error names no value, and the log holds only its reason.
   const outcome = await loop(model, [...maskedLines, ...recollection.masked], log).catch((error: unknown) => {
