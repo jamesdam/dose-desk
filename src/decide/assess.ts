@@ -1,3 +1,4 @@
+import { POLICIES } from '../knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import type { Rules } from '../knowledge/rules.ts';
 import type {
@@ -16,17 +17,22 @@ import type {
   IsoDate,
   LineId,
   Outcome,
+  ProposedLink,
   ReadEntry,
   UnsupportedEntry,
   RuleRef,
   Verdict,
 } from '../types.ts';
 import { addPeriod } from './calendar.ts';
+import { possibleSameDose } from './links.ts';
 import { offer, planFor, type Draft, type DueDraft } from './plan.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
 const IN_FORCE = 'in force';
+const SEPARATE = 'separate';
+const ONE_DOSE = 'one dose';
+const linkOf = ([a, b]: ProposedLink): DimensionId => `link:${a}~${b}`;
 
 /** What the engine judges by (ADR 0011): the rules table, and the approvals that pin proposed items in force. */
 export type Knowledge = { readonly rules: Rules; readonly approvals: readonly ApprovalRecord[] };
@@ -87,6 +93,7 @@ const dimensionsOf = (
   rules: Rules,
   approved: ReadonlySet<string>,
   answered: ReadonlyMap<LineId, IsoDate>,
+  conflicts: readonly ProposedLink[],
 ): Dimension[] => [
   // An answered date keeps only the reading the nurse gave, as an approved rule keeps only its in-force reading.
   ...entries
@@ -99,6 +106,8 @@ const dimensionsOf = (
   ...proposedOf(rules)
     .filter((rule) => evaluated.includes(rule.key))
     .map((rule): Dimension => ({ id: dimensionOf(rule), readings: approved.has(rule.key.id) ? [IN_FORCE] : [IN_FORCE, 'out of force'] })),
+  // Spec 008 decision 2: a conflict pair is two separate doses, or one dose whose date no rule decides.
+  ...conflicts.map((pair): Dimension => ({ id: linkOf(pair), readings: [SEPARATE, ONE_DOSE] })),
 ];
 
 /** An entry's date in a world: the reading pinned there, or its only reading. */
@@ -123,18 +132,31 @@ type Judged = {
   readonly relied: readonly DimensionId[];
 };
 
-/** One possible state of the series in a world: the doses counted so far, and the outcome the previous dose took. */
-type Series = { readonly counted: readonly Dose[]; readonly previousOutcome?: Outcome };
+/**
+ * One possible state of the series in a world: the doses counted so far, the previous dose and the outcome it took, and
+ * the linked lines that are not the dose in this state (spec 008 decision 2).
+ */
+type Series = { readonly counted: readonly Dose[]; readonly previous?: Dose; readonly previousOutcome?: Outcome; readonly notTheDose: readonly LineId[] };
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under its approved and proposed rules. */
-function walk(antigen: Antigen, entries: readonly Dose[], world: World, child: Child, travel: readonly LineId[], rules: Rules): Map<LineId, Judged> {
+function walk(
+  antigen: Antigen,
+  entries: readonly Dose[],
+  world: World,
+  child: Child,
+  travel: readonly LineId[],
+  rules: Rules,
+  conflicts: readonly ProposedLink[],
+): Map<LineId, Judged> {
   const { R2, R3, R4, R7, P1, P2, P3, P4, P5 } = rules;
   const doses = entries.filter((entry) => antigensIn(world, entry).includes(antigen));
   const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
   const judged = new Map<LineId, Judged>();
-  let previous: Dose | undefined;
   // An undecided dose may yet count or not, so each one forks the series and later doses are judged in both states.
-  let states: readonly Series[] = [{ counted: [] }];
+  let states: readonly Series[] = [{ counted: [], notTheDose: [] }];
+  // What forked the series, so a later dose the states disagree on cites it: P4 for an undecided dose, the policy for a link.
+  const forkedBy = new Map<DimensionId, RuleRef>();
+  const oneDose = conflicts.filter((pair) => world.get(linkOf(pair)) === ONE_DOSE);
   const undecided: LineId[] = [];
   const relied = new Set<DimensionId>();
   const age = (months: number) => addPeriod(child.dob, months, 'months');
@@ -162,7 +184,7 @@ function walk(antigen: Antigen, entries: readonly Dose[], world: World, child: C
       const required = minimum.minIntervalDays - (inForce(world, P2) ? grace : 0);
       return { outcome: days >= required ? 'counts' : 'does_not_count', rules: [minimum.key], interval };
     };
-    const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted' | 'relied'> => {
+    const judge = ({ counted, previous, previousOutcome }: Series): Omit<Judged, 'consulted' | 'relied'> => {
       const lastCounted = counted.at(-1);
       // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
       if (previous !== undefined && dateIn(world, previous) === date && previousOutcome !== 'does_not_count') return measured(previous, 0);
@@ -176,15 +198,25 @@ function walk(antigen: Antigen, entries: readonly Dose[], world: World, child: C
         if (inForce(world, P3)) return { outcome: 'does_not_count', rules: [P3.key] };
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
-      const conflict = entries.find(
-        (other) =>
-          antigensIn(world, other).length > 0 &&
-          !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
-          dateIn(world, other) < date &&
-          daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
-      );
+      const liveBefore = (excluded?: LineId) =>
+        entries.find(
+          (other) =>
+            other.line !== excluded &&
+            antigensIn(world, other).length > 0 &&
+            !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
+            dateIn(world, other) < date &&
+            daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
+        );
+      const conflict = liveBefore();
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
+        // In the one-dose reading one line of a pair is no dose, so P1 decides only if it holds whichever line is the dose
+        // (code review of spec 008 PR B, finding 1).
+        const open = oneDose.find((pair) => (liveBefore(pair[0]) === undefined) !== (liveBefore(pair[1]) === undefined));
+        if (open !== undefined && inForce(world, P1)) {
+          consulted.push(linkOf(open));
+          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: [...open] };
+        }
         if (inForce(world, P1))
           return { outcome: 'does_not_count', rules: [P1.key], interval: { from: conflict.line, days: daysBetween(dateIn(world, conflict), date) } };
       }
@@ -194,28 +226,65 @@ function walk(antigen: Antigen, entries: readonly Dose[], world: World, child: C
       if (baseline === undefined) return { outcome: 'counts', rules: [series.key] };
       return measured(baseline, daysBetween(dateIn(world, baseline), date));
     };
-    const outcomes = states.map(judge);
-    const [first] = outcomes;
-    // If the series states disagree, the dose turns on how an undecided one is settled, which only P4 can do.
-    const agreed = outcomes.every(({ outcome }) => outcome === first!.outcome);
-    if (!agreed) consulted.push(dimensionOf(P4));
-    for (const id of consulted) relied.add(id);
-    judged.set(
-      dose.line,
-      agreed ? { ...first!, consulted, relied: [...relied] } : { outcome: 'undecided', rules: [P4.key], lines: [...undecided], consulted, relied: [...relied] },
-    );
-    previous = dose;
-    const next = states.flatMap(({ counted }, index): Series[] => {
-      const { outcome } = outcomes[index]!;
-      if (outcome === 'counts') return [{ counted: [...counted, dose], previousOutcome: outcome }];
-      if (outcome !== 'undecided') return [{ counted, previousOutcome: outcome }];
+    /** The states after this dose takes an outcome in a state: an undecided one forks into counted and not. */
+    const advance = (state: Series, outcome: Outcome): Series[] => {
+      const after = { ...state, previous: dose };
+      if (outcome === 'counts') return [{ ...after, counted: [...state.counted, dose], previousOutcome: outcome }];
+      if (outcome !== 'undecided') return [{ ...after, previousOutcome: outcome }];
       return [
-        { counted: [...counted, dose], previousOutcome: 'counts' },
-        { counted, previousOutcome: 'does_not_count' },
+        { ...after, counted: [...state.counted, dose], previousOutcome: 'counts' },
+        { ...after, previousOutcome: 'does_not_count' },
       ];
-    });
-    if (outcomes.some(({ outcome }) => outcome === 'undecided')) undecided.push(dose.line);
-    states = [...new Map(next.map((state) => [`${state.counted.map((entry) => entry.line).join()} ${state.previousOutcome}`, state])).values()];
+    };
+    const pair = oneDose.find((linked) => linked.includes(dose.line));
+    let next: Series[];
+    if (pair !== undefined) {
+      // Spec 008 decision 2: the pair is one dose on one of its dates, never both and never neither, and no rule decides
+      // which, so the line is undecided and the series forks on which line is the dose.
+      const partner = pair[0] === dose.line ? pair[1] : pair[0];
+      const link = linkOf(pair);
+      const policy = POLICIES['possible-same-dose'].key;
+      consulted.push(link);
+      forkedBy.set(link, policy);
+      next = states.flatMap((state) => {
+        if (state.notTheDose.includes(dose.line)) return [state];
+        const asTheDose = judge(state);
+        if (asTheDose.outcome === 'undecided') forkedBy.set(dimensionOf(P4), P4.key);
+        const taken = advance(state, asTheDose.outcome);
+        if (state.notTheDose.includes(partner)) return taken;
+        return [
+          ...taken.map((taking) => ({ ...taking, notTheDose: [...taking.notTheDose, partner] })),
+          { ...state, notTheDose: [...state.notTheDose, dose.line] },
+        ];
+      });
+      for (const id of consulted) relied.add(id);
+      judged.set(dose.line, { outcome: 'undecided', rules: [policy], lines: [...pair], consulted, relied: [...relied] });
+      undecided.push(dose.line);
+    } else {
+      const outcomes = states.map(judge);
+      const [first] = outcomes;
+      const agreed = outcomes.every(({ outcome }) => outcome === first!.outcome);
+      // If the series states disagree, the dose turns on how the fork before it is settled: P4 for an undecided dose,
+      // possible-same-dose for a link.
+      if (!agreed) consulted.push(...forkedBy.keys());
+      for (const id of consulted) relied.add(id);
+      judged.set(
+        dose.line,
+        agreed
+          ? { ...first!, consulted, relied: [...relied] }
+          : { outcome: 'undecided', rules: [...new Set(forkedBy.values())], lines: [...undecided], consulted, relied: [...relied] },
+      );
+      if (outcomes.some(({ outcome, rules }) => outcome === 'undecided' && rules.some((rule) => rule.id === P4.key.id))) forkedBy.set(dimensionOf(P4), P4.key);
+      // An undecided dose P1 left to a link forks the series on that link.
+      for (const pair of oneDose)
+        if (outcomes.some(({ outcome, lines }) => outcome === 'undecided' && pair.every((line) => lines?.includes(line))))
+          forkedBy.set(linkOf(pair), POLICIES['possible-same-dose'].key);
+      next = states.flatMap((state, index) => advance(state, outcomes[index]!.outcome));
+      if (outcomes.some(({ outcome }) => outcome === 'undecided')) undecided.push(dose.line);
+    }
+    const key = (state: Series) =>
+      `${state.counted.map((entry) => entry.line).join()} ${state.previous?.line} ${state.previousOutcome} ${state.notTheDose.join()}`;
+    states = [...new Map(next.map((state) => [key(state), state])).values()];
   }
   return judged;
 }
@@ -260,6 +329,11 @@ function verdictOf(
   return { line, antigen, because: { ...because, dimensions }, status: 'needs_review', splitBy: [first, ...rest], alternatives };
 }
 
+/** A verdict a link splits is held under possible-same-dose, as a plan is, even where no world's walk cited it (spec 008). */
+const heldByLink = (verdict: Verdict) => 'splitBy' in verdict && verdict.splitBy.some((id) => id.startsWith('link:'));
+const cite = (rules: readonly RuleRef[], rule: RuleRef) =>
+  [...new Map([...rules, rule].map((cited) => [cited.id, cited])).values()].sort((a, b) => a.id.localeCompare(b.id));
+
 /** An approved alias reads its entries as its product (ADR 0011), so they are judged as doses and lose their product dimension. */
 const readWith =
   (approved: ReadonlySet<string>) =>
@@ -267,7 +341,14 @@ const readWith =
     if ('antigens' in entry || entry.awaitingApproval === undefined || !approved.has(entry.awaitingApproval.id)) return entry;
     const alias = Object.values(ALIASES).find(({ key }) => key.id === entry.awaitingApproval!.id)!;
     const product = PRODUCTS[alias.product.id];
-    return { line: entry.line, product: product.key, alias: entry.awaitingApproval, antigens: product.antigens, readings: entry.readings };
+    return {
+      line: entry.line,
+      product: product.key,
+      alias: entry.awaitingApproval,
+      antigens: product.antigens,
+      readings: entry.readings,
+      ...(entry.recorder !== undefined && { recorder: entry.recorder }),
+    };
   };
 
 /** Whether an entry is the dose, or comes before it in some world's walk order (date, then line), so it can change its verdict. */
@@ -301,18 +382,22 @@ export function assess(
   if (impossible.length > 0) return escalate('outside_child_dates', entries, impossible);
 
   const rulesEvaluated = rulesFor(entries, rules);
-  const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved, answered);
+  // The detector reads each entry's dates after answers, as the walk does (spec 008 decision 1).
+  const { conflicts } = possibleSameDose(entries.map((entry) => (answered.has(entry.line) ? { ...entry, readings: [answered.get(entry.line)!] } : entry)));
+  const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved, answered, conflicts);
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
       'too_many_worlds',
       entries,
-      // Every line that contributed a dimension: an ambiguous date, or an unsupported entry's content.
-      entries.filter((entry) => entry.readings.length > 1 || !('antigens' in entry)),
+      // Every line that contributed a dimension: an ambiguous date, an unsupported entry's content, or a conflict pair.
+      entries.filter((entry) => entry.readings.length > 1 || !('antigens' in entry) || conflicts.some((pair) => pair.includes(entry.line))),
     );
 
   const antigens = [...rules.R2.antigens, ...R3.antigens];
-  const walksOf = new Map(antigens.map((antigen) => [antigen, new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel, rules)]))]));
+  const walksOf = new Map(
+    antigens.map((antigen) => [antigen, new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel, rules, conflicts)]))]),
+  );
   const verdicts = antigens.flatMap((antigen) => {
     // Only read entries get verdicts; an unsupported entry is reported as such and judged only as other doses' evidence.
     const doses = entries.filter((entry): entry is ReadEntry => 'antigens' in entry && entry.antigens.includes(antigen));
@@ -349,7 +434,12 @@ export function assess(
         .map((entry) => ({ line: entry.line, reading: answered.get(entry.line)! }));
       return {
         ...verdict,
-        because: { ...verdict.because, ...(used.length > 0 && { approvals: used }), ...(pinned.length > 0 && { answers: pinned }) },
+        because: {
+          ...verdict.because,
+          rules: heldByLink(verdict) ? cite(verdict.because.rules, POLICIES['possible-same-dose'].key) : verdict.because.rules,
+          ...(used.length > 0 && { approvals: used }),
+          ...(pinned.length > 0 && { answers: pinned }),
+        },
       };
     });
   });
@@ -377,10 +467,10 @@ export function assess(
     });
     for (let day = start; day < end; day = addPeriod(day, 1, 'days')) {
       const tried: Dose[] = [...entries, { line: candidate, readings: [day], antigens, planned: true }];
-      const triedWorlds = worldsOf(dimensionsOf(tried, rulesFor(tried, rules), rules, approved, answered));
+      const triedWorlds = worldsOf(dimensionsOf(tried, rulesFor(tried, rules), rules, approved, answered, conflicts));
       // The planned vaccine can add P1's dimension; past the cap the day can't be checked, so a person decides it.
       if (triedWorlds === 'too many') return review([]);
-      const judged = triedWorlds.map((world) => walk(draft.antigen, tried, world, child, travel, rules).get(candidate)!);
+      const judged = triedWorlds.map((world) => walk(draft.antigen, tried, world, child, travel, rules, conflicts).get(candidate)!);
       const failed = judged.filter(({ outcome }) => outcome !== 'counts');
       for (const blocker of failed) blockers.set(JSON.stringify([blocker.rules, blocker.interval?.from, blocker.lines, blocker.relied]), blocker);
       if (failed.length > 0) continue;

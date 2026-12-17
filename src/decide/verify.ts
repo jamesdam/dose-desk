@@ -52,13 +52,13 @@ function proposedLinks(response: unknown, entries: readonly LineId[]): ProposedL
 // Any sign of a dose counts, so a dose the model skipped can't vanish because its date is in an unparsed format.
 export const mayRecordDose = (text: string) => dateLikeMatches(text).length > 0 || aliasesIn(text).length > 0 || mentionsMonth(text);
 
+/** A clinic stamp: text in parentheses at the end of a line. */
+const STAMP = /\(([^()]+)\)\s*$/;
+
 /**
  * Code reads the product and dates from the original line; the model only said which line to read. A line needs one
  * readable date and at most one product mention; with no approved alias it is unsupported (`unknown-product`).
  */
-/** A clinic stamp: text in parentheses at the end of a line. */
-const STAMP = /\(([^()]+)\)\s*$/;
-
 export function readEntry(line: Line): Entry | undefined {
   const aliases = aliasesIn(line.text);
   const dates = writtenDates(line.text);
@@ -68,12 +68,21 @@ export function readEntry(line: Line): Entry | undefined {
   const [first, ...rest] = date.readings;
   if (first === undefined) return undefined;
   const readings: Entry['readings'] = [first, ...rest];
-  if (alias?.status !== 'approved')
-    return { line: line.id, readings, status: 'unsupported', policy: POLICIES['unknown-product'].key, ...(alias && { awaitingApproval: alias.key }) };
-  const product = PRODUCTS[alias.product.id];
-  // Padding is not a different recorder, and an empty stamp is none.
+  // Padding is not a different recorder, and an empty stamp is none. An unsupported entry keeps its stamp too, so an
+  // approval that reads its product can still find a second recorder (code review of spec 008 PR A, finding 4).
   const recorder = STAMP.exec(line.text)?.[1]!.trim();
-  return { line: line.id, product: product.key, alias: alias.key, antigens: product.antigens, readings, ...(recorder && { recorder }) };
+  const stamped = recorder ? { recorder } : {};
+  if (alias?.status !== 'approved')
+    return {
+      line: line.id,
+      readings,
+      status: 'unsupported',
+      policy: POLICIES['unknown-product'].key,
+      ...(alias && { awaitingApproval: alias.key }),
+      ...stamped,
+    };
+  const product = PRODUCTS[alias.product.id];
+  return { line: line.id, product: product.key, alias: alias.key, antigens: product.antigens, readings, ...stamped };
 }
 
 const escalate = (reason: VerificationReason, lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });

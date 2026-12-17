@@ -1,5 +1,6 @@
+import { POLICIES } from '../knowledge/policies.ts';
 import type { Rules } from '../knowledge/rules.ts';
-import type { Antigen, Child, IsoDate, LineId, Outcome, Plan, RuleRef, Vaccine } from '../types.ts';
+import type { Antigen, Child, DimensionId, IsoDate, LineId, Outcome, Plan, RuleRef, Vaccine } from '../types.ts';
 import { addPeriod } from './calendar.ts';
 import { splitBy, type World } from './worlds.ts';
 
@@ -16,6 +17,8 @@ type Step = Due | { readonly status: 'complete' | 'undecided'; readonly lines: r
 
 const lineNumber = (line: LineId) => Number(line.slice('S1-L'.length));
 const byId = (a: RuleRef, b: RuleRef) => a.id.localeCompare(b.id);
+/** The lines a dimension is about: none for a rule, both of a link's pair, else its one line. */
+const linesOf = (id: DimensionId): LineId[] => (id.startsWith('rule:') ? [] : (id.slice(id.indexOf(':') + 1).split('~') as LineId[]));
 
 /**
  * The next dose of one antigen (spec 003 check 11). Each world plans from its own counted doses: R1 for dose 1, and for
@@ -52,12 +55,7 @@ export function planFor(
   const because = (rules: readonly RuleRef[], dimensions: Plan['because']['dimensions']) => ({
     rules: [...rules].sort(byId),
     // The doses each world planned from, and the lines whose date or content splits the plan.
-    lines: [
-      ...new Set([
-        ...all.flatMap((step) => step.lines),
-        ...dimensions.flatMap((id) => (id.startsWith('rule:') ? [] : [id.slice(id.indexOf(':') + 1) as LineId])),
-      ]),
-    ].sort((a, b) => lineNumber(a) - lineNumber(b)),
+    lines: [...new Set([...all.flatMap((step) => step.lines), ...dimensions.flatMap(linesOf)])].sort((a, b) => lineNumber(a) - lineNumber(b)),
     child: ['dob', 'visit'] as const,
     dimensions,
   });
@@ -67,7 +65,9 @@ export function planFor(
   });
   const due = all.filter((step): step is Due => step.status === 'due');
   if (split.length > 0 || all.some((step) => step.status === 'undecided')) {
-    const considered = new Set(all.map((step) => (step.status === 'due' && step.dose === 1 ? R1.key : series.key)));
+    const considered = new Set<RuleRef>(all.map((step) => (step.status === 'due' && step.dose === 1 ? R1.key : series.key)));
+    // A link that splits the plan holds it under possible-same-dose (spec 008 decision 2).
+    if (split.some((id) => id.startsWith('link:'))) considered.add(POLICIES['possible-same-dose'].key);
     return { antigen, status: 'needs_review', splitBy: split, because: because([...considered], split) };
   }
   if (due.length === 0) return { antigen, status: 'complete', because: because([series.key], []) };
