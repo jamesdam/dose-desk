@@ -107,6 +107,7 @@ Groups run in order (0 → D); tasks within a group touch disjoint files. Every 
 | 9 | `test/invariants/` `verdict-ignores-model-claims`, `deterministic`, `replay-no-key` (checks 3–5 via the CLI on temporary case copies) as `test.fails` | C | no CLI yet: `expected 1 to be +0` (exit status), `Unexpected end of JSON input` (empty stdout), stderr not matching `No recording for request …`; committed as `test.fails` | [x] |
 | 10 | `src/run.ts`, `src/cli.ts`: load → request → replay → verify → assess → print; flip every `test.fails`; all green | D | after wiring, before the recording: `No recording for request 3baf6fb7…` (exit 1); then all 8 `test.fails` flipped to `test` | [x] |
 | F1 | Review fix: check every pointer before de-duplicating (verification C, review 2) | fix | `expected { kind: 'verified', …(1) } to deeply equal { kind: 'escalated', …(2) }` for `[partial L4, L3, L4]` | [x] |
+| F2 | Review fix: one pair per antigen; more than two entries or a same-day pair escalate as `series_unsupported` (review 1) | fix | `expected { kind: 'assessed', …(3) } to deeply equal { kind: 'escalated', …(2) }` for three entries and for a same-day pair | [x] |
 
 ## Spec review
 

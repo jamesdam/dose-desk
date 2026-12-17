@@ -52,3 +52,25 @@ test('readings that disagree give needs_review, with each reading and its R2 out
     ],
   });
 });
+
+// Which earlier dose a later interval is measured from, and what same-day entries mean, are open (QUESTIONS.md; S2b).
+test('an antigen with more than two entries settles no verdict', () => {
+  expect(assess([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-02-20'), mmr('S1-L3', '2025-03-12')])).toEqual({
+    kind: 'escalated',
+    reason: 'series_unsupported',
+    lines: ['S1-L1', 'S1-L2', 'S1-L3'],
+  });
+});
+
+test('two entries on the same date, in any reading, settle no verdict', () => {
+  expect(assess([mmr('S1-L1', '2025-03-04'), mmr('S1-L2', '2025-03-04')])).toEqual({
+    kind: 'escalated',
+    reason: 'series_unsupported',
+    lines: ['S1-L1', 'S1-L2'],
+  });
+  expect(assess([mmr('S1-L1', '2025-03-04'), mmr('S1-L2', '2025-03-04', '2025-04-03')])).toEqual({
+    kind: 'escalated',
+    reason: 'series_unsupported',
+    lines: ['S1-L1', 'S1-L2'],
+  });
+});
