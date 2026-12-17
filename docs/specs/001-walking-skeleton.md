@@ -56,12 +56,16 @@ The dose 1 date format is settled as `11 Feb 2025`: both reviewers accepted it, 
   - Readings that disagree give `needs_review` with `splitBy: [that date]`.
   - The earliest entry per antigen is a baseline (decision 2).
 - **Contract.** Every assessment, escalations included, prints to stdout with exit 0. A replay miss prints to stderr with a non-zero exit.
+- **Amended after code review.**
+  - S1 judges one pair per antigen. More than two entries, or a same-day pair in any reading, give `escalated/series_unsupported`. A dose order that depends on a reading gives `escalated/order_ambiguous`.
+  - Both verdict outcomes carry `readings: { line, date, intervalDays, outcome }[]`: one item per reading of the pair's ambiguous entry (`line` names it), or one item for the later dose.
+  - Coverage also flags unpointed lines with an approved product token or an English month name.
 - **Assessment shape** (references only, in a fixed order, ready for ADR 0011's trace):
-  - The top level is either `{ kind: "assessed", rulesEvaluated, entries, verdicts }` or `{ kind: "escalated", reason: "pointer_rejected" | "coverage_gap" | "entry_unreadable" | "too_many_ambiguous", lines }`.
+  - The top level is either `{ kind: "assessed", rulesEvaluated, entries, verdicts }` or `{ kind: "escalated", reason: "pointer_rejected" | "coverage_gap" | "entry_unreadable" | "too_many_ambiguous" | "series_unsupported" | "order_ambiguous", lines }`.
   - An entry is `{ line, product: KnowledgeRef, antigens, readings }`.
   - A verdict is `{ line, antigen, previous: LineId, rule: RuleRef }` plus one of two outcomes:
-    - `{ status: "counts" | "does_not_count", readings }`, where `readings` is non-empty and complete;
-    - `{ status: "needs_review", splitBy, readings: { date, intervalDays, outcome }[] }`.
+    - `{ status: "counts" | "does_not_count", readings }`;
+    - `{ status: "needs_review", splitBy, readings }`, with `readings` as amended above.
   - S2b adds `trace` from these references, and verdicts for baselines.
 - **Knowledge** (readonly, in the shape S2a reuses). Each item has a key `{ id, version }`, a source, a status and an approval `{ role: "medical lead", basis, date, simulated: true }`.
   - **R2 v1:** `minIntervalDays: 28`. Source: NCIS p3 Q5, "2-dose series at least 4 weeks apart".
@@ -132,4 +136,26 @@ Two reviews (A, B), both "approve with changes". All critical and important poin
 
 ## Verification
 
+Run at 82be3a0 by an independent verifier. `$pkg`, `$search` and `$vcs` are the package runner, text search and version control; `$run` is `src/cli.ts assess hard-01 --cases <temporary copy>` with only PATH and HOME set.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Hard case without a key | `$pkg cli assess hard-01` | Exit 0, assessed, R2 v1 only. L3 baseline 2025-02-11, no verdict. L4 measles, mumps and rubella each needs_review, splitBy ["date:S1-L4"]. 2025-03-04 gives 21 days, does_not_count. 2025-04-03 gives 51 days, counts. | Pass |
+| 2 | Agreeing readings and second ambiguity | `$run` with L4 04/05/2025, then separately with L3 01/02/2025 and original L4 | All three count with 2025-04-05 and 2025-05-04, no splitBy. Second case escalated/too_many_ambiguous [S1-L3, S1-L4]. Both exit 0. | Pass |
+| 3 | Determinism | `$run` twice, append identical L4, separately reverse original pointers | All four stdout streams identical to check 1, 2,141 bytes each, exit 0. | Pass |
+| 4 | No key and missing replay | `$run` unchanged, then prefix L3 with `Updated ` without adding a recording | Hit exits 0. Miss exits 1, empty stdout, stderr includes `No recording for request b8606cf1ec122084538d77daba67a33f0301625e7ecb69df3a5aad03a5cbf24b`. Replay reads local files only. | Pass |
+| 5 | Claims and evidence | `$run` after each separate edit under the original key. Change both claims to 2030-01-01 and does_not_count plus new narrative, append ! to L4 quote, remove MMR prefix from quote, drop L4 pointer. Then use whole line `MMRV Priorix-Tetra 03/04/2025` with matching recording. | Changed claims give identical stdout. Escalations in order are pointer_rejected, pointer_rejected, coverage_gap, entry_unreadable, each [S1-L4]. All exit 0. | Pass |
+| 6 | Clean install, full checks and isolation | `$pkg install --frozen-lockfile && $pkg check`, `$search -rFn data/expected src` | Lockfile up to date. Type, lint and formatting checks passed. 12 files passed, 29 tests passed. Search exit 1, no matches. | Pass |
+| A | Masking at replay boundary | `buildRequest(bookletLines(text), identity)`, serialize request and compare SHA-256 to recording key | Both values present in source, zero present in request, two redactions. Matching key 3baf6fb702fea4944e8b331f81eb01f42e1eef68982d6e69e907c84c32153683. | Pass |
+| B | Test history and red evidence | `$vcs log -10 --name-only`, inspect Tasks diffs and task 10 test changes | Tasks 1–8 include tests in the same commit. Task 9 adds tests before wiring. Task 10 activates eight earlier tests. All ten rows record red evidence, including missing modules for 1–8. | Pass |
+| C | Conflicting pointers, additional check | `$run` with [partial L4, L3, full L4], then reverse that exact list | First assessed, 2,141 bytes. Reversed gives escalated/pointer_rejected [S1-L4], 88 bytes. Both exit 0. | Fail → **fixed** in 0605835; test `verify.test.ts` › "a bad pointer is rejected even when a good pointer to the same line comes before or after it" |
+
 ## Code review
+
+Verdict: **APPROVE WITH CHANGES → fixed.**
+
+- 1 (critical), third dose judged against a dose that did not count: one pair per antigen; more than two entries or a same-day pair escalate as `series_unsupported`; the open questions are in QUESTIONS.md for S2b (F2, 7b8e300).
+- 2 (critical), pointer order changes the outcome: every pointer is checked before de-duplication (F1, 0605835).
+- 3, `readings` means two things: one list shape for both outcomes, stated on the `IntervalReading` type (F4, 235e3e6).
+- 4, reading-dependent order throws: it escalates as `order_ambiguous` on stdout with exit 0 (F3, 6740db2).
+- 5, coverage misses dose lines: product tokens and month names also count as uncovered (F5, 0dfb080).
