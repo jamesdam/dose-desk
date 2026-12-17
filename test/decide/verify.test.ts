@@ -142,3 +142,22 @@ test('an unpointed line naming an approved product or a month is a coverage gap,
 test('a response that is not a list of pointers fails loudly', () => {
   expect(() => verify({ entries: [{ line: '4' }] }, hard01.lines, hard01.maskedLines, { lines: [], masked: [] })).toThrow(/not a list of pointers/);
 });
+
+// Spec 005 check 9, rule 2 (review C-F1): a booklet line the model files as a lead covers nothing, so it still needs a
+// verified entry, even when its text has no date, month or alias for the fallback to notice.
+test('an undated booklet dose filed as a lead is a coverage gap, and filed as an entry is unreadable', () => {
+  const doses = booklet('MMR Priorix 11 Feb 2025\nMMR second dose given\n');
+  const first = { source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' };
+  const second = { source: 'S1', line: 2, text: 'MMR second dose given' };
+  const none = { lines: [], masked: [] };
+  expect(verify({ entries: [first], leads: [second] }, doses.lines, doses.maskedLines, none)).toEqual({
+    kind: 'escalated',
+    reason: 'coverage_gap',
+    lines: ['S1-L2'],
+  });
+  expect(verify({ entries: [first, second] }, doses.lines, doses.maskedLines, none)).toEqual({
+    kind: 'escalated',
+    reason: 'entry_unreadable',
+    lines: ['S1-L2'],
+  });
+});

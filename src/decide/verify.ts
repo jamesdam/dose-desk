@@ -75,7 +75,7 @@ const escalate = (reason: VerificationReason, lines: readonly LineId[]): Escalat
 
 export function verify(response: unknown, lines: readonly Line[], maskedLines: readonly Line[], recollection: Recollection): Verified | Escalated {
   // The source's kind alone decides (decision 3): an S1 pointer in `entries` is an entry candidate, one in `leads`
-  // covers nothing, and a verified S2 pointer in either array is a lead.
+  // covers nothing but still needs an entry, and a verified S2 pointer in either array is a lead.
   const { entries: given, leads: pointedLeads } = pointersIn(response);
   const pointers = given.filter((pointer) => pointer.source === 'S1');
   const ledTo = new Set(
@@ -102,7 +102,11 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
       unreadable.map(({ line }) => line.id),
     );
 
-  const uncovered = lines.filter((line) => !accepted.includes(line) && mayRecordDose(line.text));
+  // A booklet line the model filed as a lead is a dose it saw: only a verified entry covers it, whatever its text.
+  const filedAsLead = new Set(
+    pointedLeads.filter((pointer) => pointer.source === 'S1' && maskedLines[pointer.line - 1]?.text === pointer.text).map((pointer) => pointer.line),
+  );
+  const uncovered = lines.filter((line, index) => !accepted.includes(line) && (filedAsLead.has(index + 1) || mayRecordDose(line.text)));
   if (uncovered.length > 0)
     return escalate(
       'coverage_gap',
