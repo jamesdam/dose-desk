@@ -19,45 +19,60 @@ async function generated(seed: number): Promise<Map<string, Buffer>> {
   return tree(out);
 }
 
+// Each test here generates 300 cases up to three times, which takes seconds while the whole suite shares the machine.
+const GENERATING = 30_000;
+
 // Spec 007 check 1: the same seed gives the same paths and bytes; another seed gives other cases.
-test('a seed generates the same files twice, and another seed differs', async () => {
-  const [first, second, other] = [await generated(7), await generated(7), await generated(8)];
-  expect(first.size).toBeGreaterThan(0);
-  expect([...second.keys()]).toEqual([...first.keys()]);
-  for (const [path, bytes] of first) expect(second.get(path)?.equals(bytes), path).toBe(true);
-  expect([...first].some(([path, bytes]) => !other.get(path)?.equals(bytes))).toBe(true);
-});
+test(
+  'a seed generates the same files twice, and another seed differs',
+  async () => {
+    const [first, second, other] = [await generated(7), await generated(7), await generated(8)];
+    expect(first.size).toBeGreaterThan(0);
+    expect([...second.keys()]).toEqual([...first.keys()]);
+    for (const [path, bytes] of first) expect(second.get(path)?.equals(bytes), path).toBe(true);
+    expect([...first].some(([path, bytes]) => !other.get(path)?.equals(bytes))).toBe(true);
+  },
+  GENERATING,
+);
 
 // Review finding 1: a mistaken --out must cost nothing, so the generator refuses one holding files it didn't write.
-test('a rerun over its own output works, and an output holding other files is refused untouched', async () => {
-  const out = await mkdtemp(join(tmpdir(), 'generated-'));
-  try {
-    await generate(7, out);
-    await generate(7, out);
-    const markers = [join(out, 'generated', 'notes.txt'), join(out, 'expected', 'generated', 'notes.txt'), join(out, 'generated', 'gen-001', 'notes.txt')];
-    for (const marker of markers) {
-      await writeFile(marker, 'not generated');
-      await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
-      expect(await readFile(marker, 'utf8')).toBe('not generated');
-      await rm(marker);
+test(
+  'a rerun over its own output works, and an output holding other files is refused untouched',
+  async () => {
+    const out = await mkdtemp(join(tmpdir(), 'generated-'));
+    try {
+      await generate(7, out);
+      await generate(7, out);
+      const markers = [join(out, 'generated', 'notes.txt'), join(out, 'expected', 'generated', 'notes.txt'), join(out, 'generated', 'gen-001', 'notes.txt')];
+      for (const marker of markers) {
+        await writeFile(marker, 'not generated');
+        await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
+        expect(await readFile(marker, 'utf8')).toBe('not generated');
+        await rm(marker);
+      }
+    } finally {
+      await rm(out, { recursive: true, force: true });
     }
-  } finally {
-    await rm(out, { recursive: true, force: true });
-  }
-});
+  },
+  GENERATING,
+);
 
-test('an output whose generated directory is a symbolic link is refused untouched', async () => {
-  const [out, elsewhere] = [await mkdtemp(join(tmpdir(), 'generated-')), await mkdtemp(join(tmpdir(), 'generated-'))];
-  try {
-    await writeFile(join(elsewhere, 'notes.txt'), 'not generated');
-    await mkdir(join(out, 'expected'));
-    await symlink(elsewhere, join(out, 'generated'));
-    await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
-    expect(await readFile(join(elsewhere, 'notes.txt'), 'utf8')).toBe('not generated');
-  } finally {
-    await Promise.all([out, elsewhere].map((dir) => rm(dir, { recursive: true, force: true })));
-  }
-});
+test(
+  'an output whose generated directory is a symbolic link is refused untouched',
+  async () => {
+    const [out, elsewhere] = [await mkdtemp(join(tmpdir(), 'generated-')), await mkdtemp(join(tmpdir(), 'generated-'))];
+    try {
+      await writeFile(join(elsewhere, 'notes.txt'), 'not generated');
+      await mkdir(join(out, 'expected'));
+      await symlink(elsewhere, join(out, 'generated'));
+      await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
+      expect(await readFile(join(elsewhere, 'notes.txt'), 'utf8')).toBe('not generated');
+    } finally {
+      await Promise.all([out, elsewhere].map((dir) => rm(dir, { recursive: true, force: true })));
+    }
+  },
+  GENERATING,
+);
 
 type Indexed = { case: string; clinic: string; visit: string };
 type Expected = { template: string; format: string; language: string; history: { product: { id: string }; date: string }[] };
