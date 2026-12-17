@@ -86,7 +86,7 @@ Test-first; tasks in the same group touch disjoint files. Dependencies are added
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Masking steps 1–3 and the planted-identity block with the mock model; amend ADR 0007, SPEC.md invariant 7 and the ARCHITECTURE.md masking box (no checksum) (`src/agent/mask.ts`, `test/invariants/prompts-masked.test.ts`, docs) | A1 | | [ ] |
+| 1 | A | Masking steps 1–3 and the planted-identity block with the mock model; amend ADR 0007, SPEC.md invariant 7 and the ARCHITECTURE.md masking box (no checksum) (`src/agent/mask.ts`, `test/invariants/prompts-masked.test.ts`, docs) | A1 | `Error: Cannot find module '../../src/agent/mask.ts'` (all six tests). | [x] |
 | 2 | A | Model object per mode in the call order above; a missing recording throws; record and live need a key; record-then-replay through the adapter's `fetch` stub (`src/agent/model.ts`, `test/agent/model.test.ts`) | A2 | | [ ] |
 | 3 | A | `.env` only through the `cli` script; the temporary-`.env` test; `fetch` blocked in test setup; `.env.example` (`package.json`, `vitest` setup, `test/agent/env.test.ts`) | A3 | | [ ] |
 | 4 | A | One log file per run with `--runs`; whole-file identity scan, also over committed recordings (`src/agent/log.ts`, `src/cli.ts`, `test/invariants/run-logged.test.ts`) | A4 | | [ ] |
