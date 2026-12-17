@@ -100,16 +100,17 @@ export function ambiguousDate(pinned: Pinned, format: Format, lot: () => string)
 const UNSUPPORTED: Verdict = { status: 'unsupported', rules: [POLICIES['unknown-product'].key.id] };
 const MISSPELT: Partial<Record<Alias['product']['id'], string>> = { Priorix: 'Prioriks', VARIVAX: 'Varivaks' };
 
-/** The spelling an unknown-alias slot takes on this dose: MMR-II, the proposed alias, on an MMR dose; else a misspelling. */
+/** The spelling an unknown-alias slot takes on this dose: MMR-II, the proposed alias, only on its own product; else a misspelling. */
 export function spelling(alias: Alias, proposed: boolean): string | undefined {
-  if (proposed) return PRODUCTS[alias.product.id].antigens.some((antigen) => antigen === 'measles') ? ALIASES['alias:MMR-II'].text : undefined;
+  const mmrII = ALIASES['alias:MMR-II'];
+  if (proposed) return alias.product.id === mmrII.product.id ? mmrII.text : undefined;
   return MISSPELT[alias.product.id];
 }
 
 /**
  * Task 5b: the dose's brand written as an unknown spelling. Its line is unsupported, and every plan is open, since the
  * slots sit where its content could change each one (templates.ts). The proposed alias MMR-II, once approved, reads as
- * M-M-R II, which holds the same antigens as the true product, so the clean outcome returns.
+ * M-M-R II, the product the history records, so the clean outcome returns.
  */
 export function unknownAlias(clean: Drawn, dose: number, written: string): Drawn {
   const open: Plan = { status: 'needs_review', rules: [POLICIES['unknown-product'].key.id] };

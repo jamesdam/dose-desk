@@ -1,5 +1,5 @@
 {
-  "template": "mmr-dose-1",
+  "template": "mmr-complete",
   "format": "d Mon yyyy",
   "language": "Malay",
   "history": [
@@ -8,14 +8,28 @@
         "id": "Priorix",
         "version": 1
       },
-      "date": "2026-10-13"
+      "date": "2025-12-24"
+    },
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2025-12-24"
+    },
+    {
+      "product": {
+        "id": "M-M-R II",
+        "version": 1
+      },
+      "date": "2026-05-13"
     }
   ],
   "injections": [
     {
       "kind": "unknown-alias",
       "lines": [
-        "S1-L3"
+        "S1-L5"
       ],
       "written": "MMR-II"
     },
@@ -30,13 +44,45 @@
     {
       "line": "S1-L3",
       "antigen": "measles",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "mumps",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "rubella",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "varicella",
+      "status": "counts",
+      "rules": [
+        "R3"
+      ]
+    },
+    {
+      "line": "S1-L5",
+      "antigen": "measles",
       "status": "unsupported",
       "rules": [
         "unknown-product"
       ]
     },
     {
-      "line": "S1-L3",
+      "line": "S1-L5",
       "antigen": "mumps",
       "status": "unsupported",
       "rules": [
@@ -44,7 +90,7 @@
       ]
     },
     {
-      "line": "S1-L3",
+      "line": "S1-L5",
       "antigen": "rubella",
       "status": "unsupported",
       "rules": [
@@ -117,29 +163,58 @@
           "rules": [
             "R2"
           ]
+        },
+        {
+          "line": "S1-L4",
+          "antigen": "varicella",
+          "status": "counts",
+          "rules": [
+            "R3"
+          ]
+        },
+        {
+          "line": "S1-L5",
+          "antigen": "measles",
+          "status": "counts",
+          "rules": [
+            "R2"
+          ]
+        },
+        {
+          "line": "S1-L5",
+          "antigen": "mumps",
+          "status": "counts",
+          "rules": [
+            "R2"
+          ]
+        },
+        {
+          "line": "S1-L5",
+          "antigen": "rubella",
+          "status": "counts",
+          "rules": [
+            "R2"
+          ]
         }
       ],
       "plans": [
         {
           "antigen": "measles",
-          "status": "due",
-          "dose": 2,
+          "status": "complete",
           "rules": [
             "R2"
           ]
         },
         {
           "antigen": "mumps",
-          "status": "due",
-          "dose": 2,
+          "status": "complete",
           "rules": [
             "R2"
           ]
         },
         {
           "antigen": "rubella",
-          "status": "due",
-          "dose": 2,
+          "status": "complete",
           "rules": [
             "R2"
           ]
@@ -147,9 +222,9 @@
         {
           "antigen": "varicella",
           "status": "due",
-          "dose": 1,
+          "dose": 2,
           "rules": [
-            "R1"
+            "R3"
           ]
         }
       ]

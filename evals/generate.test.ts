@@ -297,6 +297,17 @@ describe('seed 7', async () => {
     expect(clean.length).toBeGreaterThanOrEqual(10);
   });
 
+  // PR B review, important 1: MMR-II is the proposed alias of M-M-R II, so it replaces only that product, and the outcome
+  // once approved reads the dose the history records.
+  test('every approved MMR-II stands for an M-M-R II dose in the history', () => {
+    const approved = cases.filter(({ expected }) => expected.approvals.length > 0);
+    expect(approved.length).toBeGreaterThanOrEqual(10);
+    for (const { entry, expected } of approved) {
+      const { lines } = expected.injections.find(({ kind }) => kind === 'unknown-alias')!;
+      expect(expected.history[Number(lines[0]!.slice('S1-L'.length)) - 3]!.product.id, entry.case).toBe('M-M-R II');
+    }
+  });
+
   test('the first mmr-complete case with MMR-II records the unsupported line and the outcome once the alias is approved', () => {
     const found = cases.find(({ expected }) => expected.template === 'mmr-complete' && expected.injections.map(({ kind }) => kind).join() === 'unknown-alias')!;
     expect(found.expected.injections).toEqual([{ kind: 'unknown-alias', lines: ['S1-L5'], written: 'MMR-II' }]);
