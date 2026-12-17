@@ -78,14 +78,17 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
   // covers nothing but still needs an entry, and a verified S2 pointer in either array is a lead.
   const { entries: given, leads: pointedLeads } = pointersIn(response);
   const pointers = given.filter((pointer) => pointer.source === 'S1');
+  const bookletLeads = pointedLeads.filter((pointer) => pointer.source === 'S1');
   const ledTo = new Set(
     [...given, ...pointedLeads]
       .filter((pointer) => pointer.source === 'S2' && recollection.masked[pointer.line - 1]?.text === pointer.text)
       .map((pointer) => pointer.line),
   );
-  // Every pointer is checked before de-duplication; line numbers are then de-duplicated and sorted by code,
-  // so pointer order and repetition can't change the assessment.
-  const rejected = new Set(pointers.filter((pointer) => maskedLines[pointer.line - 1]?.text !== pointer.text).map((pointer) => pointer.line));
+  // Every booklet pointer, in either array, is checked as a whole line before de-duplication; line numbers are then
+  // de-duplicated and sorted by code, so pointer order and repetition can't change the assessment.
+  const rejected = new Set(
+    [...pointers, ...bookletLeads].filter((pointer) => maskedLines[pointer.line - 1]?.text !== pointer.text).map((pointer) => pointer.line),
+  );
   if (rejected.size > 0)
     return escalate(
       'pointer_rejected',
@@ -103,9 +106,7 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
     );
 
   // A booklet line the model filed as a lead is a dose it saw: only a verified entry covers it, whatever its text.
-  const filedAsLead = new Set(
-    pointedLeads.filter((pointer) => pointer.source === 'S1' && maskedLines[pointer.line - 1]?.text === pointer.text).map((pointer) => pointer.line),
-  );
+  const filedAsLead = new Set(bookletLeads.map((pointer) => pointer.line));
   const uncovered = lines.filter((line, index) => !accepted.includes(line) && (filedAsLead.has(index + 1) || mayRecordDose(line.text)));
   if (uncovered.length > 0)
     return escalate(

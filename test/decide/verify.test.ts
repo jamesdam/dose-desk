@@ -161,3 +161,15 @@ test('an undated booklet dose filed as a lead is a coverage gap, and filed as an
     lines: ['S1-L2'],
   });
 });
+
+// Review C-F5: a booklet pointer in `leads` is checked as a whole line like one in `entries`, so a shortened quote
+// can't take an undated dose out of the coverage check.
+test('a booklet lead quoting part of its line is rejected, as an entry pointer would be', () => {
+  const doses = booklet('MMR Priorix 11 Feb 2025\nMMR second dose given\n');
+  const first = { source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' };
+  const shortened = { source: 'S1', line: 2, text: 'MMR second dose' };
+  const none = { lines: [], masked: [] };
+  const rejected = { kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L2'] };
+  expect(verify({ entries: [first], leads: [shortened] }, doses.lines, doses.maskedLines, none)).toEqual(rejected);
+  expect(verify({ entries: [first, shortened] }, doses.lines, doses.maskedLines, none)).toEqual(rejected);
+});
