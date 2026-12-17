@@ -6,11 +6,12 @@
   "type": "module",
   "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
+    "cli": "node src/cli.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

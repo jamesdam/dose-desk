@@ -1,0 +1,7 @@
+{
+  "entries": [
+    { "source": "S1", "line": 3, "text": "MMR Priorix 11 Feb 2025", "claimedDate": "2025-02-11", "claimedVerdict": "counts" },
+    { "source": "S1", "line": 4, "text": "MMR Priorix 03/04/2025", "claimedDate": "2025-04-03", "claimedVerdict": "counts" }
+  ],
+  "narrative": "Two MMR doses are recorded. The second date is written 03/04/2025."
+}

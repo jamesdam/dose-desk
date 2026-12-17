@@ -17,6 +17,13 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **Serology** as evidence of immunity instead of revaccination. *Assumption:* out of scope; shown as a limit.
 - 2026-12-17: **Image input.** Scans contain the child's name and ID, which conflicts with invariant 7. *Assumption:* out of scope; designed, not built.
 
+- 2026-12-17: **Model ids in recordings.** The replay key hashes the model id, but code and docs must not name AI vendors. *Assumption:* S1's single recording is hand-authored and uses the placeholder model id `hand-authored`. S3 decides how a real model id is configured and kept out of committed files, and re-records.
+- 2026-12-17: **First doses before age rules (spec 001).** R2 proves an interval, not that a first dose counts. *Assumption:* in S1 the earliest dose per antigen is a dated baseline with no verdict, until S2b adds the age rules.
+
+- 2026-12-17: **Interval baseline and same-day entries (spec 001, S2b owns).** R2 says "2-dose series at least 4 weeks apart". It doesn't say which earlier dose a third dose's interval is measured from (the one before it, or the last dose that counted), or whether two entries on the same date are one dose written twice or two doses. *Assumption:* S1 judges one pair per antigen only; more than two entries, or two on the same date in any reading, escalate as `series_unsupported`.
+- 2026-12-17: **Dose order that depends on an ambiguous date (spec 001, S2b owns).** If reading a date one way changes which dose comes first, the baseline itself depends on the reading. *Assumption:* S1 picks no order; the case escalates as `order_ambiguous` with both lines, on stdout with exit 0. S2b decides how to present it.
+- 2026-12-17: **Malformed model response (spec 001).** The spec defines escalations for bad pointers, not for a response that isn't a list of pointers at all. *Assumption:* it is an error with a non-zero exit, like a replay miss, not an assessment.
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
