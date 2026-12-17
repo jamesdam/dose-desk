@@ -97,6 +97,10 @@ test.each(SCREENS)('%s %j %j: every date and status on screen is a payload value
 type Assessed = Extract<CasePayload['assessment'], { kind: 'assessed' }>;
 const assessed = (payload: CasePayload) => payload.assessment as Assessed;
 
+/** Review D-F3: a settled line's answer, from the first verdict on that line whose trace names it. */
+const confirmedOf = (verdicts: Assessed['verdicts'], line: string) =>
+  verdicts.flatMap(({ because }, at) => (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ ...answer, at, a }] : []))).slice(0, 1);
+
 /** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
 function expectedTables({ assessment, knowledge }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
@@ -108,7 +112,10 @@ function expectedTables({ assessment, knowledge }: CasePayload) {
     entries: entries.map((entry) => [
       entry.line,
       'product' in entry ? entry.product.id : entry.policy.id,
-      entry.readings.map(day).join(' or '),
+      entry.readings.map(day).join(' or ') +
+        confirmedOf(verdicts, entry.line)
+          .map(({ reading }) => ` Confirmed ${day(reading)}`)
+          .join(''),
       [
         ...('status' in entry ? [LABEL[entry.status]] : []),
         ...verdicts.filter((verdict) => verdict.line === entry.line).map((verdict) => `${verdict.antigen} ${LABEL[verdict.status]}`),
@@ -223,12 +230,25 @@ const shownQuestion = (container: HTMLElement) => {
   return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map((label) => label.textContent!.trim())] : [];
 };
 
+type Cell = { table: 'entries' | 'plan'; row: number; column: number };
+
 /** Every date and status the tables and traces show, with the cell or trace it belongs to, so each can be changed alone. */
 function targets(payload: CasePayload) {
   const { entries, verdicts, plan } = assessed(payload);
   const traceOf = entries.flatMap((entry) => verdicts.flatMap((verdict, at) => (verdict.line === entry.line ? [at] : [])));
   const answers = (path: string, because: Because | PlanBecause, trace: number) =>
     (because.answers ?? []).map((_, at) => ({ path: `${path}.because.answers.${at}.reading`, traces: [trace] }));
+  // The answer a row shows as confirmed also changes its "Date as read" cell.
+  const confirmedCells = entries.flatMap((entry, row) =>
+    confirmedOf(verdicts, entry.line).map(({ at, a }) => ({
+      path: `assessment.verdicts.${at}.because.answers.${a}.reading`,
+      traces: [traceOf.indexOf(at)],
+      table: 'entries' as const,
+      row,
+      column: 2,
+    })),
+  );
+  const confirming = new Set(confirmedCells.map(({ path }) => path));
   // An approval record's date shows in the trace of every row that relied on it.
   const rows = [...traceOf.map((at) => verdicts[at]!.because), ...plan.map((row) => row.because)];
   const approvalDates = payload.approvals.map(({ item }, at) => ({
@@ -244,9 +264,10 @@ function targets(payload: CasePayload) {
           { path: `${path}.alternatives.${a}.reading`, traces: [trace] },
           ...alternative.outcomes.map((_, o) => ({ path: `${path}.alternatives.${a}.outcomes.${o}`, traces: [trace] })),
         ]),
-        ...answers(path, verdict.because, trace),
+        ...answers(path, verdict.because, trace).filter((target) => !confirming.has(target.path)),
       ];
     }),
+    ...confirmedCells,
     ...plan.flatMap((row, at) => answers(`assessment.plan.${at}`, row.because, verdicts.length + at)),
     ...approvalDates,
     ...(assessed(payload).question?.answers ?? []).flatMap((answer, at) =>
@@ -314,16 +335,19 @@ test.each(SCREENS)(
       }
       expect(shownQuestion(container), path).toEqual(asked);
       if ('traces' in target) {
-        expect(after, path).toEqual(before);
         expect(target.traces.length, path).toBeGreaterThan(0);
         for (const at of target.traces) expect(shownTraces(container)[at], path).not.toEqual(traces[at]);
         expect(
           shownTraces(container).filter((_, at) => !target.traces.includes(at)),
           path,
         ).toEqual(traces.filter((_, at) => !target.traces.includes(at)));
-        continue;
+        if (!('table' in target)) {
+          expect(after, path).toEqual(before);
+          continue;
+        }
       }
-      const { table, row, column } = target;
+      // Every target left here names the one table cell it shows in.
+      const { table, row, column } = target as Cell;
       expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
       const others = (tables: typeof before) => ({
         ...tables,
@@ -356,6 +380,18 @@ test('a row is one entry line with its product, readings and each antigen status
   expect(row.textContent).toContain('3 Apr 2025');
   expect(row.querySelectorAll('summary [data-path$=".status"]')).toHaveLength(3);
   expect(row.textContent).not.toMatch(/dose \d/i);
+});
+
+// Review D-F3: a row settled by an answer shows the date confirmed beside its readings; an unsettled one shows none.
+test.each([
+  [[], '4 Mar 2025 or 3 Apr 2025'],
+  [['S1-L4=2025-04-03'], '4 Mar 2025 or 3 Apr 2025 Confirmed 3 Apr 2025'],
+  [['S1-L4=2025-03-04'], '4 Mar 2025 or 3 Apr 2025 Confirmed 4 Mar 2025'],
+  [["S1-L4=I don't know"], '4 Mar 2025 or 3 Apr 2025'],
+] as const)('hard-01 %j: the S1-L4 row reads %s', async (answers, read) => {
+  const screen = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01', answers)} />);
+  const row = within(screen.getByRole('table', { name: 'Doses on the record' })).getByRole('row', { name: /S1-L4/ });
+  expect(row.querySelectorAll('td')[1]!.textContent).toBe(read);
 });
 
 test('withheld evidence says so and shows no line', async () => {

@@ -75,6 +75,21 @@ function Steps({ assessment, answers, pending, onConfirm }: { assessment: Assess
 const verdictRow = ({ line, antigen }: { line: string; antigen: string }) => `verdict ${line} ${antigen}`;
 const planRow = ({ antigen }: { antigen: string }) => `plan ${antigen}`;
 
+/** The date a nurse's answer settled for a line, from the first verdict on it whose trace names that answer. */
+function Confirmed({ assessment, line }: { assessment: Extract<Assessment, { kind: 'assessed' }>; line: LineId }) {
+  const [settled] = assessment.verdicts.flatMap(({ because }, at) =>
+    (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ path: `assessment.verdicts.${at}.because.answers.${a}.reading`, answer }] : [])),
+  );
+  return (
+    settled && (
+      <span className="confirmed">
+        {' '}
+        Confirmed <When path={settled.path} value={settled.answer.reading} />
+      </span>
+    )
+  );
+}
+
 type Rows = Pick<CasePayload, 'knowledge' | 'approvals'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; marking: Marking };
 
 function Verdicts({ assessment, knowledge, approvals, marking }: Rows) {
@@ -101,6 +116,7 @@ function Verdicts({ assessment, knowledge, approvals, marking }: Rows) {
                   <When path={`assessment.entries.${index}.readings.${at}`} value={reading} />
                 </span>
               ))}
+              <Confirmed assessment={assessment} line={entry.line} />
             </td>
             <td>
               <ul>
