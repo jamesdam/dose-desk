@@ -193,7 +193,7 @@ After the review fixes, at `b773567`: `pnpm check` exits 0 (511 tests).
 
 After the review fixes, at `95ce6ec`: `pnpm check` exits 0 (521 tests); demo stdout byte-identical to `main`.
 
-**PR C**, run at `3f49e14` by an independent verifier with a real `pnpm ui` on loopback and Orca's browser; no key, no network.
+**PR C**, run at `3f49e14` by an independent verifier with a real `pnpm ui` on loopback and a real browser; no key, no network.
 
 | # | Check | Commands | Output (trimmed) | Pass/Fail |
 | --- | --- | --- | --- | --- |
