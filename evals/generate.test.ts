@@ -109,7 +109,12 @@ type Expected = {
   history: { product: { id: string }; date: string }[];
   verdicts: { line: string; antigen: string; status: string; rules: string[] }[];
   plans: { antigen: string; status: string; rules: string[] }[];
+  injections: { kind: string; lines: string[]; readings?: { date: string; status: string; rules: string[]; withinChildDates: boolean }[] }[];
+  question: string | null;
 };
+
+const PARSED = ['dd/mm/yyyy', 'd Mon yyyy'];
+const lineText = (booklet: string[], line: string) => booklet[Number(line.slice('S1-L'.length)) - 1]!;
 
 const MONTH_WORDS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const ENTRY_DATE = {
@@ -159,15 +164,11 @@ describe('seed 7', async () => {
     }
   });
 
-  // Spec 007 check 4: the template's hand labels reach the expected file, one per entry line and antigen, one plan per antigen.
-  test('each expected file labels every entry line per antigen and plans every antigen', () => {
-    const antigens = (product: string) => (product === 'VARIVAX' ? ['varicella'] : ['measles', 'mumps', 'rubella']);
-    for (const { entry, expected } of cases) {
-      const labelled = expected.history.flatMap(({ product }, n) => antigens(product.id).map((antigen) => `S1-L${n + 3} ${antigen}`));
-      expect(
-        expected.verdicts.map(({ line, antigen }) => `${line} ${antigen}`),
-        entry.case,
-      ).toEqual(labelled);
+  // Spec 007 check 4: the hand labels reach the expected file, for every entry line and every antigen's plan.
+  test('each expected file labels every entry line and plans every antigen', () => {
+    for (const { entry, booklet, expected } of cases) {
+      const lines = booklet.slice(2, -1).map((_, n) => `S1-L${n + 3}`);
+      expect([...new Set(expected.verdicts.map(({ line }) => line))], entry.case).toEqual(lines);
       expect(
         expected.plans.map(({ antigen }) => antigen),
         entry.case,
@@ -217,29 +218,63 @@ describe('seed 7', async () => {
     expect(new Set(cases.map(({ expected }) => expected.language))).toEqual(new Set(['English', 'French', 'Spanish', 'Malay', 'German']));
   });
 
-  test('80% of cases use a parsed format; each entry line holds one date, in its format, with one reading', () => {
-    const parsed = cases.filter(({ expected }) => expected.format === 'dd/mm/yyyy' || expected.format === 'd Mon yyyy');
-    expect(parsed.length).toBe(240);
+  test('80% of cases use a parsed format; each entry line holds one date, and only a recorded ambiguous date reads two ways', () => {
+    expect(cases.filter(({ expected }) => PARSED.includes(expected.format)).length).toBe(240);
     for (const { entry, booklet, expected } of cases) {
-      const lines = booklet.slice(2, -1);
-      expect(lines.length, entry.case).toBe(expected.history.length);
-      lines.forEach((line, n) => {
+      const ambiguous = expected.injections.filter(({ kind }) => kind === 'ambiguous-date').flatMap(({ lines }) => lines);
+      const readings = booklet.slice(2, -1).flatMap((line, n) => {
         const [date, ...others] = dateLikeMatches(line);
         expect(others, line).toEqual([]);
-        expect(line).toContain(expected.history[n]!.date.slice(0, 4));
         const written = writtenDates(line);
-        if (parsed.some((parsedCase) => parsedCase.entry === entry)) {
-          // No unrecorded ambiguity (F1): this PR injects nothing, so every parsed date has its one true reading.
-          expect(
-            written.map(({ readings }) => readings),
-            line,
-          ).toEqual([[expected.history[n]!.date]]);
-          expect(written[0]!.written, line).toMatch(ENTRY_DATE[expected.format as keyof typeof ENTRY_DATE]);
-        } else {
+        if (!PARSED.includes(expected.format)) {
           expect(written, line).toEqual([]);
           expect(date ?? '', line).toMatch(ENTRY_DATE[expected.format as keyof typeof ENTRY_DATE]);
-        }
+        } else
+          expect(
+            written.map((reading) => reading.readings.length),
+            `${entry.case} ${line}`,
+          ).toEqual([ambiguous.includes(`S1-L${n + 3}`) ? 2 : 1]);
+        return written.flatMap((reading) => reading.readings);
       });
+      // Every true dose is written: its date is a reading of some line.
+      if (PARSED.includes(expected.format)) for (const { date } of expected.history) expect(readings, entry.case).toContain(date);
     }
+  });
+
+  // Task 5a: an ambiguous date comes only from a pinned template's slot, written dd/mm/yyyy whatever the case's format.
+  test('every ambiguous date is written dd/mm/yyyy on its slot line, with both readings, a question when they differ, in 30 or more parsed cases', () => {
+    const ambiguous = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'ambiguous-date'));
+    expect(ambiguous.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    for (const { entry, booklet, expected } of ambiguous) {
+      const { lines, readings } = expected.injections.find(({ kind }) => kind === 'ambiguous-date')!;
+      const [written] = writtenDates(lineText(booklet, lines[0]!));
+      expect(written!.written, entry.case).toMatch(ENTRY_DATE['dd/mm/yyyy']);
+      expect(written!.readings).toEqual(readings!.map(({ date }) => date).sort());
+      const differ = readings![0]!.status !== readings![1]!.status;
+      expect(expected.question, entry.case).toBe(differ ? lines[0] : null);
+      for (const { status } of expected.verdicts.filter(({ line }) => line === lines[0])) expect(status).toBe(differ ? 'needs_review' : readings![0]!.status);
+    }
+  });
+
+  test.each([
+    {
+      template: 'pinned-mmr-dose-2-reads-two-ways',
+      readings: [
+        { date: '2025-10-08', status: 'counts', rules: ['R2'], withinChildDates: true },
+        { date: '2025-08-10', status: 'does_not_count', rules: ['R2'], withinChildDates: true },
+      ],
+    },
+    {
+      template: 'pinned-varicella-dose-2-reads-two-ways',
+      readings: [
+        { date: '2024-11-09', status: 'counts', rules: ['R3'], withinChildDates: true },
+        { date: '2024-09-11', status: 'counts', rules: ['R3'], withinChildDates: true },
+      ],
+    },
+  ])('the first $template case records its hand-labelled readings', ({ template, readings }) => {
+    const found = cases.find(({ expected }) => expected.template === template)!;
+    expect(found.expected.injections.filter(({ kind }) => kind === 'ambiguous-date')).toEqual([
+      { kind: 'ambiguous-date', lines: [expect.any(String)], readings },
+    ]);
   });
 });

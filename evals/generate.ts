@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { ALIASES, PRODUCTS } from '../src/knowledge/products.ts';
 import type { Antigen, IsoDate } from '../src/types.ts';
+import { ambiguousDate, lineId, type Drawn, type Format } from './inject.ts';
 import { stream } from './random.ts';
-import { TEMPLATES, type Template } from './templates.ts';
+import { PINNED, TEMPLATES, type Template } from './templates.ts';
 
 const CLINICS = 20;
 const CASES_PER_CLINIC = 15;
@@ -22,8 +23,13 @@ const FORMAT_CYCLE = [
   'dd/mm/yyyy',
   'd Mon yyyy',
   'dd.mm.yyyy',
-] as const;
-type Format = (typeof FORMAT_CYCLE)[number];
+] as const satisfies readonly Format[];
+const PARSED: readonly Format[] = ['dd/mm/yyyy', 'd Mon yyyy'];
+
+// The outcome-changing injection of each parsed case in turn, by allocation (spec 007 check 5): one at most per case,
+// and none in an unparsed case, where the whole case escalates and an injection can't be seen.
+type Kind = 'ambiguous-date' | 'none';
+const KIND_CYCLE: readonly Kind[] = ['ambiguous-date', 'none', 'none', 'none', 'none', 'none', 'none', 'none'];
 
 // Hand tables, never Intl, so no locale data can change a byte. A vaccine's label is decoration: the brand names the product.
 const LANGUAGES = {
@@ -66,6 +72,15 @@ const placed = (template: Template, visit: IsoDate) => {
   const dob = addDays(visit, -template.visitAge);
   return { dob, doses: template.doses.map((dose) => ({ alias: ALIASES[dose.alias], date: addDays(dob, dose.age), label: dose.label })) };
 };
+
+/** A free template at a safe November visit, as written in the case's format. */
+function free(random: Random, format: Format): Drawn {
+  const template = random.pick(TEMPLATES);
+  const visit = random.pick(safeVisits(template));
+  const { dob, doses } = placed(template, visit);
+  const entries = doses.map(({ alias, date, label }) => ({ alias, brand: alias.text, date, format, lot: lot(random), verdict: label }));
+  return { template: template.id, dob, visit, entries, plans: template.plans, injections: [], question: null };
+}
 
 /** The November visits that write every dose date with one reading, so no ambiguity enters uninjected. */
 function safeVisits(template: Template): IsoDate[] {
@@ -112,12 +127,17 @@ async function heldDirectories(out: string): Promise<string[]> {
 
 export async function generate(seed: number, out: string): Promise<void> {
   // Clinic, format and language are fixed allocations over the case index; the stream only shuffles them.
+  let parsedSeen = 0;
   const allocation = stream(seed, 'allocation').shuffle(
-    Array.from({ length: CLINICS * CASES_PER_CLINIC }, (_, index) => ({
-      clinic: `C${String(Math.floor(index / CASES_PER_CLINIC) + 1).padStart(2, '0')}`,
-      format: FORMAT_CYCLE[index % FORMAT_CYCLE.length]!,
-      language: LANGUAGE_CYCLE[Math.floor(index / FORMAT_CYCLE.length) % LANGUAGE_CYCLE.length]!,
-    })),
+    Array.from({ length: CLINICS * CASES_PER_CLINIC }, (_, index) => {
+      const format = FORMAT_CYCLE[index % FORMAT_CYCLE.length]!;
+      return {
+        clinic: `C${String(Math.floor(index / CASES_PER_CLINIC) + 1).padStart(2, '0')}`,
+        format,
+        language: LANGUAGE_CYCLE[Math.floor(index / FORMAT_CYCLE.length) % LANGUAGE_CYCLE.length]!,
+        kind: PARSED.includes(format) ? KIND_CYCLE[parsedSeen++ % KIND_CYCLE.length]! : 'none',
+      };
+    }),
   );
   const held = await heldDirectories(out);
   if (held.length > 0) throw new Error(`Refusing to write anything. Not empty, so remove it first: ${held.join(', ')}`);
@@ -125,20 +145,19 @@ export async function generate(seed: number, out: string): Promise<void> {
   await mkdir(join(out, 'expected', 'generated'), { recursive: true });
 
   const index = [];
-  for (const [number, { clinic, format, language }] of allocation.entries()) {
+  for (const [number, { clinic, format, language, kind }] of allocation.entries()) {
     const random = stream(seed, String(number));
-    const template = random.pick(TEMPLATES);
-    const visit = random.pick(safeVisits(template));
-    const { dob, doses } = placed(template, visit);
+    const drawn = kind === 'ambiguous-date' ? ambiguousDate(random.pick(PINNED), format, () => lot(random)) : free(random, format);
+    const { dob, visit, entries } = drawn;
     const labels = LANGUAGES[language];
-    const entries = doses.map(({ alias, date }) => {
+    const lines = entries.map(({ alias, brand, date, format, lot }) => {
       const antigens: readonly Antigen[] = PRODUCTS[alias.product.id].antigens;
       const label = antigens.includes('measles') ? labels.mmr : labels.varicella;
-      return `${label} ${alias.text} ${written(date, format)} Lot ${lot(random)}`;
+      return [label, brand, written(date, format), ...(lot ? ['Lot', lot] : [])].join(' ');
     });
     const entry = { case: `gen-${String(number + 1).padStart(3, '0')}`, clinic, visit };
     const child = json({ dob, visit });
-    const rest = [labels.record, ...entries].join('\n');
+    const rest = [labels.record, ...lines].join('\n');
     const { name, id } = identity(random, [rest, child, JSON.stringify(entry)].join('\n'));
     const caseDir = join(out, 'generated', entry.case);
     await mkdir(caseDir, { recursive: true });
@@ -149,18 +168,21 @@ export async function generate(seed: number, out: string): Promise<void> {
       writeFile(
         join(out, 'expected', 'generated', `${entry.case}.json`),
         json({
-          template: template.id,
+          template: drawn.template,
           format,
           language,
-          history: doses.map(({ alias, date }) => ({ product: alias.product, date })),
-          // Copied from the template's hand labels: the generator runs no rule (decision 1).
-          verdicts: doses.flatMap(({ alias, label }, n) =>
-            PRODUCTS[alias.product.id].antigens.map((antigen) => ({ line: `S1-L${n + 3}`, antigen, status: label.status, rules: label.rules })),
+          // The true doses, so injected lines are not history.
+          history: entries.map(({ alias, date }) => ({ product: alias.product, date })),
+          injections: drawn.injections,
+          // Copied from the template's and the injection's hand labels: the generator runs no rule (decision 1).
+          verdicts: entries.flatMap(({ alias, verdict }, n) =>
+            PRODUCTS[alias.product.id].antigens.map((antigen) => ({ line: lineId(n), antigen, ...verdict })),
           ),
           plans: (['measles', 'mumps', 'rubella', 'varicella'] as const).map((antigen) => ({
             antigen,
-            ...(antigen === 'varicella' ? template.plans.varicella : template.plans.mmr),
+            ...(antigen === 'varicella' ? drawn.plans.varicella : drawn.plans.mmr),
           })),
+          question: drawn.question,
         }),
       ),
     ]);

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { RULES } from '../src/knowledge/rules.ts';
-import { TEMPLATES, type Template } from './templates.ts';
+import { PINNED, TEMPLATES } from './templates.ts';
 
 /**
  * Spec 007 check 4: every calendar threshold a label can depend on, as whole days. Calendar periods are ranges over
@@ -26,9 +26,7 @@ const between = (from: string, to: string) => (Date.parse(`${to}T00:00:00Z`) - D
 const distance = (days: number, [low, high]: readonly [number, number]) => (days < low ? low - days : days > high ? days - high : 0);
 
 /** The thresholds a placement comes within the margin of: its ages on each dose and on the visit, and every interval between doses. */
-function tooClose(template: Template, visit: string): string[] {
-  const dob = shifted(visit, -template.visitAge);
-  const dates = template.doses.map((dose) => shifted(dob, dose.age));
+function tooClose(dob: string, visit: string, dates: readonly string[]): string[] {
   const ages = [...dates, visit].map((date) => between(dob, date));
   const intervals = dates.flatMap((date, n) => dates.slice(n + 1).map((later) => Math.abs(between(date, later))));
   const near = (values: number[], ranges: typeof AGES | typeof INTERVALS) =>
@@ -39,7 +37,15 @@ function tooClose(template: Template, visit: string): string[] {
 test.each(TEMPLATES.map((template) => [template.id, template] as const))('%s stays 7 days clear of every threshold in all 30 placements', (_, template) => {
   for (let day = 1; day <= 30; day++) {
     const visit = `2026-11-${String(day).padStart(2, '0')}`;
-    expect(tooClose(template, visit), visit).toEqual([]);
+    const dob = shifted(visit, -template.visitAge);
+    expect(
+      tooClose(
+        dob,
+        visit,
+        template.doses.map((dose) => shifted(dob, dose.age)),
+      ),
+      visit,
+    ).toEqual([]);
   }
 });
 
@@ -57,4 +63,28 @@ test.each(TEMPLATES.map((template) => [template.id, template] as const))('%s lab
 test('about 12 templates, each with a distinct id', () => {
   expect(new Set(TEMPLATES.map((template) => template.id)).size).toBe(TEMPLATES.length);
   expect(TEMPLATES.length).toBeGreaterThanOrEqual(12);
+});
+
+// Task 5a: a pinned template has one placement, and its ambiguous dose two dates; each reading stays clear on its own.
+test.each(PINNED.map((pinned) => [pinned.id, pinned] as const))('%s stays 7 days clear of every threshold under both readings', (_, pinned) => {
+  const { dose, other } = pinned.ambiguous;
+  for (const reading of [pinned.doses[dose]!.date, other]) {
+    const dates = pinned.doses.map((entry, n) => (n === dose ? reading : entry.date));
+    expect(tooClose(pinned.dob, pinned.visit, dates), reading).toEqual([]);
+  }
+});
+
+test.each(PINNED.map((pinned) => [pinned.id, pinned] as const))('%s writes its ambiguous dose so it reads two ways, labelled by hand', (_, pinned) => {
+  const { dose, other, readings, otherWithinChildDates } = pinned.ambiguous;
+  const [year, month, day] = pinned.doses[dose]!.date.split('-');
+  expect(other).toBe(`${year}-${day}-${month}`);
+  expect(otherWithinChildDates).toBe(pinned.dob <= other && other <= pinned.visit);
+  expect(pinned.visit >= '2026-11-01' && pinned.visit <= '2026-11-30').toBe(true);
+  // The line settles when both readings agree, and is needs_review when they differ (ADR 0002).
+  const [first, second] = readings;
+  expect(pinned.doses[dose]!.label.status).toBe(first.status === second.status ? first.status : 'needs_review');
+  // Every label here turns on approved rules alone, the date being the only open question.
+  const labels = [...pinned.doses.map((entry) => entry.label), ...readings, pinned.plans.mmr, pinned.plans.varicella];
+  for (const label of labels)
+    expect(label.rules.length > 0 && label.rules.every((rule) => RULES[rule].status === 'approved'), JSON.stringify(label)).toBe(true);
 });

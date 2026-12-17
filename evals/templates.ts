@@ -1,5 +1,6 @@
 import type { AliasId } from '../src/knowledge/products.ts';
 import type { RuleId } from '../src/knowledge/rules.ts';
+import type { IsoDate } from '../src/types.ts';
 
 /**
  * A dose's ideal outcome for each antigen its product holds, written by hand from the rules table (decision 1). A settled
@@ -150,5 +151,60 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:Varivax', age: 4960, label: counts('R4') },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: { status: 'complete', rules: ['R4'] } },
+  },
+];
+
+/**
+ * A history at fixed dates, for a dose written `dd/mm/yyyy` with both parts 12 or under (task 5a). The ambiguous dose's
+ * date is its true reading; `other` swaps day and month. Each reading is labelled by hand, and the line's own label is the
+ * shared outcome when they agree, else needs_review with the date question (ADR 0002).
+ */
+export type Pinned = {
+  readonly id: string;
+  readonly dob: IsoDate;
+  readonly visit: IsoDate;
+  readonly doses: readonly { readonly alias: AliasId; readonly date: IsoDate; readonly label: DoseLabel }[];
+  readonly ambiguous: {
+    readonly dose: number;
+    readonly other: IsoDate;
+    readonly readings: readonly [DoseLabel, DoseLabel];
+    readonly otherWithinChildDates: boolean;
+  };
+  readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel };
+};
+
+export const PINNED: readonly Pinned[] = [
+  {
+    // Like hard-01: dose 2 read as 8 October is 75 days after dose 1 and counts; read as 10 August it is 16 days after,
+    // under R2's 4 weeks and outside P2's grace, so it doesn't count. MMR is then complete or due, so its plan is open.
+    id: 'pinned-mmr-dose-2-reads-two-ways',
+    dob: '2024-06-20',
+    visit: '2026-11-20',
+    doses: [
+      { alias: 'alias:Priorix', date: '2025-07-25', label: counts('R2') },
+      { alias: 'alias:M-M-R II', date: '2025-10-08', label: { status: 'needs_review', rules: ['R2'] } },
+    ],
+    ambiguous: {
+      dose: 1,
+      other: '2025-08-10',
+      readings: [counts('R2'), { status: 'does_not_count', rules: ['R2'] }],
+      otherWithinChildDates: true,
+    },
+    plans: { mmr: { status: 'needs_review', rules: ['R2'] }, varicella: VAR_DUE_1 },
+  },
+  {
+    // Varicella dose 2 read as 9 November is 208 days after dose 1, read as 11 September 149 days: both 3 months or more
+    // under 13, so R3 counts it either way and no question is asked. Either reading is 48 days or more after the MMR dose.
+    id: 'pinned-varicella-dose-2-reads-two-ways',
+    dob: '2023-03-20',
+    visit: '2026-11-25',
+    doses: [
+      { alias: 'alias:Priorix', date: '2024-04-15', label: counts('R2') },
+      { alias: 'alias:Varivax', date: '2024-04-15', label: counts('R3') },
+      { alias: 'alias:M-M-R II', date: '2024-07-25', label: counts('R2') },
+      { alias: 'alias:Varivax', date: '2024-11-09', label: counts('R3') },
+    ],
+    ambiguous: { dose: 3, other: '2024-09-11', readings: [counts('R3'), counts('R3')], otherWithinChildDates: true },
+    plans: { mmr: MMR_COMPLETE, varicella: VAR_COMPLETE },
   },
 ];
