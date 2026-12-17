@@ -54,4 +54,19 @@ Test-first; tasks in the same group touch disjoint files.
 
 ## Verification
 
+Run at `44b493e` by an independent verifier against `main` at `75cf948`.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile`, then `pnpm check` | Both exited 0; 29 files, 201 tests. | Pass |
+| 2 | routine-01, no model call | `node src/cli.ts assess routine-01`, then under `env -i PATH="$PATH"`; `cmp` | Identical; `kind: assessed`, no `question` or `awaitingApproval`. Seven `counts` verdicts (MMR on S1-L3 and S1-L5, varicella on S1-L4); MMR plans `complete`; varicella `due`, dose 2, earliest `2024-06-14`, `["VAR"]`, no flags. | Pass |
+| 3 | Citations match the booklet | Compare booklet lines 3–5 with the entries and plan traces | Each entry's date, alias and product match its line; MMR plans cite S1-L3, S1-L5 and R2 v1; varicella cites S1-L4, R3 v2 and R5 v2; no dangling reference. | Pass |
+| 4 | Swapped brands are caught | Swap the MMR brands on lines 3 and 5 (and the recording) in scratch; run both tests | The resolver test fails on the entries. | Pass |
+| 5 | hard-01 unchanged, no ground-truth read | `cmp` against `origin/main`; `git grep` for `data/expected` in `src` and `test` | Byte-identical; only a comment mentions the path. | Pass |
+| 6 | Clinical hand-check | R1–R5 against the NCIS | Dose 1s on the first birthday (R1); S1-L3 and S1-L5 complete MMR (R2); varicella dose 2 three months after S1-L4 (R3 v2), MMRV withheld as MMR is complete. | Pass |
+
+Defects: none.
+
 ## Code review
+
+Reviewing `main...44b493e` (tests and fixture only, no source change). Verdict: **APPROVE.** The tests assert behaviour from the CLI's output, the brand-swap mutation is covered, nothing reads `data/expected/`, and the fixture is synthetic. No findings.
