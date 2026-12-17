@@ -5,9 +5,25 @@
 
 ## Decisions for the human
 
-1. **How the model points at a dose entry.** Options: (a) source, line number and the exact text of that whole line; (b) character offsets plus the quoted text; (c) quoted text only, which code then searches for. **Recommend (a):** a single equality check proves both "verbatim" and "whole entry", identical lines stay distinct, and it matches the UI's `L4` chip. Entries that span several lines (S5 data) would later need a line range.
-2. **How dose 1's date is written in the fixture.** Options: (a) `11 Feb 2025`; (b) `11/02/2025`, which is also ambiguous (11 Feb or 2 Nov), giving 4 worlds and a dose order that flips between them; (c) ISO `2025-02-11`. **Recommend (a):** the scene keeps exactly one ambiguous fact, and mixed formats are realistic. The parser then needs two formats: `NN/NN/YYYY` and `D Mon YYYY`.
-3. **Dose 1's verdict while R2 is the only rule.** Options: (a) `counts`, citing R2 v1, with `rulesEvaluated: [R2 v1]` at the top of the assessment so the narrow scope is explicit; (b) `needs_review` with the reason "age rules not built yet"; (c) leave dose 1 out. **Recommend (a):** it's truthful about which rules ran, it matches DESIGN.md, and nothing in S1 reaches a nurse (CLI only). S2b adds the age rules.
+1. **How the model points at a dose entry.** Options:
+   - (a) the source, the line number and the exact text of that whole line;
+   - (b) character offsets plus the quoted text;
+   - (c) the quoted text only, which code then searches for.
+
+   **Recommend (a):** one equality check proves "verbatim" and "whole entry", and identical lines stay distinct. It has a cost, which the plan pays: the `Priorix`/`Priorix-Tetra` guard moves to the product matcher, entries code can't read must escalate, and pointers are de-duplicated.
+2. **Dose 1 (L3) while R2 is the only rule.** Options:
+   - (a) `counts`, citing R2;
+   - (b) `needs_review`, with a reason no rule produced;
+   - (c) a dated baseline only, with no verdict.
+
+   **Recommend (c):** R2 (NCIS Q5) proves the interval, not that dose 1 itself counts. L3 is still evidence for L4's interval. S2b gives it a verdict, once the age rules exist.
+3. **A case with more than one ambiguous date.** Options:
+   - (a) escalate it as `too_many_ambiguous`;
+   - (b) build the full product of worlds now, with the 4096 cap and a minimal `splitBy`.
+
+   **Recommend (a):** `hard-01` has one ambiguous date. (b) is S2b work, and it would ship untested combinatorics.
+
+The dose 1 date format is settled as `11 Feb 2025`: both reviewers accepted it, and it keeps exactly one ambiguous fact.
 
 ## Outcome and checks
 
@@ -15,58 +31,99 @@
 
 | # | Acceptance check (command or observable behaviour) |
 | --- | --- |
-| 1 | **First failing test.** `pnpm cli assess hard-01` prints JSON in which measles, mumps and rubella for entry `S1-L4` are `needs_review`, `splitBy: ["date:S1-L4"]`, with readings `2025-03-04` and `2025-04-03`. Entry `S1-L3` `counts` under R2 v1. |
-| 2 | Inv. 3 `[ambiguity-escalates]`: the two readings give `does_not_count` (21 days) and `counts` (51 days), so the dose is `needs_review` and `splitBy` names `date:S1-L4`, the fact a question would target. An ambiguous date whose readings agree settles, with no `splitBy`. |
-| 3 | Inv. 9 `[deterministic]`: two runs of the command produce byte-identical stdout. |
-| 4 | Inv. 12 `[replay-no-key]`: the command passes with no API key in the environment. A request with no recording fails with an error naming its hash. No live client exists. |
-| 5 | Inv. 1 `[verdict-ignores-model-claims]`: changing the recording's claimed dates, verdicts and narrative leaves the assessment byte-identical. A quote that isn't verbatim, or covers only part of a line (`Priorix` from `Priorix-Tetra`), is rejected. Dropping the `S1-L4` pointer fails coverage, so the case is `needs_review`. |
+| 1 | **First failing test.** `pnpm cli assess hard-01` exits 0 and prints `kind: "assessed"`, with `rulesEvaluated: [R2 v1]`. L3 appears as an entry with reading `2025-02-11` and no verdict. Measles, mumps and rubella for L4 are `needs_review`, with `splitBy: ["date:S1-L4"]` and two readings: `2025-03-04` (21 days, `does_not_count`) and `2025-04-03` (51 days, `counts`). |
+| 2 | Inv. 3 `[ambiguity-escalates]`, on `assess` with inline lines: with L4 `04/05/2025`, both readings count, so the verdict is `counts`. It keeps both readings and has no `splitBy`. A second ambiguous date gives `escalated/too_many_ambiguous`. |
+| 3 | Inv. 9 `[deterministic]`: two runs give byte-identical stdout, as do recordings with the L4 pointer duplicated or the pointer order reversed. |
+| 4 | Inv. 12 `[replay-no-key]`: the CLI passes when spawned with a minimal explicit environment (no key variables). With one message changed, it prints the missing hash to stderr and exits non-zero. No live client exists. |
+| 5 | Inv. 1 `[verdict-ignores-model-claims]`: in a temporary copy of the recording under the original hash, changed claimed dates, verdicts and narrative leave stdout byte-identical. In the same copy, a quote that isn't verbatim or isn't the whole line gives `escalated/pointer_rejected`. Dropping L4 gives `escalated/coverage_gap` with `lines: ["S1-L4"]`, which proves the copy was read. In `verify`'s tests, a whole-line pointer at `MMRV Priorix-Tetra 03/04/2025` gives `entry_unreadable`. |
 | 6 | `pnpm check` passes, and CI's ground-truth step finds no `data/expected` reference under `src/`. |
 
 ## Plan
 
-- **Approach:** `src/cli.ts` loads `data/cases/hard-01/` (`booklet.txt`, `identity.json`, `recordings/`). The adapter splits the booklet into lines `S1-L1…`. Exact identity values are masked, the request is built in a fixed key order, and the response is replayed by hash. Each pointer is validated at the boundary and verified (Decision 1), and coverage requires every date-like token to be inside an accepted entry. The adapter's two formats yield every valid reading, one dimension per ambiguous date. Worlds are the cartesian product of those dimensions. In each world, R2 (`minIntervalDays: 28`, NCIS p3 Q5, approved) runs per antigen on the single approved product `Priorix → measles, mumps, rubella`, matched as a whole word. Worlds that agree settle the verdict; worlds that disagree give `needs_review` with `splitBy`. Unknown fields in the response (claimed dates, verdicts, narrative) are never read.
-- **Assessment shape, ready for the why-trace (ADR 0011):** a discriminated union.
-  - `{ kind: "assessed", rulesEvaluated: RuleRef[], doses: DoseAssessment[] }` or `{ kind: "escalated", reason: "pointer_rejected" | "coverage_gap", lines: LineId[] }`.
-  - `DoseAssessment` = `{ entry: LineId, antigen }`, plus either `{ status: "counts" | "does_not_count", rule: RuleRef, reading }` or `{ status: "needs_review", splitBy: DimensionId[], readings }`.
-  - Every field is a reference (`LineId`, `RuleRef = { id, version }`, `DimensionId`), not a copy. S2b adds `trace` from these same references without reshaping. Order is fixed (line, then antigen), so the JSON is byte-stable.
-- **Reuse:**
-  - `node:crypto` `createHash('sha256')` for the replay key;
-  - `node:util` `parseArgs` for the CLI;
-  - `node:fs/promises` to read fixtures;
-  - `Date.UTC` and `toISOString` for calendar checks and day counts;
-  - `JSON.stringify` on objects built in a fixed order (no canonicaliser);
-  - Node's built-in TypeScript type stripping to run `src/cli.ts` (`engines` becomes `>=22.18`; tsconfig gains `allowImportingTsExtensions` and `erasableSyntaxOnly`).
+- **Approach.**
+  - `cli.ts` takes `assess <case>`, plus `--cases <dir>` (default `data/cases`), so tests can run on temporary copies.
+  - The booklet adapter gives lines `S1-Ln`.
+  - Masking replaces each exact identity value with `[REDACTED]` in place, never adding or removing a line.
+  - The request is `{ model, system, tools: [], messages }` in that order (ADR 0008). Its SHA-256 is the replay key.
+  - The response is checked by a type guard. Pointers are de-duplicated by `LineId` and sorted by code.
+  - A pointer is accepted only if its text equals the masked line with that id. Dates and products are then read from the original line.
+- **Readable entry.** An accepted entry has exactly one approved product token and exactly one date-like match with at least one valid reading; otherwise the case gets `escalated/entry_unreadable`.
+  - A product token is delimited only by whitespace or the line ends, so `Priorix-Tetra` is not `Priorix`.
+  - A date-like match is a run of digit groups joined by `/`, `.` or `-`, or a standalone four-digit number. This is broader than the parser.
+  - **Coverage:** every date-like match in the source must lie in an accepted entry; otherwise the case gets `escalated/coverage_gap`, with the line ids.
+- **Decision.** More than one ambiguous date gives `escalated/too_many_ambiguous` (decision 3). Otherwise, R2 runs per antigen and per reading of the single ambiguous date (ADR 0005).
+  - Agreeing readings settle the verdict.
+  - Readings that disagree give `needs_review` with `splitBy: [that date]`.
+  - The earliest entry per antigen is a baseline (decision 2).
+- **Contract.** Every assessment, escalations included, prints to stdout with exit 0. A replay miss prints to stderr with a non-zero exit.
+- **Assessment shape** (references only, in a fixed order, ready for ADR 0011's trace):
+  - The top level is either `{ kind: "assessed", rulesEvaluated, entries, verdicts }` or `{ kind: "escalated", reason: "pointer_rejected" | "coverage_gap" | "entry_unreadable" | "too_many_ambiguous", lines }`.
+  - An entry is `{ line, product: KnowledgeRef, antigens, readings }`.
+  - A verdict is `{ line, antigen, previous: LineId, rule: RuleRef }` plus one of two outcomes:
+    - `{ status: "counts" | "does_not_count", readings }`, where `readings` is non-empty and complete;
+    - `{ status: "needs_review", splitBy, readings: { date, intervalDays, outcome }[] }`.
+  - S2b adds `trace` from these references, and verdicts for baselines.
+- **Knowledge** (readonly, in the shape S2a reuses). Each item has a key `{ id, version }`, a source, a status and an approval `{ role: "medical lead", basis, date, simulated: true }`.
+  - **R2 v1:** `minIntervalDays: 28`. Source: NCIS p3 Q5, "2-dose series at least 4 weeks apart".
+  - **Priorix v1:** measles, mumps and rubella. Source: the US FDA package insert, section 1 ([PDF](https://www.fda.gov/media/189623/download)): "PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older." The source states the product's content, not Singapore policy.
+- **Reuse.**
+  - `node:crypto` `createHash`, `node:util` `parseArgs`, `node:fs/promises` and `node:child_process` (in tests);
+  - `Date.UTC` and `toISOString`;
+  - `JSON.stringify` on objects built in a fixed order;
+  - Node's built-in TypeScript type stripping (`engines >=22.18`; tsconfig `allowImportingTsExtensions` and `erasableSyntaxOnly`).
 
   **Hand-written:**
-  - the date-reading parser, because no library returns every reading (QUESTIONS.md, resolved), and `Date.parse` varies by engine;
-  - the response type guard (~20 lines), because no schema library is approved;
-  - the cartesian product (~10 lines), which has no standard-library equivalent.
+  - the date parser, because no library returns every reading, and `Date.parse` varies by engine;
+  - the response guard (~20 lines), because no schema library is approved.
 - **New dependencies:** none.
-- **Fixture:**
-  - `booklet.txt`: L1 has the synthetic name, L2 is a header, L3 is `MMR Priorix 11 Feb 2025` and L4 is `MMR Priorix 03/04/2025`;
-  - `identity.json`: the synthetic name and ID, apart from the text;
-  - one hand-authored recording, whose model id is the placeholder `hand-authored` (see QUESTIONS.md);
-  - `data/expected/hard-01.json` holds the expected verdicts, for the S5d harness only. No test or runtime code reads it.
-- **Out of scope:** age rules and R1, R3–R7, and P1–P4 (S2a/S2b); the full product table and alias statuses (S2a); nurse answers and the why-trace (S2b); the clinic record, parent statement and DOB; tools, the agent loop, pattern masking, the leak scan, the step budget and the run log (S3); the record and live modes; the world cap (S2b); dismissals in coverage; multi-line entries.
+- **Fixture** (`data/cases/hard-01/`):
+  - `booklet.txt`: L1 has the synthetic name and ID, L2 is a header, L3 is `MMR Priorix 11 Feb 2025` and L4 is `MMR Priorix 03/04/2025`;
+  - `identity.json`;
+  - one hand-authored recording, whose model id is `hand-authored`.
+  - `data/expected/hard-01.json` is for the S5d harness only.
+- **Out of scope:**
+  - age rules, the other NCIS rules (R1, R3–R7) and P1–P4;
+  - alias statuses and `unsupported` (S2a);
+  - answers, the trace, world products and the cap (S2b);
+  - other sources and the DOB;
+  - tools, pattern masking, the leak scan, the step budget and the run log (S3);
+  - the record and live modes;
+  - dismissals and multi-line entries.
 
 ## Tasks
 
-Test-first; tasks in the same group touch disjoint files. Group 0 runs first, groups A run in parallel, then B, then C.
+Groups run in order (0 → D); tasks within a group touch disjoint files. Every commit passes `pnpm check`: tests for unbuilt code are committed as `test.fails`, with the red assertion recorded here, and flipped in task 10.
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | Fixture files, `cli` script and tsconfig/engines change; acceptance test `test/hard-01.test.ts` (check 1) runs the CLI as a child process | 0 | | [ ] |
-| 2 | `src/data/dates.ts`: readings for `NN/NN/YYYY` and `D Mon YYYY`; invalid calendar dates dropped; identical day and month give one reading | A | | [ ] |
-| 3 | `src/data/booklet.ts`: text → lines `S1-Ln` (CRLF-safe) | A | | [ ] |
-| 4 | `src/agent/mask.ts`: exact removal of identity values; the test asserts the built request contains none | A | | [ ] |
-| 5 | `src/agent/replay.ts`: request hash → recording; a miss throws, naming the hash (check 4) | A | | [ ] |
-| 6 | `src/knowledge/rules.ts` and `products.ts`: R2 v1 and Priorix, each with source and status; R2 rule test at 27, 28 and 51 days, citing NCIS p3 Q5 | A | | [ ] |
-| 7 | `src/decide/verify.ts`: response type guard, whole-line verification, coverage (check 5, rejection cases) | A | | [ ] |
-| 8 | `src/decide/assess.ts`: dimensions, worlds, R2 per antigen, settling and `splitBy` (check 2) | B | | [ ] |
-| 9 | `src/cli.ts` wires load → mask → replay → assess, and prints the JSON; task 1's test goes green | C | | [ ] |
-| 10 | `test/invariants/`: `verdict-ignores-model-claims`, `deterministic`, `replay-no-key` (checks 3–5) | C | | [ ] |
+| 1 | `src/types.ts` (types only: `LineId`, `Reading`, refs, pointer, request, assessment union); fixtures; `cli` script, tsconfig and engines; `test/hard-01.test.ts` (check 1, spawns the CLI) as `test.fails` | 0 | | [ ] |
+| 2 | `src/data/dates.ts`: readings for `NN/NN/YYYY` and `D Mon YYYY`, invalid dates dropped, day = month gives one reading; date-like matcher | A | | [ ] |
+| 3 | `src/data/booklet.ts`: text → `S1-Ln` lines (CRLF-safe) | A | | [ ] |
+| 4 | `src/knowledge/rules.ts`, `products.ts`: R2 and Priorix records; whitespace-delimited product match (`Priorix-Tetra` no match) | A | | [ ] |
+| 5 | `src/agent/replay.ts`: request hash → recording file; a miss throws, naming the hash | A | | [ ] |
+| 6 | `src/agent/request.ts` (owns the request builder): exact masking in place, ordered request; test plants both identity values and asserts none remain and the line count is unchanged | B | | [ ] |
+| 7 | `src/decide/verify.ts`: guard, de-duplicate and sort, whole masked-line equality, entry readability, coverage (an unpointed ISO date fails); one test per escalation reason | B | | [ ] |
+| 8 | `src/decide/assess.ts`: baseline, R2 per antigen and reading (27 days `does_not_count`, 28 and 51 `counts`, citing NCIS Q5), settling with all readings, `needs_review` outcome per reading, `too_many_ambiguous`; `test/invariants/ambiguity-escalates.test.ts` (check 2) | C | | [ ] |
+| 9 | `test/invariants/` `verdict-ignores-model-claims`, `deterministic`, `replay-no-key` (checks 3–5 via the CLI on temporary case copies) as `test.fails` | C | | [ ] |
+| 10 | `src/run.ts`, `src/cli.ts`: load → request → replay → verify → assess → print; flip every `test.fails`; all green | D | | [ ] |
 
 ## Spec review
+
+Two reviews (A, B), both "approve with changes". All critical and important points were applied:
+
+- A-C1 / B-small: dose 1 has no R2 verdict and becomes a baseline (decision 2). Priorix cites a primary source, and the records carry key, basis, role, date and marker.
+- A-C2 / B-I2: each `needs_review` reading carries its interval and outcome; the agreeing case is `04/05/2025`. Minimal `splitBy` is trivial with one ambiguous date (decision 3).
+- A-C3 / B-C1: whitespace-delimited product tokens; check 5 tests the whole `Priorix-Tetra` line.
+- B-C2: the `entry_unreadable` escalation, with one test per cause.
+- B-C3: date-like matching is broader than the parser; an unpointed ISO date fails coverage.
+- B-C4: pointers are de-duplicated and sorted; check 3 duplicates and reverses them.
+- B-I1: settled verdicts keep all readings.
+- A-C3 / B-I3: one naming scheme (`escalated` + reason; dose statuses) and the stdout/exit contract.
+- B-I4: masking keeps line ids; equality is checked on the masked line and parsing uses the original.
+- A-4: ordered ADR 0008 request; miss on one changed message; mutation in a temporary copy under the original hash, with a dropped pointer as control; masking is tested with both values planted.
+- B-small: the no-key test spawns with a minimal explicit environment.
+- A-5 / B-I5: shared types in task 1; `test.fails` keeps commits green; invariant tests come before wiring; the request builder is owned by task 6; verify moved after its inputs; R2 boundaries are tested where the rule runs.
+- B-I2 alternative / A-5: escalating cases with more than one ambiguous date is raised as decision 3.
 
 ## Verification
 
