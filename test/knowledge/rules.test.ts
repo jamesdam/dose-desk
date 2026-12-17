@@ -16,6 +16,10 @@ test('each rule has the status and scope SPEC.md gives it', () => {
     'R5 approved plan',
     'R6 approved plan',
     'R7 approved past dose',
+    'P1 proposed both',
+    'P2 proposed past dose',
+    'P3 proposed past dose',
+    'P4 proposed past dose',
   ]);
 });
 

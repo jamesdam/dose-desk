@@ -22,7 +22,7 @@ test('each id has exactly one current version across all knowledge', () => {
 
 test('every quote lies inside the quoted text of the extract row its ref names', () => {
   const misquoted = KNOWLEDGE.flatMap((item) =>
-    item.sources
+    (item.status === 'approved' ? item.sources : [])
       .filter(({ ref, quote }) => !quotedTextByRef.get(ref)?.some((quoted) => quoted.includes(quote)))
       .map(({ ref, quote }) => `${item.key.id} ${ref}: ${quote}`),
   );
@@ -39,4 +39,11 @@ test("every approved rule's threshold wording lies inside one of its own quotes"
       : [],
   );
   expect(unquoted).toEqual([]);
+});
+
+test('every proposed rule names a precedent row in the extract', () => {
+  const missing = Object.values(RULES).flatMap((rule) =>
+    rule.status === 'proposed' && !quotedTextByRef.has(rule.precedent) ? [`${rule.key.id}: ${rule.precedent}`] : [],
+  );
+  expect(missing).toEqual([]);
 });

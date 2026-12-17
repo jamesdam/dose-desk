@@ -107,4 +107,78 @@ export const RULE_EXAMPLES = {
       { dob: '2024-03-10', doses: [{ vaccine: 'MMR', date: '2025-03-10', givenForTravel: true }], status: 'counts' },
     ],
   },
+  P1: {
+    kind: 'past dose',
+    cites: 'F1',
+    cases: [
+      {
+        dob: '2023-01-15',
+        doses: [
+          { vaccine: 'MMR', date: '2025-02-11' },
+          { vaccine: 'VAR', date: '2025-03-10' },
+        ],
+        ifInForce: 'does_not_count',
+      },
+      {
+        dob: '2023-01-15',
+        doses: [
+          { vaccine: 'MMR', date: '2025-02-11' },
+          { vaccine: 'VAR', date: '2025-03-11' },
+        ],
+        ifInForce: 'counts',
+      },
+    ],
+  },
+  P2: {
+    kind: 'past dose',
+    cites: 'F2',
+    cases: [
+      {
+        dob: '2023-06-15',
+        doses: [
+          { vaccine: 'MMR', date: '2025-02-11' },
+          { vaccine: 'MMR', date: '2025-03-06' },
+        ],
+        ifInForce: 'does_not_count',
+      },
+      {
+        dob: '2023-06-15',
+        doses: [
+          { vaccine: 'MMR', date: '2025-02-11' },
+          { vaccine: 'MMR', date: '2025-03-07' },
+        ],
+        ifInForce: 'counts',
+      },
+    ],
+  },
+  P3: {
+    kind: 'past dose',
+    cites: 'F3',
+    cases: [
+      { dob: '2024-03-10', doses: [{ vaccine: 'MMR', date: '2025-03-09' }], ifInForce: 'does_not_count' },
+      { dob: '2024-03-10', doses: [{ vaccine: 'MMR', date: '2025-03-10' }], ifInForce: 'counts' },
+    ],
+  },
+  P4: {
+    kind: 'past dose',
+    cites: 'F4',
+    cases: [
+      {
+        dob: '2020-05-10',
+        doses: [
+          { vaccine: 'VAR', date: '2025-02-11' },
+          { vaccine: 'VAR', date: '2025-03-10' },
+        ],
+        ifInForce: 'does_not_count',
+      },
+      {
+        dob: '2020-05-10',
+        doses: [
+          { vaccine: 'VAR', date: '2025-02-11' },
+          { vaccine: 'VAR', date: '2025-03-11' },
+        ],
+        ifInForce: 'counts',
+      },
+    ],
+  },
 } as const satisfies { readonly [K in RuleId]: (typeof RULES)[K] extends { readonly status: 'proposed' } ? ProposedPair : ApprovedPair };

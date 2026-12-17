@@ -35,6 +35,17 @@ These state what each product contains, not Singapore policy. Read on 2026-12-17
 | --- | --- | --- |
 | L1 | PRIORIX US label, section 1 Indications and Usage, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | "PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older." |
 
+## Foreign precedent, not Singapore policy
+
+Each proposed rule names the precedent it follows. None of these is Singapore policy; only the medical lead's approval makes a proposed rule count. Read on 2026-12-17.
+
+| Ref | Source | Verbatim |
+| --- | --- | --- |
+| F1 | US CDC, [*Timing and Spacing of Immunobiologics*](https://www.cdc.gov/vaccines/hcp/imz-best-practices/timing-spacing-immunobiologics.html), 24 Jul 2024 | "Two or more injectable or nasally administered live vaccines not administered on the same day should be separated" … "by at least 4 weeks" / "should not be applied to this 4-week interval between 2 different live vaccines" |
+| F2 | Same page | "vaccine doses administered ≤4 days before the minimum interval or age are considered valid" |
+| F3 | UK Green Book, [chapter 21, Measles](https://www.gov.uk/government/publications/measles-the-green-book-chapter-21), last updated 14 Apr 2026 | "As not all children will respond to MMR/MMRV doses given before their first birthday, this dose should be discounted and two further doses of MMR/MMRV should be given at the normal ages." |
+| F4 | US ACIP varicella recommendation accepting a past dose 2 given at least 4 weeks after dose 1 under 13 | Not verified: the CDC pages read don't state it (QUESTIONS.md, P4). |
+
 ## Where the NCIS is silent
 
 Each of these becomes a **proposed** rule (P1–P4, see [QUESTIONS.md](../QUESTIONS.md)) for the medical lead. Under invariant 6, a proposed rule that would change a dose's verdict makes that dose "needs review".

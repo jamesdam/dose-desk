@@ -32,6 +32,7 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **Past MMRV at 13 or older (spec 002).** Q9 ("The maximum age for MMRV is 12 years") says which product to use; it doesn't say whether a past MMRV dose given at 13 or older counts. *Assumption:* NCIS silent; R5 only plans and doesn't judge that dose. Decision 2 in spec 002.
 - 2026-12-17: **R7's travel reason (spec 002).** R7 (Q11) covers an early dose given for travel, and no evidence type records why a dose was given. *Assumption:* R7 applies only with an explicit `givenForTravel: true` input; a dose before 12 months with no stated reason falls under P3 and is `needs_review` until P3 is approved. How the engine learns the reason is S2b's call.
 - 2026-12-17: **P4 precedent not verified (spec 002).** The precedent for accepting a past varicella dose 2 given 4 weeks or more after dose 1 under 13 is cited as US ACIP, but the CDC pages fetched don't state it (the 2007 MMWR wasn't fetched). *Assumption:* P4 stays `proposed` with precedent F4 marked unverified. Australia's 11-month acceptance (P3) is unverified too, because its handbook refused the fetch, so it isn't cited.
+- 2026-12-17: **Which minimums P2's grace covers (spec 002).** The P2 proposal gives repeat MMR spacing only as an example. *Assumption:* P2 v1 covers R2 alone; widening it to R4 or P4 is a new version for the medical lead to review.
 
 ## Resolved
 

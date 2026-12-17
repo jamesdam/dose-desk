@@ -1,6 +1,6 @@
 import type { Rule, Table, Vaccine } from '../types.ts';
 
-export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7';
+export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | 'P1' | 'P2' | 'P3' | 'P4';
 
 const signedOff = (basis: string) => ({ role: 'medical lead', basis, date: '2026-12-17', simulated: true }) as const;
 
@@ -118,4 +118,45 @@ export const R7 = {
   requiresGivenForTravel: true,
 } as const satisfies Rule & { readonly fromAgeMonths: number; readonly toAgeMonths: number; readonly requiresGivenForTravel: true };
 
-export const RULES = { R1, R2, R3, R4, R5, R6, R7 } as const satisfies Table<RuleId, Rule>;
+// Proposed rules (QUESTIONS.md): the NCIS is silent, so each only escalates until the medical lead approves it (ADR 0006).
+
+export const P1 = {
+  key: { id: 'P1', version: 1 },
+  appliesTo: 'both',
+  status: 'proposed',
+  silence: 'NCIS silent: spacing between two different live vaccines not given on the same day',
+  precedent: 'F1',
+  minIntervalDays: 28,
+} as const satisfies Rule & { readonly minIntervalDays: number };
+
+export const P2 = {
+  key: { id: 'P2', version: 1 },
+  appliesTo: 'past dose',
+  status: 'proposed',
+  silence: 'NCIS silent: a grace period on minimum ages or intervals',
+  precedent: 'F2',
+  graceDays: 4,
+  // Only past-dose minimums chosen one by one; never P1, R7 or planning (QUESTIONS.md, P2).
+  graceFor: ['R2'],
+} as const satisfies Rule & { readonly graceDays: number; readonly graceFor: readonly RuleId[] };
+
+export const P3 = {
+  key: { id: 'P3', version: 1 },
+  appliesTo: 'past dose',
+  status: 'proposed',
+  silence: 'NCIS silent: a minimum age for an MMR or varicella dose to count, beyond R7',
+  precedent: 'F3',
+  minAgeMonths: 12,
+} as const satisfies Rule & { readonly minAgeMonths: number };
+
+export const P4 = {
+  key: { id: 'P4', version: 1 },
+  appliesTo: 'past dose',
+  status: 'proposed',
+  silence: 'NCIS silent: whether a past varicella dose 2 under 13, given at least 4 weeks but under 3 months after dose 1, counts',
+  precedent: 'F4',
+  belowAgeYears: 13,
+  minIntervalDays: 28,
+} as const satisfies Rule & { readonly belowAgeYears: number; readonly minIntervalDays: number };
+
+export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4 } as const satisfies Table<RuleId, Rule>;
