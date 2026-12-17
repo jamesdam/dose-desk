@@ -1,8 +1,9 @@
-import { PRODUCTS } from '../knowledge/products.ts';
+import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import type { Rules } from '../knowledge/rules.ts';
 import type {
   Alternative,
   Antigen,
+  ApprovalRecord,
   Assessment,
   Because,
   Child,
@@ -24,8 +25,8 @@ import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 const DAY_MS = 86_400_000;
 const IN_FORCE = 'in force';
 
-/** What the engine judges by (ADR 0011): the rules table. */
-export type Knowledge = { readonly rules: Rules };
+/** What the engine judges by (ADR 0011): the rules table, and the approvals that pin proposed items in force. */
+export type Knowledge = { readonly rules: Rules; readonly approvals: readonly ApprovalRecord[] };
 
 /** The proposed rules; each that can touch the case is evaluated in force and out of force (ADR 0006). */
 type Proposed = Rules['P1' | 'P2' | 'P3' | 'P4' | 'P5'];
@@ -70,13 +71,16 @@ const escalate = (reason: EngineReason, entries: readonly Entry[], atFault: read
   entries,
 });
 
-/** One dimension per entry with more than one reading, one per unsupported entry, and one per proposed rule evaluated (ADR 0002). */
-const dimensionsOf = (entries: readonly Entry[], evaluated: readonly RuleRef[], rules: Rules): Dimension[] => [
+/**
+ * One dimension per entry with more than one reading, one per unsupported entry, and one per proposed rule evaluated
+ * (ADR 0002); an approved rule's dimension keeps only its in-force reading.
+ */
+const dimensionsOf = (entries: readonly Entry[], evaluated: readonly RuleRef[], rules: Rules, approved: ReadonlySet<string>): Dimension[] => [
   ...entries.filter((entry) => entry.readings.length > 1).map((entry): Dimension => ({ id: `date:${entry.line}`, readings: entry.readings })),
   ...entries.flatMap((entry): Dimension[] => ('antigens' in entry ? [] : [{ id: `product:${entry.line}`, readings: [...CONTENTS.keys()] }])),
   ...proposedOf(rules)
     .filter((rule) => evaluated.includes(rule.key))
-    .map((rule): Dimension => ({ id: dimensionOf(rule), readings: [IN_FORCE, 'out of force'] })),
+    .map((rule): Dimension => ({ id: dimensionOf(rule), readings: approved.has(rule.key.id) ? [IN_FORCE] : [IN_FORCE, 'out of force'] })),
 ];
 
 /** An entry's date in a world: the reading pinned there, or its only reading. */
@@ -231,8 +235,20 @@ function verdictOf(
   return { line, antigen, because: { ...because, dimensions }, status: 'needs_review', splitBy: [first, ...rest], alternatives };
 }
 
-export function assess(entries: readonly Entry[], child: Child, travel: readonly LineId[], { rules }: Knowledge): Assessment {
+/** An approved alias reads its entries as its product (ADR 0011), so they are judged as doses and lose their product dimension. */
+const readWith =
+  (approved: ReadonlySet<string>) =>
+  (entry: Entry): Entry => {
+    if ('antigens' in entry || entry.awaitingApproval === undefined || !approved.has(entry.awaitingApproval.id)) return entry;
+    const alias = Object.values(ALIASES).find(({ key }) => key.id === entry.awaitingApproval!.id)!;
+    const product = PRODUCTS[alias.product.id];
+    return { line: entry.line, product: product.key, alias: entry.awaitingApproval, antigens: product.antigens, readings: entry.readings };
+  };
+
+export function assess(verified: readonly Entry[], child: Child, travel: readonly LineId[], { rules, approvals }: Knowledge): Assessment {
   const { R3, R7, P3 } = rules;
+  const approved = new Set(approvals.map(({ item }) => item.id));
+  const entries = verified.map(readWith(approved));
   // The NCIS covers birth to age 17 (QUESTIONS.md).
   if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries, entries);
   // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
@@ -240,7 +256,7 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
   if (impossible.length > 0) return escalate('outside_child_dates', entries, impossible);
 
   const rulesEvaluated = rulesFor(entries, rules);
-  const dimensions = dimensionsOf(entries, rulesEvaluated, rules);
+  const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved);
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
@@ -270,7 +286,17 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
           child: ['dob'] as const,
         }),
       };
-      return verdictOf(dose.line, antigen, worlds, judgedIn, because);
+      const verdict = verdictOf(dose.line, antigen, worlds, judgedIn, because);
+      // An approval is used when it pinned a dimension the verdict names, or read the product of a line it used.
+      const used = approvals
+        .filter(
+          ({ item }) =>
+            verdict.because.dimensions.some((id) => id === `rule:${item.id}`) ||
+            verdict.because.lines.some((line) => entries.some((entry) => entry.line === line && 'alias' in entry && entry.alias.id === item.id)),
+        )
+        .map(({ item }) => item)
+        .sort((a, b) => a.id.localeCompare(b.id));
+      return used.length > 0 ? { ...verdict, because: { ...verdict.because, approvals: used } } : verdict;
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));
