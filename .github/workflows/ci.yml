@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check (typecheck, lint, format, test)
+        run: pnpm check
+      # Invariant 8: runtime code must never reference ground truth.
+      - name: Ground truth isolation
+        run: |
+          roots=$(ls -d src web 2>/dev/null || true)
+          [ -z "$roots" ] && exit 0
+          set +e; grep -rnE "data/expected|expected/" $roots; code=$?; set -e
+          [ $code -eq 1 ] && exit 0
+          [ $code -eq 0 ] && echo "Runtime code references ground truth (invariant 8)"
+          exit 1

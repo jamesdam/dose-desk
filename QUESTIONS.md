@@ -1,0 +1,37 @@
+# Open questions
+
+Format: date, question, current assumption. Resolved questions move to the bottom with the answer.
+
+## Proposed rules: for the medical lead
+
+These have no Singapore source. Each is `proposed`: it can only send a dose to `needs_review`. The precedent cited is foreign, so it is not Singapore policy.
+
+- 2026-12-17: **P1, live-vaccine spacing.** Must two different live vaccines not given on the same day be spaced apart? *Proposal:* same day or at least 28 days apart, no grace, MMR/VAR products only; other live vaccines are outside automated coverage. Precedent: US ACIP and CDSi.
+- 2026-12-17: **P2, grace period.** *Proposal:* no grace by default. A 4-day grace applies only to individually chosen past-dose minimums (for example, repeat MMR spacing), never to P1, R7 or planning future doses. Precedent: US ACIP and CDSi apply it per rule, not globally.
+- 2026-12-17: **P3, minimum valid age beyond R7.** *Proposal:* the first birthday is the threshold for a first MMR or varicella dose to count, with no automatic grace. Tests cover the day before and the birthday itself. Precedent: US and UK guidance. Australia accepts first doses from 11 months.
+- 2026-12-17: **P4, past varicella dose 2 under 13 given 4 weeks to 3 months after dose 1.** The NCIS's "3 months apart" plans the next dose; it doesn't say whether a shorter past interval is invalid. *Proposal:* accept a gap of at least 28 days, with no extra grace. Until it's approved, such doses are `needs_review`. Precedent: US ACIP.
+
+## Product and policy
+
+- 2026-12-17: **Parent recollection.** US guidance accepts written records only; UK guidance accepts "a reliable verbal history" at the vaccinator's judgement. *Assumption:* invariant 4: never a dose, only a lead.
+- 2026-12-17: **Serology** as evidence of immunity instead of revaccination. *Assumption:* out of scope; shown as a limit.
+- 2026-12-17: **Image input.** Scans contain the child's name and ID, which conflicts with invariant 7. *Assumption:* out of scope; designed, not built.
+
+## Resolved
+
+- 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
+- 2026-12-17: A proposed rule or mapping that would change a verdict puts the dose in `needs_review` with a flag; it never decides the verdict.
+- 2026-12-17: Booklet input is synthetic text records.
+- 2026-12-17: **Catch-up rules apply to every overseas history.** R2 ("at least 4 weeks") and R4 (4 weeks minimum) also judge past doses. R3 is used only for planning; past varicella doses are P4.
+- 2026-12-17: **R7 source** confirmed: MOH parliamentary answer, Question 1549, 25 Feb 2026 (docs/ncis-extract.md Q11). It is limited to early doses given for travel; other doses before 12 months fall under P3.
+- 2026-12-17: **Approver.** The fictional medical lead, recorded by role, with a "simulated approval" marker, basis, date and version. Proposed items have no approver.
+- 2026-12-17: **Unknown products.** An unmapped entry is `unsupported`, with a visible reason. A proposed mapping is evaluated both ways. A plan that an unsupported entry could change is `needs_review`.
+- 2026-12-17: **Month-end dates.** Adopt CDSi's convention: when the target day doesn't exist, use the 1st of the next month (31 Jan + 1 month = 1 Mar). Implemented in S2.
+- 2026-12-17: **Date library.** None. Built-in UTC date operations plus the existing parser, which keeps every reading. No library returns both readings of an ambiguous date.
+- 2026-12-17: **Invariant 1** as worded in SPEC.md. It is tested by mutating the model's claimed dates, verdicts and narrative in replay. Invented spans, and spans that don't cover a whole entry (for example `Priorix` taken from `Priorix-Tetra`), are rejected, and a coverage check catches dropped entries.
+- 2026-12-17: **Per-antigen results** accepted (ADR 0005).
+- 2026-12-17: **Agent loop:** one bounded tool-calling loop, no framework (ADR 0009).
+- 2026-12-17: **Ontology layer:** the typed knowledge model, with a why-trace and approval records as engine inputs; no RDF store or export (ADR 0011).
+- 2026-12-17: **Demo approval** is the brand mapping in `ops-approve-01`, not rule P4: a clinical basis typed live would come too close to inventing a clinical fact.
+- 2026-12-17: **Approved dependency:** fast-check (property-based tests), to be added when S2 first uses it.
+- 2026-12-17: **Licence:** MIT.
