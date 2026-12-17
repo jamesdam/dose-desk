@@ -1,5 +1,20 @@
 import { P2, P3, P5, R2, R7 } from '../knowledge/rules.ts';
-import type { Alternative, Antigen, Assessment, Because, Child, EngineReason, Entry, Escalated, IsoDate, LineId, Outcome, RuleRef, Verdict } from '../types.ts';
+import type {
+  Alternative,
+  Antigen,
+  Assessment,
+  Because,
+  Child,
+  EngineReason,
+  Entry,
+  Escalated,
+  Interval,
+  IsoDate,
+  LineId,
+  Outcome,
+  RuleRef,
+  Verdict,
+} from '../types.ts';
 import { addPeriod } from './calendar.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
@@ -31,8 +46,8 @@ const dateIn = (world: World, entry: Entry): IsoDate => world.get(`date:${entry.
 const inForce = (world: World, rule: (typeof PROPOSED)[number]) => world.get(`rule:${rule.key.id}`) === IN_FORCE;
 const daysBetween = (from: IsoDate, to: IsoDate) => (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
-/** A dose's outcome in one world, with the rule that decided it and the earlier dose its interval was measured from. */
-type Judged = { readonly outcome: Outcome; readonly rule: RuleRef; readonly baseline?: LineId };
+/** A dose's outcome in one world, with the rule that decided it and the interval it was measured over. */
+type Judged = { readonly outcome: Outcome; readonly rule: RuleRef; readonly interval?: Interval };
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under R2 and R7 and the proposed rules. */
 function walk(doses: readonly Entry[], world: World, child: Child, travel: readonly LineId[]): Map<LineId, Judged> {
@@ -54,8 +69,8 @@ function walk(doses: readonly Entry[], world: World, child: Child, travel: reado
       if (date < age(P3.minAgeMonths) && inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
       if (baseline === undefined) return { outcome: 'counts', rule: R2.key };
       const minimum = R2.minIntervalDays - (inForce(world, P2) ? P2.graceDays : 0);
-      const outcome = daysBetween(dateIn(world, baseline), date) >= minimum ? 'counts' : 'does_not_count';
-      return { outcome, rule: R2.key, baseline: baseline.line };
+      const days = daysBetween(dateIn(world, baseline), date);
+      return { outcome: days >= minimum ? 'counts' : 'does_not_count', rule: R2.key, interval: { from: baseline.line, days } };
     };
     const result = judge();
     judged.set(dose.line, result);
@@ -66,15 +81,21 @@ function walk(doses: readonly Entry[], world: World, child: Child, travel: reado
 }
 
 /** Compares a dose's outcome across worlds: settled when they agree, otherwise needs_review with its splitting dimensions. */
-function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], outcomeIn: (world: World) => Outcome, because: Because): Verdict {
+function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], judgedIn: (world: World) => Judged, because: Because): Verdict {
+  const outcomeIn = (world: World) => judgedIn(world).outcome;
   const [split, ...rest] = splitBy(worlds, outcomeIn);
   if (split === undefined) return { line, antigen, because, status: outcomeIn(worlds[0]!) };
   const alternatives = [split, ...rest].flatMap((dimension) =>
-    [...new Set(worlds.map((world) => world.get(dimension)!))].map((reading): Alternative => ({
-      dimension,
-      reading,
-      outcomes: [...new Set(worlds.filter((world) => world.get(dimension) === reading).map(outcomeIn))].sort(),
-    })),
+    [...new Set(worlds.map((world) => world.get(dimension)!))].map((reading): Alternative => {
+      const judged = worlds.filter((world) => world.get(dimension) === reading).map(judgedIn);
+      const intervals = new Map(judged.flatMap(({ interval }) => (interval ? [[`${interval.from} ${interval.days}`, interval]] : [])));
+      return {
+        dimension,
+        reading,
+        outcomes: [...new Set(judged.map(({ outcome }) => outcome))].sort(),
+        intervals: [...intervals.values()].sort((a, b) => byLine(a.from, b.from) || a.days - b.days),
+      };
+    }),
   );
   return { line, antigen, because, status: 'needs_review', splitBy: [split, ...rest], alternatives };
 }
@@ -104,11 +125,11 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
       const judged = worlds.map(judgedIn);
       const because: Because = {
         rules: [...new Map(judged.map(({ rule }) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
-        lines: [...new Set([dose.line, ...judged.flatMap(({ baseline }) => (baseline ? [baseline] : []))])].sort(byLine),
+        lines: [...new Set([dose.line, ...judged.flatMap(({ interval }) => (interval ? [interval.from] : []))])].sort(byLine),
         product: dose.product,
         dimensions: dimensions.map((dimension) => dimension.id),
       };
-      return verdictOf(dose.line, antigen, worlds, (world) => judgedIn(world).outcome, because);
+      return verdictOf(dose.line, antigen, worlds, judgedIn, because);
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));

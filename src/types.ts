@@ -43,7 +43,16 @@ export type Entry = {
 export type Outcome = 'counts' | 'does_not_count' | 'extraneous';
 
 /** For one reading of a dimension that splits a verdict, the outcomes the dose has in the worlds with that reading. */
-export type Alternative = { readonly dimension: DimensionId; readonly reading: string; readonly outcomes: readonly Outcome[] };
+/** The days from an earlier dose that a dose's interval was measured over. */
+export type Interval = { readonly from: LineId; readonly days: number };
+
+export type Alternative = {
+  readonly dimension: DimensionId;
+  readonly reading: string;
+  readonly outcomes: readonly Outcome[];
+  /** The intervals measured in this reading's worlds, so a reviewer sees why each outcome follows. */
+  readonly intervals: readonly Interval[];
+};
 
 /**
  * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world, the lines it
