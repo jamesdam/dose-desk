@@ -9,7 +9,7 @@ import { bookletLines, readRecollection } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
 import { approvalsFrom } from './decide/approvals.ts';
 import { decide, type Inputs } from './decide/inputs.ts';
-import { verify } from './decide/verify.ts';
+import { dosePointers, verify } from './decide/verify.ts';
 import { POLICIES } from './knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from './knowledge/products.ts';
 import { RULES } from './knowledge/rules.ts';
@@ -93,4 +93,16 @@ export async function runCase(caseDir: string, inputs: Inputs, { settings, runs 
     log({ event: 'run_failed', reason: 'error' });
     throw error;
   }
+}
+
+/**
+ * Assesses a case with code pointing at every booklet line that may record a dose, and no model: generated cases have no
+ * recordings (spec 009, decision 1a). Code reads and decides as it does after the model step.
+ */
+export async function assessByCode(caseDir: string, inputs: Inputs): Promise<Assessment> {
+  const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
+  const { lines, maskedLines, recollection } = await sourcesOf(caseDir, booklet, await readIdentity(join(caseDir, 'identity.json')));
+  const entries = dosePointers(lines).map(({ index }) => ({ source: 'S1', line: index + 1, text: maskedLines[index]!.text }));
+  const verified = verify({ entries }, lines, maskedLines, recollection);
+  return verified.kind === 'verified' ? decide(verified, await readChild(join(caseDir, 'child.json')), inputs) : verified;
 }

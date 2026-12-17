@@ -120,7 +120,7 @@ Test-first; tasks in the same group touch disjoint files.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A1 | `assessByCode` in `src/run.ts`; `test/generated.ts` uses it; the pinned sha256 holds (check 1) | A1a | | [ ] |
+| 1 | A1 | `assessByCode` in `src/run.ts`; `test/generated.ts` uses it; the pinned sha256 holds (check 1) | A1a | `test/ops/code-reader.test.ts`: `TypeError: assessByCode is not a function`; `src/run.ts` had no code reader | [x] |
 | 2 | A1 | `opsPayload`: clinics, statuses, held reasons, awaiting items, record problems and time, each list with its count (checks 2, 3) | A1b | | [ ] |
 | 3 | A2 | `POST /api/ops`: server-dated records, mappings only, the boundary errors and the leak-scanned basis (check 4) | A2a | | [ ] |
 | 4 | A2 | `changes`, the ADR 0011 rerun tests and the one log line (check 5) | A2b | | [ ] |
