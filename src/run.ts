@@ -38,9 +38,8 @@ export async function readApprovals(path: string): Promise<ApprovalRecord[]> {
 export type Agent = { readonly settings: Settings; readonly runs: string };
 
 /** The model step: booklet text → masked lines (the child's dates stay with code) → the agent's loop → verified entries. */
-async function investigate(caseDir: string, booklet: string, settings: Settings, log: RunLog) {
+async function investigate(caseDir: string, booklet: string, identity: Identity, settings: Settings, log: RunLog) {
   const lines = bookletLines(booklet);
-  const identity = await readIdentity(join(caseDir, 'identity.json'));
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
   const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log });
   // A blocked identity value escalates the case; the error names no value, and the log holds only its reason.
@@ -65,11 +64,12 @@ const summary = (assessment: Assessment) =>
 export async function runCase(caseDir: string, inputs: Inputs, { settings, runs }: Agent): Promise<Assessment> {
   const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
   const child = await readChild(join(caseDir, 'child.json'));
-  const log = runLog(runs, basename(caseDir));
+  const identity = await readIdentity(join(caseDir, 'identity.json'));
+  const log = runLog(runs, basename(caseDir), identity);
   const hash = createHash('sha256').update(booklet).digest('hex');
-  log({ event: 'run_started', case: basename(caseDir), booklet: hash, child, ...inputs });
   try {
-    const { evidence, narrative } = await investigate(caseDir, booklet, settings, log);
+    log({ event: 'run_started', case: basename(caseDir), booklet: hash, child, ...inputs });
+    const { evidence, narrative } = await investigate(caseDir, booklet, identity, settings, log);
     const assessment = evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
     log({ event: 'run_finished', knowledge: KNOWLEDGE, assessment: summary(assessment), ...(narrative !== undefined && { narrative }) });
     return assessment;

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Answer, ApprovalRecord, Child, KnowledgeRef, LineId } from '../types.ts';
+import type { Answer, ApprovalRecord, Child, Identity, KnowledgeRef, LineId } from '../types.ts';
+import { IdentityLeak, leaks } from './mask.ts';
 
 type Mode = 'replay' | 'record' | 'live';
 
@@ -32,14 +33,23 @@ export type LogEvent =
     }
   | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown; readonly error?: 'failed' | 'over_budget' }
   | { readonly event: 'run_failed'; readonly reason: 'error' }
+  | { readonly event: 'redacted'; readonly of: string }
   | { readonly event: 'run_finished'; readonly knowledge: readonly KnowledgeRef[]; readonly assessment: unknown; readonly narrative?: string }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
 
 export type RunLog = (event: LogEvent) => void;
 
-/** One JSON-lines file per run, so concurrent runs never share a file. */
-export function runLog(dir: string, caseId: string): RunLog {
+/**
+ * One JSON-lines file per run, so concurrent runs never share a file. Every line passes the leak scan before it is
+ * written, since some carry free text the user typed: a line that leaks is replaced by a fixed one, and the run stops.
+ */
+export function runLog(dir: string, caseId: string, identity: Identity): RunLog {
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${caseId}-${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}.jsonl`);
-  return (event) => appendFileSync(file, `${JSON.stringify(event)}\n`);
+  const write = (event: LogEvent) => appendFileSync(file, `${JSON.stringify(event)}\n`);
+  return (event) => {
+    if (!leaks(event, identity)) return write(event);
+    write({ event: 'redacted', of: event.event });
+    throw new IdentityLeak('log line');
+  };
 }

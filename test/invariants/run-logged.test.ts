@@ -27,7 +27,7 @@ async function logLines(runs: string) {
 test('a run logs each call masked, a blocked request by its reason only, and a missing recording by its hash', async () => {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
   const recordings = await mkdtemp(join(tmpdir(), 'recordings-'));
-  const log = runLog(runs, 'hard-01');
+  const log = runLog(runs, 'hard-01', IDENTITY);
   const recorder = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' }), { recordings, identity: IDENTITY, log, fetch: endpoint().fetch });
   await generateText({ model: recorder, prompt: PROMPT });
 
@@ -64,7 +64,12 @@ describe.each(FRAGMENTS)('the fragment %j', (planted) => {
     const runs = await mkdtemp(join(tmpdir(), 'runs-'));
     const { bodies, fetch } = endpoint();
     const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' });
-    const model = modelFor(settings, { recordings: await mkdtemp(join(tmpdir(), 'recordings-')), identity: IDENTITY, log: runLog(runs, 'hard-01'), fetch });
+    const model = modelFor(settings, {
+      recordings: await mkdtemp(join(tmpdir(), 'recordings-')),
+      identity: IDENTITY,
+      log: runLog(runs, 'hard-01', IDENTITY),
+      fetch,
+    });
     await expect(generateText({ model, ...request })).rejects.toThrow(IdentityLeak);
     expect(bodies).toEqual([]);
     expect(await logLines(runs)).toEqual([{ event: 'blocked', reason: 'identity_leak' }]);
@@ -98,7 +103,12 @@ const failures = {
 test.each(Object.entries(failures))('a fresh run failing with %s logs exactly one failure line', async (reason, setUp) => {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
   const { mode, recordings, fetch } = { fetch: undefined, ...(await setUp()) };
-  const model = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: mode }), { recordings, identity: IDENTITY, log: runLog(runs, 'hard-01'), fetch });
+  const model = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: mode }), {
+    recordings,
+    identity: IDENTITY,
+    log: runLog(runs, 'hard-01', IDENTITY),
+    fetch,
+  });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow();
   expect(await logLines(runs)).toEqual([
     { event: 'failed', reason, mode, model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
@@ -113,7 +123,7 @@ test('a recording with null content logs exactly one bad_recording line and a sa
   const model = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'replay' }), {
     recordings,
     identity: IDENTITY,
-    log: runLog(runs, 'hard-01'),
+    log: runLog(runs, 'hard-01', IDENTITY),
     fetch: undefined,
   });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow(/^Recording [0-9a-f]{64} is not a valid model response$/);
@@ -231,4 +241,22 @@ test('a run that fails after the model step logs one run_failed line before the 
   const lines = await logLines(runs);
   expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_failed']);
   expect(lines.at(-1)).toEqual({ event: 'run_failed', reason: 'error' });
+});
+
+// PR B verification, defect 1: free text the user submits, such as an approval's basis, could carry an identity value.
+// Every log line is scanned before it is written; one that leaks is replaced by a fixed line and the run fails closed.
+test('an identity value in an approval basis is never written, and the run fails closed', async () => {
+  const approvals = join(await mkdtemp(join(tmpdir(), 'approvals-')), 'approvals.json');
+  const approval = { item: { id: 'P2', version: 2 }, role: 'medical lead', basis: `Discussed with ${IDENTITY.name}`, date: '2026-12-17', simulated: true };
+  await writeFile(approvals, JSON.stringify([approval]));
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', 'data/cases', ['--runs', runs, '--approvals', approvals]);
+  expect(run.status).not.toBe(0);
+  expect(run.stdout).toBe('');
+  expect(leaks(run.stderr, IDENTITY)).toBe(false);
+  const lines = await logLines(runs);
+  expect(lines).toEqual([
+    { event: 'redacted', of: 'run_started' },
+    { event: 'run_failed', reason: 'error' },
+  ]);
 });
