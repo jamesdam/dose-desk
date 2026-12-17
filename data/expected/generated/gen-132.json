@@ -37,7 +37,29 @@
         "rules": [
           "R2"
         ]
-      }
+      },
+      "jointly": [
+        [
+          "needs_review",
+          "needs_review"
+        ],
+        [
+          "counts",
+          "does_not_count"
+        ],
+        [
+          "counts",
+          "needs_review"
+        ],
+        [
+          "does_not_count",
+          "counts"
+        ],
+        [
+          "needs_review",
+          "counts"
+        ]
+      ]
     }
   ],
   "verdicts": [

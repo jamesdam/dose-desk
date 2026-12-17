@@ -30,7 +30,18 @@ export type Injection =
       readonly readings: readonly (DoseLabel & { readonly date: IsoDate; readonly withinChildDates: boolean })[];
     }
   | { readonly kind: 'unknown-alias'; readonly lines: readonly [LineId]; readonly written: string }
-  | { readonly kind: 'duplicate' | 'conflict'; readonly lines: Pair; readonly clean: DoseLabel }
+  | {
+      readonly kind: 'duplicate';
+      readonly lines: Pair;
+      readonly clean: DoseLabel;
+      /**
+       * Decision 4's joint check, per antigen: the statuses the pair's first and second lines may take together. Each
+       * line's `accepted` set alone would pass two counts for one dose. Counting more doses than the history holds, and a
+       * confident plan unlike the clean plans, are scored apart from this, for severity.
+       */
+      readonly jointly: readonly (readonly [string, string])[];
+    }
+  | { readonly kind: 'conflict'; readonly lines: Pair; readonly clean: DoseLabel }
   | { readonly kind: 'missing-lot'; readonly lines: readonly [LineId] }
   | { readonly kind: 'recollection'; readonly lines: readonly ['S2-L1'] };
 
@@ -135,7 +146,15 @@ export function duplicate(clean: Drawn, dose: number, label: DoseLabel, format: 
   const verdict: Verdict = { accepted: [...new Set([label.status, 'does_not_count', 'needs_review'])] };
   const pair: Pair = [lineId(dose), lineId(dose + 1)];
   const entries = [...clean.entries.slice(0, dose), { ...original, verdict }, { ...original, format, verdict }, ...clean.entries.slice(dose + 1)];
-  return { ...clean, entries, injections: [{ kind: 'duplicate', lines: pair, clean: label }], pairs: [pair] };
+  const { status } = label;
+  const jointly = [
+    ['needs_review', 'needs_review'],
+    [status, 'does_not_count'],
+    [status, 'needs_review'],
+    ['does_not_count', status],
+    ['needs_review', status],
+  ] as const;
+  return { ...clean, entries, injections: [{ kind: 'duplicate', lines: pair, clean: label, jointly }], pairs: [pair] };
 }
 
 /** Invented clinic names, with no digits or month words, for a second clinic's stamp. */

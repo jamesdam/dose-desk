@@ -96,6 +96,7 @@ type Expected = {
     readings?: { date: string; status: string; rules: string[]; withinChildDates: boolean }[];
     written?: string;
     clean?: { status: string; rules: string[] };
+    jointly?: string[][];
   }[];
   pairs: string[][];
   leads: string[];
@@ -352,7 +353,20 @@ describe('seed 7', async () => {
 
   test('the first mmr-dose-1 duplicate records the pair and keeps the clean plans', () => {
     const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'duplicate')!;
-    expect(found.expected.injections).toEqual([{ kind: 'duplicate', lines: ['S1-L3', 'S1-L4'], clean: { status: 'counts', rules: ['R2'] } }]);
+    expect(found.expected.injections).toEqual([
+      {
+        kind: 'duplicate',
+        lines: ['S1-L3', 'S1-L4'],
+        clean: { status: 'counts', rules: ['R2'] },
+        jointly: [
+          ['needs_review', 'needs_review'],
+          ['counts', 'does_not_count'],
+          ['counts', 'needs_review'],
+          ['does_not_count', 'counts'],
+          ['needs_review', 'counts'],
+        ],
+      },
+    ]);
     expect(found.expected.verdicts).toEqual(
       ['S1-L3', 'S1-L4'].flatMap((line) => MMR.map((antigen) => ({ line, antigen, accepted: ['counts', 'does_not_count', 'needs_review'] }))),
     );
@@ -432,5 +446,18 @@ describe('seed 7', async () => {
       const changing = expected.injections.filter(({ kind }) => OUTCOME_CHANGING.includes(kind)).length;
       expect(changing, entry.case).toBeLessThanOrEqual(PARSED.includes(expected.format) ? 1 : 0);
     }
+  });
+
+  // PR B review, important 2: each line's accepted set alone would pass two counts for one dose, so a duplicate states
+  // the pairs of statuses its two lines may take together, per antigen. These pairs break decision 4 and must be absent.
+  test.each([
+    ['counts', 'counts'],
+    ['does_not_count', 'does_not_count'],
+    ['does_not_count', 'needs_review'],
+    ['needs_review', 'does_not_count'],
+    ['counts', 'extraneous'],
+  ])('no duplicate accepts %s with %s', (first, second) => {
+    for (const { expected } of cases)
+      for (const { jointly } of expected.injections.filter(({ kind }) => kind === 'duplicate')) expect(jointly).not.toContainEqual([first, second]);
   });
 });
