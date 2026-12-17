@@ -62,9 +62,22 @@ export type Citation = { readonly ref: Ref; readonly quote: string };
 /** A simulated sign-off by the medical lead's role (ADR 0011); not access control. */
 export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
 
-export type ApprovedItem = {
-  readonly key: KnowledgeRef;
-  readonly sources: readonly [Citation, ...Citation[]];
-  readonly status: 'approved';
-  readonly approval: Approval;
-};
+/** A row of the extract's foreign-precedent section: never Singapore policy (ADR 0006). */
+export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4';
+
+type Approved = { readonly status: 'approved'; readonly sources: readonly [Citation, ...Citation[]]; readonly approval: Approval };
+
+/** A proposed item only escalates (ADR 0006), so it has no approval; it says which source is silent instead. */
+type Proposed = { readonly status: 'proposed'; readonly silence: `${'NCIS' | 'Label'} silent: ${string}`; readonly approval?: never };
+
+export type KnowledgeItem = { readonly key: KnowledgeRef } & (Approved | Proposed);
+
+export type ApprovedItem = Extract<KnowledgeItem, { readonly status: 'approved' }>;
+
+/** Whether a rule plans the next dose, judges a past dose, or both (SPEC.md, R1–R7). */
+export type AppliesTo = 'plan' | 'past dose' | 'both';
+
+export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (Approved | (Proposed & { readonly precedent: PrecedentRef }));
+
+/** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */
+export type Table<Id extends string, Item> = { readonly [K in Id]: Item & { readonly key: { readonly id: K } } };
