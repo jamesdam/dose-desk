@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import type { CasePayload } from '../src/types.ts';
+import { assess } from './api.ts';
 import { Screen } from './screen.tsx';
 
 const DEMO_CASES = ['routine-01', 'hard-01', 'lead-01'];
@@ -22,13 +22,11 @@ const Cases = () => (
 
 async function view() {
   if (caseId === null) return <Cases />;
-  const response = await fetch(`/api/cases/${encodeURIComponent(caseId)}/assess`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ answers: [] }),
-  });
-  if (!response.ok) return <p>Case {caseId} could not be assessed. Check the case name, or ask for the run log.</p>;
-  return <Screen caseId={caseId} payload={(await response.json()) as CasePayload} />;
+  try {
+    return <Screen caseId={caseId} payload={await assess(caseId, [])} />;
+  } catch {
+    return <p>Case {caseId} could not be assessed. Check the case name, or ask for the run log.</p>;
+  }
 }
 
 createRoot(document.getElementById('screen')!).render(await view());

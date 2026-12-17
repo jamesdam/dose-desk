@@ -115,6 +115,7 @@ td ul {
 
 .status {
   display: inline-block;
+  white-space: nowrap;
   padding: 0 0.4rem;
   border: 1px solid;
   border-radius: 3px;
@@ -200,4 +201,47 @@ td .chips {
 .chips a {
   color: var(--brand);
   font-family: ui-monospace, monospace;
+}
+
+/* DESIGN.md "Question": a card in the steps, large radios, "I don't know" equal in weight. */
+.question fieldset {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.question legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+.question label {
+  display: block;
+  padding: 0.35rem 0;
+}
+
+.question input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--brand);
+}
+
+.question button {
+  margin-top: 0.75rem;
+  padding: 0.4rem 1.2rem;
+  color: #ffffff;
+  background: var(--brand);
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.limits-list {
+  padding-left: 1.2rem;
+  color: var(--ink-muted);
+}
+
+.confirmed {
+  display: block;
+  font-weight: 600;
 }
