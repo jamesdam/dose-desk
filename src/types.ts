@@ -16,6 +16,9 @@ export type RuleRef = KnowledgeRef;
 
 export type DimensionId = `date:${LineId}`;
 
+/** The child's synthetic date of birth and the visit, which is the as-of date (invariant 9). */
+export type Child = { readonly dob: IsoDate; readonly visit: IsoDate };
+
 export type Identity = { readonly name: string; readonly id: string };
 
 /** The model's claim that a whole line of a source is a dose entry. */
@@ -48,7 +51,16 @@ export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readon
   | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly IntervalReading[] }
 );
 
-export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_ambiguous' | 'series_unsupported' | 'order_ambiguous';
+export type EscalationReason =
+  | 'pointer_rejected'
+  | 'coverage_gap'
+  | 'entry_unreadable'
+  | 'too_many_ambiguous'
+  | 'too_many_worlds'
+  | 'outside_child_dates'
+  | 'outside_ncis_ages'
+  | 'series_unsupported'
+  | 'order_ambiguous';
 
 export type Escalated = { readonly kind: 'escalated'; readonly reason: EscalationReason; readonly lines: readonly LineId[] };
 

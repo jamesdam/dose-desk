@@ -46,7 +46,7 @@ test('P3 names a precedent for each vaccine it covers', () => {
 
 test('R2 never judges a varicella pair', () => {
   const varicella = (line: LineId, date: string): Entry => ({ line, product: PRODUCTS.Priorix.key, antigens: ['varicella'], readings: [date] });
-  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')])).toEqual({
+  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')], { dob: '2023-06-15', visit: '2025-03-13' })).toEqual({
     kind: 'assessed',
     rulesEvaluated: [R2KEY],
     entries: [varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')],
@@ -95,7 +95,7 @@ test("R2's boundary pair gives its expected status through the engine", () => {
       antigens: PRODUCTS.Priorix.antigens,
       readings: [dose.date],
     }));
-    const assessment = assess(entries);
+    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date });
     expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => verdict.status)).toEqual(Array(3).fill(example.status));
   }
 });
