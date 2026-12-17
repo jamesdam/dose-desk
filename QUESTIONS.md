@@ -77,6 +77,10 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-18: **Plans beside a duplicate.** Decision 4 sets the accepted outcomes of a duplicate's two lines, not of the plans. *Assumption:* the plans keep their clean status, since a duplicate of MMR dose 1 counted once changes no plan; a `needs_review` plan there is a needless escalation, not a critical error (spec 007 task 5c).
 - 2026-12-18: **No recordings for generated cases.** *Assumption:* S5a records nothing; S5c and S5d choose between recording once in `record` mode and a stand-in that never reads ground truth (invariant 8).
 
+## Data quality (spec 008)
+
+- 2026-12-18: **When two booklet lines may record one dose.** The NCIS says nothing about recognising the same dose written twice. *Assumption, proposed:* two lines are a possible duplicate when their products share an antigen and their dates share a reading, and a possible conflicting record when they name the same product on different dates fewer than 28 days apart in every reading and were written by different recorders (a clinic stamp in parentheses on one line and not the other, or two different stamps). 28 days is the shortest gap at which a second dose of either vaccine can count (R2, R4). The recorder test keeps R2 for a same-brand early second dose written by one recorder, so a double record by one recorder is not held. The rule is the policy `possible-same-dose` v1 (spec 008 decision 1). A pair found this way is only proposed (invariant 5). A conflict pair holds both lines at `needs_review` (spec 007 decision 4). A confirmation by a person is out of scope.
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.

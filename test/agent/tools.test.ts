@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import { leaks, mask } from '../../src/agent/mask.ts';
 import { toolsFor } from '../../src/agent/tools.ts';
 import { bookletLines } from '../../src/data/booklet.ts';
+import { possibleSameDose } from '../../src/decide/links.ts';
+import { readEntry } from '../../src/decide/verify.ts';
 import { IDENTITY } from '../planted.ts';
 
 const BOOKLET = 'Name: Leo Marchetti  ID: T0000001A\nImmunisation record\nMMR Priorix 11 Feb 2025\nMMR Priorix 03/04/2025\nMMR Priorix 11/02/2025\n';
@@ -33,6 +35,23 @@ test('resolveAlias gives each alias status, product and antigens from the knowle
 
 test('findPossibleDuplicates pairs lines with the same antigens and a shared date reading', async () => {
   expect(await call('findPossibleDuplicates', { lines: ['S1-L3', 'S1-L4', 'S1-L5'] })).toEqual([{ lines: ['S1-L3', 'S1-L5'], shared: ['2025-02-11'] }]);
+});
+
+// Spec 008 decision 1: one predicate. The tool returns the engine detector's duplicates, so a line whose alias awaits
+// approval reads as unsupported and pairs with nothing, as in the engine.
+test('findPossibleDuplicates returns the duplicates of the engine detector', async () => {
+  const booklet = bookletLines(`${BOOKLET}MMR MMR-II 11 Feb 2025\n`);
+  const ids = booklet.slice(2).map((line) => line.id);
+  const { execute } = toolsFor(booklet).findPossibleDuplicates;
+  const found = await execute!({ lines: ids }, { toolCallId: 't1', messages: [], context: undefined } as never);
+  const { duplicates } = possibleSameDose(booklet.slice(2).flatMap((line) => readEntry(line) ?? []));
+  expect(duplicates).toEqual([['S1-L3', 'S1-L5']]);
+  expect(found).toEqual(duplicates.map((lines) => ({ lines, shared: ['2025-02-11'] })));
+});
+
+// Code review of PR A, finding 2: a repeated id is one line, so it never pairs with itself or doubles a pair.
+test('findPossibleDuplicates reads a repeated line id once', async () => {
+  expect(await call('findPossibleDuplicates', { lines: ['S1-L3', 'S1-L3', 'S1-L5'] })).toEqual([{ lines: ['S1-L3', 'S1-L5'], shared: ['2025-02-11'] }]);
 });
 
 test('compareEvidence gives each line products and readings, and the days between readings', async () => {

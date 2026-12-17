@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { writtenDates } from '../data/dates.ts';
 import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
 import { RULES } from '../knowledge/rules.ts';
-import type { Line, RecollectionLine } from '../types.ts';
+import { possibleSameDose } from '../decide/links.ts';
+import { readEntry } from '../decide/verify.ts';
+import type { Line, LineId, RecollectionLine } from '../types.ts';
 
 const lineId = z.string().regex(/^S1-L[1-9]\d*$/);
 const DAY_MS = 86_400_000;
@@ -44,21 +46,14 @@ export function toolsFor(lines: readonly (Line | RecollectionLine)[]) {
       execute: async ({ text }) => aliases(text),
     }),
     findPossibleDuplicates: tool({
-      description: 'Pairs among the given lines with the same antigens and a shared date reading. For review only.',
+      description: 'Pairs among the given lines whose products share an antigen and whose dates share a reading. For review only.',
       inputSchema: z.object({ lines: z.array(lineId) }),
-      execute: async ({ lines: ids }) => {
-        const antigens = (id: string) =>
-          aliases(textOf(id))
-            .flatMap((alias) => alias.antigens)
-            .sort()
-            .join();
-        return ids.flatMap((first, index) =>
-          ids.slice(index + 1).flatMap((second) => {
-            const shared = readings(first).filter((reading) => readings(second).includes(reading));
-            return antigens(first) && antigens(first) === antigens(second) && shared.length ? [{ lines: [first, second], shared }] : [];
-          }),
-        );
-      },
+      // The engine's own predicate (spec 008 decision 1), so the model is shown the pairs code would propose.
+      execute: async ({ lines: ids }) =>
+        possibleSameDose([...new Set(ids)].flatMap((id) => readEntry({ id: id as LineId, text: textOf(id) }) ?? [])).duplicates.map((lines) => ({
+          lines,
+          shared: readings(lines[0]).filter((reading) => readings(lines[1]).includes(reading)),
+        })),
     }),
     compareEvidence: tool({
       description: "Two lines' products and date readings, and the days between each pair of readings.",

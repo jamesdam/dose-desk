@@ -5,7 +5,7 @@ import { runLog, type RunLog } from './agent/log.ts';
 import { investigate as loop } from './agent/loop.ts';
 import { IdentityLeak, leaks, mask } from './agent/mask.ts';
 import { modelFor, type Settings } from './agent/model.ts';
-import { bookletLines, recollectionLines } from './data/booklet.ts';
+import { bookletLines, readRecollection } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
 import { approvalsFrom } from './decide/approvals.ts';
 import { decide, type Inputs } from './decide/inputs.ts';
@@ -36,15 +36,6 @@ export async function readApprovals(path: string): Promise<ApprovalRecord[]> {
 
 /** Where the model step runs: its mode and model (ADR 0008) and the directory each run's log goes to. */
 export type Agent = { readonly settings: Settings; readonly runs: string };
-
-/** S2, the parent's recollection; a case without `parent.txt` has none. */
-async function readRecollection(caseDir: string) {
-  const text = await readFile(join(caseDir, 'parent.txt'), 'utf8').catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') return undefined;
-    throw error;
-  });
-  return text === undefined ? [] : recollectionLines(text);
-}
 
 /** Each source's lines as read and as masked, and whether the masked text still holds an identity value. */
 export async function sourcesOf(caseDir: string, booklet: string, identity: Identity) {
