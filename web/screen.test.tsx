@@ -328,6 +328,21 @@ test('hard-01 shows Evidence, Steps and Assessment, the limits strip, its entrie
   expect(steps.querySelector('[data-path="assessment.question.text"]')).not.toBeNull();
 });
 
+// Spec 008 check 8: a link dimension is labelled as a possible same dose, naming both lines.
+test('a verdict split by a link shows it as a possible same dose of its two lines', async () => {
+  const payload = await payloadOf('hard-01');
+  const assessment = assessed(payload);
+  const linked: CasePayload = {
+    ...payload,
+    assessment: {
+      ...assessment,
+      verdicts: assessment.verdicts.map((verdict) => ('splitBy' in verdict ? { ...verdict, splitBy: [...verdict.splitBy, 'link:S1-L3~S1-L4'] } : verdict)),
+    },
+  };
+  const screen = render(<Screen caseId="hard-01" payload={linked} />);
+  expect(screen.getByRole('region', { name: 'Steps' }).textContent).toContain('Possible same dose: S1-L3 and S1-L4');
+});
+
 test('a row is one entry line with its product, readings and each antigen status as held, and no dose number', async () => {
   const payload = await payloadOf('hard-01');
   const screen = render(<Screen caseId="hard-01" payload={payload} />);

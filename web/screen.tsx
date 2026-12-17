@@ -10,10 +10,11 @@ const LIMITS = 'Draft for a nurse to check. MMR and varicella only. No contraind
 
 const lineOf = (question: Question) => question.dimension.slice('date:'.length) as LineId;
 
-const DIMENSION = { date: 'The date on', product: 'The product on', rule: 'Whether this rule applies:' } as const;
+const DIMENSION = { date: 'The date on', product: 'The product on', rule: 'Whether this rule applies:', link: 'Possible same dose:' } as const;
 const described = (dimension: DimensionId) => {
   const [kind, subject] = dimension.split(':') as [keyof typeof DIMENSION, string];
-  return `${DIMENSION[kind]} ${subject}`;
+  // A link names its two lines (spec 008).
+  return `${DIMENSION[kind]} ${subject.split('~').join(' and ')}`;
 };
 
 type Marked = ReadonlySet<string>;
