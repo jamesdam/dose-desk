@@ -395,7 +395,8 @@ export function assess(
         )
         .map(({ item }) => item)
         .sort((a, b) => a.id.localeCompare(b.id));
-      const pinned = [...answered].flatMap(([line, reading]) => (dimensions.includes(`date:${line}`) ? [{ line, reading }] : []));
+      // In entry order, so the trace doesn't depend on the order the answers were given in.
+      const pinned = entries.flatMap(({ line }) => (answered.has(line) && dimensions.includes(`date:${line}`) ? [{ line, reading: answered.get(line)! }] : []));
       const cited = [
         ...draft.because.rules,
         ...held.flatMap(({ rules }) => rules),
