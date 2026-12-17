@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
-import { PRIORIX } from '../../src/knowledge/products.ts';
+import { PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES, type RuleId } from '../../src/knowledge/rules.ts';
 import type { Entry, LineId, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
@@ -45,7 +45,7 @@ test('P3 names a precedent for each vaccine it covers', () => {
 });
 
 test('R2 never judges a varicella pair', () => {
-  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRIORIX.key, antigens: ['varicella'], readings: [date] });
+  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRODUCTS.Priorix.key, antigens: ['varicella'], readings: [date] });
   expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')])).toEqual({
     kind: 'assessed',
     rulesEvaluated: [R2KEY],
@@ -91,8 +91,8 @@ test("R2's boundary pair gives its expected status through the engine", () => {
   for (const example of RULE_EXAMPLES.R2.cases) {
     const entries = example.doses.map((dose, index): Entry => ({
       line: `S1-L${index + 1}` as LineId,
-      product: PRIORIX.key,
-      antigens: PRIORIX.antigens,
+      product: PRODUCTS.Priorix.key,
+      antigens: PRODUCTS.Priorix.antigens,
       readings: [dose.date],
     }));
     const assessment = assess(entries);

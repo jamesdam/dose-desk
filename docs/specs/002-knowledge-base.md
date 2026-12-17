@@ -40,9 +40,9 @@ R1–R7, P1–P4, the demo products and aliases, and two policy records exist as
 
   | Ref | Source | Use |
   | --- | --- | --- |
-  | L1 | PRIORIX US label, §1, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | Priorix antigens |
-  | L2 | M-M-R II label, §1 Indications and Usage, [DailyMed setid 0a9e384f-e717-436b-b9a0-15e53cef0862](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a9e384f-e717-436b-b9a0-15e53cef0862), SPL v44 (15 Oct 2026); Merck Sharp & Dohme LLC | M-M-R II antigens. `MMR-II` doesn't occur in this label (searched), so the alias is proposed with "Label silent". |
-  | L3 | VARIVAX label, §1, [DailyMed setid 524cf052-e90e-4595-af0a-608edbe9bd31](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=524cf052-e90e-4595-af0a-608edbe9bd31), SPL v48 (17 Aug 2026); Merck Sharp & Dohme LLC | VARIVAX antigens |
+  | L1 | PRIORIX US label, §1, [FDA](https://www.fda.gov/media/189623/download); manufacturer line "Manufactured by GlaxoSmithKline Biologicals Rixensart, Belgium" | Priorix antigens |
+  | L2 | M-M-R II label, §1 Indications and Usage, [DailyMed setid 0a9e384f-e717-436b-b9a0-15e53cef0862](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a9e384f-e717-436b-b9a0-15e53cef0862), SPL v44, archive publication date 2026-10-15, SPL effective date 2025-11-07; Merck Sharp & Dohme LLC | M-M-R II antigens. `MMR-II` doesn't occur in this label (searched), so the alias is proposed with "Label silent". |
+  | L3 | VARIVAX label, §1, [DailyMed setid 524cf052-e90e-4595-af0a-608edbe9bd31](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=524cf052-e90e-4595-af0a-608edbe9bd31), SPL v48, archive publication date 2026-08-17, SPL effective date 2026-08-06; Merck Sharp & Dohme LLC | VARIVAX antigens |
   | F1 | CDC, *Timing and Spacing of Immunobiologics* (24 Jul 2024): live vaccines "should be separated by at least 4 weeks"; the 4-day grace "should not be applied to this 4-week interval" | P1 |
   | F2 | Same page: "vaccine doses administered ≤4 days before the minimum interval or age are considered valid" | P2 |
   | F3 | UK Green Book, ch. 21 Measles (updated 14 Apr 2026): doses "given before their first birthday … should be discounted" | P3 |
@@ -73,8 +73,11 @@ Serial, test-first, one commit at green per task; each commit passes `pnpm check
 | F2 | 1 | Review fix 2: pairs typed by what each rule decides; R5 `mmrvAllowed` and R6 `consentFlag` with a planned vaccine and dose | `tsc`: `Unused '@ts-expect-error' directive` on R1 with flag outcomes | [x] |
 | F3 | 1 | Review fix 3: `antigens` on R2, R3, R4, R7, P3, P4; the engine takes R2's antigens from the rule | `expected { R2: undefined, R3: undefined, …(4) } to deeply equal { …(6) }` | [x] |
 | F4 | 1 | Review fix 4: `precedents` list; verbatim F4; new F5 (Pink Book varicella) for P3 | `TypeError` on `rule.precedents` (undefined) in the precedent-row test and the P3 test | [x] |
-| 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | | [ ] |
-| 6 | 2 | `policies.ts`, `policies.test.ts`; policies join the id check (check 8) | | [ ] |
+| 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | `TypeError: aliasesIn is not a function`; `TypeError: Cannot convert undefined or null to object` (no `ALIASES` or `PRODUCTS`); `MMR M-M-R II 11 Feb 2025` gave `expected { kind: 'escalated', …(2) } to deeply equal { kind: 'verified', …(1) }`; unpointed `MMR-II given` gave `expected { kind: 'verified', …(1) } to deeply equal { kind: 'escalated', …(2) }`; `tsc`: no exported member `PRODUCTS` | [x] |
+| 6 | 2 | `policies.ts`, `policies.test.ts`; policies join the id check (check 8) | `Error: Cannot find module '../../src/knowledge/policies.ts'` in `policies.test.ts` and `sources.test.ts` (no policies yet) | [x] |
+| F5 | 2 | PR 2 review fix 1: the matcher returns one alias per mention, so a line naming a product twice is unreadable | `expected { kind: 'verified', …(1) } to deeply equal { kind: 'escalated', …(2) }` for `M-M-R II M-M-R II 11 Mar 2025` | [x] |
+| F6 | 2 | PR 2 review fix 2: `ProductKey` is derived from the keys in `PRODUCTS`, so a missing version doesn't compile | `tsc`: `Unused '@ts-expect-error' directive` on `{ id: 'Priorix', version: 99 }` | [x] |
+| F7 | 2 | PR 2 review fix 3: L2 and L3 date fields named; L1's manufacturer line quoted; reading order in QUESTIONS.md | none: documentation and source data only, no behaviour change | [x] |
 
 PR 1: checks 1–4 and 9, tasks 1–4. PR 2: checks 5–9, tasks 5–6. Each PR records its own Verification rows.
 
@@ -112,6 +115,22 @@ Two reviews (A, F), both "approve with changes". Every critical and important po
 
 Source defects: 1 (outcome kind) and 2 (R6 has no planned product) **fixed** in F2; 3 (F4 has no evidence) and 4 (P3's varicella half has no citation) **fixed** in F4. The verifier compared every R and P rule with its source and found no wrong number.
 
+**PR 2**, run at `efe3867` by an independent verifier, with synthetic scratch cases and request-hash-matched replay pointers. Every assessment command exited 0. The row marked **fixed** failed there and was fixed afterwards.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 5 | Whole-token alias matching | `pnpm cli assess <case> --cases "$scratch/cases"` for `accepted`, `partial`, `suffix` and `tetra` | `MMR M-M-R II 11 Feb 2025` gives `assessed`, product `M-M-R II` v1, reading `2025-02-11`. `M-M-R`, `M-M-R IIb` and `Priorix-Tetra` each give `entry_unreadable` on `S1-L1`. | Pass |
+| 5 | Proposed alias identity | `pnpm test test/knowledge/products.test.ts` | The matcher returns `alias:MMR-II` v1 with status `proposed` and product `M-M-R II` v1. | Pass |
+| 6 | Pointed entries that must escalate | `pnpm cli assess <case> --cases "$scratch/cases"` for `var-upper`, `var-label` and `proposed` | Pointed `VAR VARIVAX 11 Feb 2025`, `VAR Varivax 11 Feb 2025` and `MMR MMR-II 03/04/2025` each give `escalated/entry_unreadable` on `S1-L1`. Mixed-case `Varivax` exercises the antigen guard with the approved alias. | Pass |
+| 6 | Unpointed proposed alias | `pnpm cli assess gap --cases "$scratch/cases"` | With only the first dose pointed, the date-free second line `MMR-II given` gives `escalated/coverage_gap` on `S1-L2`. | Pass |
+| 7 | Label quotes, alias evidence and non-empty antigens | `pnpm test` on the products, sources and policies tests; `pnpm typecheck`; source pages and SPL XML | 10 focused tests passed. The positive fixture compiled and the empty-tuple expected-error directive was used. Both §1 quotes matched verbatim. SNOMED CT `871831003` and `871919004` are active in the International Edition 2026-07-01 with the recorded content. The L2 and L3 dates were shown without naming the date field. | Pass; date labels **fixed** (F7) |
+| 8 | Policy question, answers and record | `pnpm test test/knowledge/policies.test.ts`; the exported policies with `hard-01`'s readings | `conflicting-date` v1 asks "Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?" Answers are `2025-03-04`, `2025-04-03` and "I don't know" with `needs_review`. `unknown-product` v1 has key, trigger `unmapped product`, source and effect `unsupported`. | Pass |
+| 9 | Frozen install and full check | `pnpm install --frozen-lockfile && pnpm check` | Exit 0; 15 files, 62 tests. | Pass |
+| 9 | Byte-identical assessment | `pnpm cli assess hard-01` on the branch and `main`; `cmp`, `wc -c`, SHA-256 | `cmp` exit 0; both 2,303 bytes, SHA-256 `b736bba2…c10`. | Pass |
+| History | Red assertions and commit order | Tasks rows 5–6; `git log --reverse --name-only main..HEAD` | Each task records its red and lands with its implementation. | Pass |
+
+Source defect: the L2 and L3 archive publication dates sat beside the SPL versions without naming the field; the SPL effective dates differ (2025-11-07 and 2026-08-06). **Fixed** in F7: both dates are given as named fields.
+
 ## Code review
 
 **PR 1**, reviewing `main...fcf842b`. Verdict: **APPROVE WITH CHANGES → fixed.** There were four important findings and no critical ones; all were fixed in this PR.
@@ -122,3 +141,11 @@ Source defects: 1 (outcome kind) and 2 (R6 has no planned product) **fixed** in 
 - 4, P3's precedent doesn't cover varicella: P3 cites F3 (MMR) and F5 (Pink Book varicella); F4 now quotes the ACIP recommendation and the Pink Book (F4).
 
 Accepted deviations: the pair type is mapped per rule; each rule has its own parameter shape; precedent rows are checked for verbatim text, not for content; the F1 quote is split into fragments.
+
+**PR 2**, reviewing `main...efe3867`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
+
+- 1, a line naming a product twice collapsed into one dose: the matcher returns one alias per mention, so the exactly-one-product check makes such a line `entry_unreadable`; overlaps and ties still escalate (F5).
+- 2, a product key with a missing version compiled and resolved to v1: `ProductKey` is the union of the table's own keys, with a negative compile fixture (F6).
+- Review notes: L1's manufacturer is now its label line, and QUESTIONS.md says the date question lists readings in chronological order (F7).
+
+Accepted deviations: `PRIORIX` is no longer exported; alias ids carry an `alias:` prefix so ids stay unique; the evaluated antigens come from R2; the old single-token product test is replaced by the alias tests, which keep the Priorix-Tetra case.

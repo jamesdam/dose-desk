@@ -57,7 +57,7 @@ export type Assessment =
   | Escalated;
 
 /** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
-export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1';
+export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1' | 'L2' | 'L3';
 
 /** Verbatim text from the quoted part of a ref's row. */
 export type Citation = { readonly ref: Ref; readonly quote: string };
