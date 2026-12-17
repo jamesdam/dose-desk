@@ -4,9 +4,22 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { ALIASES, PRODUCTS } from '../src/knowledge/products.ts';
 import type { Antigen, IsoDate } from '../src/types.ts';
-import { ambiguousDate, duplicate, lineId, spelling, unknownAlias, type Drawn, type Entry, type Format, type Plan } from './inject.ts';
+import {
+  addDays,
+  ambiguousDate,
+  conflict,
+  duplicate,
+  lineId,
+  spelling,
+  STAMPS,
+  unknownAlias,
+  type Drawn,
+  type Entry,
+  type Format,
+  type Plan,
+} from './inject.ts';
 import { stream } from './random.ts';
-import { PINNED, TEMPLATES, type Template } from './templates.ts';
+import { PINNED, TEMPLATES, type Slot, type Template } from './templates.ts';
 
 const CLINICS = 20;
 const CASES_PER_CLINIC = 15;
@@ -28,8 +41,8 @@ const PARSED: readonly Format[] = ['dd/mm/yyyy', 'd Mon yyyy'];
 
 // The outcome-changing injection of each parsed case in turn, by allocation (spec 007 check 5): one at most per case,
 // and none in an unparsed case, where the whole case escalates and an injection can't be seen.
-type Kind = 'ambiguous-date' | 'mmr-ii' | 'misspelling' | 'duplicate' | 'none';
-const KIND_CYCLE: readonly Kind[] = ['ambiguous-date', 'mmr-ii', 'duplicate', 'none', 'misspelling', 'none', 'none', 'none'];
+type Kind = 'ambiguous-date' | 'mmr-ii' | 'misspelling' | 'duplicate' | 'conflict' | 'none';
+const KIND_CYCLE: readonly Kind[] = ['ambiguous-date', 'mmr-ii', 'duplicate', 'conflict', 'misspelling', 'none', 'none', 'none'];
 
 // Hand tables, never Intl, so no locale data can change a byte. A vaccine's label is decoration: the brand names the product.
 const LANGUAGES = {
@@ -53,10 +66,6 @@ type Random = ReturnType<typeof stream>;
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const squeezed = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
-function addDays(date: IsoDate, days: number): IsoDate {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
 function written(date: IsoDate, format: Format): string {
   const [year, month, day] = date.split('-') as [string, string, string];
   if (format === 'dd/mm/yyyy') return `${day}/${month}/${year}`;
@@ -73,26 +82,27 @@ const placed = (template: Template, visit: IsoDate) => {
   return { dob, doses: template.doses.map((dose) => ({ alias: ALIASES[dose.alias], date: addDays(dob, dose.age), label: dose.label })) };
 };
 
+const fits = (kind: Kind, template: Template, slot: Slot) =>
+  kind === 'mmr-ii' || kind === 'misspelling'
+    ? slot.kind === 'unknown-alias' && spelling(ALIASES[template.doses[slot.dose]!.alias], kind === 'mmr-ii') !== undefined
+    : slot.kind === kind;
+
 /** A free template at a safe November visit, as written in the case's format, with the case's injection in one of its slots. */
 function free(random: Random, format: Format, kind: Exclude<Kind, 'ambiguous-date'>): Drawn {
-  const options = TEMPLATES.flatMap((template) =>
-    kind === 'none'
-      ? [{ template, dose: -1 }]
-      : (template.slots ?? [])
-          .filter((slot) =>
-            kind === 'duplicate' ? slot.kind === kind : slot.kind === 'unknown-alias' && spelling(ALIASES[template.doses[slot.dose]!.alias], kind === 'mmr-ii'),
-          )
-          .map(({ dose }) => ({ template, dose })),
+  const options = TEMPLATES.flatMap((template): { template: Template; slot: Slot | undefined }[] =>
+    kind === 'none' ? [{ template, slot: undefined }] : (template.slots ?? []).filter((slot) => fits(kind, template, slot)).map((slot) => ({ template, slot })),
   );
-  const { template, dose } = random.pick(options);
-  const visit = random.pick(safeVisits(template));
+  const { template, slot } = random.pick(options);
+  const visit = random.pick(safeVisits(template, slot?.kind === 'conflict' ? template.doses[slot.dose]!.age + slot.days : undefined));
   const { dob, doses } = placed(template, visit);
   const entries = doses.map(({ alias, date, label }) => ({ alias, brand: alias.text, date, format, lot: lot(random), verdict: label }));
   const history = doses.map(({ alias, date }) => ({ product: alias.product, date }));
   const clean: Drawn = { template: template.id, dob, visit, history, entries, plans: template.plans, injections: [], question: null, approvals: [], pairs: [] };
-  if (kind === 'none') return clean;
-  if (kind === 'duplicate') return duplicate(clean, dose, template.doses[dose]!.label, random.pick(PARSED));
-  return unknownAlias(clean, dose, spelling(entries[dose]!.alias, kind === 'mmr-ii')!);
+  if (slot === undefined) return clean;
+  const label = template.doses[slot.dose]!.label;
+  if (slot.kind === 'duplicate') return duplicate(clean, slot.dose, label, random.pick(PARSED));
+  if (slot.kind === 'conflict') return conflict(clean, slot.dose, label, slot.days, lot(random), random.pick(STAMPS));
+  return unknownAlias(clean, slot.dose, spelling(entries[slot.dose]!.alias, kind === 'mmr-ii')!);
 }
 
 const verdicts = (entries: readonly Entry[]) =>
@@ -100,10 +110,13 @@ const verdicts = (entries: readonly Entry[]) =>
 const plans = ({ mmr, varicella }: { readonly mmr: Plan; readonly varicella: Plan }) =>
   (['measles', 'mumps', 'rubella', 'varicella'] as const).map((antigen) => ({ antigen, ...(antigen === 'varicella' ? varicella : mmr) }));
 
-/** The November visits that write every dose date with one reading, so no ambiguity enters uninjected. */
-function safeVisits(template: Template): IsoDate[] {
+/** The November visits that write every dose date, and a conflicting record's, with one reading, so no ambiguity enters uninjected. */
+function safeVisits(template: Template, conflictAge: number | undefined): IsoDate[] {
   const visits = Array.from({ length: 30 }, (_, day) => `2026-11-${String(day + 1).padStart(2, '0')}`);
-  const safe = visits.filter((visit) => placed(template, visit).doses.every((dose) => oneReading(dose.date)));
+  const safe = visits.filter((visit) => {
+    const { dob, doses } = placed(template, visit);
+    return [...doses.map((dose) => dose.date), ...(conflictAge === undefined ? [] : [addDays(dob, conflictAge)])].every(oneReading);
+  });
   if (safe.length === 0) throw new Error(`Template ${template.id} has no November visit whose dates have one reading`);
   return safe;
 }
@@ -168,10 +181,10 @@ export async function generate(seed: number, out: string): Promise<void> {
     const drawn = kind === 'ambiguous-date' ? ambiguousDate(random.pick(PINNED), format, () => lot(random)) : free(random, format, kind);
     const { dob, visit, entries } = drawn;
     const labels = LANGUAGES[language];
-    const lines = entries.map(({ alias, brand, date, format, lot }) => {
+    const lines = entries.map(({ alias, brand, date, format, lot, stamp }) => {
       const antigens: readonly Antigen[] = PRODUCTS[alias.product.id].antigens;
       const label = antigens.includes('measles') ? labels.mmr : labels.varicella;
-      return [label, brand, written(date, format), ...(lot ? ['Lot', lot] : [])].join(' ');
+      return [label, brand, written(date, format), ...(lot ? ['Lot', lot] : []), ...(stamp ? [`(${stamp})`] : [])].join(' ');
     });
     const entry = { case: `gen-${String(number + 1).padStart(3, '0')}`, clinic, visit };
     const child = json({ dob, visit });

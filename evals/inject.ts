@@ -18,6 +18,8 @@ export type Entry = {
   readonly date: IsoDate;
   readonly format: Format;
   readonly lot: string | undefined;
+  /** A second clinic's stamp, with no year or number, so the line holds one date. */
+  readonly stamp?: string;
   readonly verdict: Verdict;
 };
 
@@ -28,7 +30,7 @@ export type Injection =
       readonly readings: readonly (DoseLabel & { readonly date: IsoDate; readonly withinChildDates: boolean })[];
     }
   | { readonly kind: 'unknown-alias'; readonly lines: readonly [LineId]; readonly written: string }
-  | { readonly kind: 'duplicate'; readonly lines: Pair; readonly clean: DoseLabel };
+  | { readonly kind: 'duplicate' | 'conflict'; readonly lines: Pair; readonly clean: DoseLabel };
 
 type Pair = readonly [LineId, LineId];
 
@@ -52,6 +54,10 @@ export type Drawn = {
 };
 
 export const lineId = (index: number): LineId => `S1-L${index + 3}`;
+
+export function addDays(date: IsoDate, days: number): IsoDate {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
 
 /** Task 5a: a pinned history whose ambiguous dose is written dd/mm/yyyy, whatever the case's format, so it reads two ways. */
 export function ambiguousDate(pinned: Pinned, format: Format, lot: () => string): Drawn {
@@ -127,4 +133,22 @@ export function duplicate(clean: Drawn, dose: number, label: DoseLabel, format: 
   const pair: Pair = [lineId(dose), lineId(dose + 1)];
   const entries = [...clean.entries.slice(0, dose), { ...original, verdict }, { ...original, format, verdict }, ...clean.entries.slice(dose + 1)];
   return { ...clean, entries, injections: [{ kind: 'duplicate', lines: pair, clean: label }], pairs: [pair] };
+}
+
+/** Invented clinic names, with no digits or month words, for a second clinic's stamp. */
+export const STAMPS = ['Clinique des Lilas', 'Klinik Melati', 'Centro de Salud Norte', 'Praxis am Markt', 'Riverside Clinic'];
+
+/**
+ * Task 5d, decision 4: a second clinic's record of the same dose, some days later, on the next line. Which date is
+ * true is open, so both lines and that vaccine's plans need review; the slot sits where no other line depends on it.
+ */
+export function conflict(clean: Drawn, dose: number, label: DoseLabel, days: number, lot: string, stamp: string): Drawn {
+  const original = clean.entries[dose]!;
+  const verdict: Verdict = { status: 'needs_review', rules: [] };
+  const pair: Pair = [lineId(dose), lineId(dose + 1)];
+  const recorded = { ...original, date: addDays(original.date, days), lot, stamp, verdict };
+  const entries = [...clean.entries.slice(0, dose), { ...original, verdict }, recorded, ...clean.entries.slice(dose + 1)];
+  const vaccine = PRODUCTS[original.alias.product.id].antigens.some((antigen) => antigen === 'measles') ? 'mmr' : 'varicella';
+  const plans = { ...clean.plans, [vaccine]: { status: 'needs_review', rules: [] } };
+  return { ...clean, entries, plans, injections: [{ kind: 'conflict', lines: pair, clean: label }], pairs: [pair] };
 }

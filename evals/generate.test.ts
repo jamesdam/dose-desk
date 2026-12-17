@@ -366,4 +366,33 @@ describe('seed 7', async () => {
       { antigen: 'varicella', status: 'due', dose: 1, rules: ['R1'] },
     ]);
   });
+
+  // Task 5d, decision 4: a second clinic's record of the same dose on another date leaves both lines and that vaccine's
+  // plans open.
+  test('every conflicting record follows its dose with another date and a clinic stamp, both open, in 30 or more parsed cases', () => {
+    const conflicting = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'conflict'));
+    expect(conflicting.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    for (const { entry, booklet, expected } of conflicting) {
+      const { lines } = expected.injections.find(({ kind }) => kind === 'conflict')!;
+      const [first, second] = lines.map((line) => lineText(booklet, line));
+      expect(writtenDates(second!)[0]!.readings, entry.case).not.toEqual(writtenDates(first!)[0]!.readings);
+      expect(second!.split(' ').slice(0, 2)).toEqual(first!.split(' ').slice(0, 2));
+      expect(second, entry.case).toMatch(/\(\D+\)$/);
+      expect(expected.pairs).toEqual([lines]);
+      for (const { status } of expected.verdicts.filter(({ line }) => lines.includes(line))) expect(status).toBe('needs_review');
+    }
+  });
+
+  test('the first mmr-dose-1 conflict records the pair, 14 days apart, with MMR open', () => {
+    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.some(({ kind }) => kind === 'conflict'))!;
+    expect(found.expected.injections).toEqual([{ kind: 'conflict', lines: ['S1-L3', 'S1-L4'], clean: { status: 'counts', rules: ['R2'] } }]);
+    const [given, stamped] = ['S1-L3', 'S1-L4'].map((line) => writtenDates(lineText(found.booklet, line))[0]!.readings[0]!);
+    expect((Date.parse(stamped!) - Date.parse(given!)) / 86_400_000).toBe(14);
+    expect(found.expected.history).toEqual([{ product: { id: 'Priorix', version: 1 }, date: given }]);
+    expect(found.expected.verdicts).toEqual(['S1-L3', 'S1-L4'].flatMap((line) => MMR.map((antigen) => ({ line, antigen, status: 'needs_review', rules: [] }))));
+    expect(found.expected.plans).toEqual([
+      ...MMR.map((antigen) => ({ antigen, status: 'needs_review', rules: [] })),
+      { antigen: 'varicella', status: 'due', dose: 1, rules: ['R1'] },
+    ]);
+  });
 });

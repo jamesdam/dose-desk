@@ -16,7 +16,8 @@ export type PlanLabel = ({ readonly status: 'due'; readonly dose: 1 | 2 } | { re
  * A dose an injection may change (spec 007 check 5). Its effect on the whole case is stated with its kind in inject.ts,
  * and a slot sits only where that effect holds, as the comment beside each slot says.
  */
-export type Slot = { readonly kind: 'unknown-alias' | 'duplicate'; readonly dose: number };
+export type Slot =
+  { readonly kind: 'unknown-alias' | 'duplicate'; readonly dose: number } | { readonly kind: 'conflict'; readonly dose: number; readonly days: number };
 
 /** A history in whole days from birth, so placing it at a visit needs no month arithmetic (spec 007, Plan). */
 export type Template = {
@@ -45,9 +46,11 @@ export const TEMPLATES: readonly Template[] = [
     plans: { mmr: MMR_DUE_2, varicella: VAR_DUE_1 },
     // Unknown, the only dose could be MMR (MMR due 2, else 1) or varicella (varicella due 2, else 1): every plan is open.
     // Each duplicate slot copies MMR dose 1: read as a second dose, 0 days after, R2 can't count it, so nothing else changes.
+    // A conflicting record 14 days later is at 414 days, still clear of every threshold.
     slots: [
       { kind: 'unknown-alias', dose: 0 },
       { kind: 'duplicate', dose: 0 },
+      { kind: 'conflict', dose: 0, days: 14 },
     ],
   },
   {
@@ -160,7 +163,10 @@ export const TEMPLATES: readonly Template[] = [
     doses: [{ alias: 'alias:Varivax', age: 1500, label: counts('R3') }],
     plans: { mmr: MMR_DUE_1, varicella: VAR_DUE_2 },
     // Unknown, the only dose could be varicella (due 2, else 1) or MMR (due 2, else 1): every plan is open.
-    slots: [{ kind: 'unknown-alias', dose: 0 }],
+    slots: [
+      { kind: 'unknown-alias', dose: 0 },
+      { kind: 'conflict', dose: 0, days: 14 },
+    ],
   },
   {
     id: 'teen-catch-up',
