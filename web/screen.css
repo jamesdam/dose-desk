@@ -1,0 +1,159 @@
+/* DESIGN.md tokens. */
+:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --line: #d6d3d1;
+  --brand: #0f5f6b;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+header p,
+nav p {
+  margin: 0;
+}
+
+.wordmark {
+  color: var(--brand);
+}
+
+.limits {
+  color: var(--ink-muted);
+}
+
+nav {
+  padding: 1rem;
+}
+
+.case {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 0 1rem 1rem;
+}
+
+h2 {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+h3 {
+  font-size: 0.95rem;
+}
+
+code,
+.id {
+  font-family: ui-monospace, monospace;
+}
+
+.lines {
+  list-style: none;
+  padding: 0;
+}
+
+.id {
+  color: var(--ink-muted);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+td ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brand);
+}
+
+.status {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.counts,
+.complete {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.does_not_count {
+  color: #5b21b6;
+  background: #ede9fe;
+}
+
+.needs_review {
+  color: #854d0e;
+  background: #fef9c3;
+  border-width: 2px;
+}
+
+.unsupported {
+  color: #44403c;
+  background: #e7e5e4;
+  border-style: dashed;
+}
+
+.extraneous {
+  color: #44403c;
+  background: #f5f5f4;
+}
+
+.due {
+  color: #0f5f6b;
+  background: #e0f2f1;
+}
+
+.undecided {
+  color: #57534e;
+  background: #ffffff;
+  border-style: dotted;
+}

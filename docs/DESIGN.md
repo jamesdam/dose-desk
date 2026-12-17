@@ -26,6 +26,10 @@ Neutral base, one brand accent, four status colours. Text/background pairs below
 | `does_not_count` | `#5B21B6` on `#EDE9FE` | ⊘ Doesn't count |
 | `needs_review` | `#854D0E` on `#FEF9C3` | ? Needs review |
 | `unsupported` | `#44403C` on `#E7E5E4`, dashed border | ▭ Not covered |
+| `extraneous` | `#44403C` on `#F5F5F4`, solid border | + Extra dose |
+| `due` (plan) | `#0F5F6B` on `#E0F2F1` | → Due |
+| `complete` (plan) | `#166534` on `#DCFCE7`, as `counts` | ✓ Complete |
+| `undecided` (an alternative's outcome) | `#57534E` on `#FFFFFF`, dotted border | · No rule decides |
 
 - Colour never carries meaning alone: every status has an icon, a word and its own border style.
 - No red. `does_not_count` is a rule outcome, not an alarm, so it is violet. Amber `needs_review` is the one status that asks for action.
