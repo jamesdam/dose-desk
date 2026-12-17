@@ -67,7 +67,7 @@ Pointers leave the agent box only in the final JSON (`entries`, `leads`, `possib
 - **Settings:**
   - `.env.example` lists `DOSE_DESK_MODE`, `DOSE_DESK_MODEL`, `DOSE_DESK_BASE_URL` and `DOSE_DESK_API_KEY`, with neutral placeholders.
   - The model id lives only in `.env`. Unset, it is `hand-authored`, the id the committed recordings are keyed by (QUESTIONS.md, model ids).
-- **Recordings without a key:** hand-authored, one file per model call, named by the hash the CLI prints for a missing recording, as in specs 001 and 004. Record mode needs a `.env` with a key and URL; its recordings are keyed by the real model id and are not committed here (S6).
+- **Recordings without a key:** hand-authored, one file per model call, named by the hash the CLI prints for a missing recording, as in specs 001 and 004. Record mode needs a `.env` with a key and URL; its recordings are keyed by the real model id and are not committed here (S6). The `hard-01` and `routine-01` recordings answer directly with the final JSON and call no tool, so each case replays one model call; the tool path is tested with recordings the tests author, and tool-calling demo recordings belong with S6.
 - **Reuse:**
   - From the SDK: the loop, tool schemas, mock model, model wrapper and `stepCountIs`.
   - `zod` for tool inputs; `node:crypto` for hashes; Node's `--env-file-if-exists` for `.env`.
