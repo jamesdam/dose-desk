@@ -194,6 +194,17 @@ test('P1 weighs every joint choice of the live pairs, and a varicella dose they 
   expect(verdict.because.rules).toContainEqual(POLICY);
 });
 
+// Re-review of PR C: the links 1–20 January and 20–15 January share 20 January, so one reading keeps 20 January and
+// the other keeps 15 January. Either blocks 1 February; a choice that drops both breaks a pair and doesn't count.
+test('overlapping links keep one dose of each pair, so a varicella dose blocked in every reading stays rejected by P1', () => {
+  const blocked = assessed(['MMR Priorix 01 Jan 2025', 'MMR Priorix 20 Jan 2025 (South Clinic)', 'MMR Priorix 15 Jan 2025', 'Varicella Varivax 01 Feb 2025'], {
+    approvals: [signedOff(RULES.P1.key)],
+  });
+  const verdict = blocked.verdicts.find((candidate) => candidate.line === 'S1-L6')!;
+  expect(verdict).toMatchObject({ status: 'does_not_count', because: { rules: [RULES.P1.key] } });
+  expect(blocked.plan.find((plan) => plan.antigen === 'varicella')!.status).toBe('due');
+});
+
 // Code review of PR C, finding 2: the earlier line of a pair turns on an answer or approval about its later partner,
 // which never precedes it in walk order, so the trace must name it through the link.
 test("the earlier line's trace names the answer that creates or removes its link", () => {

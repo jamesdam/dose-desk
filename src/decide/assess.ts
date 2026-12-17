@@ -132,9 +132,6 @@ type Judged = {
   readonly relied: readonly DimensionId[];
 };
 
-/** A joint choice of excluded lines with one pair's choice swapped to its other line. */
-const flip = (excluded: readonly LineId[], [a, b]: ProposedLink) => excluded.map((line) => (line === a ? b : line === b ? a : line));
-
 /**
  * One possible state of the series in a world: the doses counted so far, the previous dose and the outcome it took, and
  * the linked lines that are not the dose in this state (spec 008 decision 2).
@@ -220,12 +217,23 @@ function walk(
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
         // In the one-dose reading one line of each pair is no dose, so P1 decides only if it holds for every joint choice
-        // of which line is the dose (code review of spec 008 PR B finding 1, PR C finding 1).
-        const choices = oneDose.reduce<LineId[][]>((sets, pair) => sets.flatMap((set) => pair.map((notTheDose) => [...set, notTheDose])), [[]]);
-        const blocked = new Map(choices.map((excluded) => [excluded.join(), liveBefore(excluded) !== undefined]));
-        if (inForce(world, P1) && new Set(blocked.values()).size > 1) {
-          // The pairs whose choice alone moves P1 for some choice of the others.
-          const open = oneDose.filter((pair) => choices.some((excluded) => blocked.get(excluded.join()) !== blocked.get(flip(excluded, pair).join())));
+        // of which line is the dose (code review of spec 008 PR B finding 1, PR C finding 1). Pairs may share a line, so a
+        // choice counts only if it leaves exactly one dose of every pair (PR C re-review). At index k, a choice holds the
+        // line of pair k that is not the dose.
+        const choices = oneDose
+          .reduce<LineId[][]>((sets, pair) => sets.flatMap((set) => pair.map((notTheDose) => [...set, notTheDose])), [[]])
+          .filter((excluded) => oneDose.every((pair) => pair.filter((line) => excluded.includes(line)).length === 1));
+        const blocked = choices.map((excluded) => liveBefore(excluded) !== undefined);
+        if (inForce(world, P1) && new Set(blocked).size > 1) {
+          // The pairs that two choices P1 disagrees on differ in, keeping only the smallest such sets: alone, a pair that
+          // shares a line can't change without its neighbour, and a pair that never matters is left out.
+          const differences = choices.flatMap((one, i) =>
+            choices.flatMap((other, j) => (blocked[i] && !blocked[j] ? [oneDose.filter((_, k) => one[k] !== other[k])] : [])),
+          );
+          const smallest = differences.filter(
+            (difference) => !differences.some((smaller) => smaller.length < difference.length && smaller.every((pair) => difference.includes(pair))),
+          );
+          const open = oneDose.filter((pair) => smallest.some((difference) => difference.includes(pair)));
           consulted.push(...open.map(linkOf));
           return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: open.flat() };
         }
