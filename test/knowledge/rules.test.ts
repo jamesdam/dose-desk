@@ -1,0 +1,52 @@
+import { expect, test } from 'vitest';
+import { assess } from '../../src/decide/assess.ts';
+import { PRIORIX } from '../../src/knowledge/products.ts';
+import { RULES, type RuleId } from '../../src/knowledge/rules.ts';
+import type { Entry, LineId, Rule } from '../../src/types.ts';
+import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
+
+const DAY_MS = 86_400_000;
+
+test('each rule has the status and scope SPEC.md gives it', () => {
+  expect(Object.values(RULES).map(({ key, status, appliesTo }) => `${key.id} ${status} ${appliesTo}`)).toEqual([
+    'R1 approved plan',
+    'R2 approved both',
+    'R3 approved plan',
+    'R4 approved both',
+    'R5 approved plan',
+    'R6 approved plan',
+    'R7 approved past dose',
+  ]);
+});
+
+const refsOf = (rule: Rule) => (rule.status === 'approved' ? rule.sources.map((source) => source.ref) : [rule.precedent]);
+
+type Case = BoundaryPair['cases'][number];
+const inputDates = (example: Case) => [example.dob, ...example.doses.map((dose) => dose.date), ...('visit' in example ? [example.visit] : [])];
+const outcomeOf = (example: Case) =>
+  'status' in example ? example.status : 'ifInForce' in example ? example.ifInForce : 'earliestDue' in example ? example.earliestDue : example.flag;
+
+test.each(Object.entries(RULE_EXAMPLES))('%s: its boundary pair is one day apart, away from month-ends, cites the rule and changes the outcome', (id, pair) => {
+  const [below, at] = pair.cases;
+  const [belowDates, atDates] = [inputDates(below), inputDates(at)];
+  const differences = belowDates.flatMap((date, index) => (date === atDates[index] ? [] : [(Date.parse(atDates[index]!) - Date.parse(date)) / DAY_MS]));
+
+  expect(differences).toEqual([1]);
+  expect([...belowDates, ...atDates].filter((date) => Number(date.slice(8)) > 28)).toEqual([]);
+  expect(refsOf(RULES[id as RuleId])).toContain(pair.cites);
+  expect(outcomeOf(below)).not.toEqual(outcomeOf(at));
+});
+
+// R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart"; the engine judges its pair today.
+test("R2's boundary pair gives its expected status through the engine", () => {
+  for (const example of RULE_EXAMPLES.R2.cases) {
+    const entries = example.doses.map((dose, index): Entry => ({
+      line: `S1-L${index + 1}` as LineId,
+      product: PRIORIX.key,
+      antigens: PRIORIX.antigens,
+      readings: [dose.date],
+    }));
+    const assessment = assess(entries);
+    expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => verdict.status)).toEqual(Array(3).fill(example.status));
+  }
+});

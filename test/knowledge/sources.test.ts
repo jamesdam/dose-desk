@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { PRIORIX } from '../../src/knowledge/products.ts';
-import { R2 } from '../../src/knowledge/rules.ts';
+import { RULES } from '../../src/knowledge/rules.ts';
 
-const KNOWLEDGE = [R2, PRIORIX];
+const KNOWLEDGE = [...Object.values(RULES), PRIORIX];
 
 /** The quoted text of each row in the extract, by ref: only text in quotation marks is verbatim. */
 const quotedTextByRef = new Map(
@@ -27,4 +27,16 @@ test('every quote lies inside the quoted text of the extract row its ref names',
       .map(({ ref, quote }) => `${item.key.id} ${ref}: ${quote}`),
   );
   expect(misquoted).toEqual([]);
+});
+
+// A matching quote can't catch a wrong number, but it can catch a threshold the source never states.
+test("every approved rule's threshold wording lies inside one of its own quotes", () => {
+  const unquoted = Object.values(RULES).flatMap((rule) =>
+    rule.status === 'approved'
+      ? rule.thresholdText
+          .filter((threshold) => !rule.sources.some(({ quote }) => quote.includes(threshold)))
+          .map((threshold) => `${rule.key.id}: ${threshold}`)
+      : [],
+  );
+  expect(unquoted).toEqual([]);
 });

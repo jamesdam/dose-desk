@@ -7,6 +7,9 @@ export type IsoDate = string;
 
 export type Antigen = 'measles' | 'mumps' | 'rubella';
 
+/** The vaccines the NCIS names (Q4, Q9). */
+export type Vaccine = 'MMR' | 'VAR' | 'MMRV';
+
 export type KnowledgeRef = { readonly id: string; readonly version: number };
 
 export type RuleRef = KnowledgeRef;
@@ -77,7 +80,13 @@ export type ApprovedItem = Extract<KnowledgeItem, { readonly status: 'approved' 
 /** Whether a rule plans the next dose, judges a past dose, or both (SPEC.md, R1–R7). */
 export type AppliesTo = 'plan' | 'past dose' | 'both';
 
-export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (Approved | (Proposed & { readonly precedent: PrecedentRef }));
+/**
+ * An approved rule names the wording of its thresholds ("4 weeks"), which must lie inside one of its quotes;
+ * a proposed rule names its external precedent instead.
+ */
+export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (
+  (Approved & { readonly thresholdText: readonly [string, ...string[]] }) | (Proposed & { readonly precedent: PrecedentRef })
+);
 
 /** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */
 export type Table<Id extends string, Item> = { readonly [K in Id]: Item & { readonly key: { readonly id: K } } };

@@ -66,7 +66,7 @@ Serial, test-first, one commit at green per task; each commit passes `pnpm check
 | --- | --- | --- | --- | --- |
 | 1 | 1 | `sources.test.ts` and the extract parser; extract intro and row L1; `sources` on R2 and Priorix (check 2) | `TypeError: Cannot read properties of undefined (reading 'filter')` (no `sources` yet); then `expected [ Array(1) ] to deeply equal []` with `Priorix L1: PRIORIX is a vaccine indicated…` (no row L1) | [x] |
 | 2 | 1 | Status union, key-to-id tie, `appliesTo`, `precedent`; `types.check.ts` (check 1) | `tsc`: `Module '"../../src/types.ts"' has no exported member 'Rule'` and `'Table'`, and `Unused '@ts-expect-error' directive` on all eight invalid cases | [x] |
-| 3 | 1 | R1, R3–R7 with verbatim Q10 and Q11 rows and `thresholdText`; `rule-examples.ts`, `rules.test.ts` (checks 3, 4) | | [ ] |
+| 3 | 1 | R1, R3–R7 with verbatim Q10 and Q11 rows and `thresholdText`; `rule-examples.ts`, `rules.test.ts` (checks 3, 4) | `expected [ 'R2 approved both' ] to deeply equal [ 'R1 approved plan', …(6) ]`; each of R1, R3–R7's pair tests failing on a missing rule; threshold test `TypeError: Cannot read properties of undefined (reading 'filter')` (no `thresholdText`) | [x] |
 | 4 | 1 | P1–P4 with F1–F4 rows and `ifInForce` pairs (checks 3, 4) | | [ ] |
 | 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | | [ ] |
 | 6 | 2 | `policies.ts`, `policies.test.ts`; policies join the id check (check 8) | | [ ] |

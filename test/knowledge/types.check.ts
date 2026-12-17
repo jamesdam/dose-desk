@@ -7,12 +7,12 @@ const key = { id: 'X1', version: 1 } as const;
 const sources: readonly [Citation] = [{ ref: 'Q5', quote: '2-dose series at least 4 weeks apart' }];
 const approval = { role: 'medical lead', basis: 'Fixture basis', date: '2026-12-17', simulated: true } as const;
 
-export const approved = { key, appliesTo: 'both', status: 'approved', sources, approval } satisfies Rule;
+export const approved = { key, appliesTo: 'both', status: 'approved', sources, approval, thresholdText: ['4 weeks'] } satisfies Rule;
 export const proposed: Rule = { key, appliesTo: 'past dose', status: 'proposed', silence: 'NCIS silent: fixture gap', precedent: 'F1' };
 export const filed: Table<'X1', Rule> = { X1: approved };
 
 // @ts-expect-error an approved item needs an approval
-export const noApproval: Rule = { key, appliesTo: 'both', status: 'approved', sources };
+export const noApproval: Rule = { key, appliesTo: 'both', status: 'approved', sources, thresholdText: ['4 weeks'] };
 // @ts-expect-error an approval needs a basis
 export const noBasis: Rule = { ...approved, approval: { role: 'medical lead', date: '2026-12-17', simulated: true } };
 // @ts-expect-error an approval needs a role

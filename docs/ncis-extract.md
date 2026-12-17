@@ -19,13 +19,13 @@ Read on 2026-12-17.
 | Q7 | p3, same row, "Catch-up Varicella" | "Age 13-17 years • 2-dose series 4-8 weeks apart" |
 | Q8 | p3, same row, Vaccine type | "MMRV is recommended as a catch-up for dose 1 in children age 48 months to 12 years and dose 2 at any age (i.e. 15 months to 12 years)." |
 | Q9 | p3, same row, Vaccine type | "The maximum age for MMRV is 12 years. Separate MMR and/or VAR may be used as indicated for persons age 13-17 years." |
-| Q10 | p3, same row, Vaccine type | MMRV as dose 1 at 12–47 months: higher febrile-seizure risk; "appropriate clinical advice should be given to the parent and consent obtained." |
+| Q10 | p3, same row, Vaccine type | "Separate MMR and VAR are recommended for dose 1. The use of MMRV as dose 1 in children age 12-47 months is associated with higher risk of febrile seizures, compared with separate MMR and VAR." / "If MMRV is preferred for dose 1 in children age 12-47 months, appropriate clinical advice should be given to the parent and consent obtained." |
 
 ## Other Singapore sources
 
 | Ref | Source | Verbatim |
 | --- | --- | --- |
-| Q11 | [MOH parliamentary answer, Question 1549, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) | Infants aged 6–11 months given an early MMR dose for travel to countries with measles outbreaks or high incidence "should still complete the two-dose MMR vaccine series according to the National Childhood Immunisation Schedule". |
+| Q11 | [MOH parliamentary answer, Question 1549, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) | "On 13 February 2026, the Communicable Diseases Agency issued guidance recommending that infants aged six to eleven months travelling to countries with measles outbreaks or high measles incidence should receive an earlier dose of MMR vaccine." / "For long-term immunity, such infants should still complete the two-dose MMR vaccine series according to the National Childhood Immunisation Schedule." |
 
 ## Product labels
 

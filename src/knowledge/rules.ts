@@ -1,14 +1,121 @@
-import type { Rule, Table } from '../types.ts';
+import type { Rule, Table, Vaccine } from '../types.ts';
 
-export type RuleId = 'R2';
+export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7';
+
+const signedOff = (basis: string) => ({ role: 'medical lead', basis, date: '2026-12-17', simulated: true }) as const;
+
+export const R1 = {
+  key: { id: 'R1', version: 1 },
+  appliesTo: 'plan',
+  sources: [
+    { ref: 'Q1', quote: '12 months' },
+    { ref: 'Q1', quote: '15 months' },
+    { ref: 'Q4', quote: 'Dose 1: Separate MMR and VAR at 12 months' },
+    { ref: 'Q4', quote: 'Dose 2: Combined MMRV at 15 months' },
+  ],
+  status: 'approved',
+  approval: signedOff('NCIS routine schedule, used to plan the next dose: dose 1 separate MMR and VAR at 12 months, dose 2 MMRV at 15 months'),
+  thresholdText: ['12 months', '15 months'],
+  doses: [
+    { ageMonths: 12, vaccines: ['MMR', 'VAR'] },
+    { ageMonths: 15, vaccines: ['MMRV'] },
+  ],
+} as const satisfies Rule & { readonly doses: readonly { readonly ageMonths: number; readonly vaccines: readonly Vaccine[] }[] };
 
 export const R2 = {
   key: { id: 'R2', version: 1 },
   appliesTo: 'both',
   sources: [{ ref: 'Q5', quote: '2-dose series at least 4 weeks apart' }],
   status: 'approved',
-  approval: { role: 'medical lead', basis: 'NCIS catch-up MMR minimum interval: 4 weeks = 28 days', date: '2026-12-17', simulated: true },
+  approval: signedOff('NCIS catch-up MMR minimum interval: 4 weeks = 28 days'),
+  thresholdText: ['4 weeks'],
   minIntervalDays: 28,
 } as const satisfies Rule & { readonly minIntervalDays: number };
 
-export const RULES = { R2 } as const satisfies Table<RuleId, Rule>;
+export const R3 = {
+  key: { id: 'R3', version: 1 },
+  appliesTo: 'plan',
+  sources: [{ ref: 'Q6', quote: 'Age <13 years • 2-dose series 3 months apart' }],
+  status: 'approved',
+  approval: signedOff('NCIS catch-up varicella under 13, used to plan dose 2: 3 calendar months after dose 1'),
+  thresholdText: ['<13 years', '3 months'],
+  belowAgeYears: 13,
+  intervalMonths: 3,
+} as const satisfies Rule & { readonly belowAgeYears: number; readonly intervalMonths: number };
+
+export const R4 = {
+  key: { id: 'R4', version: 1 },
+  appliesTo: 'both',
+  sources: [{ ref: 'Q7', quote: 'Age 13-17 years • 2-dose series 4-8 weeks apart' }],
+  status: 'approved',
+  approval: signedOff('NCIS catch-up varicella at 13-17: 4-8 weeks = 28-56 days'),
+  thresholdText: ['13-17 years', '4-8 weeks'],
+  fromAgeYears: 13,
+  toAgeYears: 17,
+  minIntervalDays: 28,
+  recommendedMaxIntervalDays: 56,
+  // Our reading, not the NCIS text: SPEC.md R4 takes 4 weeks as the minimum, so a gap over 8 weeks still counts.
+  interpretation: 'A gap longer than 8 weeks is still valid; 4 weeks is the minimum (SPEC.md, R4).',
+} as const satisfies Rule & {
+  readonly fromAgeYears: number;
+  readonly toAgeYears: number;
+  readonly minIntervalDays: number;
+  readonly recommendedMaxIntervalDays: number;
+  readonly interpretation: string;
+};
+
+export const R5 = {
+  key: { id: 'R5', version: 1 },
+  appliesTo: 'plan',
+  sources: [{ ref: 'Q9', quote: 'The maximum age for MMRV is 12 years. Separate MMR and/or VAR may be used as indicated for persons age 13-17 years.' }],
+  status: 'approved',
+  approval: signedOff('NCIS product choice: MMRV up to the day before the 13th birthday, separate MMR and VAR at 13-17; plans only'),
+  thresholdText: ['12 years', '13-17 years'],
+  mmrvMaxAgeYears: 12,
+} as const satisfies Rule & { readonly mmrvMaxAgeYears: number };
+
+export const R6 = {
+  key: { id: 'R6', version: 1 },
+  appliesTo: 'plan',
+  sources: [
+    {
+      ref: 'Q10',
+      quote:
+        'Separate MMR and VAR are recommended for dose 1. The use of MMRV as dose 1 in children age 12-47 months is associated with higher risk of febrile seizures, compared with separate MMR and VAR.',
+    },
+    {
+      ref: 'Q10',
+      quote: 'If MMRV is preferred for dose 1 in children age 12-47 months, appropriate clinical advice should be given to the parent and consent obtained.',
+    },
+    { ref: 'Q8', quote: 'MMRV is recommended as a catch-up for dose 1 in children age 48 months to 12 years' },
+  ],
+  status: 'approved',
+  approval: signedOff('NCIS: MMRV planned as dose 1 at 12-47 months is flagged for clinical advice and consent'),
+  thresholdText: ['12-47 months', '48 months'],
+  flaggedVaccine: 'MMRV',
+  dose: 1,
+  fromAgeMonths: 12,
+  toAgeMonths: 47,
+} as const satisfies Rule & { readonly flaggedVaccine: Vaccine; readonly dose: number; readonly fromAgeMonths: number; readonly toAgeMonths: number };
+
+export const R7 = {
+  key: { id: 'R7', version: 1 },
+  appliesTo: 'past dose',
+  sources: [
+    {
+      ref: 'Q11',
+      quote:
+        'infants aged six to eleven months travelling to countries with measles outbreaks or high measles incidence should receive an earlier dose of MMR vaccine',
+    },
+    { ref: 'Q11', quote: 'such infants should still complete the two-dose MMR vaccine series according to the National Childhood Immunisation Schedule' },
+  ],
+  status: 'approved',
+  approval: signedOff('MOH: an MMR dose given for travel at 6-11 months does not replace either of the two NCIS doses'),
+  thresholdText: ['six to eleven months'],
+  fromAgeMonths: 6,
+  toAgeMonths: 11,
+  // Decision 2 (a) in spec 002: the travel reason is evidence; without it, a dose before 12 months falls under P3.
+  requiresGivenForTravel: true,
+} as const satisfies Rule & { readonly fromAgeMonths: number; readonly toAgeMonths: number; readonly requiresGivenForTravel: true };
+
+export const RULES = { R1, R2, R3, R4, R5, R6, R7 } as const satisfies Table<RuleId, Rule>;
