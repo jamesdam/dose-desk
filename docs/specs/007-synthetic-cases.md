@@ -165,6 +165,18 @@ Review of `91c2b86`: REQUEST CHANGES, 3 critical (F1–F3) and 7 important (F4�
 
 After the review fixes, at `3bf1932`: `pnpm check` exits 0 (430 tests). The coordinator reran the generator over a root holding an unrelated `generated/gen-999/parent.txt`: it refused with exit 1, wrote nothing and the file survived; two fresh seed-7 runs were identical (300 cases plus the index).
 
+**PR A2**, run at `9409886` by an independent verifier against `main` at `c9ac6e7`; no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 4 | Labels against the rules, by hand | Each of the 12 templates worked from `src/knowledge/rules.ts` and the policies alone | All 12 agree with the labels and citations. | Pass |
+| 4 | Labels against the engine (verification only) | A scratch script outside the repo running the verify and plan functions on 60 November placements | All 60 agree; no label changed. | Pass |
+| 4 | Margin | Day ranges checked by calendar arithmetic across the templates' births | Minimum margin 12 days, over the 7 required. | Pass |
+| 1 | Same seed, same bytes | Seed 7 twice | Identical; expected files carry per-line, per-antigen verdicts and per-antigen plans. | Pass |
+| - | Full check and CLI parity | `pnpm check`; `cmp` against `main` | 456 tests; byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+After the review fix, at `f051c31`: `pnpm check` exits 0 (458 tests).
+
 ## Code review
 
 **PR A1**, reviewed at `78b35b8`: request changes.
@@ -176,3 +188,7 @@ After the review fixes, at `3bf1932`: `pnpm check` exits 0 (430 tests). The coor
 - F5: each test run left four datasets behind. Fixed in `9c5c235`.
 
 Re-review: F2–F5 closed; F1 closed by `19f1d17`, checked by the coordinator as above.
+
+**PR A2**, reviewed at `9409886`: approve with changes. Labels clinically correct (the 454–458 day range for 15 months is right), independence holds, and the margin test fails on a 360-day dose and a 26-day gap; its 30-placement loop adds nothing until PR B pins dates.
+
+- A2-F1: no test checked the label values copied into expected files, so a generator writing `counts` everywhere passed. Fixed in `f051c31` (hand-stated values for two fixed cases; two mutants fail it); task 5a notes that PR B adds the pinned templates with labels for both readings.
