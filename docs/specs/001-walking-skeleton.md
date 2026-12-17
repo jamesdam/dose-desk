@@ -109,6 +109,7 @@ Groups run in order (0 → D); tasks within a group touch disjoint files. Every 
 | F1 | Review fix: check every pointer before de-duplicating (verification C, review 2) | fix | `expected { kind: 'verified', …(1) } to deeply equal { kind: 'escalated', …(2) }` for `[partial L4, L3, L4]` | [x] |
 | F2 | Review fix: one pair per antigen; more than two entries or a same-day pair escalate as `series_unsupported` (review 1) | fix | `expected { kind: 'assessed', …(3) } to deeply equal { kind: 'escalated', …(2) }` for three entries and for a same-day pair | [x] |
 | F3 | Review fix: reading-dependent dose order escalates as `order_ambiguous` instead of throwing (review 4) | fix | `Error: Dose order for measles depends on how a date is read` thrown for `03/04/2025` and `20 Mar 2025` | [x] |
+| F4 | Review fix: settled and `needs_review` verdicts carry the same `readings: { line, date, intervalDays, outcome }[]` (review 3) | fix | settled verdict `expected { line: 'S1-L2', …(5) } to match object { line: 'S1-L2', …(3) }` (it listed only `2025-06-20`); hard-01 items lacked `line` | [x] |
 
 ## Spec review
 

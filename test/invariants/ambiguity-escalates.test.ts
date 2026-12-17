@@ -19,7 +19,10 @@ test('an ambiguous date whose readings agree settles, keeping both readings and 
     previous: 'S1-L3',
     rule: { id: 'R2', version: 1 },
     status: 'counts',
-    readings: ['2025-04-05', '2025-05-04'],
+    readings: [
+      { line: 'S1-L4', date: '2025-04-05', intervalDays: 53, outcome: 'counts' },
+      { line: 'S1-L4', date: '2025-05-04', intervalDays: 82, outcome: 'counts' },
+    ],
   });
 });
 

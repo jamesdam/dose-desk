@@ -19,8 +19,8 @@ test('hard-01: MMR dose 2 needs review because 03/04/2025 has two readings', () 
       status: 'needs_review',
       splitBy: ['date:S1-L4'],
       readings: [
-        { date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
-        { date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
+        { line: 'S1-L4', date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
+        { line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
       ],
     })),
   );

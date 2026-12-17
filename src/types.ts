@@ -34,11 +34,15 @@ export type Entry = {
 
 export type Outcome = 'counts' | 'does_not_count';
 
-export type ReadingOutcome = { readonly date: IsoDate; readonly intervalDays: number; readonly outcome: Outcome };
+/**
+ * One item per reading of the pair's ambiguous entry, with `line` naming that entry; or a single item for the
+ * later dose when neither entry is ambiguous. Settled and needs_review verdicts carry the same list.
+ */
+export type IntervalReading = { readonly line: LineId; readonly date: IsoDate; readonly intervalDays: number; readonly outcome: Outcome };
 
 export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly previous: LineId; readonly rule: RuleRef } & (
-  | { readonly status: Outcome; readonly readings: readonly [IsoDate, ...IsoDate[]] }
-  | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly ReadingOutcome[] }
+  | { readonly status: Outcome; readonly readings: readonly IntervalReading[] }
+  | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly IntervalReading[] }
 );
 
 export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_ambiguous' | 'series_unsupported' | 'order_ambiguous';

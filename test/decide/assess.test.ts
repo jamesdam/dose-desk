@@ -32,7 +32,7 @@ test('the earliest dose is a dated baseline with no verdict; each antigen is jud
       previous: 'S1-L3',
       rule: R2,
       status: 'counts',
-      readings: ['2025-04-03'],
+      readings: [{ line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' }],
     })),
   });
 });
@@ -47,8 +47,8 @@ test('readings that disagree give needs_review, with each reading and its R2 out
     status: 'needs_review',
     splitBy: ['date:S1-L4'],
     readings: [
-      { date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
-      { date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
+      { line: 'S1-L4', date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
+      { line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
     ],
   });
 });
@@ -81,5 +81,18 @@ test('a dose order that depends on how a date is read escalates instead of picki
     kind: 'escalated',
     reason: 'order_ambiguous',
     lines: ['S1-L1', 'S1-L2'],
+  });
+});
+
+test("a settled verdict over an ambiguous earlier dose lists that dose's readings and their intervals", () => {
+  const assessment = assess([mmr('S1-L1', '2025-03-04', '2025-04-03'), mmr('S1-L2', '2025-06-20')]);
+  expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toMatchObject({
+    line: 'S1-L2',
+    previous: 'S1-L1',
+    status: 'counts',
+    readings: [
+      { line: 'S1-L1', date: '2025-03-04', intervalDays: 108, outcome: 'counts' },
+      { line: 'S1-L1', date: '2025-04-03', intervalDays: 78, outcome: 'counts' },
+    ],
   });
 });
