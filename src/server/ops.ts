@@ -133,10 +133,25 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
   };
 }
 
-const SINGAPORE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' });
+const SINGAPORE = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Singapore',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+});
+
+/** An ISO date from a formatter's named parts, since the order a locale shows them in varies (PR A2 review, finding 3). */
+export function isoDateOf(parts: readonly Intl.DateTimeFormatPart[]): IsoDate {
+  const part = (type: 'year' | 'month' | 'day') => parts.find((one) => one.type === type)!.value;
+  const date = `${part('year')}-${part('month')}-${part('day')}`;
+  if (!isCalendarDate(date)) throw new Error(`Not a calendar date: ${date}`);
+  return date;
+}
 
 /** The calendar date in Singapore, where the clinics are, so an approval made before 08:00 isn't dated the day before. */
-export const singaporeDate = (now: Date) => SINGAPORE.format(now) as IsoDate;
+export const singaporeDate = (now: Date) => isoDateOf(SINGAPORE.formatToParts(now));
 
 /**
  * Boundary check on the body `{ "approvals": [{ item: { id, version }, role, basis }] }`. The server dates each record

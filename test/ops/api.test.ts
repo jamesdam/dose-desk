@@ -3,7 +3,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { opsApi } from '../../src/server/ops.ts';
+import { isoDateOf, opsApi } from '../../src/server/ops.ts';
 import type { OpsPayload } from '../../src/types.ts';
 import { serve } from '../server/serve.ts';
 
@@ -125,4 +125,23 @@ test('an extra field at the body root or inside the item is refused with a fixed
   const { post } = await api();
   for (const body of [{ approvals: [MMR_II], date: '2026-01-01' }, { approvals: [{ ...MMR_II, item: { ...MMR_II.item, date: '2026-01-01' } }] }])
     expect(await fixed(await post(JSON.stringify(body))), JSON.stringify(body)).toEqual(INVALID);
+});
+
+// Code review of PR A2, finding 3: the date is built from its named parts, never from a locale's display order.
+test('a date is read from its year, month and day parts, whatever order a locale shows them in', () => {
+  const instant = new Date('2026-12-17T17:30:00Z');
+  for (const locale of ['en-US', 'de-DE', 'ja-JP', 'ar-EG'])
+    expect(
+      isoDateOf(
+        new Intl.DateTimeFormat(locale, {
+          timeZone: 'Asia/Singapore',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          calendar: 'gregory',
+          numberingSystem: 'latn',
+        }).formatToParts(instant),
+      ),
+      locale,
+    ).toBe('2026-12-18');
 });
