@@ -46,6 +46,9 @@
 | A1-F1b | A1 | PR A1 re-review, finding 1 still open: ownership detection is dropped. The generator deletes and overwrites nothing; it refuses before writing anything when `generated/` or `expected/generated/` under `--out` holds any entry, and its usage line says to remove them first. Absent or empty directories are written (`evals/generate.ts`, `evals/generate.test.ts`) | A1 | `promise resolved "undefined" instead of rejecting`: an unrelated `generated/index.json` was accepted and overwritten; the symbolic-link test failed on the old message. | [x] |
 | A1-F2b | A1 | PR A1 re-review, finding 2 note: the scan's exempt fixture path is built with `join`, so it matches what `readdir` lists on a backslash platform too (`test/invariants/no-ground-truth-access.test.ts`) | A1 | Not reproducible red here: on a POSIX machine `join` gives the same string; checked by reading. | [x] |
 | A2-F1 | A2 | PR A2 review, important 1: the label values in the expected files are asserted by hand for the first seed-7 case of `mmr-gap-too-short` and of `mmr-soon-after-varicella` (every verdict's status and rules, every plan's status, dose and rules), and each labelled line holds its dose's brand (`evals/generate.test.ts`) | A3 | A test of a correct generator can't start red, so two mutants were run: writing `counts` for every verdict failed both cases, and writing the varicella plan for every antigen failed both. The reviewer also saw the margin test go red on a scratch copy (`360 days near 12 months`, `26 days near 28 days`). | [x] |
+| B-F1 | B | PR B review, important 1: MMR-II, the proposed alias of M-M-R II, replaces only an M-M-R II dose, so the outcome once approved reads the product the history records; every approval case is checked; seed 7 regenerated (`evals/inject.ts`, `evals/generate.test.ts`, `data/`) | B2 | `gen-037: expected 'Priorix' to be 'M-M-R II'`: 16 of 30 MMR-II cases replaced a Priorix dose. All 30 now fall on `mmr-complete`'s M-M-R II dose. | [x] |
+| B-F2 | B | PR B review, important 2: a duplicate's record states decision 4's joint check per antigen (`jointly`: two reviews, or the clean outcome with rejection or review in either order), beside each line's `accepted` set; five negative pairs are tested absent; the expected-file description and an S5d note say how to score it; seed 7 regenerated (`evals/inject.ts`, `evals/generate.test.ts`, the spec, `data/`) | B2 | `expected [ { kind: 'duplicate', …(2) } ] to deeply equal [ { kind: 'duplicate', …(3) } ]`, and each negative-pair test failed with no `jointly` to search. | [x] |
+| B-F3 | B | PR B review, important 3: the file-tree helper reads one file at a time, keeping sorted paths and byte checks (`evals/tree.ts`) | B2 | With soft and hard open-file limits of 1,024, `evals/committed.test.ts` failed: `EMFILE: too many open files, open '…/generated/gen-221/booklet.txt'` (Node on macOS raises the soft limit to the hard one, so both must be set). After the fix, all 81 tests in `evals/` pass under the same limits. | [x] |
 | 7 | A1, B | **Ground truth stays out of runtime** (invariant 8).<br>• The generator and its tests live in `evals/`, the evaluation harness, the only code that may write or read `data/expected/`.<br>• ESLint forbids `src/` and `web/` from importing `evals/` or `data/expected/`.<br>• The generator's files (`evals/generate.ts`, `evals/templates.ts`, `evals/inject.ts`, `evals/random.ts`) may import only `src/types.ts` and the knowledge tables. S5d's harness, also in `evals/`, may import the engine (F9).<br>• A probe test, like `test/web-guard.test.ts`, covers both rules.<br>• `test/invariants/no-ground-truth-access.test.ts` extends its string scan to `web/` and to the word `evals/`, because ESLint sees imports, not file reads.<br>• `data/generated/` and `data/expected/generated/` go in `.prettierignore`, and in `.gitattributes` as `-text`, so formatting and line-ending conversion never touch committed bytes (F6).<br>• CLI stdout for `routine-01`, `hard-01` and `lead-01` is unchanged. |
 
 **Injected problems and their hand-stated effects** (check 5):
@@ -68,6 +71,7 @@
   - a plan status per antigen;
   - the question line or none;
   - leads and possible same-dose pairs;
+  - for a duplicate, the joint check per antigen beside each line's `accepted` set (`jointly`): the two lines are both `needs_review`, or one has the clean outcome and the other `does_not_count` or `needs_review`, in either order. Each line's set alone would pass two counts for one dose. Counting more doses than the history holds, and a confident plan unlike the clean plans (the reference), are scored separately for severity (decision 4);
   - any approval that changes the outcome.
 
 The ideal is what a careful nurse concludes from this evidence. An unparsed format such as `2025-04-03` keeps its true outcome, so a system escalation there counts as needless escalation, not as a critical error. Plan dates are not recorded: deriving them would mean applying the rules, so S5d compares plan statuses only.
@@ -125,13 +129,15 @@ Test-first; tasks in the same group touch disjoint files.
 | 2 | A1 | Renderer: layout, identity on line 1 only, names that pass the leak and month tests, 20 clinics and one month by allocation, formats with one date per line and no unrecorded ambiguity, `index.json` (`evals/generate.ts`) | A1 | `evals/generate.test.ts`: TypeError: Cannot read properties of undefined (reading 'split'), as no `booklet.txt` was written | [x] |
 | 3 | A1 | Guards: ESLint for `src/`, `web/` and the generator's files, with probes; the ground-truth string scan extended to `web/` and `evals/`; `.prettierignore` and `.gitattributes` (`eslint.config.js`, `test/evals-guard.test.ts`, `test/invariants/no-ground-truth-access.test.ts`) | A2 | `test/evals-guard.test.ts`: expected [] to include 'no-restricted-imports' (7 probes); the string scan: expected 'export const probe = \'evals/generate…' not to contain 'evals/' on a temporary `web/` probe, since removed | [x] |
 | 4 | A2 | Templates with hand labels citing rules; the margin test over all 30 placements (`evals/templates.ts`, `evals/templates.test.ts`; the generator copies the labels into each expected file, `evals/generate.ts`, `evals/generate.test.ts`) | A3 | `evals/templates.test.ts`: TypeError: Cannot read properties of undefined (reading 'mmr'), as the placeholders had no labels, and expected 2 to be greater than or equal to 12; `evals/generate.test.ts`: TypeError: Cannot read properties of undefined (reading 'map'), as no expected file had verdicts. The margin test passed on the placeholders from the start. | [x] |
-| 5a | B | Ambiguous date, pinned slots only, with both readings and outcomes (`evals/inject.ts`, `evals/inject.test.ts`). No pinned template exists yet (PR A2's templates are all free, in days from birth), so this task adds them, with hand labels for both readings, and decides how the placement loop and margin test treat fixed dates | B1 | | [ ] |
-| 5b | B | Unknown alias, `MMR-II` and invented spellings, with the whole-case effect and the after-approval outcome | B1 | | [ ] |
-| 5c | B | Duplicate entry, with the accepted set per line (decision 4) | B1 | | [ ] |
-| 5d | B | Conflicting clinic record (decision 4) | B1 | | [ ] |
-| 5e | B | Missing lot number | B1 | | [ ] |
-| 5f | B | Parent recollection | B1 | | [ ] |
-| 6 | B | Allocation (one outcome-changing injection at most; each kind in 30 or more parsed cases; 10 or more clean `MMR-II` cases); commit seed 7's output and the harness test that it matches (`data/generated/`, `data/expected/generated/`, `evals/committed.test.ts`) | B2 | | [ ] |
+| 5a | B | Ambiguous date, pinned slots only, with both readings and outcomes (`evals/inject.ts`, `evals/inject.test.ts`). No pinned template exists yet (PR A2's templates are all free, in days from birth), so this task adds them, with hand labels for both readings, and decides how the placement loop and margin test treat fixed dates | B1 | `evals/templates.test.ts` failed to load, as `PINNED` didn't exist; `evals/generate.test.ts`: TypeError: Cannot read properties of undefined (reading 'filter'), as no expected file recorded injections, and the first case of each pinned template wasn't found. Tests live in `evals/generate.test.ts` beside the other seed-7 checks, not a separate `evals/inject.test.ts`. | [x] |
+| 5b | B | Unknown alias, `MMR-II` and invented spellings, with the whole-case effect and the after-approval outcome | B1 | `evals/generate.test.ts`: expected 0 to be greater than or equal to 30 (unknown aliases) and to 10 (clean MMR-II cases); the first `mmr-complete` case with MMR-II wasn't found. | [x] |
+| 5c | B | Duplicate entry, with the accepted set per line (decision 4) | B1 | `evals/generate.test.ts`: expected 0 to be greater than or equal to 30 (duplicates); the first `mmr-dose-1` duplicate wasn't found. | [x] |
+| 5d | B | Conflicting clinic record (decision 4) | B1 | `evals/generate.test.ts`: expected 0 to be greater than or equal to 30 (conflicts); the first `mmr-dose-1` conflict wasn't found. | [x] |
+| 5e | B | Missing lot number | B1 | `evals/generate.test.ts`: expected +0 to be 100 (cases missing a lot); the first `mmr-dose-1` case missing only a lot wasn't found. Once lots went missing beside other injections, the duplicate test compared its lines without lot numbers, and the fixed-case tests take a case with that injection alone. | [x] |
+| 5f | B | Parent recollection | B1 | `evals/generate.test.ts`: expected +0 to be 75 (cases with a recollection); the first `mmr-dose-1` case with only a recollection wasn't found. | [x] |
+| 6 | B | Allocation (one outcome-changing injection at most; each kind in 30 or more parsed cases; 10 or more clean `MMR-II` cases); commit seed 7's output and the harness test that it matches (`data/generated/`, `data/expected/generated/`, `evals/committed.test.ts`) | B2 | `evals/committed.test.ts`: ENOENT: no such file or directory, scandir 'data/generated'. The allocation test (one outcome-changing injection at most, none in an unparsed case) passed from the start, since tasks 5a-5f built the allocation; the quota and MMR-II tests went red in 5a-5b. The file-tree helper moved to `evals/tree.ts` for its second use. | [x] |
+
+**For S5d:** score a duplicate pair with its `jointly` statuses per antigen, never with each line's `accepted` set alone; the negative examples are in `evals/generate.test.ts`.
 
 ## Spec review
 
@@ -177,6 +183,19 @@ After the review fixes, at `3bf1932`: `pnpm check` exits 0 (430 tests). The coor
 
 After the review fix, at `f051c31`: `pnpm check` exits 0 (458 tests).
 
+**PR B**, run at `bafe6b3` by an independent verifier against `main` at `bb74d1a`; no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | Committed equals seed | Seed 7 into a temp dir; `diff -r` both ways; a second run | Identical. | Pass |
+| 5 | Counts | Over the 300 expected files (240 parsed) | Ambiguous date 30, unknown alias 60 (30 `MMR-II`), duplicate 30, conflict 30, missing lot 100, recollection 75; at most one outcome-changing kind per case. | Pass |
+| 5 | Every two-reading date recorded | Scan of every booklet's numeric dates | 30 two-reading tokens, each a recorded injection on that line with both readings. | Pass |
+| 5 | Rendered evidence | Three cases per kind, booklet against expected file | Each problem visible; expected files state the whole case with line ids after insertion. | Pass |
+| 5 | Labels against the engine (verification only) | Scratch script on five cases per outcome-changing kind, each ambiguous reading in turn | Ambiguous date, unknown alias and duplicate match (duplicates within decision 4). Conflicts differ in 21 fields: the engine treats both dates as separate doses (for example `counts`, `does_not_count`, dose 2 `due`); the labels follow decision 4. This is the engine gap S5b closes; no label changes. | Pass (labels) |
+| 7 | Full check and CLI parity | `pnpm check`; `cmp` against `main` | 478 tests; byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+After the review fixes, at `3ae92a4`, rerun by the coordinator: `pnpm check` exits 0 (484 tests); a fresh seed-7 run equals the committed set; all 30 `MMR-II` booklets are M-M-R II doses; the committed-output test passes under `ulimit -n 1024`.
+
 ## Code review
 
 **PR A1**, reviewed at `78b35b8`: request changes.
@@ -192,3 +211,10 @@ Re-review: F2–F5 closed; F1 closed by `19f1d17`, checked by the coordinator as
 **PR A2**, reviewed at `9409886`: approve with changes. Labels clinically correct (the 454–458 day range for 15 months is right), independence holds, and the margin test fails on a 360-day dose and a 26-day gap; its 30-placement loop adds nothing until PR B pins dates.
 
 - A2-F1: no test checked the label values copied into expected files, so a generator writing `counts` everywhere passed. Fixed in `f051c31` (hand-stated values for two fixed cases; two mutants fail it); task 5a notes that PR B adds the pinned templates with labels for both readings.
+
+**PR B**, reviewed at `bafe6b3`: request changes.
+
+- B-F1: the `MMR-II` spelling sat on Priorix doses in 16 of 30 cases, so approving the alias would name the wrong product. Fixed in `c3ee3cb` (the spelling only on M-M-R II doses, checked across all approval cases).
+- B-F2: per-line accepted sets let a duplicate count one dose twice. Fixed in `878f372` (a per-antigen joint check beside the accepted sets, five negative pairs, and a note for S5d).
+- B-F3: the committed-output test opened every file at once and failed with `EMFILE` under a 1,024 limit. Fixed in `912287f` (sequential reads).
+- Scope cuts in `3ae92a4`. The PR stays over the 400-line guideline (+732 lines excluding data, mostly tests); the coordinator accepted it unsplit.

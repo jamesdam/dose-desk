@@ -1,0 +1,83 @@
+{
+  "template": "varicella-dose-1-at-4-years",
+  "format": "d Mon yyyy",
+  "language": "Spanish",
+  "history": [
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-09-30"
+    }
+  ],
+  "injections": [
+    {
+      "kind": "conflict",
+      "lines": [
+        "S1-L3",
+        "S1-L4"
+      ],
+      "clean": {
+        "status": "counts",
+        "rules": [
+          "R3"
+        ]
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "varicella",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "varicella",
+      "status": "needs_review",
+      "rules": []
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "antigen": "mumps",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "antigen": "rubella",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "antigen": "varicella",
+      "status": "needs_review",
+      "rules": []
+    }
+  ],
+  "question": null,
+  "pairs": [
+    [
+      "S1-L3",
+      "S1-L4"
+    ]
+  ],
+  "leads": [],
+  "approvals": []
+}

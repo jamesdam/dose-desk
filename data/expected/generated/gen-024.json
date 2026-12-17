@@ -1,0 +1,70 @@
+{
+  "template": "varicella-dose-1-at-4-years",
+  "format": "yyyy-mm-dd",
+  "language": "French",
+  "history": [
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-09-27"
+    }
+  ],
+  "injections": [
+    {
+      "kind": "missing-lot",
+      "lines": [
+        "S1-L3"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "varicella",
+      "status": "counts",
+      "rules": [
+        "R3"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "antigen": "mumps",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "antigen": "rubella",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    },
+    {
+      "antigen": "varicella",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R3"
+      ]
+    }
+  ],
+  "question": null,
+  "pairs": [],
+  "leads": [],
+  "approvals": []
+}

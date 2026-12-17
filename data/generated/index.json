@@ -1,0 +1,1502 @@
+[
+  {
+    "case": "gen-001",
+    "clinic": "C07",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-002",
+    "clinic": "C10",
+    "visit": "2026-11-05"
+  },
+  {
+    "case": "gen-003",
+    "clinic": "C03",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-004",
+    "clinic": "C10",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-005",
+    "clinic": "C15",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-006",
+    "clinic": "C14",
+    "visit": "2026-11-27"
+  },
+  {
+    "case": "gen-007",
+    "clinic": "C05",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-008",
+    "clinic": "C11",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-009",
+    "clinic": "C08",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-010",
+    "clinic": "C04",
+    "visit": "2026-11-05"
+  },
+  {
+    "case": "gen-011",
+    "clinic": "C07",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-012",
+    "clinic": "C17",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-013",
+    "clinic": "C13",
+    "visit": "2026-11-18"
+  },
+  {
+    "case": "gen-014",
+    "clinic": "C20",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-015",
+    "clinic": "C12",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-016",
+    "clinic": "C06",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-017",
+    "clinic": "C11",
+    "visit": "2026-11-05"
+  },
+  {
+    "case": "gen-018",
+    "clinic": "C14",
+    "visit": "2026-11-18"
+  },
+  {
+    "case": "gen-019",
+    "clinic": "C08",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-020",
+    "clinic": "C06",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-021",
+    "clinic": "C20",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-022",
+    "clinic": "C01",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-023",
+    "clinic": "C14",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-024",
+    "clinic": "C18",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-025",
+    "clinic": "C01",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-026",
+    "clinic": "C08",
+    "visit": "2026-11-28"
+  },
+  {
+    "case": "gen-027",
+    "clinic": "C13",
+    "visit": "2026-11-28"
+  },
+  {
+    "case": "gen-028",
+    "clinic": "C01",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-029",
+    "clinic": "C12",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-030",
+    "clinic": "C20",
+    "visit": "2026-11-26"
+  },
+  {
+    "case": "gen-031",
+    "clinic": "C16",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-032",
+    "clinic": "C05",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-033",
+    "clinic": "C06",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-034",
+    "clinic": "C10",
+    "visit": "2026-11-28"
+  },
+  {
+    "case": "gen-035",
+    "clinic": "C15",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-036",
+    "clinic": "C10",
+    "visit": "2026-11-28"
+  },
+  {
+    "case": "gen-037",
+    "clinic": "C02",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-038",
+    "clinic": "C13",
+    "visit": "2026-11-22"
+  },
+  {
+    "case": "gen-039",
+    "clinic": "C09",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-040",
+    "clinic": "C07",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-041",
+    "clinic": "C11",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-042",
+    "clinic": "C12",
+    "visit": "2026-11-27"
+  },
+  {
+    "case": "gen-043",
+    "clinic": "C05",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-044",
+    "clinic": "C07",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-045",
+    "clinic": "C13",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-046",
+    "clinic": "C11",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-047",
+    "clinic": "C14",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-048",
+    "clinic": "C08",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-049",
+    "clinic": "C05",
+    "visit": "2026-11-02"
+  },
+  {
+    "case": "gen-050",
+    "clinic": "C15",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-051",
+    "clinic": "C05",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-052",
+    "clinic": "C05",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-053",
+    "clinic": "C16",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-054",
+    "clinic": "C16",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-055",
+    "clinic": "C11",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-056",
+    "clinic": "C02",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-057",
+    "clinic": "C13",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-058",
+    "clinic": "C09",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-059",
+    "clinic": "C17",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-060",
+    "clinic": "C16",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-061",
+    "clinic": "C01",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-062",
+    "clinic": "C01",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-063",
+    "clinic": "C05",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-064",
+    "clinic": "C12",
+    "visit": "2026-11-08"
+  },
+  {
+    "case": "gen-065",
+    "clinic": "C19",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-066",
+    "clinic": "C12",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-067",
+    "clinic": "C10",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-068",
+    "clinic": "C16",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-069",
+    "clinic": "C13",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-070",
+    "clinic": "C03",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-071",
+    "clinic": "C20",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-072",
+    "clinic": "C16",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-073",
+    "clinic": "C13",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-074",
+    "clinic": "C20",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-075",
+    "clinic": "C02",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-076",
+    "clinic": "C14",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-077",
+    "clinic": "C17",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-078",
+    "clinic": "C15",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-079",
+    "clinic": "C09",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-080",
+    "clinic": "C17",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-081",
+    "clinic": "C07",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-082",
+    "clinic": "C12",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-083",
+    "clinic": "C04",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-084",
+    "clinic": "C16",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-085",
+    "clinic": "C19",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-086",
+    "clinic": "C06",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-087",
+    "clinic": "C15",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-088",
+    "clinic": "C20",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-089",
+    "clinic": "C06",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-090",
+    "clinic": "C10",
+    "visit": "2026-11-26"
+  },
+  {
+    "case": "gen-091",
+    "clinic": "C01",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-092",
+    "clinic": "C01",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-093",
+    "clinic": "C03",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-094",
+    "clinic": "C11",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-095",
+    "clinic": "C11",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-096",
+    "clinic": "C08",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-097",
+    "clinic": "C20",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-098",
+    "clinic": "C02",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-099",
+    "clinic": "C11",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-100",
+    "clinic": "C02",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-101",
+    "clinic": "C08",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-102",
+    "clinic": "C08",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-103",
+    "clinic": "C20",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-104",
+    "clinic": "C11",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-105",
+    "clinic": "C15",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-106",
+    "clinic": "C04",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-107",
+    "clinic": "C13",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-108",
+    "clinic": "C16",
+    "visit": "2026-11-18"
+  },
+  {
+    "case": "gen-109",
+    "clinic": "C02",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-110",
+    "clinic": "C18",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-111",
+    "clinic": "C19",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-112",
+    "clinic": "C09",
+    "visit": "2026-11-26"
+  },
+  {
+    "case": "gen-113",
+    "clinic": "C16",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-114",
+    "clinic": "C14",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-115",
+    "clinic": "C19",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-116",
+    "clinic": "C17",
+    "visit": "2026-11-05"
+  },
+  {
+    "case": "gen-117",
+    "clinic": "C18",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-118",
+    "clinic": "C03",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-119",
+    "clinic": "C06",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-120",
+    "clinic": "C04",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-121",
+    "clinic": "C03",
+    "visit": "2026-11-02"
+  },
+  {
+    "case": "gen-122",
+    "clinic": "C12",
+    "visit": "2026-11-02"
+  },
+  {
+    "case": "gen-123",
+    "clinic": "C14",
+    "visit": "2026-11-27"
+  },
+  {
+    "case": "gen-124",
+    "clinic": "C15",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-125",
+    "clinic": "C18",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-126",
+    "clinic": "C01",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-127",
+    "clinic": "C03",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-128",
+    "clinic": "C17",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-129",
+    "clinic": "C17",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-130",
+    "clinic": "C08",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-131",
+    "clinic": "C03",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-132",
+    "clinic": "C10",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-133",
+    "clinic": "C10",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-134",
+    "clinic": "C20",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-135",
+    "clinic": "C03",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-136",
+    "clinic": "C16",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-137",
+    "clinic": "C01",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-138",
+    "clinic": "C11",
+    "visit": "2026-11-18"
+  },
+  {
+    "case": "gen-139",
+    "clinic": "C14",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-140",
+    "clinic": "C12",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-141",
+    "clinic": "C18",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-142",
+    "clinic": "C06",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-143",
+    "clinic": "C13",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-144",
+    "clinic": "C09",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-145",
+    "clinic": "C17",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-146",
+    "clinic": "C05",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-147",
+    "clinic": "C17",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-148",
+    "clinic": "C13",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-149",
+    "clinic": "C09",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-150",
+    "clinic": "C07",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-151",
+    "clinic": "C19",
+    "visit": "2026-11-26"
+  },
+  {
+    "case": "gen-152",
+    "clinic": "C19",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-153",
+    "clinic": "C18",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-154",
+    "clinic": "C14",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-155",
+    "clinic": "C13",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-156",
+    "clinic": "C10",
+    "visit": "2026-11-27"
+  },
+  {
+    "case": "gen-157",
+    "clinic": "C08",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-158",
+    "clinic": "C01",
+    "visit": "2026-11-05"
+  },
+  {
+    "case": "gen-159",
+    "clinic": "C09",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-160",
+    "clinic": "C18",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-161",
+    "clinic": "C09",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-162",
+    "clinic": "C05",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-163",
+    "clinic": "C01",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-164",
+    "clinic": "C19",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-165",
+    "clinic": "C07",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-166",
+    "clinic": "C03",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-167",
+    "clinic": "C04",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-168",
+    "clinic": "C15",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-169",
+    "clinic": "C09",
+    "visit": "2026-11-22"
+  },
+  {
+    "case": "gen-170",
+    "clinic": "C04",
+    "visit": "2026-11-26"
+  },
+  {
+    "case": "gen-171",
+    "clinic": "C15",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-172",
+    "clinic": "C03",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-173",
+    "clinic": "C15",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-174",
+    "clinic": "C12",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-175",
+    "clinic": "C08",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-176",
+    "clinic": "C11",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-177",
+    "clinic": "C01",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-178",
+    "clinic": "C20",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-179",
+    "clinic": "C03",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-180",
+    "clinic": "C09",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-181",
+    "clinic": "C01",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-182",
+    "clinic": "C14",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-183",
+    "clinic": "C06",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-184",
+    "clinic": "C07",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-185",
+    "clinic": "C13",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-186",
+    "clinic": "C06",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-187",
+    "clinic": "C04",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-188",
+    "clinic": "C02",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-189",
+    "clinic": "C01",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-190",
+    "clinic": "C02",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-191",
+    "clinic": "C17",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-192",
+    "clinic": "C18",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-193",
+    "clinic": "C01",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-194",
+    "clinic": "C12",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-195",
+    "clinic": "C04",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-196",
+    "clinic": "C18",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-197",
+    "clinic": "C19",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-198",
+    "clinic": "C16",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-199",
+    "clinic": "C19",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-200",
+    "clinic": "C13",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-201",
+    "clinic": "C02",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-202",
+    "clinic": "C14",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-203",
+    "clinic": "C02",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-204",
+    "clinic": "C06",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-205",
+    "clinic": "C11",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-206",
+    "clinic": "C04",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-207",
+    "clinic": "C18",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-208",
+    "clinic": "C06",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-209",
+    "clinic": "C16",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-210",
+    "clinic": "C08",
+    "visit": "2026-11-07"
+  },
+  {
+    "case": "gen-211",
+    "clinic": "C11",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-212",
+    "clinic": "C17",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-213",
+    "clinic": "C15",
+    "visit": "2026-11-10"
+  },
+  {
+    "case": "gen-214",
+    "clinic": "C02",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-215",
+    "clinic": "C09",
+    "visit": "2026-11-08"
+  },
+  {
+    "case": "gen-216",
+    "clinic": "C07",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-217",
+    "clinic": "C09",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-218",
+    "clinic": "C10",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-219",
+    "clinic": "C14",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-220",
+    "clinic": "C20",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-221",
+    "clinic": "C07",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-222",
+    "clinic": "C15",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-223",
+    "clinic": "C12",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-224",
+    "clinic": "C19",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-225",
+    "clinic": "C15",
+    "visit": "2026-11-24"
+  },
+  {
+    "case": "gen-226",
+    "clinic": "C07",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-227",
+    "clinic": "C13",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-228",
+    "clinic": "C04",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-229",
+    "clinic": "C08",
+    "visit": "2026-11-08"
+  },
+  {
+    "case": "gen-230",
+    "clinic": "C10",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-231",
+    "clinic": "C10",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-232",
+    "clinic": "C12",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-233",
+    "clinic": "C10",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-234",
+    "clinic": "C19",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-235",
+    "clinic": "C04",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-236",
+    "clinic": "C11",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-237",
+    "clinic": "C12",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-238",
+    "clinic": "C18",
+    "visit": "2026-11-19"
+  },
+  {
+    "case": "gen-239",
+    "clinic": "C05",
+    "visit": "2026-11-18"
+  },
+  {
+    "case": "gen-240",
+    "clinic": "C18",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-241",
+    "clinic": "C11",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-242",
+    "clinic": "C07",
+    "visit": "2026-11-15"
+  },
+  {
+    "case": "gen-243",
+    "clinic": "C04",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-244",
+    "clinic": "C18",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-245",
+    "clinic": "C10",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-246",
+    "clinic": "C06",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-247",
+    "clinic": "C17",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-248",
+    "clinic": "C04",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-249",
+    "clinic": "C15",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-250",
+    "clinic": "C08",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-251",
+    "clinic": "C14",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-252",
+    "clinic": "C02",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-253",
+    "clinic": "C20",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-254",
+    "clinic": "C17",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-255",
+    "clinic": "C15",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-256",
+    "clinic": "C16",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-257",
+    "clinic": "C07",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-258",
+    "clinic": "C12",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-259",
+    "clinic": "C03",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-260",
+    "clinic": "C07",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-261",
+    "clinic": "C10",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-262",
+    "clinic": "C05",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-263",
+    "clinic": "C05",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-264",
+    "clinic": "C12",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-265",
+    "clinic": "C19",
+    "visit": "2026-11-07"
+  },
+  {
+    "case": "gen-266",
+    "clinic": "C16",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-267",
+    "clinic": "C06",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-268",
+    "clinic": "C02",
+    "visit": "2026-11-22"
+  },
+  {
+    "case": "gen-269",
+    "clinic": "C09",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-270",
+    "clinic": "C19",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-271",
+    "clinic": "C03",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-272",
+    "clinic": "C07",
+    "visit": "2026-11-16"
+  },
+  {
+    "case": "gen-273",
+    "clinic": "C17",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-274",
+    "clinic": "C08",
+    "visit": "2026-11-04"
+  },
+  {
+    "case": "gen-275",
+    "clinic": "C06",
+    "visit": "2026-11-17"
+  },
+  {
+    "case": "gen-276",
+    "clinic": "C17",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-277",
+    "clinic": "C09",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-278",
+    "clinic": "C18",
+    "visit": "2026-11-05"
+  },
+  {
+    "case": "gen-279",
+    "clinic": "C14",
+    "visit": "2026-11-11"
+  },
+  {
+    "case": "gen-280",
+    "clinic": "C18",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-281",
+    "clinic": "C14",
+    "visit": "2026-11-06"
+  },
+  {
+    "case": "gen-282",
+    "clinic": "C09",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-283",
+    "clinic": "C04",
+    "visit": "2026-11-09"
+  },
+  {
+    "case": "gen-284",
+    "clinic": "C08",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-285",
+    "clinic": "C03",
+    "visit": "2026-11-07"
+  },
+  {
+    "case": "gen-286",
+    "clinic": "C05",
+    "visit": "2026-11-22"
+  },
+  {
+    "case": "gen-287",
+    "clinic": "C20",
+    "visit": "2026-11-12"
+  },
+  {
+    "case": "gen-288",
+    "clinic": "C19",
+    "visit": "2026-11-25"
+  },
+  {
+    "case": "gen-289",
+    "clinic": "C05",
+    "visit": "2026-11-29"
+  },
+  {
+    "case": "gen-290",
+    "clinic": "C05",
+    "visit": "2026-11-14"
+  },
+  {
+    "case": "gen-291",
+    "clinic": "C16",
+    "visit": "2026-11-23"
+  },
+  {
+    "case": "gen-292",
+    "clinic": "C20",
+    "visit": "2026-11-30"
+  },
+  {
+    "case": "gen-293",
+    "clinic": "C13",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-294",
+    "clinic": "C03",
+    "visit": "2026-11-01"
+  },
+  {
+    "case": "gen-295",
+    "clinic": "C06",
+    "visit": "2026-11-21"
+  },
+  {
+    "case": "gen-296",
+    "clinic": "C02",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-297",
+    "clinic": "C19",
+    "visit": "2026-11-13"
+  },
+  {
+    "case": "gen-298",
+    "clinic": "C20",
+    "visit": "2026-11-20"
+  },
+  {
+    "case": "gen-299",
+    "clinic": "C04",
+    "visit": "2026-11-03"
+  },
+  {
+    "case": "gen-300",
+    "clinic": "C02",
+    "visit": "2026-11-23"
+  }
+]

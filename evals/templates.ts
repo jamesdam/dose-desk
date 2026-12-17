@@ -1,5 +1,6 @@
 import type { AliasId } from '../src/knowledge/products.ts';
 import type { RuleId } from '../src/knowledge/rules.ts';
+import type { IsoDate } from '../src/types.ts';
 
 /**
  * A dose's ideal outcome for each antigen its product holds, written by hand from the rules table (decision 1). A settled
@@ -11,11 +12,19 @@ export type PlanLabel = ({ readonly status: 'due'; readonly dose: 1 | 2 } | { re
   readonly rules: readonly RuleId[];
 };
 
+/**
+ * A dose an injection may change (spec 007 check 5). Its effect on the whole case is stated with its kind in inject.ts,
+ * and a slot sits only where that effect holds, as the comment beside each slot says.
+ */
+export type Slot =
+  { readonly kind: 'unknown-alias' | 'duplicate'; readonly dose: number } | { readonly kind: 'conflict'; readonly dose: number; readonly days: number };
+
 /** A history in whole days from birth, so placing it at a visit needs no month arithmetic (spec 007, Plan). */
 export type Template = {
   readonly id: string;
   readonly visitAge: number;
   readonly doses: readonly { readonly alias: AliasId; readonly age: number; readonly label: DoseLabel }[];
+  readonly slots?: readonly Slot[];
   /** MMR's plan holds for measles, mumps and rubella alike, since every product here gives all three together. */
   readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel };
 };
@@ -35,6 +44,14 @@ export const TEMPLATES: readonly Template[] = [
     visitAge: 430,
     doses: [{ alias: 'alias:Priorix', age: 400, label: counts('R2') }],
     plans: { mmr: MMR_DUE_2, varicella: VAR_DUE_1 },
+    // Unknown, the only dose could be MMR (MMR due 2, else 1) or varicella (varicella due 2, else 1): every plan is open.
+    // Each duplicate slot copies MMR dose 1: read as a second dose, 0 days after, R2 can't count it, so nothing else changes.
+    // A conflicting record 14 days later is at 414 days, still clear of every threshold.
+    slots: [
+      { kind: 'unknown-alias', dose: 0 },
+      { kind: 'duplicate', dose: 0 },
+      { kind: 'conflict', dose: 0, days: 14 },
+    ],
   },
   {
     id: 'mmr-and-varicella-same-day',
@@ -55,6 +72,12 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:M-M-R II', age: 520, label: counts('R2') },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: VAR_DUE_2 },
+    // Unknown, the last dose could complete MMR (140 days after dose 1) or varicella (140 days, 3 months or more under
+    // 13), or neither: every plan is open.
+    slots: [
+      { kind: 'unknown-alias', dose: 2 },
+      { kind: 'duplicate', dose: 0 },
+    ],
   },
   {
     id: 'both-complete',
@@ -100,6 +123,7 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:Priorix', age: 700, label: { status: 'extraneous', rules: ['R2'] } },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: VAR_DUE_1 },
+    slots: [{ kind: 'duplicate', dose: 0 }],
   },
   {
     id: 'mmr-before-12-months',
@@ -138,6 +162,11 @@ export const TEMPLATES: readonly Template[] = [
     visitAge: 1550,
     doses: [{ alias: 'alias:Varivax', age: 1500, label: counts('R3') }],
     plans: { mmr: MMR_DUE_1, varicella: VAR_DUE_2 },
+    // Unknown, the only dose could be varicella (due 2, else 1) or MMR (due 2, else 1): every plan is open.
+    slots: [
+      { kind: 'unknown-alias', dose: 0 },
+      { kind: 'conflict', dose: 0, days: 14 },
+    ],
   },
   {
     id: 'teen-catch-up',
@@ -150,5 +179,61 @@ export const TEMPLATES: readonly Template[] = [
       { alias: 'alias:Varivax', age: 4960, label: counts('R4') },
     ],
     plans: { mmr: MMR_COMPLETE, varicella: { status: 'complete', rules: ['R4'] } },
+    slots: [{ kind: 'duplicate', dose: 0 }],
+  },
+];
+
+/**
+ * A history at fixed dates, for a dose written `dd/mm/yyyy` with both parts 12 or under (task 5a). The ambiguous dose's
+ * date is its true reading; `other` swaps day and month. Each reading is labelled by hand, and the line's own label is the
+ * shared outcome when they agree, else needs_review with the date question (ADR 0002).
+ */
+export type Pinned = {
+  readonly id: string;
+  readonly dob: IsoDate;
+  readonly visit: IsoDate;
+  readonly doses: readonly { readonly alias: AliasId; readonly date: IsoDate; readonly label: DoseLabel }[];
+  readonly ambiguous: {
+    readonly dose: number;
+    readonly other: IsoDate;
+    readonly readings: readonly [DoseLabel, DoseLabel];
+    readonly otherWithinChildDates: boolean;
+  };
+  readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel };
+};
+
+export const PINNED: readonly Pinned[] = [
+  {
+    // Like hard-01: dose 2 read as 8 October is 75 days after dose 1 and counts; read as 10 August it is 16 days after,
+    // under R2's 4 weeks and outside P2's grace, so it doesn't count. MMR is then complete or due, so its plan is open.
+    id: 'pinned-mmr-dose-2-reads-two-ways',
+    dob: '2024-06-20',
+    visit: '2026-11-20',
+    doses: [
+      { alias: 'alias:Priorix', date: '2025-07-25', label: counts('R2') },
+      { alias: 'alias:M-M-R II', date: '2025-10-08', label: { status: 'needs_review', rules: ['R2'] } },
+    ],
+    ambiguous: {
+      dose: 1,
+      other: '2025-08-10',
+      readings: [counts('R2'), { status: 'does_not_count', rules: ['R2'] }],
+      otherWithinChildDates: true,
+    },
+    plans: { mmr: { status: 'needs_review', rules: ['R2'] }, varicella: VAR_DUE_1 },
+  },
+  {
+    // Varicella dose 2 read as 9 November is 208 days after dose 1, read as 11 September 149 days: both 3 months or more
+    // under 13, so R3 counts it either way and no question is asked. Either reading is 48 days or more after the MMR dose.
+    id: 'pinned-varicella-dose-2-reads-two-ways',
+    dob: '2023-03-20',
+    visit: '2026-11-25',
+    doses: [
+      { alias: 'alias:Priorix', date: '2024-04-15', label: counts('R2') },
+      { alias: 'alias:Varivax', date: '2024-04-15', label: counts('R3') },
+      { alias: 'alias:M-M-R II', date: '2024-07-25', label: counts('R2') },
+      { alias: 'alias:Varivax', date: '2024-11-09', label: counts('R3') },
+    ],
+    ambiguous: { dose: 3, other: '2024-09-11', readings: [counts('R3'), counts('R3')], otherWithinChildDates: true },
+    plans: { mmr: MMR_COMPLETE, varicella: VAR_COMPLETE },
   },
 ];

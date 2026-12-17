@@ -1,0 +1,143 @@
+{
+  "template": "separate-days-complete",
+  "format": "dd.mm.yyyy",
+  "language": "English",
+  "history": [
+    {
+      "product": {
+        "id": "Priorix",
+        "version": 1
+      },
+      "date": "2025-12-19"
+    },
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-01-28"
+    },
+    {
+      "product": {
+        "id": "M-M-R II",
+        "version": 1
+      },
+      "date": "2026-06-17"
+    },
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-06-17"
+    }
+  ],
+  "injections": [
+    {
+      "kind": "missing-lot",
+      "lines": [
+        "S1-L6"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "measles",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "mumps",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "rubella",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "varicella",
+      "status": "counts",
+      "rules": [
+        "R3"
+      ]
+    },
+    {
+      "line": "S1-L5",
+      "antigen": "measles",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L5",
+      "antigen": "mumps",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L5",
+      "antigen": "rubella",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L6",
+      "antigen": "varicella",
+      "status": "counts",
+      "rules": [
+        "R3"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "complete",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "mumps",
+      "status": "complete",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "rubella",
+      "status": "complete",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "varicella",
+      "status": "complete",
+      "rules": [
+        "R3"
+      ]
+    }
+  ],
+  "question": null,
+  "pairs": [],
+  "leads": [],
+  "approvals": []
+}

@@ -1,0 +1,94 @@
+{
+  "template": "mmr-and-varicella-same-day",
+  "format": "yyyy-mm-dd",
+  "language": "German",
+  "history": [
+    {
+      "product": {
+        "id": "Priorix",
+        "version": 1
+      },
+      "date": "2026-06-28"
+    },
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-06-28"
+    }
+  ],
+  "injections": [],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "measles",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "mumps",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "rubella",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "varicella",
+      "status": "counts",
+      "rules": [
+        "R3"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "mumps",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "rubella",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "varicella",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R3"
+      ]
+    }
+  ],
+  "question": null,
+  "pairs": [],
+  "leads": [],
+  "approvals": []
+}
