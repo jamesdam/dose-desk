@@ -14,10 +14,11 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-/** A GET to the dev server, with the Host header given. */
-const get = (path: string, host = `127.0.0.1:${address.port}`) =>
+/** A request to the dev server, a GET unless said otherwise, with the Host header given. */
+const get = (path: string, host = `127.0.0.1:${address.port}`, method = 'GET') =>
   new Promise<{ status: number; body: string }>((done, fail) => {
-    const sent = request({ host: '127.0.0.1', port: address.port, path, headers: { host } }, (response) => {
+    const headers = { host, 'content-type': 'application/json' };
+    const sent = request({ host: '127.0.0.1', port: address.port, path, method, headers }, (response) => {
       let body = '';
       response.on('data', (chunk: Buffer) => (body += chunk.toString()));
       response.on('end', () => done({ status: response.statusCode ?? 0, body }));
@@ -54,6 +55,17 @@ test('.env is not served', async () => {
   expect(status).not.toBe(500);
 });
 
-test('a request naming a foreign host is refused', async () => {
-  expect((await get('/', 'evil.example')).status).toBe(403);
+// Review A-F2: Vite's own refusals name the requested path, the root and the host; each is answered with a fixed body.
+const REFUSED = { status: 403, body: 'Not served.\n' };
+
+test('a request naming a foreign host is refused with a fixed body', async () => {
+  expect(await get('/', 'evil.example')).toEqual(REFUSED);
+});
+
+test('the host check also guards the API, so a page on another name cannot reach it', async () => {
+  expect(await get('/api/cases/hard-01/assess', 'evil.example', 'POST')).toEqual(REFUSED);
+});
+
+test('a refused file outside web/ gets a fixed body that names no path', async () => {
+  expect(await get(`/@fs${resolve('data/cases/hard-01/identity.json')}`)).toEqual(REFUSED);
 });
