@@ -1,6 +1,7 @@
 import { dateLikeMatches, mentionsMonth, writtenDates } from '../data/dates.ts';
-import { productsIn } from '../knowledge/products.ts';
-import type { Entry, Escalated, Line, LineId, Pointer } from '../types.ts';
+import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
+import { R2 } from '../knowledge/rules.ts';
+import type { Antigen, Entry, Escalated, Line, LineId, Pointer } from '../types.ts';
 
 export type Verified = { readonly kind: 'verified'; readonly entries: readonly Entry[] };
 
@@ -17,13 +18,21 @@ function pointersIn(response: unknown): Pointer[] {
   return entries;
 }
 
-/** Code reads the product and dates from the original line; the model only said which line to read. */
+/** Only R2 is wired so far (MMR), so a product with any other antigen would drop out of the assessment silently. */
+const evaluated = (antigens: readonly Antigen[]) => antigens.every((antigen) => R2.antigens.some((judged) => judged === antigen));
+
+/**
+ * Code reads the product and dates from the original line; the model only said which line to read.
+ * A proposed alias or a product the engine can't evaluate leaves the entry unreadable until S2b gives it worlds and rules.
+ */
 function readEntry(line: Line): Entry | undefined {
-  const products = productsIn(line.text);
+  const aliases = aliasesIn(line.text);
   const dates = writtenDates(line.text);
-  const [product] = products;
+  const [alias] = aliases;
   const [date] = dates;
-  if (products.length !== 1 || !product || dateLikeMatches(line.text).length !== 1 || dates.length !== 1 || !date) return undefined;
+  if (aliases.length !== 1 || !alias || alias.status !== 'approved' || dateLikeMatches(line.text).length !== 1 || dates.length !== 1 || !date) return undefined;
+  const product = PRODUCTS[alias.product.id];
+  if (!evaluated(product.antigens)) return undefined;
   const [first, ...rest] = date.readings;
   if (first === undefined) return undefined;
   return { line: line.id, product: product.key, antigens: product.antigens, readings: [first, ...rest] };
@@ -53,7 +62,7 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
     );
 
   // Any sign of a dose counts as uncovered, so a dose the model skipped can't vanish because its date is in an unparsed format.
-  const mayRecordDose = (text: string) => dateLikeMatches(text).length > 0 || productsIn(text).length > 0 || mentionsMonth(text);
+  const mayRecordDose = (text: string) => dateLikeMatches(text).length > 0 || aliasesIn(text).length > 0 || mentionsMonth(text);
   const uncovered = lines.filter((line) => !accepted.includes(line) && mayRecordDose(line.text));
   if (uncovered.length > 0)
     return escalate(

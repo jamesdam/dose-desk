@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { PRIORIX } from '../../src/knowledge/products.ts';
+import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 
-const KNOWLEDGE = [...Object.values(RULES), PRIORIX];
+const KNOWLEDGE = [...Object.values(RULES), ...Object.values(PRODUCTS), ...Object.values(ALIASES)];
 
 /** The quoted text of each row in the extract, by ref: only text in quotation marks is verbatim. */
 const quotedTextByRef = new Map(

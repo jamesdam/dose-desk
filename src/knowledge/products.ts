@@ -1,25 +1,111 @@
-import type { Antigen, ApprovedItem } from '../types.ts';
+import type { Antigen, ApprovedItem, KnowledgeItem, Table } from '../types.ts';
 
-export type Product = ApprovedItem & { readonly name: string; readonly antigens: readonly Antigen[] };
+export type ProductId = 'Priorix' | 'M-M-R II' | 'VARIVAX';
 
-export const PRIORIX: Product = {
-  key: { id: 'Priorix', version: 1 },
-  sources: [
-    {
-      ref: 'L1',
-      quote:
-        'PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older.',
-    },
-  ],
-  status: 'approved',
-  approval: { role: 'medical lead', basis: 'Product content per its package insert; not Singapore schedule policy', date: '2026-12-17', simulated: true },
-  name: 'Priorix',
-  antigens: ['measles', 'mumps', 'rubella'],
+export type ProductKey = { readonly id: ProductId; readonly version: number };
+
+/** Content per the product's label (ADR 0004). The SNOMED CT code records antigen content only, never product identity (QUESTIONS.md). */
+export type Product = ApprovedItem & {
+  readonly manufacturer: string;
+  readonly antigens: readonly [Antigen, ...Antigen[]];
+  readonly snomed: string;
 };
 
-const PRODUCTS: readonly Product[] = [PRIORIX];
+/** A spelling seen in booklets, with its own status: an alias doesn't inherit its product's approval (ADR 0004). */
+export type Alias = KnowledgeItem & { readonly text: string; readonly product: ProductKey };
 
-export function productsIn(text: string): Product[] {
+const signedOff = (basis: string) => ({ role: 'medical lead', basis, date: '2026-12-17', simulated: true }) as const;
+
+const PRIORIX_LABEL = {
+  ref: 'L1',
+  quote: 'PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older.',
+} as const;
+const MMR_II_LABEL = {
+  ref: 'L2',
+  quote: 'M-M-R II is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older.',
+} as const;
+const VARIVAX_LABEL = {
+  ref: 'L3',
+  quote: 'VARIVAX is a vaccine indicated for active immunization for the prevention of varicella in individuals 12 months of age and older.',
+} as const;
+
+const contentBasis = 'Product content per its package insert; not Singapore schedule policy';
+const nameBasis = "The label's own product name, letter case aside";
+
+export const PRODUCTS = {
+  Priorix: {
+    key: { id: 'Priorix', version: 1 },
+    sources: [PRIORIX_LABEL],
+    status: 'approved',
+    approval: signedOff(contentBasis),
+    manufacturer: 'GlaxoSmithKline Biologicals SA',
+    antigens: ['measles', 'mumps', 'rubella'],
+    snomed: '871831003',
+  },
+  'M-M-R II': {
+    key: { id: 'M-M-R II', version: 1 },
+    sources: [MMR_II_LABEL],
+    status: 'approved',
+    approval: signedOff(contentBasis),
+    manufacturer: 'Merck Sharp & Dohme LLC',
+    antigens: ['measles', 'mumps', 'rubella'],
+    snomed: '871831003',
+  },
+  VARIVAX: {
+    key: { id: 'VARIVAX', version: 1 },
+    sources: [VARIVAX_LABEL],
+    status: 'approved',
+    approval: signedOff(contentBasis),
+    manufacturer: 'Merck Sharp & Dohme LLC',
+    antigens: ['varicella'],
+    snomed: '871919004',
+  },
+} as const satisfies Table<ProductId, Product>;
+
+export type AliasId = 'alias:Priorix' | 'alias:M-M-R II' | 'alias:Varivax' | 'alias:MMR-II';
+
+export const ALIASES = {
+  'alias:Priorix': {
+    key: { id: 'alias:Priorix', version: 1 },
+    sources: [PRIORIX_LABEL],
+    status: 'approved',
+    approval: signedOff(nameBasis),
+    text: 'Priorix',
+    product: PRODUCTS.Priorix.key,
+  },
+  'alias:M-M-R II': {
+    key: { id: 'alias:M-M-R II', version: 1 },
+    sources: [MMR_II_LABEL],
+    status: 'approved',
+    approval: signedOff(nameBasis),
+    text: 'M-M-R II',
+    product: PRODUCTS['M-M-R II'].key,
+  },
+  'alias:Varivax': {
+    key: { id: 'alias:Varivax', version: 1 },
+    sources: [VARIVAX_LABEL],
+    status: 'approved',
+    approval: signedOff(nameBasis),
+    text: 'Varivax',
+    product: PRODUCTS.VARIVAX.key,
+  },
+  'alias:MMR-II': {
+    key: { id: 'alias:MMR-II', version: 1 },
+    status: 'proposed',
+    silence: 'Label silent: "MMR-II" does not occur in the M-M-R II label (searched 2026-12-17)',
+    text: 'MMR-II',
+    product: PRODUCTS['M-M-R II'].key,
+  },
+} as const satisfies Table<AliasId, Alias>;
+
+/**
+ * Aliases written in the text as a run of whole whitespace-delimited tokens, so `M-M-R II` matches but
+ * `M-M-R IIb` and `Priorix-Tetra` don't. Matching is case-sensitive, so `MR` never matches `Mr` (ADR 0004).
+ */
+export function aliasesIn(text: string): Alias[] {
   const tokens = text.split(/\s+/);
-  return PRODUCTS.filter((product) => tokens.includes(product.name));
+  return Object.values(ALIASES).filter((alias) => {
+    const run = alias.text.split(' ');
+    return tokens.some((_, start) => run.every((token, offset) => tokens[start + offset] === token));
+  });
 }

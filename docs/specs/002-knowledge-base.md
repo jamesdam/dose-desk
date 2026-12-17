@@ -73,7 +73,7 @@ Serial, test-first, one commit at green per task; each commit passes `pnpm check
 | F2 | 1 | Review fix 2: pairs typed by what each rule decides; R5 `mmrvAllowed` and R6 `consentFlag` with a planned vaccine and dose | `tsc`: `Unused '@ts-expect-error' directive` on R1 with flag outcomes | [x] |
 | F3 | 1 | Review fix 3: `antigens` on R2, R3, R4, R7, P3, P4; the engine takes R2's antigens from the rule | `expected { R2: undefined, R3: undefined, …(4) } to deeply equal { …(6) }` | [x] |
 | F4 | 1 | Review fix 4: `precedents` list; verbatim F4; new F5 (Pink Book varicella) for P3 | `TypeError` on `rule.precedents` (undefined) in the precedent-row test and the P3 test | [x] |
-| 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | | [ ] |
+| 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | `TypeError: aliasesIn is not a function`; `TypeError: Cannot convert undefined or null to object` (no `ALIASES` or `PRODUCTS`); `MMR M-M-R II 11 Feb 2025` gave `expected { kind: 'escalated', …(2) } to deeply equal { kind: 'verified', …(1) }`; unpointed `MMR-II given` gave `expected { kind: 'verified', …(1) } to deeply equal { kind: 'escalated', …(2) }`; `tsc`: no exported member `PRODUCTS` | [x] |
 | 6 | 2 | `policies.ts`, `policies.test.ts`; policies join the id check (check 8) | | [ ] |
 
 PR 1: checks 1–4 and 9, tasks 1–4. PR 2: checks 5–9, tasks 5–6. Each PR records its own Verification rows.

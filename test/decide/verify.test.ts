@@ -58,6 +58,23 @@ test('an accepted entry without exactly one approved product and one readable da
   expect(unreadable('MMR Priorix 2025-02-11')).toEqual(escalation);
 });
 
+// No silent omission: an entry the engine can't evaluate escalates instead of dropping out of the assessment.
+test('an entry escalates unless its alias is approved and its product holds only measles, mumps or rubella', () => {
+  const unreadable = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
+  const escalation = { kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L1'] };
+  expect(unreadable('MMR MMR-II 03/04/2025')).toEqual(escalation);
+  expect(unreadable('VAR Varivax 11 Feb 2025')).toEqual(escalation);
+  expect(unreadable('MMR M-M-R II 11 Feb 2025')).toEqual({
+    kind: 'verified',
+    entries: [{ line: 'S1-L1', product: { id: 'M-M-R II', version: 1 }, antigens: ['measles', 'mumps', 'rubella'], readings: ['2025-02-11'] }],
+  });
+});
+
+test('an unpointed line naming a proposed alias is a coverage gap', () => {
+  const doses = booklet('MMR Priorix 11 Feb 2025\nMMR-II given\n');
+  expect(check([{ source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' }], doses)).toEqual({ kind: 'escalated', reason: 'coverage_gap', lines: ['S1-L2'] });
+});
+
 test('a date-like line that no accepted pointer covers is a coverage gap', () => {
   expect(check([L3])).toEqual({ kind: 'escalated', reason: 'coverage_gap', lines: ['S1-L4'] });
   const withIsoLine = booklet('MMR Priorix 11 Feb 2025\nVAR 2025-06-01\n');

@@ -1,6 +1,7 @@
 // Compile-time checks for the knowledge types (spec 002, check 1). `tsc` compiles this file and the test runner ignores it:
 // each `@ts-expect-error` fails the typecheck if the line below it ever compiles. Exports only keep the fixtures referenced.
 import { R2 } from '../../src/knowledge/rules.ts';
+import type { Product } from '../../src/knowledge/products.ts';
 import type { Citation, Rule, Table } from '../../src/types.ts';
 import type { RuleExamples } from './rule-examples.ts';
 
@@ -34,6 +35,11 @@ const flagCases = [
 ] as const;
 // @ts-expect-error R1 plans a due date, so its pair can't carry flag outcomes
 export const r1Flags: RuleExamples['R1'] = { kind: 'due date', cites: 'Q4', cases: flagCases };
+
+const label = { key, status: 'approved', sources: [{ ref: 'L1', quote: 'PRIORIX' }], approval, manufacturer: 'Fixture maker', snomed: '871831003' } as const;
+export const product: Product = { ...label, antigens: ['measles'] };
+// @ts-expect-error a product contains at least one antigen
+export const noAntigens: Product = { ...label, antigens: [] };
 
 export function reassign() {
   // @ts-expect-error knowledge is readonly

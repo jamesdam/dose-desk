@@ -34,6 +34,8 @@ These state what each product contains, not Singapore policy. Read on 2026-12-17
 | Ref | Label, section, manufacturer | Verbatim |
 | --- | --- | --- |
 | L1 | PRIORIX US label, section 1 Indications and Usage, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | "PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older." |
+| L2 | M-M-R II US label, section 1 Indications and Usage, [DailyMed setid 0a9e384f-e717-436b-b9a0-15e53cef0862](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a9e384f-e717-436b-b9a0-15e53cef0862), SPL version 44 (15 Oct 2026); Merck Sharp & Dohme LLC. `MMR-II` does not occur in this label (searched). | "M-M-R II is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older." |
+| L3 | VARIVAX US label, section 1 Indications and Usage, [DailyMed setid 524cf052-e90e-4595-af0a-608edbe9bd31](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=524cf052-e90e-4595-af0a-608edbe9bd31), SPL version 48 (17 Aug 2026); Merck Sharp & Dohme LLC | "VARIVAX is a vaccine indicated for active immunization for the prevention of varicella in individuals 12 months of age and older." |
 
 ## Foreign precedent, not Singapore policy
 
