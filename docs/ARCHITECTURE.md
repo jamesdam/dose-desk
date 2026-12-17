@@ -25,7 +25,7 @@ flowchart LR
 
   subgraph KNOW["Knowledge layer (ADR 0011): typed modules,<br/>source · version · status · approver"]
     PR["Products and aliases<br/>SNOMED CT contains-only codes"]
-    RU["NCIS rules<br/>R1–R7 approved, P1–P4 proposed"]
+    RU["NCIS rules<br/>R1–R7 approved, P1–P5 proposed"]
     PO["Investigation policies"]
   end
 

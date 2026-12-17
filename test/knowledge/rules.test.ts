@@ -6,7 +6,6 @@ import type { Entry, LineId, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
 
 const DAY_MS = 86_400_000;
-const R2KEY = { id: 'R2', version: 1 };
 
 test('each rule has the status and scope SPEC.md gives it', () => {
   expect(Object.values(RULES).map(({ key, status, appliesTo }) => `${key.id} ${status} ${appliesTo}`)).toEqual([
@@ -21,6 +20,7 @@ test('each rule has the status and scope SPEC.md gives it', () => {
     'P2 proposed past dose',
     'P3 proposed past dose',
     'P4 proposed past dose',
+    'P5 proposed past dose',
   ]);
 });
 
@@ -44,12 +44,11 @@ test('P3 names a precedent for each vaccine it covers', () => {
   expect(RULES.P3.precedents).toEqual(['F3', 'F5']);
 });
 
-test('R2 never judges a varicella pair', () => {
-  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRODUCTS.Priorix.key, antigens: ['varicella'], readings: [date] });
-  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')], { dob: '2023-06-15', visit: '2025-03-13' })).toEqual({
+// Spec 003 decision 4: no dose is judged before every rule that can change its verdict is wired; varicella's come later.
+test('no varicella dose is judged yet', () => {
+  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRODUCTS.VARIVAX.key, antigens: ['varicella'], readings: [date] });
+  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')], { dob: '2023-06-15', visit: '2025-03-13' }, [])).toMatchObject({
     kind: 'assessed',
-    rulesEvaluated: [R2KEY],
-    entries: [varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')],
     verdicts: [],
   });
 });
@@ -85,17 +84,31 @@ test.each(Object.entries(RULE_EXAMPLES) as [RuleId, BoundaryPair][])(
   },
 );
 
-// R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart"; the engine judges its pair today.
-// The pair states R2 judged alone. Once S2b wires P2, a 24-27 day gap is needs_review (QUESTIONS.md): a new test, not an edit to this one.
-test("R2's boundary pair gives its expected status through the engine", () => {
-  for (const example of RULE_EXAMPLES.R2.cases) {
+// Each MMR rule's boundary pair through the engine, judging the last dose. An approved pair states its rule judged alone,
+// so where a proposed rule splits it (R2's 27 days under P2), the alternative with that rule out of force carries it.
+// A proposed pair's ifInForce side that differs is needs_review naming the rule (ADR 0006).
+test.each(['R2', 'R7', 'P2', 'P3', 'P5'] as const)("%s's boundary pair gives its expected verdict through the engine", (id) => {
+  for (const example of RULE_EXAMPLES[id].cases) {
     const entries = example.doses.map((dose, index): Entry => ({
       line: `S1-L${index + 1}` as LineId,
       product: PRODUCTS.Priorix.key,
       antigens: PRODUCTS.Priorix.antigens,
       readings: [dose.date],
     }));
-    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date });
-    expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => verdict.status)).toEqual(Array(3).fill(example.status));
+    const travel = example.doses.flatMap((dose, index) => ('givenForTravel' in dose ? [`S1-L${index + 1}` as LineId] : []));
+    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel);
+    const verdict = assessment.kind === 'assessed' ? assessment.verdicts.find((candidate) => candidate.line === entries.at(-1)!.line) : undefined;
+    if (!verdict) throw new Error(`${id}: no verdict for the last dose`);
+    const expected = 'status' in example ? example.status : example.ifInForce;
+    if (verdict.status !== 'needs_review') {
+      expect(verdict.status).toBe(expected);
+      continue;
+    }
+    const decisive =
+      'status' in example
+        ? verdict.alternatives.filter((alternative) => alternative.reading === 'out of force')
+        : verdict.alternatives.filter((alternative) => alternative.dimension === `rule:${id}` && alternative.reading === 'in force');
+    expect(decisive.length).toBeGreaterThan(0);
+    for (const alternative of decisive) expect(alternative.outcomes).toContain(expected);
   }
 });

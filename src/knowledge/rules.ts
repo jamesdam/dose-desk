@@ -1,6 +1,6 @@
 import type { Antigen, Rule, Table, Vaccine } from '../types.ts';
 
-export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | 'P1' | 'P2' | 'P3' | 'P4';
+export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
 
 const signedOff = (basis: string) => ({ role: 'medical lead', basis, date: '2026-12-17', simulated: true }) as const;
 
@@ -171,4 +171,14 @@ export const P4 = {
   minIntervalDays: 28,
 } as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly belowAgeYears: number; readonly minIntervalDays: number };
 
-export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4 } as const satisfies Table<RuleId, Rule>;
+export const P5 = {
+  key: { id: 'P5', version: 1 },
+  antigens: ['measles', 'mumps', 'rubella', 'varicella'],
+  appliesTo: 'past dose',
+  status: 'proposed',
+  silence: 'NCIS silent: which earlier dose an interval is measured from when a dose did not count',
+  // In force, the previous dose, counted or not (CDSi); out of force, the last dose that counted (spec 003, decision 1).
+  precedents: ['F6', 'F7'],
+} as const satisfies Rule & { readonly antigens: readonly Antigen[] };
+
+export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4, P5 } as const satisfies Table<RuleId, Rule>;

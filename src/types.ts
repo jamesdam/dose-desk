@@ -14,7 +14,8 @@ export type KnowledgeRef = { readonly id: string; readonly version: number };
 
 export type RuleRef = KnowledgeRef;
 
-export type DimensionId = `date:${LineId}`;
+/** An ambiguous date, or a proposed rule evaluated in force and out of force (ADR 0002). */
+export type DimensionId = `date:${LineId}` | `rule:P${number}`;
 
 /** The child's synthetic date of birth and the visit, which is the as-of date (invariant 9). */
 export type Child = { readonly dob: IsoDate; readonly visit: IsoDate };
@@ -60,16 +61,7 @@ export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readon
   | { readonly status: 'needs_review'; readonly splitBy: readonly [DimensionId, ...DimensionId[]]; readonly alternatives: readonly Alternative[] }
 );
 
-export type EscalationReason =
-  | 'pointer_rejected'
-  | 'coverage_gap'
-  | 'entry_unreadable'
-  | 'too_many_ambiguous'
-  | 'too_many_worlds'
-  | 'outside_child_dates'
-  | 'outside_ncis_ages'
-  | 'series_unsupported'
-  | 'order_ambiguous';
+export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_worlds' | 'outside_child_dates' | 'outside_ncis_ages';
 
 export type Escalated = { readonly kind: 'escalated'; readonly reason: EscalationReason; readonly lines: readonly LineId[] };
 
@@ -87,7 +79,7 @@ export type Citation = { readonly ref: Ref; readonly quote: string };
 export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
 
 /** A row of the extract's foreign-precedent section: never Singapore policy (ADR 0006). */
-export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4' | 'F5';
+export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7';
 
 type Approved = { readonly status: 'approved'; readonly sources: readonly [Citation, ...Citation[]]; readonly approval: Approval };
 

@@ -1,8 +1,10 @@
 {
   "case": "hard-01",
   "kind": "assessed",
-  "baselines": ["S1-L3"],
   "verdicts": [
+    { "line": "S1-L3", "antigen": "measles", "status": "counts" },
+    { "line": "S1-L3", "antigen": "mumps", "status": "counts" },
+    { "line": "S1-L3", "antigen": "rubella", "status": "counts" },
     { "line": "S1-L4", "antigen": "measles", "status": "needs_review", "splitBy": ["date:S1-L4"] },
     { "line": "S1-L4", "antigen": "mumps", "status": "needs_review", "splitBy": ["date:S1-L4"] },
     { "line": "S1-L4", "antigen": "rubella", "status": "needs_review", "splitBy": ["date:S1-L4"] }

@@ -1,27 +1,65 @@
-import { R2 } from '../knowledge/rules.ts';
-import type { Alternative, Antigen, Assessment, Because, Child, Entry, Escalated, IsoDate, LineId, Outcome, Verdict } from '../types.ts';
+import { P2, P3, P5, R2, R7 } from '../knowledge/rules.ts';
+import type { Alternative, Antigen, Assessment, Because, Child, Entry, Escalated, IsoDate, LineId, Outcome, RuleRef, Verdict } from '../types.ts';
 import { addPeriod } from './calendar.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
+const IN_FORCE = 'in force';
+
+/** The proposed rules that can change an MMR verdict; each is evaluated in force and out of force (ADR 0006). */
+const PROPOSED = [P2, P3, P5] as const;
+const RULES_EVALUATED: readonly RuleRef[] = [R2.key, R7.key, ...PROPOSED.map((rule) => rule.key)];
 
 const lineNumber = (line: LineId) => Number(line.slice('S1-L'.length));
+const byLine = (a: LineId, b: LineId) => lineNumber(a) - lineNumber(b);
 const escalate = (reason: Escalated['reason'], entries: readonly Entry[]): Escalated => ({
   kind: 'escalated',
   reason,
-  lines: [...new Set(entries.map((entry) => entry.line))].sort((a, b) => lineNumber(a) - lineNumber(b)),
+  lines: [...new Set(entries.map((entry) => entry.line))].sort(byLine),
 });
 
-/** One dimension per entry with more than one reading (ADR 0002). */
-const dimensionsOf = (entries: readonly Entry[]): Dimension[] =>
-  entries.filter((entry) => entry.readings.length > 1).map((entry) => ({ id: `date:${entry.line}`, readings: entry.readings }));
+/** One dimension per entry with more than one reading, and one per proposed rule (ADR 0002). */
+const dimensionsOf = (entries: readonly Entry[]): Dimension[] => [
+  ...entries.filter((entry) => entry.readings.length > 1).map((entry): Dimension => ({ id: `date:${entry.line}`, readings: entry.readings })),
+  ...PROPOSED.map((rule): Dimension => ({ id: `rule:${rule.key.id}`, readings: [IN_FORCE, 'out of force'] })),
+];
 
 /** An entry's date in a world: the reading pinned there, or its only reading. */
 const dateIn = (world: World, entry: Entry): IsoDate => world.get(`date:${entry.line}`) ?? entry.readings[0];
+const inForce = (world: World, rule: (typeof PROPOSED)[number]) => world.get(`rule:${rule.key.id}`) === IN_FORCE;
+const daysBetween = (from: IsoDate, to: IsoDate) => (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
-/** In a world, the pair in date order: the first is a baseline (decision 2), the second is judged by R2. */
-function inOrder([a, b]: readonly [Entry, Entry], world: World): [earlier: Entry, later: Entry] {
-  return dateIn(world, a) <= dateIn(world, b) ? [a, b] : [b, a];
+/** A dose's outcome in one world, with the rule that decided it and the earlier dose its interval was measured from. */
+type Judged = { readonly outcome: Outcome; readonly rule: RuleRef; readonly baseline?: LineId };
+
+/** Walks one antigen's doses in a world, in date order (ties in line order), under R2 and R7 and the proposed rules. */
+function walk(doses: readonly Entry[], world: World, child: Child, travel: readonly LineId[]): Map<LineId, Judged> {
+  const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
+  const judged = new Map<LineId, Judged>();
+  let previous: Entry | undefined;
+  let lastCounted: Entry | undefined;
+  let counted = 0;
+  for (const dose of ordered) {
+    const date = dateIn(world, dose);
+    // P5 in force measures from the previous dose, counted or not (CDSi); out of force, from the last dose that counted.
+    const baseline = inForce(world, P5) ? previous : lastCounted;
+    const judge = (): Judged => {
+      if (counted >= 2) return { outcome: 'extraneous', rule: R2.key };
+      if (date < addPeriod(child.dob, P3.minAgeMonths, 'months')) {
+        if (travel.includes(dose.line) && date >= addPeriod(child.dob, R7.fromAgeMonths, 'months')) return { outcome: 'does_not_count', rule: R7.key };
+        if (inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
+      }
+      if (baseline === undefined) return { outcome: 'counts', rule: R2.key };
+      const minimum = R2.minIntervalDays - (inForce(world, P2) ? P2.graceDays : 0);
+      const outcome = daysBetween(dateIn(world, baseline), date) >= minimum ? 'counts' : 'does_not_count';
+      return { outcome, rule: R2.key, baseline: baseline.line };
+    };
+    const result = judge();
+    judged.set(dose.line, result);
+    previous = dose;
+    if (result.outcome === 'counts') [lastCounted, counted] = [dose, counted + 1];
+  }
+  return judged;
 }
 
 /** Compares a dose's outcome across worlds: settled when they agree, otherwise needs_review with its splitting dimensions. */
@@ -38,50 +76,37 @@ function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], out
   return { line, antigen, because, status: 'needs_review', splitBy: [split, ...rest], alternatives };
 }
 
-function judge(antigen: Antigen, pair: readonly [Entry, Entry], worlds: readonly World[]): Verdict {
-  const [earlier, later] = inOrder(pair, worlds[0]!);
-  const intervalIn = (world: World) => (Date.parse(dateIn(world, later)) - Date.parse(dateIn(world, earlier))) / DAY_MS;
-  const outcomeIn = (world: World): Outcome => (intervalIn(world) >= R2.minIntervalDays ? 'counts' : 'does_not_count');
-  const dimensions = dimensionsOf(pair).map((dimension) => dimension.id);
-  return verdictOf(later.line, antigen, worlds, outcomeIn, { rules: [R2.key], lines: [earlier.line, later.line], product: later.product, dimensions });
-}
-
-export function assess(entries: readonly Entry[], child: Child): Assessment {
+export function assess(entries: readonly Entry[], child: Child, travel: readonly LineId[]): Assessment {
   // The NCIS covers birth to age 17 (QUESTIONS.md).
   if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries);
   // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
   const impossible = entries.filter((entry) => entry.readings.some((reading) => reading < child.dob || reading > child.visit));
   if (impossible.length > 0) return escalate('outside_child_dates', impossible);
 
-  const ambiguous = entries.filter((entry) => entry.readings.length > 1);
-  const worlds = worldsOf(dimensionsOf(entries));
-  if (worlds === 'too many') return escalate('too_many_worlds', ambiguous);
-  if (ambiguous.length > 1) return escalate('too_many_ambiguous', ambiguous);
-
-  // R2 is the only rule wired so far, so only the antigens it judges (MMR) are evaluated.
-  const series = R2.antigens.map((antigen) => ({ antigen, doses: entries.filter((entry) => entry.antigens.includes(antigen)) }));
-  // S1 judges only a single pair per antigen: which earlier dose a later interval is measured from,
-  // and what two entries on one date mean, are open questions (QUESTIONS.md).
-  const unsupported = series.filter(
-    ({ doses }) => doses.length > 2 || (doses.length === 2 && worlds.some((world) => dateIn(world, doses[0]!) === dateIn(world, doses[1]!))),
-  );
-  if (unsupported.length > 0)
+  const dimensions = dimensionsOf(entries);
+  const worlds = worldsOf(dimensions);
+  if (worlds === 'too many')
     return escalate(
-      'series_unsupported',
-      unsupported.flatMap(({ doses }) => doses),
+      'too_many_worlds',
+      entries.filter((entry) => entry.readings.length > 1),
     );
 
-  const pairs = series.flatMap(({ antigen, doses }) => {
-    const [first, second] = doses;
-    return first && second ? [{ antigen, pair: [first, second] as const }] : [];
+  // Only the MMR antigens are judged until varicella's rules are wired (spec 003, decision 4).
+  const verdicts = R2.antigens.flatMap((antigen) => {
+    const doses = entries.filter((entry) => entry.antigens.includes(antigen));
+    const walks = new Map(worlds.map((world) => [world, walk(doses, world, child, travel)]));
+    return doses.map((dose) => {
+      const judgedIn = (world: World) => walks.get(world)!.get(dose.line)!;
+      const judged = worlds.map(judgedIn);
+      const because: Because = {
+        rules: [...new Map(judged.map(({ rule }) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
+        lines: [...new Set([dose.line, ...judged.flatMap(({ baseline }) => (baseline ? [baseline] : []))])].sort(byLine),
+        product: dose.product,
+        dimensions: dimensions.map((dimension) => dimension.id),
+      };
+      return verdictOf(dose.line, antigen, worlds, (world) => judgedIn(world).outcome, because);
+    });
   });
-  const reordered = pairs.filter(({ pair }) => new Set(worlds.map((world) => inOrder(pair, world)[0])).size > 1);
-  if (reordered.length > 0)
-    return escalate(
-      'order_ambiguous',
-      reordered.flatMap(({ pair }) => pair),
-    );
-
-  const verdicts = pairs.map(({ antigen, pair }) => judge(antigen, pair, worlds)).sort((a, b) => lineNumber(a.line) - lineNumber(b.line));
-  return { kind: 'assessed', rulesEvaluated: [R2.key], entries, verdicts };
+  verdicts.sort((a, b) => byLine(a.line, b.line));
+  return { kind: 'assessed', rulesEvaluated: RULES_EVALUATED, entries, verdicts };
 }
