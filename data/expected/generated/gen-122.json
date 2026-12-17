@@ -1,0 +1,117 @@
+{
+  "template": "varicella-gap-under-3-months",
+  "format": "dd.mm.yyyy",
+  "language": "French",
+  "history": [
+    {
+      "product": {
+        "id": "Priorix",
+        "version": 1
+      },
+      "date": "2026-03-27"
+    },
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-03-27"
+    },
+    {
+      "product": {
+        "id": "VARIVAX",
+        "version": 1
+      },
+      "date": "2026-05-26"
+    }
+  ],
+  "injections": [
+    {
+      "kind": "recollection",
+      "lines": [
+        "S2-L1"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "measles",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "mumps",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "rubella",
+      "status": "counts",
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "varicella",
+      "status": "counts",
+      "rules": [
+        "R3"
+      ]
+    },
+    {
+      "line": "S1-L5",
+      "antigen": "varicella",
+      "status": "needs_review",
+      "rules": [
+        "P4"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "mumps",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "rubella",
+      "status": "due",
+      "dose": 2,
+      "rules": [
+        "R2"
+      ]
+    },
+    {
+      "antigen": "varicella",
+      "status": "needs_review",
+      "rules": [
+        "P4"
+      ]
+    }
+  ],
+  "question": null,
+  "pairs": [],
+  "leads": [
+    "S2-L1"
+  ],
+  "approvals": []
+}

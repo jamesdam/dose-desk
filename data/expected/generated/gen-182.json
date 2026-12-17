@@ -1,0 +1,91 @@
+{
+  "template": "mmr-dose-1",
+  "format": "dd/mm/yyyy",
+  "language": "English",
+  "history": [
+    {
+      "product": {
+        "id": "Priorix",
+        "version": 1
+      },
+      "date": "2026-10-20"
+    }
+  ],
+  "injections": [
+    {
+      "kind": "unknown-alias",
+      "lines": [
+        "S1-L3"
+      ],
+      "written": "Prioriks"
+    },
+    {
+      "kind": "recollection",
+      "lines": [
+        "S2-L1"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "measles",
+      "status": "unsupported",
+      "rules": [
+        "unknown-product"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "mumps",
+      "status": "unsupported",
+      "rules": [
+        "unknown-product"
+      ]
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "rubella",
+      "status": "unsupported",
+      "rules": [
+        "unknown-product"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "needs_review",
+      "rules": [
+        "unknown-product"
+      ]
+    },
+    {
+      "antigen": "mumps",
+      "status": "needs_review",
+      "rules": [
+        "unknown-product"
+      ]
+    },
+    {
+      "antigen": "rubella",
+      "status": "needs_review",
+      "rules": [
+        "unknown-product"
+      ]
+    },
+    {
+      "antigen": "varicella",
+      "status": "needs_review",
+      "rules": [
+        "unknown-product"
+      ]
+    }
+  ],
+  "question": null,
+  "pairs": [],
+  "leads": [
+    "S2-L1"
+  ],
+  "approvals": []
+}

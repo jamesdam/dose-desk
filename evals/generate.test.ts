@@ -1,30 +1,11 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative, sep } from 'node:path';
+import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { leaks } from '../src/agent/mask.ts';
 import { dateLikeMatches, writtenDates } from '../src/data/dates.ts';
 import { generate } from './generate.ts';
-
-/** Every file under a directory, as sorted relative paths with their bytes; paths use `/` on every platform (review finding 4). */
-async function tree(root: string): Promise<Map<string, Buffer>> {
-  const paths = (await readdir(root, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
-  const files = paths.map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/')).sort();
-  return new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(root, ...file.split('/')))] as const)));
-}
-
-// One prefix per test process, so the cleanup check below sees only this file's directories.
-const PREFIX = join(tmpdir(), `generated-${process.pid}-`);
-
-async function generated(seed: number): Promise<Map<string, Buffer>> {
-  const out = await mkdtemp(PREFIX);
-  try {
-    await generate(seed, out);
-    return await tree(out);
-  } finally {
-    await rm(out, { recursive: true, force: true });
-  }
-}
+import { generated, PREFIX } from './tree.ts';
 
 // Each test here generates 300 cases up to three times, which takes seconds while the whole suite shares the machine.
 const GENERATING = 30_000;
@@ -432,5 +413,13 @@ describe('seed 7', async () => {
     expect(found.expected.injections).toEqual([{ kind: 'recollection', lines: ['S2-L1'] }]);
     expect(found.parent).toMatch(/^[A-Z][a-z]+ (says|thinks|remembers) .+\n$/);
     expect(found.expected.verdicts).toEqual(MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })));
+  });
+
+  // Task 6, spec 007 check 5: one outcome-changing injection at most per case, and none where the whole case escalates.
+  test('no case has more than one outcome-changing injection, and no unparsed case has one', () => {
+    for (const { entry, expected } of cases) {
+      const changing = expected.injections.filter(({ kind }) => OUTCOME_CHANGING.includes(kind)).length;
+      expect(changing, entry.case).toBeLessThanOrEqual(PARSED.includes(expected.format) ? 1 : 0);
+    }
   });
 });

@@ -1,0 +1,109 @@
+{
+  "template": "mmr-dose-1",
+  "format": "d Mon yyyy",
+  "language": "English",
+  "history": [
+    {
+      "product": {
+        "id": "Priorix",
+        "version": 1
+      },
+      "date": "2026-10-10"
+    }
+  ],
+  "injections": [
+    {
+      "kind": "conflict",
+      "lines": [
+        "S1-L3",
+        "S1-L4"
+      ],
+      "clean": {
+        "status": "counts",
+        "rules": [
+          "R2"
+        ]
+      }
+    },
+    {
+      "kind": "recollection",
+      "lines": [
+        "S2-L1"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "line": "S1-L3",
+      "antigen": "measles",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "mumps",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "line": "S1-L3",
+      "antigen": "rubella",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "measles",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "mumps",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "rubella",
+      "status": "needs_review",
+      "rules": []
+    }
+  ],
+  "plans": [
+    {
+      "antigen": "measles",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "antigen": "mumps",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "antigen": "rubella",
+      "status": "needs_review",
+      "rules": []
+    },
+    {
+      "antigen": "varicella",
+      "status": "due",
+      "dose": 1,
+      "rules": [
+        "R1"
+      ]
+    }
+  ],
+  "question": null,
+  "pairs": [
+    [
+      "S1-L3",
+      "S1-L4"
+    ]
+  ],
+  "leads": [
+    "S2-L1"
+  ],
+  "approvals": []
+}
