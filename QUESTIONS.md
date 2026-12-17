@@ -17,6 +17,9 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **Serology** as evidence of immunity instead of revaccination. *Assumption:* out of scope; shown as a limit.
 - 2026-12-17: **Image input.** Scans contain the child's name and ID, which conflicts with invariant 7. *Assumption:* out of scope; designed, not built.
 
+- 2026-12-17: **Model ids in recordings.** The replay key hashes the model id, but code and docs must not name AI vendors. *Assumption:* S1's single recording is hand-authored and uses the placeholder model id `hand-authored`. S3 decides how a real model id is configured and kept out of committed files, and re-records.
+- 2026-12-17: **Dose verdicts before age rules (spec 001).** With R2 as the only rule, a first dose has nothing to fail. *Assumption:* it is `counts`, and the assessment lists `rulesEvaluated` so the narrow scope is explicit, until S2b adds the age rules (decision 3 in the spec).
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
