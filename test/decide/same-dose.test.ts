@@ -4,11 +4,19 @@ import { decide } from '../../src/decide/inputs.ts';
 import { possibleSameDose } from '../../src/decide/links.ts';
 import { mayRecordDose, readEntry } from '../../src/decide/verify.ts';
 import { ALIASES } from '../../src/knowledge/products.ts';
+import { RULES } from '../../src/knowledge/rules.ts';
 import type { Answer, ApprovalRecord, Assessment, LineId, Plan } from '../../src/types.ts';
 
 // Spec 008 decision 2: a conflict pair found by code (proposed policy possible-same-dose) holds both lines; nothing merges.
 const CHILD = { dob: '2024-01-01', visit: '2026-12-01' };
-const MMR_II: ApprovalRecord = { item: ALIASES['alias:MMR-II'].key, role: 'medical lead', basis: 'Synthetic sign-off', date: '2026-12-17', simulated: true };
+const signedOff = (item: ApprovalRecord['item']): ApprovalRecord => ({
+  item,
+  role: 'medical lead',
+  basis: 'Synthetic sign-off',
+  date: '2026-12-17',
+  simulated: true,
+});
+const MMR_II = signedOff(ALIASES['alias:MMR-II'].key);
 
 /** Assesses booklet dose lines, written from line 3, as if the model had pointed at every one of them. */
 function assessed(texts: readonly string[], { answers = [], approvals = [] }: { answers?: Answer[]; approvals?: ApprovalRecord[] } = {}) {
@@ -101,4 +109,17 @@ test('a same-date duplicate keeps its verdicts and adds no dimension', () => {
   const duplicate = assessed(['MMR Priorix 13 Oct 2025', 'MMR M-M-R II 13/10/2025 (South Clinic)']);
   expect(verdictOn(duplicate, 'S1-L4')).toMatchObject({ status: 'does_not_count', because: { lines: ['S1-L3', 'S1-L4'] } });
   expect(dimensionsOf(duplicate).filter((id) => id.startsWith('link:'))).toEqual([]);
+});
+
+// Code review of PR B, finding 1: another vaccine's dose 16 days after line 4 and 30 after line 3 meets P1 only if line 4
+// is a dose, which the one-dose reading leaves open.
+test('with P1 approved, a varicella dose that P1 rejects only from one line of the pair is held by the link', () => {
+  const held = assessed([...PAIR, 'Varicella Varivax 12 Nov 2025'], { approvals: [signedOff(RULES.P1.key)] });
+  const verdict = held.verdicts.find((candidate) => candidate.line === 'S1-L5')!;
+  expect(verdict.status).toBe('needs_review');
+  expect('splitBy' in verdict && verdict.splitBy).toContain(LINK);
+  expect(verdict.because.rules).toContainEqual(POLICY);
+  const varicella = held.plan.find((plan) => plan.antigen === 'varicella')!;
+  expect(varicella.status).toBe('needs_review');
+  expect('splitBy' in varicella && varicella.splitBy).toContain(LINK);
 });

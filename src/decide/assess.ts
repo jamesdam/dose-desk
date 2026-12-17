@@ -198,15 +198,25 @@ function walk(
         if (inForce(world, P3)) return { outcome: 'does_not_count', rules: [P3.key] };
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
-      const conflict = entries.find(
-        (other) =>
-          antigensIn(world, other).length > 0 &&
-          !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
-          dateIn(world, other) < date &&
-          daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
-      );
+      const liveBefore = (excluded?: LineId) =>
+        entries.find(
+          (other) =>
+            other.line !== excluded &&
+            antigensIn(world, other).length > 0 &&
+            !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
+            dateIn(world, other) < date &&
+            daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
+        );
+      const conflict = liveBefore();
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
+        // In the one-dose reading one line of a pair is no dose, so P1 decides only if it holds whichever line is the dose
+        // (code review of spec 008 PR B, finding 1).
+        const open = oneDose.find((pair) => (liveBefore(pair[0]) === undefined) !== (liveBefore(pair[1]) === undefined));
+        if (open !== undefined && inForce(world, P1)) {
+          consulted.push(linkOf(open));
+          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: [...open] };
+        }
         if (inForce(world, P1))
           return { outcome: 'does_not_count', rules: [P1.key], interval: { from: conflict.line, days: daysBetween(dateIn(world, conflict), date) } };
       }
@@ -265,6 +275,10 @@ function walk(
           : { outcome: 'undecided', rules: [...new Set(forkedBy.values())], lines: [...undecided], consulted, relied: [...relied] },
       );
       if (outcomes.some(({ outcome, rules }) => outcome === 'undecided' && rules.some((rule) => rule.id === P4.key.id))) forkedBy.set(dimensionOf(P4), P4.key);
+      // An undecided dose P1 left to a link forks the series on that link.
+      for (const pair of oneDose)
+        if (outcomes.some(({ outcome, lines }) => outcome === 'undecided' && pair.every((line) => lines?.includes(line))))
+          forkedBy.set(linkOf(pair), POLICIES['possible-same-dose'].key);
       next = states.flatMap((state, index) => advance(state, outcomes[index]!.outcome));
       if (outcomes.some(({ outcome }) => outcome === 'undecided')) undecided.push(dose.line);
     }
