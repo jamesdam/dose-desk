@@ -2,8 +2,6 @@ import type { Antigen, ApprovedItem, KnowledgeItem, Table } from '../types.ts';
 
 export type ProductId = 'Priorix' | 'M-M-R II' | 'VARIVAX';
 
-export type ProductKey = { readonly id: ProductId; readonly version: number };
-
 /** Content per the product's label (ADR 0004). The SNOMED CT code records antigen content only, never product identity (QUESTIONS.md). */
 export type Product = ApprovedItem & {
   readonly manufacturer: string;
@@ -61,6 +59,9 @@ export const PRODUCTS = {
     snomed: '871919004',
   },
 } as const satisfies Table<ProductId, Product>;
+
+/** Only a key that is in the table, so an alias can't point at a version that doesn't exist (ADR 0011). */
+export type ProductKey = (typeof PRODUCTS)[ProductId]['key'];
 
 export type AliasId = 'alias:Priorix' | 'alias:M-M-R II' | 'alias:Varivax' | 'alias:MMR-II';
 

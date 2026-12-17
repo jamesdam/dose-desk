@@ -1,7 +1,7 @@
 // Compile-time checks for the knowledge types (spec 002, check 1). `tsc` compiles this file and the test runner ignores it:
 // each `@ts-expect-error` fails the typecheck if the line below it ever compiles. Exports only keep the fixtures referenced.
 import { R2 } from '../../src/knowledge/rules.ts';
-import type { Product } from '../../src/knowledge/products.ts';
+import type { Product, ProductKey } from '../../src/knowledge/products.ts';
 import type { Citation, Rule, Table } from '../../src/types.ts';
 import type { RuleExamples } from './rule-examples.ts';
 
@@ -40,6 +40,10 @@ const label = { key, status: 'approved', sources: [{ ref: 'L1', quote: 'PRIORIX'
 export const product: Product = { ...label, antigens: ['measles'] };
 // @ts-expect-error a product contains at least one antigen
 export const noAntigens: Product = { ...label, antigens: [] };
+
+export const currentKey: ProductKey = { id: 'Priorix', version: 1 };
+// @ts-expect-error a product key names a version that exists
+export const staleKey: ProductKey = { id: 'Priorix', version: 99 };
 
 export function reassign() {
   // @ts-expect-error knowledge is readonly
