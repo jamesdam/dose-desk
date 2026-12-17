@@ -110,7 +110,7 @@ Test-first; tasks in the same group touch disjoint files.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | The policy, the recorder and the detector: pairs per decision 1, the R2 cases yielding none, answers applied, demo cases yielding none (`src/knowledge/policies.ts`, `src/decide/verify.ts`, `src/decide/links.ts`, `src/types.ts`, `test/decide/links.test.ts`) | A1 | | [ ] |
+| 1 | A | The policy, the recorder and the detector: pairs per decision 1, the R2 cases yielding none, answers applied, demo cases yielding none (`src/knowledge/policies.ts`, `src/decide/verify.ts`, `src/decide/links.ts`, `src/types.ts`, `test/decide/links.test.ts`) | A1 | `links.test.ts`: cannot find module `src/decide/links.ts`; `policies.test.ts`: cannot destructure `key` of `POLICIES['possible-same-dose']`, undefined | [x] |
 | 2 | A | The tool uses the detector (`src/agent/tools.ts`, `test/agent/tools.test.ts`) | A2 | | [ ] |
 | 3 | A | The record and the CLI: missing lot, unknown products and approval items, two readings, unread dates, leads; sorted JSON; no identity (`src/data/quality.ts`, `src/cli.ts`, `test/cli-quality.test.ts`) | A2 | | [ ] |
 | 4 | A | One test per injected problem type on committed S5a cases (`test/data/injected.test.ts`) | A3 | | [ ] |

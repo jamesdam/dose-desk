@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { bookletLines } from '../../src/data/booklet.ts';
 import { writtenDates } from '../../src/data/dates.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
+import { RULES } from '../../src/knowledge/rules.ts';
 
 const hard01 = bookletLines(readFileSync(new URL('../../data/cases/hard-01/booklet.txt', import.meta.url), 'utf8'));
 const line4 = hard01[3]!;
@@ -28,4 +29,13 @@ test('unknown-product v1 is a record only: an unmapped product is unsupported', 
   const { key, trigger, source, effect } = POLICIES['unknown-product'];
   expect({ key, trigger, effect }).toEqual({ key: { id: 'unknown-product', version: 1 }, trigger: 'unmapped product', effect: 'unsupported' });
   expect(source).toMatch(/SPEC\.md/);
+});
+
+test('possible-same-dose v1 holds the window at the shortest gap a second dose can count, with its proposed source', () => {
+  const { key, trigger, source, windowDays } = POLICIES['possible-same-dose'];
+  expect({ key, trigger }).toEqual({ key: { id: 'possible-same-dose', version: 1 }, trigger: 'possible same dose' });
+  expect(windowDays).toBe(RULES.R2.minIntervalDays);
+  expect(windowDays).toBe(RULES.R4.minIntervalDays);
+  expect(source).toMatch(/proposed/i);
+  expect(source).toMatch(/QUESTIONS\.md/);
 });

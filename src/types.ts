@@ -41,6 +41,8 @@ export type ReadEntry = {
   readonly alias: KnowledgeRef;
   readonly antigens: readonly Antigen[];
   readonly readings: readonly [IsoDate, ...IsoDate[]];
+  /** The clinic stamp the line ends with, if any: a second recorder is what makes a possible conflict (spec 008). */
+  readonly recorder?: string;
 };
 
 /**

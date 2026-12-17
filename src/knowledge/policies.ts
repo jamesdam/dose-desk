@@ -17,9 +17,10 @@ export type Policy = { readonly key: KnowledgeRef; readonly source: string } & (
       readonly answers: (split: DateSplit) => readonly DateAnswer[];
     }
   | { readonly trigger: 'unmapped product'; readonly effect: 'unsupported' }
+  | { readonly trigger: 'possible same dose'; readonly windowDays: number }
 );
 
-export type PolicyId = 'conflicting-date' | 'unknown-product';
+export type PolicyId = 'conflicting-date' | 'unknown-product' | 'possible-same-dose';
 
 const dayMonth = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' });
 const either = new Intl.ListFormat('en-GB', { type: 'disjunction' });
@@ -38,5 +39,12 @@ export const POLICIES = {
     source: 'SPEC.md, Products: an entry whose product cannot be mapped is unsupported',
     trigger: 'unmapped product',
     effect: 'unsupported',
+  },
+  'possible-same-dose': {
+    key: { id: 'possible-same-dose', version: 1 },
+    source:
+      'Proposed, not an NCIS fact: QUESTIONS.md, 2026-12-18, when two booklet lines may record one dose (spec 008 decision 1). The window is the shortest gap at which a second dose of either vaccine can count (R2, R4).',
+    trigger: 'possible same dose',
+    windowDays: 28,
   },
 } as const satisfies Table<PolicyId, Policy>;
