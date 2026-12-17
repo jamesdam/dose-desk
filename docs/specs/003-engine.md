@@ -67,7 +67,7 @@ Test-first, with one commit at green per task; every commit passes `pnpm check`.
 
 | # | PR | Task (files) | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | 1 | CDSi calendar; F8 row (`src/decide/calendar.ts`, `test/decide/calendar.test.ts`, `docs/ncis-extract.md`) | | [ ] |
+| 1 | 1 | CDSi calendar; F8 row (`src/decide/calendar.ts`, `test/decide/calendar.test.ts`, `docs/ncis-extract.md`) | `Error: Cannot find module '../../src/decide/calendar.ts'` (all eight CALCDT cases) | [x] |
 | 2 | 1 | Worlds, cap and `splitBy`; S1's `assess` uses them, with byte-identical output (`src/decide/worlds.ts`, `src/decide/assess.ts`, `src/types.ts`, `test/decide/worlds.test.ts`) | | [ ] |
 | 3 | 1 | `child.json` boundary and escalations; `hard-01`'s child (`src/data/child.ts`, `src/run.ts`, `src/decide/assess.ts`, `src/types.ts`, `data/cases/hard-01/child.json`, `test/data/child.test.ts`, `test/decide/assess.test.ts`) | | [ ] |
 | 4 | 2 | Trace type `because`, before the walk (`src/types.ts`, `test/knowledge/types.check.ts`) | | [ ] |
