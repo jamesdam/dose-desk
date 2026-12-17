@@ -2,7 +2,6 @@ import { R2 } from '../knowledge/rules.ts';
 import type { Antigen, Assessment, Entry, Escalated, IntervalReading, IsoDate, LineId, Verdict } from '../types.ts';
 
 const DAY_MS = 86_400_000;
-const ANTIGENS: readonly Antigen[] = ['measles', 'mumps', 'rubella'];
 
 const lineNumber = (line: LineId) => Number(line.slice('S1-L'.length));
 const escalate = (reason: Escalated['reason'], entries: readonly Entry[]): Escalated => ({
@@ -47,7 +46,8 @@ export function assess(entries: readonly Entry[]): Assessment {
   const ambiguous = entries.filter((entry) => entry.readings.length > 1);
   if (ambiguous.length > 1) return escalate('too_many_ambiguous', ambiguous);
 
-  const series = ANTIGENS.map((antigen) => ({ antigen, doses: entries.filter((entry) => entry.antigens.includes(antigen)) }));
+  // R2 is the only rule wired so far, so only the antigens it judges (MMR) are evaluated.
+  const series = R2.antigens.map((antigen) => ({ antigen, doses: entries.filter((entry) => entry.antigens.includes(antigen)) }));
   // S1 judges only a single pair per antigen: which earlier dose a later interval is measured from,
   // and what two entries on one date mean, are open questions (QUESTIONS.md).
   const unsupported = series.filter(

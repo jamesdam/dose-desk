@@ -5,7 +5,10 @@ export type Line = { readonly id: LineId; readonly text: string };
 /** A calendar date as `YYYY-MM-DD`. */
 export type IsoDate = string;
 
-export type Antigen = 'measles' | 'mumps' | 'rubella';
+export type Antigen = 'measles' | 'mumps' | 'rubella' | 'varicella';
+
+/** The vaccines the NCIS names (Q4, Q9). */
+export type Vaccine = 'MMR' | 'VAR' | 'MMRV';
 
 export type KnowledgeRef = { readonly id: string; readonly version: number };
 
@@ -53,9 +56,37 @@ export type Assessment =
   | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
   | Escalated;
 
-export type Source = { readonly document: string; readonly section: string; readonly url: string; readonly quote: string };
+/** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
+export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1';
+
+/** Verbatim text from the quoted part of a ref's row. */
+export type Citation = { readonly ref: Ref; readonly quote: string };
 
 /** A simulated sign-off by the medical lead's role (ADR 0011); not access control. */
 export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
 
-export type ApprovedItem = { readonly key: KnowledgeRef; readonly source: Source; readonly status: 'approved'; readonly approval: Approval };
+/** A row of the extract's foreign-precedent section: never Singapore policy (ADR 0006). */
+export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4' | 'F5';
+
+type Approved = { readonly status: 'approved'; readonly sources: readonly [Citation, ...Citation[]]; readonly approval: Approval };
+
+/** A proposed item only escalates (ADR 0006), so it has no approval; it says which source is silent instead. */
+type Proposed = { readonly status: 'proposed'; readonly silence: `${'NCIS' | 'Label'} silent: ${string}`; readonly approval?: never };
+
+export type KnowledgeItem = { readonly key: KnowledgeRef } & (Approved | Proposed);
+
+export type ApprovedItem = Extract<KnowledgeItem, { readonly status: 'approved' }>;
+
+/** Whether a rule plans the next dose, judges a past dose, or both (SPEC.md, R1–R7). */
+export type AppliesTo = 'plan' | 'past dose' | 'both';
+
+/**
+ * An approved rule names the wording of its thresholds ("4 weeks"), which must lie inside one of its quotes;
+ * a proposed rule names its external precedents instead.
+ */
+export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (
+  (Approved & { readonly thresholdText: readonly [string, ...string[]] }) | (Proposed & { readonly precedents: readonly [PrecedentRef, ...PrecedentRef[]] })
+);
+
+/** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */
+export type Table<Id extends string, Item> = { readonly [K in Id]: Item & { readonly key: { readonly id: K } } };

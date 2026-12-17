@@ -1,8 +1,10 @@
-# NCIS extract: MMR and varicella
+# Source extract: MMR and varicella
 
-Source: *National Childhood Immunisation Schedule (NCIS) (from birth to age 17 years)*, "Updated 12 October 2026", 5 pages.
+The verbatim sources behind the knowledge base, one row per ref. Text in quotation marks is verbatim; text outside them is framing or a close paraphrase. Every approved rule cites a Q row, every approved product cites an L row, and every proposed item says where the NCIS or the label is silent. A test checks that each knowledge quote lies inside the quoted text of its row.
+
+NCIS: *National Childhood Immunisation Schedule (NCIS) (from birth to age 17 years)*, "Updated 12 October 2026", 5 pages.
 URL: https://isomer-user-content.by.gov.sg/18/34009f97-7100-4624-8eba-89fd5a2b4e3d/NCIS_October%202026.pdf
-Read on 2026-12-17. Text in quotation marks is verbatim; anything else (Q1, Q10, Q11) is a close paraphrase. Every rule in the knowledge base cites one of them, or says that the NCIS is silent.
+Read on 2026-12-17.
 
 ## What the NCIS says
 
@@ -17,13 +19,33 @@ Read on 2026-12-17. Text in quotation marks is verbatim; anything else (Q1, Q10,
 | Q7 | p3, same row, "Catch-up Varicella" | "Age 13-17 years • 2-dose series 4-8 weeks apart" |
 | Q8 | p3, same row, Vaccine type | "MMRV is recommended as a catch-up for dose 1 in children age 48 months to 12 years and dose 2 at any age (i.e. 15 months to 12 years)." |
 | Q9 | p3, same row, Vaccine type | "The maximum age for MMRV is 12 years. Separate MMR and/or VAR may be used as indicated for persons age 13-17 years." |
-| Q10 | p3, same row, Vaccine type | MMRV as dose 1 at 12–47 months: higher febrile-seizure risk; "appropriate clinical advice should be given to the parent and consent obtained." |
+| Q10 | p3, same row, Vaccine type | "Separate MMR and VAR are recommended for dose 1. The use of MMRV as dose 1 in children age 12-47 months is associated with higher risk of febrile seizures, compared with separate MMR and VAR." / "If MMRV is preferred for dose 1 in children age 12-47 months, appropriate clinical advice should be given to the parent and consent obtained." |
 
 ## Other Singapore sources
 
 | Ref | Source | Verbatim |
 | --- | --- | --- |
-| Q11 | [MOH parliamentary answer, Question 1549, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) | Infants aged 6–11 months given an early MMR dose for travel to countries with measles outbreaks or high incidence "should still complete the two-dose MMR vaccine series according to the National Childhood Immunisation Schedule". |
+| Q11 | [MOH parliamentary answer, Question 1549, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) | "On 13 February 2026, the Communicable Diseases Agency issued guidance recommending that infants aged six to eleven months travelling to countries with measles outbreaks or high measles incidence should receive an earlier dose of MMR vaccine." / "For long-term immunity, such infants should still complete the two-dose MMR vaccine series according to the National Childhood Immunisation Schedule." |
+
+## Product labels
+
+These state what each product contains, not Singapore policy. Read on 2026-12-17.
+
+| Ref | Label, section, manufacturer | Verbatim |
+| --- | --- | --- |
+| L1 | PRIORIX US label, section 1 Indications and Usage, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | "PRIORIX is a vaccine indicated for active immunization for the prevention of measles, mumps, and rubella in individuals 12 months of age and older." |
+
+## Foreign precedent, not Singapore policy
+
+Each proposed rule names the precedent it follows. None of these is Singapore policy; only the medical lead's approval makes a proposed rule count. Read on 2026-12-17.
+
+| Ref | Source | Verbatim |
+| --- | --- | --- |
+| F1 | US CDC, [*Timing and Spacing of Immunobiologics*](https://www.cdc.gov/vaccines/hcp/imz-best-practices/timing-spacing-immunobiologics.html), 24 Jul 2024 | "Two or more injectable or nasally administered live vaccines not administered on the same day should be separated" … "by at least 4 weeks" / "should not be applied to this 4-week interval between 2 different live vaccines" |
+| F2 | Same page | "vaccine doses administered ≤4 days before the minimum interval or age are considered valid" |
+| F3 | UK Green Book, [chapter 21, Measles](https://www.gov.uk/government/publications/measles-the-green-book-chapter-21), last updated 14 Apr 2026 ([PDF](https://assets.publishing.service.gov.uk/media/69dcf3806b695d635c34dccc/UKHSA_Green_Book_on_Measles_2_4_26.pdf), p19) | "As not all children will respond to MMR/MMRV doses given before their first birthday, this dose should be discounted and two further doses of MMR/MMRV should be given at the normal ages." |
+| F4 | US ACIP, *Prevention of Varicella*, MMWR 2007;56(RR-4), [Recommendations for the Use of Varicella Vaccines](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5604a1.htm); US CDC Pink Book, [chapter 22, Varicella](https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-22-varicella.html), Vaccination Schedule and Use | "For children aged 12 months--12 years, the recommended minimum interval between the two doses is 3 months. However, if the second dose was administered" … "28 days after the first dose, the second dose is considered valid and need not be repeated." (the page prints ≥ before 28) / "3 months for children age 12 months–12 years (although a 4-week interval is valid)" |
+| F5 | US CDC Pink Book, [chapter 22, Varicella](https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-22-varicella.html), Vaccination Schedule and Use | "Minimum age for dose 1 is 12 months" |
 
 ## Where the NCIS is silent
 

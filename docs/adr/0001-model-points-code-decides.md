@@ -15,7 +15,7 @@ The model never supplies a value that the verdict uses. It **points**:
 - **Dose entries.** "This span of source S1 is a dose entry." Code checks that the span appears verbatim, then parses the date from it, keeping every valid reading (ADR 0002).
 - **Possible duplicates.** "These two entries may be the same dose." This is a proposal that a person confirms (invariant 5).
 - **Product names.** "This product name is probably X." A proposed mapping can only raise a flag (ADR 0006).
-- **Questions and explanations.** The model drafts the question wording and the explanation, which are displayed as text and never parsed.
+- **Questions and explanations.** The model drafts the explanation, which is displayed as text and never parsed. *Amended (spec 002):* the question for a date split is worded by the investigation policy in code, so a rerun needs no model call; the model may only add commentary.
 
 A code-side **coverage check** catches dropped entries. Every date-like token in a source must be covered by an entry or explicitly dismissed with a reason shown to the nurse; otherwise the case is `needs_review`.
 
