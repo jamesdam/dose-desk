@@ -89,7 +89,8 @@ export const R5 = {
   thresholdText: ['12 years', '13-17 years', '15 months'],
   mmrvMaxAgeYears: 12,
   mmrvDose2FromAgeMonths: 15,
-} as const satisfies Rule & { readonly mmrvMaxAgeYears: number; readonly mmrvDose2FromAgeMonths: number };
+  separateMaxAgeYears: 17,
+} as const satisfies Rule & { readonly mmrvMaxAgeYears: number; readonly mmrvDose2FromAgeMonths: number; readonly separateMaxAgeYears: number };
 
 export const R6 = {
   key: { id: 'R6', version: 1 },

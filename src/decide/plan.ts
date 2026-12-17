@@ -99,5 +99,5 @@ export function offer(draft: DueDraft, child: Child, { R1, R2, R5, R6 }: Rules):
   const vaccines: Vaccine[] = [R2.antigens.some((covered) => covered === draft.antigen) ? 'MMR' : 'VAR', ...(mmrv ? (['MMRV'] as const) : [])];
   const cited = [...draft.because.rules, ...(early ? [R1.key] : []), R5.key, ...(dose === 1 ? [R6.key] : [])];
   const rules = [...new Map(cited.map((rule) => [rule.id, rule])).values()].sort(byId);
-  return { ...draft, vaccines, flags, because: { ...draft.because, rules } };
+  return { antigen: draft.antigen, status: 'due', dose, earliest, vaccines, flags, because: { ...draft.because, rules } };
 }

@@ -114,3 +114,11 @@ test('a plan whose day would take the worlds past the cap needs review', () => {
   }));
   expect(planOf(ambiguous, { dob: '2020-01-01', visit: '2022-01-01' }, 'varicella')).toMatchObject({ status: 'needs_review', splitBy: [] });
 });
+
+// Code review of PR 6, finding 3: Q9 covers separate MMR and VAR through age 17, so a dose that could first be given at
+// 18 is outside the schedule: the plan needs review and offers nothing.
+test('a dose that could first be given at 18 needs review, with no offer', () => {
+  const plan = planOf([priorix('S1-L1', '2025-12-24')], { dob: '2008-01-01', visit: '2025-12-25' }, 'measles');
+  expect(plan).toMatchObject({ status: 'needs_review', splitBy: [], because: { lines: ['S1-L1'] } });
+  expect(plan.because.rules).toContainEqual(RULES.R5.key);
+});

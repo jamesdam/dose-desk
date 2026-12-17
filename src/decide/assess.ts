@@ -363,11 +363,19 @@ export function assess(
     const antigens = rules.R2.antigens.some((covered) => covered === draft.antigen) ? rules.R2.antigens : R3.antigens;
     const start = draft.earliest > child.visit ? draft.earliest : child.visit;
     let held: readonly Judged[] = [];
-    for (let day = start; day < addPeriod(child.dob, 18, 'years'); day = addPeriod(day, 1, 'days')) {
+    // Q9 offers separate MMR and VAR through age 17 (R5): a dose first possible later is outside the schedule.
+    const end = addPeriod(child.dob, rules.R5.separateMaxAgeYears + 1, 'years');
+    const review = (cited: readonly RuleRef[]): Draft => ({
+      antigen: draft.antigen,
+      status: 'needs_review',
+      splitBy: [],
+      because: { ...draft.because, rules: [...draft.because.rules, ...cited].sort((a, b) => a.id.localeCompare(b.id)) },
+    });
+    for (let day = start; day < end; day = addPeriod(day, 1, 'days')) {
       const tried: Dose[] = [...entries, { line: candidate, readings: [day], antigens }];
       const triedWorlds = worldsOf(dimensionsOf(tried, rulesFor(tried, rules), rules, approved, answered));
       // The planned vaccine can add P1's dimension; past the cap the day can't be checked, so a person decides it.
-      if (triedWorlds === 'too many') return { antigen: draft.antigen, status: 'needs_review', splitBy: [], because: draft.because };
+      if (triedWorlds === 'too many') return review([]);
       const judged = triedWorlds.map((world) => walk(draft.antigen, tried, world, child, travel, rules).get(candidate)!);
       if (day === start) held = judged.filter(({ outcome }) => outcome !== 'counts');
       if (judged.some(({ outcome }) => outcome !== 'counts')) continue;
@@ -394,7 +402,7 @@ export function assess(
         },
       };
     }
-    throw new Error(`${draft.antigen}: no day before age 18 on which the planned dose counts`);
+    return review([rules.R5.key]);
   };
   const plan = antigens.map((antigen) => {
     const walks = walksOf.get(antigen)!;
