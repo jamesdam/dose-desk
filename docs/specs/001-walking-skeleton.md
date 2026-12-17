@@ -99,7 +99,7 @@ Groups run in order (0 → D); tasks within a group touch disjoint files. Every 
 | 1 | `src/types.ts` (types only: `LineId`, `Reading`, refs, pointer, request, assessment union); fixtures; `cli` script, tsconfig and engines; `test/hard-01.test.ts` (check 1, spawns the CLI) as `test.fails` | 0 | `execFileSync`: Cannot find module `src/cli.ts` (committed as `test.fails`) | [x] |
 | 2 | `src/data/dates.ts`: readings for `NN/NN/YYYY` and `D Mon YYYY`, invalid dates dropped, day = month gives one reading; date-like matcher | A | Cannot find module `src/data/dates.ts` | [x] |
 | 3 | `src/data/booklet.ts`: text → `S1-Ln` lines (CRLF-safe) | A | Cannot find module `src/data/booklet.ts` | [x] |
-| 4 | `src/knowledge/rules.ts`, `products.ts`: R2 and Priorix records; whitespace-delimited product match (`Priorix-Tetra` no match) | A | | [ ] |
+| 4 | `src/knowledge/rules.ts`, `products.ts`: R2 and Priorix records; whitespace-delimited product match (`Priorix-Tetra` no match) | A | Cannot find module `src/knowledge/products.ts` | [x] |
 | 5 | `src/agent/replay.ts`: request hash → recording file; a miss throws, naming the hash | A | | [ ] |
 | 6 | `src/agent/request.ts` (owns the request builder): exact masking in place, ordered request; test plants both identity values and asserts none remain and the line count is unchanged | B | | [ ] |
 | 7 | `src/decide/verify.ts`: guard, de-duplicate and sort, whole masked-line equality, entry readability, coverage (an unpointed ISO date fails); one test per escalation reason | B | | [ ] |

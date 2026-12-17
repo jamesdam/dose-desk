@@ -48,3 +48,10 @@ export type Escalated = { readonly kind: 'escalated'; readonly reason: Escalatio
 export type Assessment =
   | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
   | Escalated;
+
+export type Source = { readonly document: string; readonly section: string; readonly url: string; readonly quote: string };
+
+/** A simulated sign-off by the medical lead's role (ADR 0011); not access control. */
+export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
+
+export type ApprovedItem = { readonly key: KnowledgeRef; readonly source: Source; readonly status: 'approved'; readonly approval: Approval };
