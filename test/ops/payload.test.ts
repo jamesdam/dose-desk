@@ -1,0 +1,96 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { beforeAll, expect, test } from 'vitest';
+import { qualityOf } from '../../src/data/quality.ts';
+import { opsPayload } from '../../src/server/ops.ts';
+import type { CaseList, OpsPayload, Quality } from '../../src/types.ts';
+import { generatedIds } from '../generated.ts';
+
+// Spec 009 checks 2 and 3: every number in the operations payload traces to case rows.
+const CASES = 'data/generated';
+let ops: OpsPayload;
+let quality: Quality[];
+let index: { case: string; clinic: string }[];
+beforeAll(async () => {
+  ops = await opsPayload([], { cases: CASES });
+  quality = [];
+  for (const id of await generatedIds()) quality.push(await qualityOf(join(CASES, id)));
+  index = JSON.parse(await readFile(join(CASES, 'index.json'), 'utf8')) as typeof index;
+}, 60_000);
+
+/** Every case list in the payload, wherever it sits. */
+function listsIn(value: unknown): CaseList[] {
+  if (Array.isArray(value)) return value.flatMap(listsIn);
+  if (typeof value !== 'object' || value === null) return [];
+  const own = 'cases' in value && 'count' in value ? [value as CaseList] : [];
+  return [...own, ...Object.values(value).flatMap(listsIn)];
+}
+const sorted = (ids: Iterable<string>) => [...ids].sort();
+
+test('the payload names its reader, period and clinics, and every count is its list', () => {
+  expect(ops).toMatchObject({ reader: 'code', period: { from: '2026-11-01', to: '2026-11-30' }, clinics: 20, approvals: [] });
+  const lists = listsIn(ops);
+  expect(lists.length).toBeGreaterThan(60);
+  for (const list of lists) expect(list.count).toBe(list.cases.length);
+});
+
+test('the clinic lists partition the cases in index.json, and the totals are 81 settled, 159 held for review, 60 escalated', () => {
+  expect(ops.byClinic.map((row) => row.clinic)).toEqual(sorted(new Set(index.map((row) => row.clinic))));
+  const perClinic = ops.byClinic.flatMap((row) => [...row.settled.cases, ...row.needs_review.cases, ...row.escalated.cases]);
+  expect(sorted(perClinic)).toEqual(sorted(index.map((row) => row.case)));
+  for (const row of ops.byClinic)
+    for (const id of [...row.settled.cases, ...row.needs_review.cases, ...row.escalated.cases])
+      expect(index.find((entry) => entry.case === id)!.clinic).toBe(row.clinic);
+  expect([ops.totals.settled.count, ops.totals.needs_review.count, ops.totals.escalated.count]).toEqual([81, 159, 60]);
+  for (const status of ['settled', 'needs_review', 'escalated'] as const)
+    expect(sorted(ops.totals[status].cases)).toEqual(sorted(ops.byClinic.flatMap((row) => row[status].cases)));
+});
+
+test('every held case has a reason from its assessment, and no settled case has one', () => {
+  const held = new Set([...ops.totals.needs_review.cases, ...ops.totals.escalated.cases]);
+  expect(sorted(new Set(ops.held.flatMap((reason) => reason.cases)))).toEqual(sorted(held));
+  expect(ops.held.map(({ cases, ...reason }) => ({ ...reason, count: cases.length }))).toEqual([
+    { reason: 'entry_unreadable', count: 60 },
+    { reason: 'possible_same_dose', count: 60 },
+    { reason: 'awaiting_approval', item: { id: 'alias:MMR-II', version: 1 }, kind: 'mapping', count: 30 },
+    { reason: 'unknown_product', count: 30 },
+    { reason: 'awaiting_approval', item: { id: 'P4', version: 1 }, kind: 'rule', count: 27 },
+    { reason: 'date_question', count: 10 },
+    { reason: 'awaiting_approval', item: { id: 'P1', version: 1 }, kind: 'rule', count: 9 },
+    { reason: 'awaiting_approval', item: { id: 'P3', version: 1 }, kind: 'rule', count: 9 },
+  ]);
+});
+
+test('the mapping awaiting approval holds exactly the cases whose quality report names it, and rules come from assessments', () => {
+  const mapping = ops.awaiting.find((item) => item.kind === 'mapping')!;
+  expect(mapping.item).toEqual({ id: 'alias:MMR-II', version: 1 });
+  const named = quality.filter((record) => record.unknownProducts.some((product) => product.awaitingApproval?.id === 'alias:MMR-II'));
+  expect(sorted(mapping.cases)).toEqual(sorted(named.map((record) => record.case)));
+  expect(ops.awaiting.map(({ item, kind, count }) => ({ id: item.id, kind, count }))).toEqual([
+    { id: 'alias:MMR-II', kind: 'mapping', count: 30 },
+    { id: 'P4', kind: 'rule', count: 27 },
+    { id: 'P1', kind: 'rule', count: 9 },
+    { id: 'P3', kind: 'rule', count: 9 },
+  ]);
+});
+
+test('each record problem lists exactly the cases whose quality report has it', () => {
+  const fields = ['possibleDuplicates', 'possibleConflicts', 'missingLot', 'unknownProducts', 'twoReadings', 'unreadDates', 'leads'] as const;
+  expect(ops.recordProblems.map((problem) => problem.field)).toEqual(fields);
+  for (const problem of ops.recordProblems)
+    expect(sorted(problem.cases), problem.field).toEqual(sorted(quality.filter((record) => record[problem.field].length > 0).map((record) => record.case)));
+});
+
+test("the time total is each status's count times its assumed minutes", () => {
+  expect(ops.time.assumptions).toEqual([
+    { status: 'settled', minutes: 5, source: 'assumption' },
+    { status: 'needs_review', minutes: 20, source: 'assumption' },
+    { status: 'escalated', minutes: 30, source: 'assumption' },
+  ]);
+  expect(ops.time.total.terms).toEqual([
+    { status: 'settled', count: 81, minutes: 5 },
+    { status: 'needs_review', count: 159, minutes: 20 },
+    { status: 'escalated', count: 60, minutes: 30 },
+  ]);
+  expect(ops.time.total.minutes).toBe(81 * 5 + 159 * 20 + 60 * 30);
+});
