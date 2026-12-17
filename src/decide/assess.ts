@@ -259,7 +259,8 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
   const pinning = approvals.filter(({ item }) => current.some(({ id, version }) => id === item.id && version === item.version));
   const approved = new Set(pinning.map(({ item }) => item.id));
   const entries = verified.map(readWith(approved));
-  // The entries an approved alias read: as long as they are dated on or before a dose, another content could change its verdict.
+  // The entries an approved alias read: another content could change the verdict of the entry itself, or of a dose it
+  // comes before in some world's walk order (date, then line).
   const aliasRead = verified.filter(
     (entry): entry is UnsupportedEntry => !('antigens' in entry) && entry.awaitingApproval !== undefined && approved.has(entry.awaitingApproval.id),
   );
@@ -301,14 +302,17 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
         }),
       };
       const verdict = verdictOf(dose.line, antigen, worlds, judgedIn, because);
-      // A verdict relies on a rule approval its walk consulted, and on an alias approval that read an entry dated on or
-      // before the dose, since that entry's other contents could have changed it.
+      // A verdict relies on a rule approval its walk consulted, and on an alias approval that read the dose itself or an
+      // entry ahead of it in walk order, since that entry's other contents could have changed it.
       const used = pinning
         .filter(
           ({ item }) =>
             judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||
             aliasRead.some(
-              (entry) => entry.awaitingApproval!.id === item.id && entry.readings.some((reading) => dose.readings.some((date) => reading <= date)),
+              (entry) =>
+                entry.awaitingApproval!.id === item.id &&
+                (entry.line === dose.line ||
+                  entry.readings.some((reading) => dose.readings.some((date) => reading < date || (reading === date && byLine(entry.line, dose.line) < 0)))),
             ),
         )
         .map(({ item }) => item)

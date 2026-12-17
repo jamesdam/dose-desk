@@ -142,3 +142,18 @@ test('a record for an earlier version pins nothing, even passed in memory', () =
   const stale: ApprovalRecord = { ...P2, item: { id: 'P2', version: 1 } };
   expect(on('S1-L2', assessedWith([MMR_II, stale]).verdicts).map((verdict) => 'splitBy' in verdict && verdict.splitBy)).toEqual(Array(3).fill(['rule:P2']));
 });
+
+// Re-review of PR 4: an MMR-II entry on the same day as an earlier line follows it in the walk, and a same-day entry
+// can't trigger P1, so no content of it can change that line: approving the alias leaves line 1's verdicts whole.
+test('approving a later same-day alias leaves the earlier sibling untouched', () => {
+  const entries: Entry[] = [
+    { ...L1, readings: ['2022-01-01'] },
+    { line: 'S1-L2', readings: ['2022-01-01'], ...unsupported, awaitingApproval: ALIASES['alias:MMR-II'].key },
+  ];
+  const first = (approvals: readonly ApprovalRecord[]) => {
+    const assessment = assess(entries, CHILD, [], { ...CURRENT, approvals });
+    if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+    return on('S1-L1', assessment.verdicts);
+  };
+  expect(first([MMR_II])).toEqual(first([]));
+});
