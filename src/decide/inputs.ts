@@ -28,7 +28,8 @@ export function travelFrom(text: string): LineId {
 /**
  * Reruns code only, with no model step (ADR 0002, SPEC.md invariant 12): each answer pins its entry's date dimension to
  * the reading given, the engine assesses under the answers, travel inputs and approvals, and the assessment gains its
- * question. An input naming no entry, or an answer naming no reading of it, is an error.
+ * question. An input naming no entry, travel on a dose with no measles antigen, or an answer naming no reading of its
+ * entry, is an error.
  */
 export function decide({ entries, written }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
   const entryOf = (line: LineId) => {
@@ -36,7 +37,13 @@ export function decide({ entries, written }: Verified, child: Child, { answers, 
     if (entry === undefined) throw new Error(`${line} names no entry`);
     return entry;
   };
-  travel.forEach(entryOf);
+  // R7 judges only measles-containing doses, so travel on any other read dose would be ignored; an unsupported entry's
+  // content is open, so it may be one.
+  for (const line of travel) {
+    const entry = entryOf(line);
+    if ('antigens' in entry && !entry.antigens.some((antigen) => RULES.R7.antigens.some((covered) => covered === antigen)))
+      throw new Error(`--travel ${line}: R7 covers measles-containing doses only, and ${line} is ${entry.product.id}`);
+  }
   const answered = new Set<LineId>();
   for (const { line, reading } of answers) {
     const entry = entryOf(line);

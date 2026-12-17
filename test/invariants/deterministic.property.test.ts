@@ -15,17 +15,23 @@ import { APPROVALS, CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from 
 const shuffled = fc.shuffledSubarray([...APPROVALS]).map((approvals) => ({ approvals, inOrder: APPROVALS.filter((approval) => approvals.includes(approval)) }));
 
 /** A history with an answer for each ambiguous date (a reading, or "I don't know"), in line order and shuffled. */
-const answered = fc
-  .oneof(history, withUnsupported)
-  .chain(({ entries, travel }) =>
-    fc
-      .tuple(
-        ...entries
-          .filter((entry) => entry.readings.length > 1)
-          .map((entry) => fc.constantFrom<Answer['reading']>(...entry.readings, "I don't know").map((reading): Answer => ({ line: entry.line, reading }))),
-      )
-      .chain((answers) => fc.shuffledSubarray(answers, { minLength: answers.length }).map((reordered) => ({ entries, travel, answers, reordered }))),
-  );
+const answered = fc.oneof(history, withUnsupported).chain(({ entries, travel }) =>
+  fc
+    .tuple(
+      ...entries
+        .filter((entry) => entry.readings.length > 1)
+        .map((entry) => fc.constantFrom<Answer['reading']>(...entry.readings, "I don't know").map((reading): Answer => ({ line: entry.line, reading }))),
+    )
+    .chain((answers) =>
+      fc.shuffledSubarray(answers, { minLength: answers.length }).map((reordered) => ({
+        entries,
+        // Travel goes only on a dose R7 could judge: one with measles, or an unsupported entry.
+        travel: travel.filter((line) => entries.some((entry) => entry.line === line && (!('antigens' in entry) || entry.antigens.includes('measles')))),
+        answers,
+        reordered,
+      })),
+    ),
+);
 
 // Invariant 9, ADR 0011: the same answers and approvals in any order give a byte-identical assessment. Both runs are in
 // memory, on entries, answers and approvals alone: decide is given no model client, so the rerun makes no model call.

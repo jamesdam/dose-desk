@@ -72,3 +72,23 @@ test('an answer leaves an impossible reading escalated', () => {
     lines: ['S1-L2'],
   });
 });
+
+// Code review of PR 5, finding 2: fail loudly. A travel input on a dose R7 can never apply to is an error, and so is a
+// question whose date the evidence doesn't hold as written.
+test('travel naming a dose with no measles antigen is an error', () => {
+  const varicella: Entry = {
+    line: 'S1-L1',
+    product: PRODUCTS.VARIVAX.key,
+    alias: ALIASES['alias:Varivax'].key,
+    antigens: PRODUCTS.VARIVAX.antigens,
+    readings: ['2020-09-15'],
+  };
+  const evidence = { kind: 'verified', entries: [varicella], written: new Map([['S1-L1', '15 Sep 2020']] as const) } as const;
+  expect(() => decide(evidence, { dob: '2020-01-15', visit: '2021-12-31' }, { answers: [], travel: ['S1-L1'], approvals: [] })).toThrow(/S1-L1.*measles/);
+});
+
+test('a question about a date with no written form is an error, never worded with a gap', () => {
+  const entries = [priorix('S1-L1', '2021-02-11'), priorix('S1-L2', '2021-03-04', '2021-04-03')];
+  const evidence = { kind: 'verified', entries, written: new Map([['S1-L1', '11 Feb 2021']] as const) } as const;
+  expect(() => decide(evidence, { dob: '2020-01-15', visit: '2021-12-31' }, { answers: [], travel: [], approvals: [] })).toThrow(/S1-L2/);
+});

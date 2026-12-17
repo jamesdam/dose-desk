@@ -17,7 +17,9 @@ export function questionFor(verdicts: readonly Verdict[], entries: readonly Entr
   if (dimension === undefined) return undefined;
   const line = lineOf(dimension);
   const [first, second, ...rest] = entries.find((entry) => entry.line === line)!.readings;
-  const split = { line, written: written.get(line)!, readings: [first, second!, ...rest] as const };
+  const writtenDate = written.get(line);
+  if (writtenDate === undefined) throw new Error(`${line} has no written date for the question to quote`);
+  const split = { line, written: writtenDate, readings: [first, second!, ...rest] as const };
   const policy = POLICIES['conflicting-date'];
   return {
     policy: policy.key,
