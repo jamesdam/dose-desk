@@ -40,3 +40,25 @@ test("moving P4's threshold across an undecided dose keeps the later dose under 
   const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3') : undefined;
   expect(third).toMatchObject({ status: 'needs_review', splitBy: ['rule:P4'] });
 });
+
+// Code review of PR 4, finding 2: a 19-day MMR gap is settled does_not_count; with P2's grace widened to nine days it
+// falls in the grace band, so it turns needs_review split by P2 itself, never counts.
+test("widening P2's grace flags a gap by P2, and never counts it", () => {
+  const priorix = (line: Entry['line'], date: string): Entry => ({
+    line,
+    product: PRODUCTS.Priorix.key,
+    alias: ALIASES['alias:Priorix'].key,
+    antigens: PRODUCTS.Priorix.antigens,
+    readings: [date],
+  });
+  const entries = [priorix('S1-L1', '2021-01-15'), priorix('S1-L2', '2021-02-03')];
+  const child = { dob: '2020-01-15', visit: '2034-12-31' };
+  /** L2's verdicts: each status, or for needs_review what splits it. */
+  const second = (knowledge: Knowledge) => {
+    const assessment = assess(entries, child, [], knowledge);
+    if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+    return assessment.verdicts.filter((verdict) => verdict.line === 'S1-L2').map((verdict) => ('splitBy' in verdict ? verdict.splitBy : verdict.status));
+  };
+  expect(second(CURRENT)).toEqual(Array(3).fill('does_not_count'));
+  expect(second({ ...CURRENT, rules: { ...RULES, P2: { ...RULES.P2, graceDays: 9 } } })).toEqual(Array(3).fill(['rule:P2']));
+});
