@@ -8,8 +8,8 @@ function namesGroundTruth(text: string): boolean {
   return /data\/expected|evals\//.test(joined);
 }
 
-// The guards' own probes name what they forbid.
-const FIXTURES = ['evals-guard.test.ts', 'web-guard.test.ts', 'invariants/no-ground-truth-access.test.ts'];
+// The guards' own probes name what they forbid; joined natively, as readdir lists them.
+const FIXTURES = ['evals-guard.test.ts', 'web-guard.test.ts', join('invariants', 'no-ground-truth-access.test.ts')];
 
 // Invariant 8, spec 005 check 5 and spec 007 check 7: nothing the agent, the engine or the screen runs can reach the
 // ground truth or the harness that writes it. ESLint sees imports; this sees a path read as a string.
