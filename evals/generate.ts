@@ -11,6 +11,7 @@ import {
   duplicate,
   lineId,
   missingLot,
+  RECOLLECTIONS,
   spelling,
   STAMPS,
   unknownAlias,
@@ -170,6 +171,7 @@ export async function generate(seed: number, out: string): Promise<void> {
         kind: PARSED.includes(format) ? KIND_CYCLE[parsedSeen++ % KIND_CYCLE.length]! : 'none',
         // Injections that change no outcome go anywhere, by allocation too.
         missingLot: index % 3 === 0,
+        recollection: index % 4 === 1,
       };
     }),
   );
@@ -179,10 +181,12 @@ export async function generate(seed: number, out: string): Promise<void> {
   await mkdir(join(out, 'expected', 'generated'), { recursive: true });
 
   const index = [];
-  for (const [number, { clinic, format, language, kind, missingLot: lotless }] of allocation.entries()) {
+  for (const [number, { clinic, format, language, kind, missingLot: lotless, recollection: recalls }] of allocation.entries()) {
     const random = stream(seed, String(number));
     const injected = kind === 'ambiguous-date' ? ambiguousDate(random.pick(PINNED), format, () => lot(random)) : free(random, format, kind);
     const drawn = lotless ? missingLot(injected, random.below(injected.entries.length)) : injected;
+    const recollection = recalls ? random.pick(RECOLLECTIONS) : undefined;
+    const injections = [...drawn.injections, ...(recollection ? [{ kind: 'recollection', lines: ['S2-L1'] } as const] : [])];
     const { dob, visit, entries } = drawn;
     const labels = LANGUAGES[language];
     const lines = entries.map(({ alias, brand, date, format, lot, stamp }) => {
@@ -193,13 +197,14 @@ export async function generate(seed: number, out: string): Promise<void> {
     const entry = { case: `gen-${String(number + 1).padStart(3, '0')}`, clinic, visit };
     const child = json({ dob, visit });
     const rest = [labels.record, ...lines].join('\n');
-    const { name, id } = identity(random, [rest, child, JSON.stringify(entry)].join('\n'));
+    const { name, id } = identity(random, [rest, child, JSON.stringify(entry), recollection ?? ''].join('\n'));
     const caseDir = join(out, 'generated', entry.case);
     await mkdir(caseDir, { recursive: true });
     await Promise.all([
       writeFile(join(caseDir, 'booklet.txt'), `${labels.name}: ${name}  ID: ${id}\n${rest}\n`),
       writeFile(join(caseDir, 'child.json'), child),
       writeFile(join(caseDir, 'identity.json'), json({ name, id })),
+      ...(recollection ? [writeFile(join(caseDir, 'parent.txt'), `${recollection}\n`)] : []),
       writeFile(
         join(out, 'expected', 'generated', `${entry.case}.json`),
         json({
@@ -207,12 +212,13 @@ export async function generate(seed: number, out: string): Promise<void> {
           format,
           language,
           history: drawn.history,
-          injections: drawn.injections,
+          injections,
           // Copied from the template's and the injection's hand labels: the generator runs no rule (decision 1).
           verdicts: verdicts(entries),
           plans: plans(drawn.plans),
           question: drawn.question,
           pairs: drawn.pairs,
+          leads: recollection ? ['S2-L1'] : [],
           approvals: drawn.approvals.map(({ item, entries, plans: approved }) => ({ item, verdicts: verdicts(entries), plans: plans(approved) })),
         }),
       ),

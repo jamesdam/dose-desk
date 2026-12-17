@@ -117,6 +117,7 @@ type Expected = {
     clean?: { status: string; rules: string[] };
   }[];
   pairs: string[][];
+  leads: string[];
   question: string | null;
   approvals: { item: { id: string; version: number }; verdicts: Expected['verdicts']; plans: Expected['plans'] }[];
 };
@@ -412,6 +413,24 @@ describe('seed 7', async () => {
     const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'missing-lot')!;
     expect(found.expected.injections).toEqual([{ kind: 'missing-lot', lines: ['S1-L3'] }]);
     expect(lineText(found.booklet, 'S1-L3')).not.toContain('Lot');
+    expect(found.expected.verdicts).toEqual(MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })));
+  });
+
+  // Task 5f: a parent's recollection is a lead, never a dose (invariant 4), and changes no outcome.
+  test('a quarter of cases have a one-line recollection, recorded as a lead; the rest have none', () => {
+    const recalled = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'recollection'));
+    expect(recalled.length).toBe(75);
+    for (const { entry, parent, expected } of cases) {
+      const lead = expected.injections.some(({ kind }) => kind === 'recollection');
+      expect(parent.split('\n').filter(Boolean).length, entry.case).toBe(lead ? 1 : 0);
+      expect(expected.leads).toEqual(lead ? ['S2-L1'] : []);
+    }
+  });
+
+  test('the first mmr-dose-1 case with only a recollection keeps its clean labels', () => {
+    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'recollection')!;
+    expect(found.expected.injections).toEqual([{ kind: 'recollection', lines: ['S2-L1'] }]);
+    expect(found.parent).toMatch(/^[A-Z][a-z]+ (says|thinks|remembers) .+\n$/);
     expect(found.expected.verdicts).toEqual(MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })));
   });
 });

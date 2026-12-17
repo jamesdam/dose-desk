@@ -130,7 +130,7 @@ Test-first; tasks in the same group touch disjoint files.
 | 5c | B | Duplicate entry, with the accepted set per line (decision 4) | B1 | `evals/generate.test.ts`: expected 0 to be greater than or equal to 30 (duplicates); the first `mmr-dose-1` duplicate wasn't found. | [x] |
 | 5d | B | Conflicting clinic record (decision 4) | B1 | `evals/generate.test.ts`: expected 0 to be greater than or equal to 30 (conflicts); the first `mmr-dose-1` conflict wasn't found. | [x] |
 | 5e | B | Missing lot number | B1 | `evals/generate.test.ts`: expected +0 to be 100 (cases missing a lot); the first `mmr-dose-1` case missing only a lot wasn't found. Once lots went missing beside other injections, the duplicate test compared its lines without lot numbers, and the fixed-case tests take a case with that injection alone. | [x] |
-| 5f | B | Parent recollection | B1 | | [ ] |
+| 5f | B | Parent recollection | B1 | `evals/generate.test.ts`: expected +0 to be 75 (cases with a recollection); the first `mmr-dose-1` case with only a recollection wasn't found. | [x] |
 | 6 | B | Allocation (one outcome-changing injection at most; each kind in 30 or more parsed cases; 10 or more clean `MMR-II` cases); commit seed 7's output and the harness test that it matches (`data/generated/`, `data/expected/generated/`, `evals/committed.test.ts`) | B2 | | [ ] |
 
 ## Spec review

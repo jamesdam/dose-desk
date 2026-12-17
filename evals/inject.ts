@@ -31,7 +31,8 @@ export type Injection =
     }
   | { readonly kind: 'unknown-alias'; readonly lines: readonly [LineId]; readonly written: string }
   | { readonly kind: 'duplicate' | 'conflict'; readonly lines: Pair; readonly clean: DoseLabel }
-  | { readonly kind: 'missing-lot'; readonly lines: readonly [LineId] };
+  | { readonly kind: 'missing-lot'; readonly lines: readonly [LineId] }
+  | { readonly kind: 'recollection'; readonly lines: readonly ['S2-L1'] };
 
 type Pair = readonly [LineId, LineId];
 
@@ -159,3 +160,10 @@ export function missingLot(drawn: Drawn, line: number): Drawn {
   const entries = drawn.entries.map((entry, n) => (n === line ? { ...entry, lot: undefined } : entry));
   return { ...drawn, entries, injections: [...drawn.injections, { kind: 'missing-lot', lines: [lineId(line)] }] };
 }
+
+/** Task 5f: a parent's one-line recollection of a dose, a lead and never a dose (invariant 4); no outcome changes. */
+export const RECOLLECTIONS = [
+  'Mother says another MMR dose was given at a clinic abroad',
+  'Father thinks a chickenpox vaccine was given at a clinic abroad',
+  'Grandmother remembers a vaccine before a family trip',
+];
