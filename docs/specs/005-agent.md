@@ -138,6 +138,19 @@ Review of `b37dd47`: REQUEST CHANGES, 4 critical and 7 important. All four decis
 
 Defects: the two failures above, both also found by the code review and fixed (F1, F3). After all fixes, at `d6630ba`: `pnpm check` exits 0 (35 files, 263 tests), and `hard-01` and `routine-01` are byte-identical to `main`.
 
+**PR B**, run at `fc3992a` (and the stacked run log at its first tip) by an independent verifier against `main` at `399724f`, offline throughout.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 36 files, 275 tests. | Pass |
+| 2 | Demo replay parity | `node src/cli.ts assess hard-01 --runs <scratch>`, same for routine-01, also under `env -i`; `cmp` | All runs exit 0; stdout identical to `main`. | Pass |
+| 3 | Budget | Mock-model probe: nine invalid calls, a batch crossing eight, a model that never stops | Each ends `step_budget` with no ninth call run. With an escalation in the same reply as a ninth call, the reason was the escalation. | Fail (fixed) |
+| 4 | Tools | Schemas, path boundary, an assessment with seven extra tool calls | Queries only, no path, nothing under `src/` names `data/expected`; the assessment is unchanged. | Pass |
+| 5 | Removed modules, isolation, reds | File absence; `src/decide/` imports; Tasks rows | Old replay and request modules and tests gone; no agent import in `src/decide/`; reds recorded. | Pass |
+| 6 | Missing recording | Remove hard-01's recording in scratch | Exit 1 naming the hash; one failure event logged. | Pass |
+
+Defects: the budget reason (fixed, budget checked before escalation). The run-log defect is the stacked PR's. After the fixes, at `8ba24c5`: `pnpm check` exits 0 (36 files, 282 tests); `hard-01` and `routine-01` byte-identical to `main`.
+
 ## Code review
 
 **PR A**, reviewing `351aae9..49f409d`. Verdict: **REQUEST CHANGES → fixed**, approved at `d6630ba` after four re-reviews, each with offline probes (171 identity probes at the last).
@@ -149,3 +162,12 @@ Defects: the two failures above, both also found by the code review and fixed (F
 - Re-reviews: an identity escaped inside JSON text (F5); a malformed recording logged as success, now validated by a schema (F6); an identity split across parts (F7); and reasoning parts around the fragments (F8). The last fix ends the class: every reply is reduced at the boundary to exactly what the caller reads (joined text, then each tool call), reasoning is dropped, and that reduced form is what is scanned, saved and returned.
 
 Accepted: fail-closed substring matching, so a name token inside another word blocks the line (`QUESTIONS.md`); `--runs` wired in PR B; the committed recordings move to the reply shape in PR B.
+
+**PR B**, reviewing `main...fc3992a`. Verdict: **APPROVE WITH CHANGES → fixed**, approved at `8ba24c5` on re-review (all four mutants killed). No critical finding.
+
+- B1, the budget tests passed with a ninth call run or a crossing batch dropped whole: the loop logs each call it ran, and the tests count executed calls (B-F1).
+- B2, `escalate` passed unverified line ids into the assessment: only the case's own ids are kept, once each, in booklet order; unknown ids are dropped (B-F2).
+- B3, a fenced or non-JSON final answer crashed the case: it escalates `answer_unreadable`, unrepaired (B-F3).
+- Verifier: with a ninth call and an escalation in one reply, the reason is `step_budget` (B-F4).
+
+Accepted: the demo recordings answer directly and call no tool; the agent escalation reasons are typed in `src/types.ts`; `identity_leak` names no line.
