@@ -250,6 +250,21 @@ Defects: none. After the fixes, at `4fe8918`: `pnpm check` exits 0 (24 files, 14
 
 Defects: none. After the fixes: `pnpm check` exits 0 (26 files, 163 tests); `hard-01` without answers still differs from `main` only by the question.
 
+**PR 6**, run at `fa492f2` by an independent verifier against `main` at `7e87262`, with synthetic scratch cases; rows 4, 7 and 8 re-run at `d188728` after the fixes. `assess` abbreviates `node src/cli.ts assess <case> --cases "$scratch/cases"`.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile`, then `pnpm check` | Both exited 0; 27 files, 173 tests (182 at the re-run). | Pass |
+| 2 | hard-01 answered 4 March | `assess hard-01 --answer S1-L4=2025-03-04` | Measles, mumps and rubella dose 2 due from `2025-04-01`, citing R2 v1, `S1-L3`, `S1-L4` and `rule:P5`. | Pass |
+| 3 | hard-01 unanswered | Branch vs `origin/main`, with `plan` removed; `cmp` | MMR plans `needs_review` split by `date:S1-L4`; the rest byte-identical. | Pass |
+| 4 | No doses, R1 and R6 | `assess` for `empty`, `empty47`, `empty48` | Dose 1 due at 12 months citing R1 v1. First run: MMRV unflagged at 48 months (fail against check 11's wording); R6's source covers 12–47 months, so check 11 was amended. Re-run: R6 at 12 and 47 months, none at 48. | Pass (re-run) |
+| 5 | R5 v2 bounds and the R1 flag | `assess` for `before15`, `at15`, `age12`, `age13` | MMRV for dose 2 false, true, true, false; a dose 2 due before 15 months carries R1 v1. | Pass |
+| 6 | Varicella band and unsupported history | `assess` for `var12`, `var13`, `unknown` | Under 13: `2023-08-01` (R3 v2); at 13: `2023-05-29` (R4 v1); an unsupported line puts the plans it can change in review. | Pass |
+| 7 | Measles dose at 9 months, then two MMR doses | `assess measles9` | First run: the measles-only line made all plans `needs_review` (fail). Re-run: the line stays `unsupported`, MMR plans are complete with no question, varicella stays in review. | Pass (re-run) |
+| 8 | Provenance | `assess hard-01 --answer S1-L4=2025-03-04` | First run: the plan omitted the pinned `date:S1-L4` (fail). Re-run: cites R2 v1, P5 v1, `S1-L3`, `S1-L4`, `date:S1-L4`, `rule:P5` and `because.answers`. Task 14's red is recorded. | Pass (re-run) |
+
+Defects: the three first-run failures, fixed in F21 and F24 and by amending check 11. After all fixes, at `ce10bd5`: `pnpm check` exits 0 (27 files, 185 tests), and `hard-01` differs from `main` only by the added plan.
+
 ## Code review
 
 **PR 1**, reviewing `main...76b9136`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
@@ -299,3 +314,13 @@ Accepted deviations: approvals are traced in `because.approvals` until a run log
 - Notes taken as well: `--travel` on a dose with no measles antigen is an error, and a question whose date has no written form throws (F20); `QUESTIONS.md` records that "I don't know" with two ambiguous dates re-asks the same date.
 
 Accepted deviations: `decide` lives in `inputs.ts` beside the input boundary; `Verified` carries the written dates for the question's text; `awaitingApproval` appears beside a date question; the import rule is direct-import only; `data/expected/hard-01.json` is left for the evaluation harness (S5) to decide whether it scores the question.
+
+**PR 6**, reviewing `main...fa492f2`. Verdict: **REQUEST CHANGES → fixed**, approved at `ce10bd5` after three re-reviews. Three critical and two important findings at first, then one critical and two important across the re-reviews; all fixed in this PR.
+
+- Critical, an MMRV offer bypassed another antigen's limits (offered for varicella before MMR dose 2 is allowed, or for MMR dose 2 without R6 for a first varicella dose): offers are reconciled across all four antigens on the intended day, and every MMRV row giving a dose 1 at 12–47 months carries R6 (F26). `QUESTIONS.md` records the assumption that MMRV is withheld when any antigen it delivers is not yet due.
+- Critical, the planned day could fail the engine's own checks (P1 missed with one historical vaccine; a dose four days after a travel dose under P5): the candidate is walked as the next dose in every world, and the plan takes the first day it counts in all of them (F22). The re-review found P2's grace shortening the candidate's interval; the candidate now keeps R2's or R4's full minimum (F27).
+- Critical, a plan could fall past age 17 (Q9): no day before the 18th birthday gives `needs_review` with no offer (F23).
+- Important, the plan lost what chose its baseline: it cites the baseline, P5 and its approval, and the answer, and the resolver requires them (F24, F25 for answer order). The re-reviews found the trace dropping blockers on earlier days; it now cites the union of the blockers on every day tried before the day found, in every world (F28, F29).
+- Important, any unsupported entry reopened every plan: only plans it could change go to review (F21).
+
+Accepted deviations: product choice uses the age on the day the dose would be given, the varicella band the age on the visit (`QUESTIONS.md`); a complete plan cites its series rule and counted lines; the blocker trace is conservative by design.
