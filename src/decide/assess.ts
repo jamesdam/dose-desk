@@ -132,6 +132,9 @@ type Judged = {
   readonly relied: readonly DimensionId[];
 };
 
+/** A joint choice of excluded lines with one pair's choice swapped to its other line. */
+const flip = (excluded: readonly LineId[], [a, b]: ProposedLink) => excluded.map((line) => (line === a ? b : line === b ? a : line));
+
 /**
  * One possible state of the series in a world: the doses counted so far, the previous dose and the outcome it took, and
  * the linked lines that are not the dose in this state (spec 008 decision 2).
@@ -204,10 +207,10 @@ function walk(
         if (inForce(world, P3)) return { outcome: 'does_not_count', rules: [P3.key] };
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
-      const liveBefore = (excluded?: LineId) =>
+      const liveBefore = (excluded: readonly LineId[] = []) =>
         entries.find(
           (other) =>
-            other.line !== excluded &&
+            !excluded.includes(other.line) &&
             antigensIn(world, other).length > 0 &&
             !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
             dateIn(world, other) < date &&
@@ -216,12 +219,15 @@ function walk(
       const conflict = liveBefore();
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
-        // In the one-dose reading one line of a pair is no dose, so P1 decides only if it holds whichever line is the dose
-        // (code review of spec 008 PR B, finding 1).
-        const open = oneDose.find((pair) => (liveBefore(pair[0]) === undefined) !== (liveBefore(pair[1]) === undefined));
-        if (open !== undefined && inForce(world, P1)) {
-          consulted.push(linkOf(open));
-          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: [...open] };
+        // In the one-dose reading one line of each pair is no dose, so P1 decides only if it holds for every joint choice
+        // of which line is the dose (code review of spec 008 PR B finding 1, PR C finding 1).
+        const choices = oneDose.reduce<LineId[][]>((sets, pair) => sets.flatMap((set) => pair.map((notTheDose) => [...set, notTheDose])), [[]]);
+        const blocked = new Map(choices.map((excluded) => [excluded.join(), liveBefore(excluded) !== undefined]));
+        if (inForce(world, P1) && new Set(blocked.values()).size > 1) {
+          // The pairs whose choice alone moves P1 for some choice of the others.
+          const open = oneDose.filter((pair) => choices.some((excluded) => blocked.get(excluded.join()) !== blocked.get(flip(excluded, pair).join())));
+          consulted.push(...open.map(linkOf));
+          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: open.flat() };
         }
         if (inForce(world, P1))
           return { outcome: 'does_not_count', rules: [P1.key], interval: { from: conflict.line, days: daysBetween(dateIn(world, conflict), date) } };

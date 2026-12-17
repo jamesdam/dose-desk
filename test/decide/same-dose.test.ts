@@ -172,3 +172,24 @@ test('a stamped hard-01 is held only in its 4 March world: the date question is 
   const march = assessed(STAMPED, { answers: [{ line: 'S1-L4', reading: '2025-03-04' }] });
   expect(verdictOn(march, 'S1-L4')).toMatchObject({ status: 'needs_review', splitBy: [LINK] });
 });
+
+// Code review of PR C, finding 1: with both links live (the 11 and 12 February readings), taking both February lines
+// as the doses clears P1 for the 15 March varicella dose, and taking both March lines blocks it. Excluding one line at a
+// time always leaves the other March blocker, so P1 must weigh the joint choices.
+test('P1 weighs every joint choice of the live pairs, and a varicella dose they disagree on is held by both links', () => {
+  const held = assessed(
+    [
+      'MMR Priorix 02/11/2025',
+      'MMR Priorix 04 Mar 2025 (South Clinic)',
+      'MMR M-M-R II 02/12/2025',
+      'MMR M-M-R II 05 Mar 2025 (South Clinic)',
+      'Varicella Varivax 15 Mar 2025',
+    ],
+    { approvals: [signedOff(RULES.P1.key)] },
+  );
+  const verdict = held.verdicts.find((candidate) => candidate.line === 'S1-L7')!;
+  expect(verdict.status).toBe('needs_review');
+  expect('splitBy' in verdict && verdict.splitBy).toEqual(expect.arrayContaining(['link:S1-L3~S1-L4', 'link:S1-L5~S1-L6']));
+  expect(verdict.because.dimensions).toEqual(expect.arrayContaining(['link:S1-L3~S1-L4', 'link:S1-L5~S1-L6']));
+  expect(verdict.because.rules).toContainEqual(POLICY);
+});
