@@ -132,6 +132,22 @@ test.each([
   expect(lastShape([varivax('S1-L1', '2025-02-11'), varivax('S1-L2', second)], { dob: '2020-05-10', visit: '2025-12-31' })).toEqual([shape]);
 });
 
+// Invariant 3: an undecided dose may yet count or not, so a later dose whose verdict turns on it is needs_review naming
+// P4 and that dose. Here dose 3 is extraneous if the 27-day dose 2 counts and counts if it doesn't.
+test('a dose after an undecided one is needs_review when its verdict depends on whether that one counted', () => {
+  const entries = [varivax('S1-L1', '2025-01-01'), varivax('S1-L2', '2025-01-28'), varivax('S1-L3', '2025-05-01')];
+  const assessment = assess(entries, { dob: '2020-05-10', visit: '2025-12-31' }, []);
+  const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3')! : undefined;
+  expect(third && shapeOf(third)).toEqual({
+    splitBy: ['rule:P4'],
+    alternatives: [
+      ['rule:P4', 'in force', ['counts']],
+      ['rule:P4', 'out of force', ['undecided']],
+    ],
+  });
+  expect(third?.because).toMatchObject({ lines: ['S1-L1', 'S1-L2', 'S1-L3'], dimensions: ['rule:P4', 'rule:P5'] });
+});
+
 // R4 (Q7) is the band for "Age 13-17 years" on the dose date: 28 days counts on the 13th birthday, under R3 it would not.
 test('a varicella dose 2 on the 13th birthday is judged by R4', () => {
   const child: Child = { dob: '2012-03-01', visit: '2025-12-31' };

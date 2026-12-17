@@ -70,16 +70,19 @@ const inForce = (world: World, rule: Proposed) => world.get(dimensionOf(rule)) =
 const daysBetween = (from: IsoDate, to: IsoDate) => (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
 /**
- * A dose's outcome in one world: the rule that decided it, the interval it was measured over, the doses that completed
- * the series before it, and the proposed rules whose reading could have changed it here.
+ * A dose's outcome in one world: the rule that decided it, the interval it was measured over, the other doses it turned
+ * on (those that completed the series, or undecided ones), and the proposed rules whose reading could have changed it.
  */
 type Judged = {
   readonly outcome: Outcome;
   readonly rule: RuleRef;
   readonly interval?: Interval;
-  readonly counted?: readonly LineId[];
+  readonly lines?: readonly LineId[];
   readonly consulted: readonly DimensionId[];
 };
+
+/** One possible state of the series in a world: the doses counted so far, and the outcome the previous dose took. */
+type Series = { readonly counted: readonly Entry[]; readonly previousOutcome?: Outcome };
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under its approved and proposed rules. */
 function walk(
@@ -93,13 +96,14 @@ function walk(
   const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
   const judged = new Map<LineId, Judged>();
   let previous: Entry | undefined;
-  const counted: Entry[] = [];
+  // An undecided dose may yet count or not, so each one forks the series and later doses are judged in both states.
+  let states: readonly Series[] = [{ counted: [] }];
+  const undecided: LineId[] = [];
   const age = (months: number) => addPeriod(child.dob, months, 'months');
   const varicella = R3.antigens.some((covered) => covered === antigen);
   const minimum = varicella ? R4 : R2;
   for (const dose of ordered) {
     const date = dateIn(world, dose);
-    const lastCounted = counted.at(-1);
     const consulted: DimensionId[] = [];
     // Varicella's band is the age on the dose date (QUESTIONS.md, age bands): R3 under 13, R4 from 13.
     const varicellaUnder13 = varicella && date < addPeriod(child.dob, R3.belowAgeYears, 'years');
@@ -119,10 +123,11 @@ function walk(
       const required = minimum.minIntervalDays - (inForce(world, P2) ? grace : 0);
       return { outcome: days >= required ? 'counts' : 'does_not_count', rule: minimum.key, interval };
     };
-    const judge = (): Omit<Judged, 'consulted'> => {
+    const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted'> => {
+      const lastCounted = counted.at(-1);
       // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
-      if (previous !== undefined && dateIn(world, previous) === date && judged.get(previous.line)!.outcome !== 'does_not_count') return measured(previous, 0);
-      if (counted.length >= 2) return { outcome: 'extraneous', rule: series.key, counted: counted.map((entry) => entry.line) };
+      if (previous !== undefined && dateIn(world, previous) === date && previousOutcome !== 'does_not_count') return measured(previous, 0);
+      if (counted.length >= 2) return { outcome: 'extraneous', rule: series.key, lines: counted.map((entry) => entry.line) };
       // R7's band is its own source's "6 to 11 months", up to the day before 12 months; P3 never moves it.
       const travelDose =
         R7.antigens.some((covered) => covered === antigen) && travel.includes(dose.line) && date >= age(R7.fromAgeMonths) && date < age(R7.toAgeMonths + 1);
@@ -146,12 +151,25 @@ function walk(
       if (baseline === undefined) return { outcome: 'counts', rule: series.key };
       return measured(baseline, daysBetween(dateIn(world, baseline), date));
     };
-    const result: Judged = { ...judge(), consulted };
+    const outcomes = states.map(judge);
+    const [first] = outcomes;
+    // If the series states disagree, the dose turns on how an undecided one is settled, which only P4 can do.
+    const result: Judged = outcomes.every(({ outcome }) => outcome === first!.outcome)
+      ? { ...first!, consulted }
+      : { outcome: 'undecided', rule: P4.key, lines: [...undecided], consulted: [...consulted, dimensionOf(P4)] };
     judged.set(dose.line, result);
     previous = dose;
-    // An undecided dose is not counted for the doses after it: with P4 out of force the only other reading is that a gap
-    // under 3 months does not count, and the worlds with P4 in force cover the reading that it does.
-    if (result.outcome === 'counts') counted.push(dose);
+    const next = states.flatMap(({ counted }, index): Series[] => {
+      const { outcome } = outcomes[index]!;
+      if (outcome === 'counts') return [{ counted: [...counted, dose], previousOutcome: outcome }];
+      if (outcome !== 'undecided') return [{ counted, previousOutcome: outcome }];
+      return [
+        { counted: [...counted, dose], previousOutcome: 'counts' },
+        { counted, previousOutcome: 'does_not_count' },
+      ];
+    });
+    if (outcomes.some(({ outcome }) => outcome === 'undecided')) undecided.push(dose.line);
+    states = [...new Map(next.map((state) => [`${state.counted.map((entry) => entry.line).join()} ${state.previousOutcome}`, state])).values()];
   }
   return judged;
 }
@@ -217,7 +235,7 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
       const judged = worlds.map(judgedIn);
       const because = {
         rules: [...new Map(judged.map(({ rule }) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
-        lines: [...new Set([dose.line, ...judged.flatMap(({ interval, counted }) => [...(interval ? [interval.from] : []), ...(counted ?? [])])])].sort(byLine),
+        lines: [...new Set([dose.line, ...judged.flatMap(({ interval, lines }) => [...(interval ? [interval.from] : []), ...(lines ?? [])])])].sort(byLine),
         product: dose.product,
         alias: dose.alias,
         // R7 is decided by the nurse's answer that this dose was given for travel, so the trace names that input.
