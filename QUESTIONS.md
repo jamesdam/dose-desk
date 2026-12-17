@@ -54,6 +54,12 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **"I don't know" with two ambiguous dates (spec 003 PR 5).** The question asks about the date in the most `splitBy` lists. "I don't know" pins nothing, so the rerun asks about the same date again and never reaches the second one. *Assumption:* the current behaviour stands. Check 9 fixes it for `hard-01`'s single date, and the UI (S4) decides whether "I don't know" should move on to the next date.
 - 2026-12-18: **MMRV when one antigen's dose isn't due (spec 003 PR 6).** MMRV gives a dose of every antigen, and no source says whether an extra dose of a complete, unresolved or not-yet-due series is acceptable. *Assumption:* a plan offers MMRV only on a day every antigen's dose is due and may be given (dose 2 from 15 months, R5); otherwise separate MMR or VAR only. A day the planned dose can't be checked by the walk (past the world cap) or that falls at 18 or later is `needs_review`.
 
+## Agent (spec 005)
+
+- 2026-12-18: **Proposed dependencies (spec 005, decision 1), awaiting approval.** `ai` 7.1.x: the provider-agnostic SDK ADR 0009 names, for the tool loop, mock model and model wrapper; Apache-2.0, released weekly from github.com/vercel/ai. `@ai-sdk/openai-compatible` 3.0.x: one adapter for any compatible endpoint set in `.env`; Apache-2.0, same repository. `zod` 4.x: the SDK's peer dependency, also used to validate tool inputs; MIT. *Alternatives:* a single vendor's adapter, or a hand-written `fetch` client, which would supersede ADR 0009. *Assumption:* nothing is installed until approved.
+- 2026-12-18: **Model ids and committed recordings (spec 005).** The replay key hashes the model id, and the id may live only in `.env`. *Assumption:* with no `.env`, the id is `hand-authored`, the id committed recordings are keyed by, so CI replays without a key. Recordings made in record mode are keyed by the real id and are not committed until S6 decides how the demo's recordings are produced.
+- 2026-12-18: **NRIC/FIN checksum for masking step 2 (spec 005, decision 4).** ADR 0007 asks for checksum validation where the format has one, but the checksum has no source in the extract. *Assumption:* mask every NRIC/FIN-shaped token, valid or not, and amend ADR 0007; over-masking only hides text from the model.
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
