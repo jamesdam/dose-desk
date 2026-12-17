@@ -1,0 +1,12 @@
+# Dose Desk
+
+An assistant that helps clinic nurses verify overseas vaccination records against Singapore's National Childhood Immunisation Schedule and plan catch-up doses.
+
+Dose Desk is an MVP built as a forward-deployed engineering exercise: a fictional customer, synthetic data, and a working demo of an agent that investigates messy, conflicting records while deterministic, versioned rules decide what the schedule allows.
+
+- **Project brief:** [docs/brief.md](docs/brief.md)
+- **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users:** [docs/USERS.md](docs/USERS.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
+- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Decisions:** [docs/adr/](docs/adr/README.md) · **How features are built:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
+- **Status:** work in progress. Setup: Node 22 and pnpm, then `pnpm install` and `pnpm test`. Demo instructions will be added here.
+
+> All patient data in this repository is synthetic. Dose Desk is not medical advice and makes no clinical decisions.
