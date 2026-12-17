@@ -15,7 +15,7 @@ import { ALIASES, PRODUCTS } from './knowledge/products.ts';
 import { RULES } from './knowledge/rules.ts';
 import type { ApprovalRecord, Assessment, Identity } from './types.ts';
 
-async function readIdentity(path: string): Promise<Identity> {
+export async function readIdentity(path: string): Promise<Identity> {
   const identity: unknown = JSON.parse(await readFile(path, 'utf8'));
   const { name, id } = (identity ?? {}) as Record<string, unknown>;
   if (typeof name !== 'string' || typeof id !== 'string' || !name || !id) throw new Error(`${path} must hold a non-empty name and id`);
@@ -46,16 +46,22 @@ async function readRecollection(caseDir: string) {
   return text === undefined ? [] : recollectionLines(text);
 }
 
-/** The model step: booklet text → masked lines (the child's dates stay with code) → the agent's loop → verified entries. */
-async function investigate(caseDir: string, booklet: string, identity: Identity, settings: Settings, log: RunLog) {
+/** Each source's lines as read and as masked, and whether the masked text still holds an identity value. */
+export async function sourcesOf(caseDir: string, booklet: string, identity: Identity) {
   const lines = bookletLines(booklet);
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
   const recalled = await readRecollection(caseDir);
   const recollection = { lines: recalled, masked: recalled.map((line) => ({ id: line.id, text: mask(line.text, identity) })) };
   // Masking works line by line, so a value split across lines survives it in fragments. Each source is scanned joined,
-  // and so are all sources in prompt order, before line labels are added or any line reaches the model or a tool.
-  const sources = [maskedLines, recollection.masked, [...maskedLines, ...recollection.masked]];
-  if (sources.some((source) => leaks(source.map((line) => line.text).join('\n'), identity))) {
+  // and so are all sources in prompt order, before line labels are added or any line reaches the model, a tool or a screen.
+  const joined = [maskedLines, recollection.masked, [...maskedLines, ...recollection.masked]];
+  return { lines, maskedLines, recollection, leaked: joined.some((source) => leaks(source.map((line) => line.text).join('\n'), identity)) };
+}
+
+/** The model step: booklet text → masked lines (the child's dates stay with code) → the agent's loop → verified entries. */
+async function investigate(caseDir: string, booklet: string, identity: Identity, settings: Settings, log: RunLog) {
+  const { lines, maskedLines, recollection, leaked } = await sourcesOf(caseDir, booklet, identity);
+  if (leaked) {
     log({ event: 'blocked', reason: 'identity_leak' });
     return { evidence: { kind: 'escalated', reason: 'identity_leak', lines: [] } as const };
   }

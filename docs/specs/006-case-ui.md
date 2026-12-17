@@ -90,7 +90,7 @@ Test-first; tasks in the same group touch disjoint files. Each PR is under about
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Dependencies; ADR 0010 amended; loopback-only `fetch` in test setup; the API handler, its boundary and leak scan; `vite.config.ts` and the `ui` script; the dev-server test (`src/server/api.ts`, `vite.config.ts`, `test/server/api.test.ts`, `test/server/dev-server.test.ts`) | A1 | | [ ] |
+| 1 | A | Dependencies; ADR 0010 amended; loopback-only `fetch` in test setup; the API handler, its boundary and leak scan; `vite.config.ts` and the `ui` script; the dev-server test (`src/server/api.ts`, `vite.config.ts`, `test/server/api.test.ts`, `test/server/dev-server.test.ts`) | A1 | API: `Error: Cannot find module '../../src/server/api.ts'` (whole file). Dev server: `Cannot find package 'vite'`, then, with `vite` installed, `Build failed` (no `vite.config.ts`). With the config but without `server.fs.allow: ['web']`, the `/@fs/…/identity.json` test fails: Vite's default allow list is the package root, which is the repo. | [x] |
 | 2 | B | `vitest.config.ts`, `tsconfig.json` and the ESLint guard for `web/`; screen shell, formatter, rows and the eight labels in DESIGN.md; the invariant 2 test (`web/`, `web/screen.test.tsx`) | B1 | | [ ] |
 | 3 | C | Why-trace chips and source-span marking (`web/trace.tsx`, `web/trace.test.tsx`) | C1 | | [ ] |
 | 4 | D | Question form and rerun through the API (`web/question.tsx`, `web/question.test.tsx`) | D1 | | [ ] |

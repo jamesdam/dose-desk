@@ -1,0 +1,85 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { settingsFrom } from '../agent/model.ts';
+import { answerFrom, InputError } from '../decide/inputs.ts';
+import { POLICIES, type Policy } from '../knowledge/policies.ts';
+import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
+import { RULES } from '../knowledge/rules.ts';
+import { readIdentity, runCase, sourcesOf } from '../run.ts';
+import type { Answer, Assessment, KnowledgeItem, KnowledgeRef } from '../types.ts';
+
+const ITEMS: readonly (KnowledgeItem | Policy)[] = [RULES, PRODUCTS, ALIASES, POLICIES].flatMap((table) => Object.values(table));
+
+/** Every `{ id, version }` an assessment names, wherever it sits in the trace. */
+function refsIn(value: unknown): KnowledgeRef[] {
+  if (Array.isArray(value)) return value.flatMap(refsIn);
+  if (typeof value !== 'object' || value === null) return [];
+  const { id, version } = value as Record<string, unknown>;
+  const own = typeof id === 'string' && typeof version === 'number' ? [{ id, version }] : [];
+  return [...own, ...Object.values(value).flatMap(refsIn)];
+}
+
+/** What a screen may cite of an item: its status with its citations and approval, or with the silence it was proposed on. */
+function cited(item: KnowledgeItem | Policy) {
+  if (!('status' in item)) return { key: item.key, source: item.source };
+  return item.status === 'approved'
+    ? { key: item.key, status: item.status, sources: item.sources, approval: item.approval }
+    : { key: item.key, status: item.status, silence: item.silence };
+}
+
+const knowledgeIn = (assessment: Assessment) =>
+  ITEMS.filter(({ key }) => refsIn(assessment).some((ref) => ref.id === key.id && ref.version === key.version)).map(cited);
+
+/** Boundary check on the request body: `{ "answers": ["S1-L<n>=<reading>", ...] }`. */
+function answersIn(body: string): Answer[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    throw new InputError('The body is not JSON');
+  }
+  const { answers } = (parsed ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(answers) || !answers.every((answer) => typeof answer === 'string')) throw new InputError('answers must be a list of strings');
+  return answers.map(answerFrom);
+}
+
+const bodyOf = async (request: IncomingMessage) => {
+  let body = '';
+  for await (const chunk of request) body += String(chunk);
+  return body;
+};
+
+/**
+ * The case screen's API (spec 006, decision 2a): `POST /api/cases/:id/assess` reruns a case in replay, with no model
+ * call, under the answers given. It serves the assessment, the case's masked lines unless an identity value survived
+ * masking (ADR 0007), and the knowledge items the assessment names. Every error has a fixed body: its text could quote
+ * a file.
+ */
+export function caseApi({ cases, runs }: { readonly cases: string; readonly runs: string }) {
+  const agent = { settings: settingsFrom({}), runs };
+  return async (request: IncomingMessage, response: ServerResponse) => {
+    const send = (status: number, body: object) => {
+      response.writeHead(status, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(body));
+    };
+    try {
+      // The id is matched as sent, never decoded, against the case directories, so no path can leave them.
+      const [, caseId] = /^\/api\/cases\/([^/]+)\/assess$/.exec(new URL(request.url ?? '/', 'http://127.0.0.1').pathname) ?? [];
+      const known = (await readdir(cases, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+      if (request.method !== 'POST' || caseId === undefined || !known.includes(caseId)) return send(404, { error: 'not_found' });
+      // A JSON body can't come from a plain cross-origin form, and a script must ask first, which the dev server refuses.
+      if (request.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') return send(415, { error: 'unsupported_media_type' });
+      const answers = answersIn(await bodyOf(request));
+      const caseDir = join(cases, caseId);
+      const assessment = await runCase(caseDir, { answers, travel: [], approvals: [] }, agent);
+      const identity = await readIdentity(join(caseDir, 'identity.json'));
+      const { maskedLines, recollection, leaked } = await sourcesOf(caseDir, await readFile(join(caseDir, 'booklet.txt'), 'utf8'), identity);
+      const sources = leaked ? { withheld: true } : { S1: maskedLines, ...(recollection.masked.length > 0 && { S2: recollection.masked }) };
+      send(200, { sources, assessment, knowledge: knowledgeIn(assessment) });
+    } catch (error) {
+      if (error instanceof InputError) send(400, { error: 'invalid_input' });
+      else send(500, { error: 'assessment_failed' });
+    }
+  };
+}
