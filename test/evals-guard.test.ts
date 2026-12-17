@@ -32,3 +32,12 @@ test.each([
 ])('%s may hold %j', async (filePath, code) => {
   expect(await reported(filePath, code)).not.toContain('no-restricted-imports');
 });
+
+// PR A1 review, finding 2: a dynamic import reaches the harness as surely as a static one, from tests too.
+test.each([
+  ['src/probe.ts', "const imported = await import('../evals/random.ts');"],
+  ['test/probe.test.ts', "const imported = await import('../evals/random.ts');"],
+  ['web/probe.tsx', "const imported = await import('../data/expected/generated/gen-001.json');"],
+])('%s may not hold the dynamic %j', async (filePath, code) => {
+  expect(await reported(filePath, code)).toContain('no-restricted-syntax');
+});

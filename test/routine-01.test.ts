@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { assessCase } from './cli.ts';
 
 // Spec 004 check 1 (demo scene 1): every brand maps, every dose counts, MMR is complete and varicella dose 2 is due, with
-// no question. Asserted from the CLI's own output; data/expected/ is read only by the evaluation harness.
+// no question. Asserted from the CLI's own output; ground truth is read only by the evaluation harness.
 test('routine-01: every dose counts, MMR is complete and varicella dose 2 is due, with no question', () => {
   const run = assessCase('routine-01');
   expect(run.status).toBe(0);

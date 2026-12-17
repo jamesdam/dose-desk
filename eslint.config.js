@@ -15,7 +15,14 @@ export default tseslint.config(
   prettier,
   {
     ignores: ['evals/**'],
-    rules: { 'no-restricted-imports': ['error', { patterns: groundTruth }] },
+    rules: {
+      'no-restricted-imports': ['error', { patterns: groundTruth }],
+      // no-restricted-imports doesn't see import(); a path built at run time is left to the invariant 8 scan.
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'ImportExpression[source.value=/(^|\\/)(evals|data\\/expected)\\//]', message: 'Runtime code must not reach ground truth or the harness.' },
+      ],
+    },
   },
   {
     // Spec 006 check 4, a backstop to the invariant 2 test: the browser formats what the payload holds and computes no
