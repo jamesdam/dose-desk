@@ -12,7 +12,8 @@ const REASONS: Record<Escalated['reason'], string> = {
   agent_escalated: 'the reader asked for a person',
   too_many_worlds: 'too many readings to weigh at once',
   outside_child_dates: "a date falls outside the child's birth and visit dates",
-  outside_ncis_ages: 'a dose falls outside the ages the schedule covers',
+  // The engine checks the child's age at the visit (spec 003), not when any dose was given.
+  outside_ncis_ages: "the child's age at the visit is outside the schedule's range",
 };
 
 export const PROPOSED = 'Proposed, not yet approved';

@@ -39,6 +39,11 @@ test.each([
     { kind: 'escalated', reason: 'too_many_worlds', lines: ['S1-L3', 'S1-L4'], entries: [] },
     'Not assessed: too many readings to weigh at once. Lines: S1-L3, S1-L4.',
   ],
+  // Review D-F4: the engine escalates on the child's age at the visit, whatever the doses' dates.
+  [
+    { kind: 'escalated', reason: 'outside_ncis_ages', lines: [], entries: [] },
+    "Not assessed: the child's age at the visit is outside the schedule's range. Lines: none.",
+  ],
 ] as const)('an escalation reads in plain words: %j', (assessment, words) => {
   const { container } = render(<Screen caseId="fixture" payload={payloadOf(assessment)} />);
   expect(assessmentText(container)).toContain(words);
