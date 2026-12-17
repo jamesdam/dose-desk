@@ -124,3 +124,16 @@ test('a varicella dose after an MMR-II entry names the alias approval that ruled
   ];
   expect(lastVerdicts(entries, [MMR_II])).toEqual([['varicella', 'counts', [MMR_II.item]]]);
 });
+
+// Code review of PR 4, finding 3: approving P4 settles an under-13 varicella pair 35 days apart, which counts under P4.
+test('approving P4 settles a 35-day varicella pair under 13 as counts', () => {
+  const varivax = (line: Entry['line'], date: IsoDate): Entry => ({
+    line,
+    product: PRODUCTS.VARIVAX.key,
+    alias: ALIASES['alias:Varivax'].key,
+    antigens: PRODUCTS.VARIVAX.antigens,
+    readings: [date],
+  });
+  const P4: ApprovalRecord = { ...P2, item: { id: 'P4', version: 1 } };
+  expect(lastVerdicts([varivax('S1-L1', '2022-01-01'), varivax('S1-L2', '2022-02-05')], [P4])).toEqual([['varicella', 'counts', [P4.item]]]);
+});
