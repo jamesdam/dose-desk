@@ -350,7 +350,6 @@ export function assess(
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));
-  const unsupported = entries.flatMap((entry) => ('antigens' in entry ? [] : [entry.line]));
   const plan = antigens.map((antigen) => {
     const walks = walksOf.get(antigen)!;
     const walkedIn = (world: World) =>
@@ -362,7 +361,7 @@ export function assess(
         ),
         outcome,
       }));
-    return planFor(antigen, worlds, walkedIn, (world) => inForce(world, P5), child, rules, unsupported);
+    return planFor(antigen, worlds, walkedIn, (world) => inForce(world, P5), child, rules);
   });
   return { kind: 'assessed', rulesEvaluated, entries, verdicts, plan };
 }

@@ -16,8 +16,8 @@ const byId = (a: RuleRef, b: RuleRef) => a.id.localeCompare(b.id);
 /**
  * The next dose of one antigen (spec 003 check 11). Each world plans from its own counted doses: R1 for dose 1, and for
  * dose 2 the series rule from the baseline (the previous dose with P5 in force, else the dose that counted). When every
- * world agrees on the dose, the latest earliest date is shown, valid in every world; when they disagree, or an
- * unsupported entry could be another dose, the plan is needs_review (ADR 0006).
+ * world agrees on the dose, the latest earliest date is shown, valid in every world; when they disagree (an unsupported
+ * entry's content among the readings), the plan is needs_review (ADR 0006).
  */
 export function planFor(
   antigen: Antigen,
@@ -26,7 +26,6 @@ export function planFor(
   fromPrevious: (world: World) => boolean,
   child: Child,
   rules: Rules,
-  unsupported: readonly LineId[],
 ): Plan {
   const { R1, R2, R3, R4, R5, R6 } = rules;
   const age = (months: number) => addPeriod(child.dob, months, 'months');
@@ -46,10 +45,15 @@ export function planFor(
   };
   const steps = new Map(worlds.map((world) => [world, stepIn(world)]));
   const all = [...steps.values()];
-  const lines = [...new Set([...all.flatMap((step) => step.lines), ...unsupported])].sort((a, b) => lineNumber(a) - lineNumber(b));
   const because = (rules: readonly RuleRef[], dimensions: Plan['because']['dimensions']) => ({
     rules: [...rules].sort(byId),
-    lines,
+    // The doses each world planned from, and the lines whose date or content splits the plan.
+    lines: [
+      ...new Set([
+        ...all.flatMap((step) => step.lines),
+        ...dimensions.flatMap((id) => (id.startsWith('rule:') ? [] : [id.slice(id.indexOf(':') + 1) as LineId])),
+      ]),
+    ].sort((a, b) => lineNumber(a) - lineNumber(b)),
     child: ['dob', 'visit'] as const,
     dimensions,
   });
@@ -58,7 +62,7 @@ export function planFor(
     return step.status === 'due' ? `due ${step.dose}` : step.status;
   });
   const due = all.filter((step): step is Due => step.status === 'due');
-  if (unsupported.length > 0 || split.length > 0 || all.some((step) => step.status === 'undecided')) {
+  if (split.length > 0 || all.some((step) => step.status === 'undecided')) {
     const considered = new Set(all.map((step) => (step.status === 'due' && step.dose === 1 ? R1.key : series.key)));
     return { antigen, status: 'needs_review', splitBy: split, because: because([...considered], split) };
   }
