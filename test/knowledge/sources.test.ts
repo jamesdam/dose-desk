@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
+import { POLICIES } from '../../src/knowledge/policies.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 
 const KNOWLEDGE = [...Object.values(RULES), ...Object.values(PRODUCTS), ...Object.values(ALIASES)];
@@ -16,7 +17,7 @@ const quotedTextByRef = new Map(
 );
 
 test('each id has exactly one current version across all knowledge', () => {
-  const ids = KNOWLEDGE.map((item) => item.key.id);
+  const ids = [...KNOWLEDGE, ...Object.values(POLICIES)].map((item) => item.key.id);
   expect(new Set(ids).size).toBe(ids.length);
 });
 
