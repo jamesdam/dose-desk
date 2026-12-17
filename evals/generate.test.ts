@@ -102,7 +102,14 @@ test(
 );
 
 type Indexed = { case: string; clinic: string; visit: string };
-type Expected = { template: string; format: string; language: string; history: { product: { id: string }; date: string }[] };
+type Expected = {
+  template: string;
+  format: string;
+  language: string;
+  history: { product: { id: string }; date: string }[];
+  verdicts: { line: string; antigen: string; status: string; rules: string[] }[];
+  plans: { antigen: string; status: string; rules: string[] }[];
+};
 
 const MONTH_WORDS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const ENTRY_DATE = {
@@ -150,6 +157,56 @@ describe('seed 7', async () => {
       }
       expect(leaks([booklet.slice(1).join('\n'), child, parent, JSON.stringify(entry)], identity), entry.case).toBe(false);
     }
+  });
+
+  // Spec 007 check 4: the template's hand labels reach the expected file, one per entry line and antigen, one plan per antigen.
+  test('each expected file labels every entry line per antigen and plans every antigen', () => {
+    const antigens = (product: string) => (product === 'VARIVAX' ? ['varicella'] : ['measles', 'mumps', 'rubella']);
+    for (const { entry, expected } of cases) {
+      const labelled = expected.history.flatMap(({ product }, n) => antigens(product.id).map((antigen) => `S1-L${n + 3} ${antigen}`));
+      expect(
+        expected.verdicts.map(({ line, antigen }) => `${line} ${antigen}`),
+        entry.case,
+      ).toEqual(labelled);
+      expect(
+        expected.plans.map(({ antigen }) => antigen),
+        entry.case,
+      ).toEqual(['measles', 'mumps', 'rubella', 'varicella']);
+    }
+  });
+
+  // PR A2 review, important 1: the copied values, written out by hand for one settled and one needs_review template, each
+  // verdict's line holding its dose's brand so the line id is checked against the text.
+  test.each([
+    {
+      template: 'mmr-gap-too-short',
+      brands: { 'S1-L3': 'Priorix', 'S1-L4': 'M-M-R II' },
+      verdicts: [
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })),
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ line: 'S1-L4', antigen, status: 'does_not_count', rules: ['R2'] })),
+      ],
+      plans: [
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ antigen, status: 'due', dose: 2, rules: ['R2'] })),
+        { antigen: 'varicella', status: 'due', dose: 1, rules: ['R1'] },
+      ],
+    },
+    {
+      template: 'mmr-soon-after-varicella',
+      brands: { 'S1-L3': 'Varivax', 'S1-L4': 'Priorix' },
+      verdicts: [
+        { line: 'S1-L3', antigen: 'varicella', status: 'counts', rules: ['R3'] },
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ line: 'S1-L4', antigen, status: 'needs_review', rules: ['P1'] })),
+      ],
+      plans: [
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ antigen, status: 'needs_review', rules: ['P1'] })),
+        { antigen: 'varicella', status: 'due', dose: 2, rules: ['R3'] },
+      ],
+    },
+  ])('the first $template case carries its hand labels', ({ template, brands, verdicts, plans }) => {
+    const found = cases.find(({ expected }) => expected.template === template)!;
+    expect(found.expected.verdicts).toEqual(verdicts);
+    expect(found.expected.plans).toEqual(plans);
+    for (const [line, brand] of Object.entries(brands)) expect(found.booklet[Number(line.slice('S1-L'.length)) - 1]).toContain(` ${brand} `);
   });
 
   // Spec 007 check 3.

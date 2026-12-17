@@ -72,6 +72,7 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 
 - 2026-12-18: **Ideal outcome of a date the parser can't read.** A careful nurse reads `2025-04-03` or `03.04.2025` unambiguously. *Assumption:* ground truth keeps the true outcome for unparsed formats, so a system escalation there counts as needless escalation, not a critical error.
 - 2026-12-18: **Invented names.** Generated names come from invented syllable tables, but no test can prove a name belongs to no real person. *Assumption:* invented syllables, never lists of real names, are enough for public synthetic data.
+- 2026-12-18: **Which dose P1 judges.** P1 says two live vaccines given on different days must be spaced apart, but not which of them is in doubt. *Assumption:* the later dose, as in precedent F1, so template `mmr-soon-after-varicella` labels the later MMR dose and the MMR plan `needs_review` (P1) and the earlier varicella dose `counts` (R3).
 - 2026-12-18: **No recordings for generated cases.** *Assumption:* S5a records nothing; S5c and S5d choose between recording once in `record` mode and a stand-in that never reads ground truth (invariant 8).
 
 ## Resolved
