@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -26,6 +26,37 @@ test('a seed generates the same files twice, and another seed differs', async ()
   expect([...second.keys()]).toEqual([...first.keys()]);
   for (const [path, bytes] of first) expect(second.get(path)?.equals(bytes), path).toBe(true);
   expect([...first].some(([path, bytes]) => !other.get(path)?.equals(bytes))).toBe(true);
+});
+
+// Review finding 1: a mistaken --out must cost nothing, so the generator refuses one holding files it didn't write.
+test('a rerun over its own output works, and an output holding other files is refused untouched', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'generated-'));
+  try {
+    await generate(7, out);
+    await generate(7, out);
+    const markers = [join(out, 'generated', 'notes.txt'), join(out, 'expected', 'generated', 'notes.txt'), join(out, 'generated', 'gen-001', 'notes.txt')];
+    for (const marker of markers) {
+      await writeFile(marker, 'not generated');
+      await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
+      expect(await readFile(marker, 'utf8')).toBe('not generated');
+      await rm(marker);
+    }
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('an output whose generated directory is a symbolic link is refused untouched', async () => {
+  const [out, elsewhere] = [await mkdtemp(join(tmpdir(), 'generated-')), await mkdtemp(join(tmpdir(), 'generated-'))];
+  try {
+    await writeFile(join(elsewhere, 'notes.txt'), 'not generated');
+    await mkdir(join(out, 'expected'));
+    await symlink(elsewhere, join(out, 'generated'));
+    await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
+    expect(await readFile(join(elsewhere, 'notes.txt'), 'utf8')).toBe('not generated');
+  } finally {
+    await Promise.all([out, elsewhere].map((dir) => rm(dir, { recursive: true, force: true })));
+  }
 });
 
 type Indexed = { case: string; clinic: string; visit: string };
