@@ -1,12 +1,9 @@
 import { isCalendarDate } from '../data/child.ts';
 import { RULES } from '../knowledge/rules.ts';
-import type { ApprovalRecord, Assessment, Child, Entry, IsoDate, LineId } from '../types.ts';
+import type { Answer, ApprovalRecord, Assessment, Child, LineId } from '../types.ts';
 import { assess } from './assess.ts';
 import { awaitingApprovalIn, questionFor } from './question.ts';
 import type { Verified } from './verify.ts';
-
-/** The nurse's answer to a date question: one of the entry's readings, or "I don't know", which pins nothing (ADR 0002). */
-export type Answer = { readonly line: LineId; readonly reading: IsoDate | "I don't know" };
 
 /** What the nurse and the medical lead add after the model step (SPEC.md invariant 12). */
 export type Inputs = { readonly answers: readonly Answer[]; readonly travel: readonly LineId[]; readonly approvals: readonly ApprovalRecord[] };
@@ -29,9 +26,9 @@ export function travelFrom(text: string): LineId {
 }
 
 /**
- * Reruns code only, with no model step (ADR 0002, SPEC.md invariant 12): each answer narrows its entry to the reading
- * given, then the engine assesses under the travel inputs and approvals, and the assessment gains its question. An input naming no entry, or an answer naming
- * no reading of it, is an error.
+ * Reruns code only, with no model step (ADR 0002, SPEC.md invariant 12): each answer pins its entry's date dimension to
+ * the reading given, the engine assesses under the answers, travel inputs and approvals, and the assessment gains its
+ * question. An input naming no entry, or an answer naming no reading of it, is an error.
  */
 export function decide({ entries, written }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
   const entryOf = (line: LineId) => {
@@ -40,21 +37,17 @@ export function decide({ entries, written }: Verified, child: Child, { answers, 
     return entry;
   };
   travel.forEach(entryOf);
-  const answered = new Map<LineId, Answer['reading']>();
+  const answered = new Set<LineId>();
   for (const { line, reading } of answers) {
     const entry = entryOf(line);
     if (answered.has(line)) throw new Error(`${line} is answered twice`);
     if (reading !== "I don't know" && !entry.readings.includes(reading))
       throw new Error(`${reading} is not a reading of ${line} (${entry.readings.join(', ')})`);
-    answered.set(line, reading);
+    answered.add(line);
   }
-  const pinned = entries.map((entry): Entry => {
-    const reading = answered.get(entry.line);
-    return reading === undefined || reading === "I don't know" ? entry : { ...entry, readings: [reading] };
-  });
-  const assessment = assess(pinned, child, travel, { rules: RULES, approvals });
+  const assessment = assess(entries, child, travel, answers, { rules: RULES, approvals });
   if (assessment.kind !== 'assessed') return assessment;
-  const question = questionFor(assessment.verdicts, pinned, written);
-  const awaiting = awaitingApprovalIn(assessment.verdicts, pinned, RULES);
+  const question = questionFor(assessment.verdicts, entries, written);
+  const awaiting = awaitingApprovalIn(assessment.verdicts, entries, RULES);
   return { ...assessment, ...(question && { question }), ...(awaiting.length > 0 && { awaitingApproval: awaiting }) };
 }

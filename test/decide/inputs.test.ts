@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { decide } from '../../src/decide/inputs.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
+import { POLICIES } from '../../src/knowledge/policies.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 import type { Entry, IsoDate, LineId } from '../../src/types.ts';
 
@@ -32,6 +33,42 @@ test('decide reruns in memory with answers, travel and approvals', () => {
   );
   expect(
     assessment.kind === 'assessed' &&
-      assessment.verdicts.map(({ line, status, because }) => [line, status, because.rules.map(({ id }) => id), because.approvals]),
-  ).toEqual([...Array(3).fill(['S1-L1', 'does_not_count', ['R7'], undefined]), ...Array(3).fill(['S1-L2', 'counts', ['R2'], [RULES.P5.key]])]);
+      assessment.verdicts.map(({ line, status, because }) => [line, status, because.rules.map(({ id }) => id), because.approvals, because.answers]),
+  ).toEqual([
+    ...Array(3).fill(['S1-L1', 'does_not_count', ['R7'], undefined, undefined]),
+    ...Array(3).fill(['S1-L2', 'counts', ['R2'], [RULES.P5.key], [{ line: 'S1-L2', reading: '2021-03-02' }]]),
+  ]);
+  // The answer pins the date; the evidence keeps both readings.
+  expect(assessment.kind === 'assessed' && assessment.entries).toEqual(entries);
+});
+
+const decideWith = (entries: Entry[], visit: IsoDate, answers: { line: LineId; reading: IsoDate }[]) =>
+  decide(
+    { kind: 'verified', entries, written: new Map(entries.map((entry) => [entry.line, `written on ${entry.line}`])) },
+    { dob: '2020-01-15', visit },
+    {
+      answers,
+      travel: [],
+      approvals: [],
+    },
+  );
+
+// Code review of PR 5, finding 1: a verdict cites the answer it relied on, even when the answered line isn't one of its
+// lines. Answered 2 Nov, the unsupported L1 comes after L2, which then counts as a first dose.
+test('a verdict an answer settled cites it', () => {
+  const unsupported: Entry = { line: 'S1-L1', readings: ['2021-02-11', '2021-11-02'], status: 'unsupported', policy: POLICIES['unknown-product'].key };
+  const assessment = decideWith([unsupported, priorix('S1-L2', '2021-02-25')], '2021-12-31', [{ line: 'S1-L1', reading: '2021-11-02' }]);
+  expect(assessment.kind === 'assessed' && assessment.verdicts.map(({ status, because }) => [status, because.answers])).toEqual(
+    Array(3).fill(['counts', [{ line: 'S1-L1', reading: '2021-11-02' }]]),
+  );
+});
+
+// An answer can't rule out a reading the child's dates make impossible: that reading is still a data error.
+test('an answer leaves an impossible reading escalated', () => {
+  const entries = [priorix('S1-L1', '2021-02-11'), priorix('S1-L2', '2021-03-04', '2021-04-03')];
+  expect(decideWith(entries, '2021-03-20', [{ line: 'S1-L2', reading: '2021-03-04' }])).toMatchObject({
+    kind: 'escalated',
+    reason: 'outside_child_dates',
+    lines: ['S1-L2'],
+  });
 });

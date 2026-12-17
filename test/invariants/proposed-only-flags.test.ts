@@ -19,7 +19,7 @@ test("changing P3's minimum age never changes an R7 verdict", () => {
     antigens: PRODUCTS.Priorix.antigens,
     readings: ['2025-01-10'],
   };
-  const assessment = assess([dose], { dob: '2024-03-10', visit: '2025-05-20' }, ['S1-L3'], VARIANT);
+  const assessment = assess([dose], { dob: '2024-03-10', visit: '2025-05-20' }, ['S1-L3'], [], VARIANT);
   expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => [verdict.status, verdict.because.rules])).toEqual(
     Array(3).fill(['does_not_count', [{ id: 'R7', version: 1 }]]),
   );
@@ -36,7 +36,7 @@ test("moving P4's threshold across an undecided dose keeps the later dose under 
     readings: [date],
   });
   const entries = [varivax('S1-L1', '2025-01-01'), varivax('S1-L2', '2025-01-28'), varivax('S1-L3', '2025-05-01')];
-  const assessment = assess(entries, { dob: '2020-05-10', visit: '2025-12-31' }, [], VARIANT);
+  const assessment = assess(entries, { dob: '2020-05-10', visit: '2025-12-31' }, [], [], VARIANT);
   const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3') : undefined;
   expect(third).toMatchObject({ status: 'needs_review', splitBy: ['rule:P4'] });
 });
@@ -55,7 +55,7 @@ test("widening P2's grace flags a gap by P2, and never counts it", () => {
   const child = { dob: '2020-01-15', visit: '2034-12-31' };
   /** L2's verdicts: each status, or for needs_review what splits it. */
   const second = (knowledge: Knowledge) => {
-    const assessment = assess(entries, child, [], knowledge);
+    const assessment = assess(entries, child, [], [], knowledge);
     if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
     return assessment.verdicts.filter((verdict) => verdict.line === 'S1-L2').map((verdict) => ('splitBy' in verdict ? verdict.splitBy : verdict.status));
   };

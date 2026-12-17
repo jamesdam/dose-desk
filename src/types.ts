@@ -78,8 +78,11 @@ export type Alternative = {
  * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world; the lines it
  * used (the dose, its baselines, and the doses that completed the series); the dose's product and the alias it was read
  * from; the lines whose travel input decided it, when R7 did; the child's birth date, when an age did; the dimensions that
- * split it or could have decided it; and the approvals it relied on.
+ * split it or could have decided it; and the approvals and answers it relied on.
  */
+/** The nurse's answer to a date question: one of the entry's readings, or "I don't know", which pins nothing (ADR 0002). */
+export type Answer = { readonly line: LineId; readonly reading: IsoDate | "I don't know" };
+
 export type Because = {
   readonly rules: readonly RuleRef[];
   readonly lines: readonly LineId[];
@@ -91,6 +94,8 @@ export type Because = {
   readonly dimensions: readonly DimensionId[];
   /** The approvals that pinned one of its dimensions or read one of its lines' products, when any did. */
   readonly approvals?: readonly KnowledgeRef[];
+  /** The nurse's answers that pinned a date it relied on, when any did. */
+  readonly answers?: readonly (Answer & { readonly reading: IsoDate })[];
 };
 
 export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly because: Because } & (

@@ -167,7 +167,7 @@ test.each(Object.keys(THROUGH_ENGINE) as (keyof typeof THROUGH_ENGINE)[])("%s's 
       readings: [dose.date],
     }));
     const travel = example.doses.flatMap((dose, index) => ('givenForTravel' in dose ? [`S1-L${index + 1}` as LineId] : []));
-    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel, CURRENT);
+    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel, [], CURRENT);
     const last = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === entries.at(-1)!.line) : [];
     const projected = last.map((verdict): Through =>
       verdict.status === 'needs_review'

@@ -53,6 +53,16 @@ test.each([
   expect(statusesOfL4(['--answer', `S1-L4=${date}`])).toEqual([status, status, status]);
 });
 
+// Code review of PR 5, finding 1: L4's verdicts cite the answer, and the entry keeps both readings the booklet allows.
+test('hard-01 answered cites the answer and keeps both readings', () => {
+  const assessment = JSON.parse(assessCase('hard-01', 'data/cases', ['--answer', 'S1-L4=2025-04-03']).stdout);
+  expect(assessment.entries.find((entry: { line: string }) => entry.line === 'S1-L4').readings).toEqual(['2025-03-04', '2025-04-03']);
+  expect(assessment.verdicts.map((verdict: { line: string; because: { answers?: unknown } }) => [verdict.line, verdict.because.answers])).toEqual([
+    ...Array(3).fill(['S1-L3', undefined]),
+    ...Array(3).fill(['S1-L4', [{ line: 'S1-L4', reading: '2025-04-03' }]]),
+  ]);
+});
+
 test('hard-01 answered "I don\'t know" is unchanged', () => {
   expect(assessCase('hard-01', 'data/cases', ['--answer', "S1-L4=I don't know"]).stdout).toBe(assessCase('hard-01').stdout);
 });
