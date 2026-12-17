@@ -62,7 +62,7 @@ export type Alternative = {
 /**
  * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world; the lines it
  * used (the dose, its baselines, and the doses that completed the series); the dose's product and the alias it was read
- * from; the lines whose travel input decided it, when R7 did; and the dimensions that split it or could have decided it.
+ * from; the lines whose travel input decided it, when R7 did; the child's birth date, when an age did; and the dimensions that split it or could have decided it.
  */
 export type Because = {
   readonly rules: readonly RuleRef[];
@@ -70,6 +70,8 @@ export type Because = {
   readonly product: KnowledgeRef;
   readonly alias: KnowledgeRef;
   readonly travel?: readonly LineId[];
+  /** The child's fields an age that decided it was taken from (spec 003 decision 3). */
+  readonly child?: readonly (keyof Child)[];
   readonly dimensions: readonly DimensionId[];
 };
 

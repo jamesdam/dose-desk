@@ -148,10 +148,23 @@ test('a dose after an undecided one is needs_review when its verdict depends on 
   expect(third?.because).toMatchObject({ lines: ['S1-L1', 'S1-L2', 'S1-L3'], dimensions: ['rule:P4', 'rule:P5'] });
 });
 
-// R4 (Q7) is the band for "Age 13-17 years" on the dose date: 28 days counts on the 13th birthday, under R3 it would not.
-test('a varicella dose 2 on the 13th birthday is judged by R4', () => {
-  const child: Child = { dob: '2012-03-01', visit: '2025-12-31' };
-  expect(lastShape([varivax('S1-L1', '2025-02-01'), varivax('S1-L2', '2025-03-01')], child)).toEqual([{ status: 'counts', rules: [{ id: 'R4', version: 1 }] }]);
+// R4 (Q7) is the band for "Age 13-17 years" on the dose date: 28 days counts on the 13th birthday; the day before, R3 v2
+// applies and the short gap is P4's. Either way the trace names the birth date and the band's rule (ADR 0011, check 3).
+test.each([
+  { day: 'on', dob: '2012-03-01', status: 'counts', rules: [{ id: 'R4', version: 1 }] },
+  {
+    day: 'the day before',
+    dob: '2012-03-02',
+    status: 'needs_review',
+    rules: [
+      { id: 'P4', version: 1 },
+      { id: 'R3', version: 2 },
+    ],
+  },
+])('a varicella dose 2 $day the 13th birthday cites its band and the birth date', ({ dob, status, rules }) => {
+  const assessment = assess([varivax('S1-L1', '2025-02-01'), varivax('S1-L2', '2025-03-01')], { dob, visit: '2025-12-31' }, []);
+  const second = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L2') : undefined;
+  expect(second).toMatchObject({ status, because: { rules, child: ['dob'] } });
 });
 
 // P2 v2 extends the 4-day grace to R4, so a gap of 24-27 days at 13-17 is needs_review naming P2.

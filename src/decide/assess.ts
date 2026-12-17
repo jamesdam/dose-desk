@@ -70,12 +70,12 @@ const inForce = (world: World, rule: Proposed) => world.get(dimensionOf(rule)) =
 const daysBetween = (from: IsoDate, to: IsoDate) => (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
 /**
- * A dose's outcome in one world: the rule that decided it, the interval it was measured over, the other doses it turned
+ * A dose's outcome in one world: the rules that decided it, the interval it was measured over, the other doses it turned
  * on (those that completed the series, or undecided ones), and the proposed rules whose reading could have changed it.
  */
 type Judged = {
   readonly outcome: Outcome;
-  readonly rule: RuleRef;
+  readonly rules: readonly RuleRef[];
   readonly interval?: Interval;
   readonly lines?: readonly LineId[];
   readonly consulted: readonly DimensionId[];
@@ -112,29 +112,29 @@ function walk(
     const measured = (baseline: Entry, days: number): Omit<Judged, 'consulted'> => {
       const interval = { from: baseline.line, days };
       if (varicellaUnder13) {
-        if (addPeriod(dateIn(world, baseline), R3.intervalMonths, 'months') <= date) return { outcome: 'counts', rule: R3.key, interval };
-        // Under 3 months no approved rule judges a past dose 2 under 13 (decision 2): only P4 does.
+        if (addPeriod(dateIn(world, baseline), R3.intervalMonths, 'months') <= date) return { outcome: 'counts', rules: [R3.key], interval };
+        // Under 3 months no approved rule judges a past dose 2 under 13 (decision 2): only P4 does, inside R3's band.
         consulted.push(dimensionOf(P4));
-        if (!inForce(world, P4)) return { outcome: 'undecided', rule: P4.key, interval };
-        return { outcome: days >= P4.minIntervalDays ? 'counts' : 'does_not_count', rule: P4.key, interval };
+        if (!inForce(world, P4)) return { outcome: 'undecided', rules: [R3.key, P4.key], interval };
+        return { outcome: days >= P4.minIntervalDays ? 'counts' : 'does_not_count', rules: [R3.key, P4.key], interval };
       }
       const grace = P2.graceFor.some((id) => id === minimum.key.id) ? P2.graceDays : 0;
       if (days >= minimum.minIntervalDays - grace && days < minimum.minIntervalDays) consulted.push(dimensionOf(P2));
       const required = minimum.minIntervalDays - (inForce(world, P2) ? grace : 0);
-      return { outcome: days >= required ? 'counts' : 'does_not_count', rule: minimum.key, interval };
+      return { outcome: days >= required ? 'counts' : 'does_not_count', rules: [minimum.key], interval };
     };
     const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted'> => {
       const lastCounted = counted.at(-1);
       // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
       if (previous !== undefined && dateIn(world, previous) === date && previousOutcome !== 'does_not_count') return measured(previous, 0);
-      if (counted.length >= 2) return { outcome: 'extraneous', rule: series.key, lines: counted.map((entry) => entry.line) };
+      if (counted.length >= 2) return { outcome: 'extraneous', rules: [series.key], lines: counted.map((entry) => entry.line) };
       // R7's band is its own source's "6 to 11 months", up to the day before 12 months; P3 never moves it.
       const travelDose =
         R7.antigens.some((covered) => covered === antigen) && travel.includes(dose.line) && date >= age(R7.fromAgeMonths) && date < age(R7.toAgeMonths + 1);
-      if (travelDose) return { outcome: 'does_not_count', rule: R7.key };
+      if (travelDose) return { outcome: 'does_not_count', rules: [R7.key] };
       if (date < age(P3.minAgeMonths)) {
         consulted.push(dimensionOf(P3));
-        if (inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
+        if (inForce(world, P3)) return { outcome: 'does_not_count', rules: [P3.key] };
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
       const conflict = entries.find(
@@ -143,12 +143,12 @@ function walk(
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
         if (inForce(world, P1))
-          return { outcome: 'does_not_count', rule: P1.key, interval: { from: conflict.line, days: daysBetween(dateIn(world, conflict), date) } };
+          return { outcome: 'does_not_count', rules: [P1.key], interval: { from: conflict.line, days: daysBetween(dateIn(world, conflict), date) } };
       }
       // P5 in force measures from the previous dose, counted or not (CDSi); out of force, from the last dose that counted.
       if (previous !== lastCounted) consulted.push(dimensionOf(P5));
       const baseline = inForce(world, P5) ? previous : lastCounted;
-      if (baseline === undefined) return { outcome: 'counts', rule: series.key };
+      if (baseline === undefined) return { outcome: 'counts', rules: [series.key] };
       return measured(baseline, daysBetween(dateIn(world, baseline), date));
     };
     const outcomes = states.map(judge);
@@ -156,7 +156,7 @@ function walk(
     // If the series states disagree, the dose turns on how an undecided one is settled, which only P4 can do.
     const result: Judged = outcomes.every(({ outcome }) => outcome === first!.outcome)
       ? { ...first!, consulted }
-      : { outcome: 'undecided', rule: P4.key, lines: [...undecided], consulted: [...consulted, dimensionOf(P4)] };
+      : { outcome: 'undecided', rules: [P4.key], lines: [...undecided], consulted: [...consulted, dimensionOf(P4)] };
     judged.set(dose.line, result);
     previous = dose;
     const next = states.flatMap(({ counted }, index): Series[] => {
@@ -234,12 +234,17 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
       const judgedIn = (world: World) => walks.get(world)!.get(dose.line)!;
       const judged = worlds.map(judgedIn);
       const because = {
-        rules: [...new Map(judged.map(({ rule }) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
+        rules: [...new Map(judged.flatMap(({ rules }) => rules.map((rule) => [rule.id, rule] as const))).values()].sort((a, b) => a.id.localeCompare(b.id)),
         lines: [...new Set([dose.line, ...judged.flatMap(({ interval, lines }) => [...(interval ? [interval.from] : []), ...(lines ?? [])])])].sort(byLine),
         product: dose.product,
         alias: dose.alias,
         // R7 is decided by the nurse's answer that this dose was given for travel, so the trace names that input.
-        ...(judged.some(({ rule }) => rule.id === R7.key.id) && { travel: [dose.line] }),
+        ...(judged.some(({ rules }) => rules.some((rule) => rule.id === R7.key.id)) && { travel: [dose.line] }),
+        // An age decided it: varicella's band (R3 or R4), R7's months, or P3's first birthday, all from the birth date.
+        ...((R3.antigens.some((covered) => covered === antigen) ||
+          judged.some(({ rules, consulted }) => rules.some((rule) => rule.id === R7.key.id) || consulted.includes(dimensionOf(P3)))) && {
+          child: ['dob'] as const,
+        }),
       };
       return verdictOf(dose.line, antigen, worlds, judgedIn, because);
     });
