@@ -1,7 +1,7 @@
 import { dateLikeMatches, mentionsMonth, writtenDates } from '../data/dates.ts';
 import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
 import { R2 } from '../knowledge/rules.ts';
-import type { Antigen, Entry, Escalated, Line, LineId, Pointer } from '../types.ts';
+import type { Antigen, Entry, Escalated, Line, LineId, Pointer, VerificationReason } from '../types.ts';
 
 export type Verified = { readonly kind: 'verified'; readonly entries: readonly Entry[] };
 
@@ -38,7 +38,7 @@ function readEntry(line: Line): Entry | undefined {
   return { line: line.id, product: product.key, antigens: product.antigens, readings: [first, ...rest] };
 }
 
-const escalate = (reason: Escalated['reason'], lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });
+const escalate = (reason: VerificationReason, lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });
 
 export function verify(response: unknown, lines: readonly Line[], maskedLines: readonly Line[]): Verified | Escalated {
   // Every pointer is checked before de-duplication; line numbers are then de-duplicated and sorted by code,

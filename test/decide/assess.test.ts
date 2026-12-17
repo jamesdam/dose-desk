@@ -80,18 +80,18 @@ test('a dose order that depends on how a date is read is judged in each order', 
 // ADR 0002: above 4,096 worlds the whole case escalates, naming the line of every ambiguous fact.
 test('thirteen ambiguous dates are too many worlds', () => {
   const entries = Array.from({ length: 13 }, (_, index) => mmr(`S1-L${index + 1}`, '2025-03-04', '2025-04-03'));
-  expect(assess(entries, CHILD, [])).toEqual({ kind: 'escalated', reason: 'too_many_worlds', lines: entries.map((entry) => entry.line) });
+  expect(assess(entries, CHILD, [])).toMatchObject({ kind: 'escalated', reason: 'too_many_worlds', lines: entries.map((entry) => entry.line) });
 });
 
 // Spec 003 decision 3: a reading the child's dates rule out escalates, so an ambiguity is never resolved by dropping a reading.
 test('a reading before the birth or after the visit escalates the case with its line', () => {
   const child: Child = { dob: '2024-03-10', visit: '2025-03-31' };
-  expect(assess([mmr('S1-L3', '2024-03-09'), mmr('S1-L4', '2025-03-04')], child, [])).toEqual({
+  expect(assess([mmr('S1-L3', '2024-03-09'), mmr('S1-L4', '2025-03-04')], child, [])).toMatchObject({
     kind: 'escalated',
     reason: 'outside_child_dates',
     lines: ['S1-L3'],
   });
-  expect(assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-03-04', '2025-04-03')], child, [])).toEqual({
+  expect(assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-03-04', '2025-04-03')], child, [])).toMatchObject({
     kind: 'escalated',
     reason: 'outside_child_dates',
     lines: ['S1-L4'],
@@ -102,7 +102,7 @@ test('a reading before the birth or after the visit escalates the case with its 
 // The NCIS covers birth to age 17 (QUESTIONS.md, ages over 17); the 18th birthday uses the CDSi calendar.
 test('a visit on or after the 18th birthday escalates the case', () => {
   const entries = [mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-04-03')];
-  expect(assess(entries, { dob: '2007-04-03', visit: '2025-04-03' }, [])).toEqual({
+  expect(assess(entries, { dob: '2007-04-03', visit: '2025-04-03' }, [])).toMatchObject({
     kind: 'escalated',
     reason: 'outside_ncis_ages',
     lines: ['S1-L3', 'S1-L4'],

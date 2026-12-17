@@ -1,5 +1,5 @@
 import { P2, P3, P5, R2, R7 } from '../knowledge/rules.ts';
-import type { Alternative, Antigen, Assessment, Because, Child, Entry, Escalated, IsoDate, LineId, Outcome, RuleRef, Verdict } from '../types.ts';
+import type { Alternative, Antigen, Assessment, Because, Child, EngineReason, Entry, Escalated, IsoDate, LineId, Outcome, RuleRef, Verdict } from '../types.ts';
 import { addPeriod } from './calendar.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
@@ -12,10 +12,12 @@ const RULES_EVALUATED: readonly RuleRef[] = [R2.key, R7.key, ...PROPOSED.map((ru
 
 const lineNumber = (line: LineId) => Number(line.slice('S1-L'.length));
 const byLine = (a: LineId, b: LineId) => lineNumber(a) - lineNumber(b);
-const escalate = (reason: Escalated['reason'], entries: readonly Entry[]): Escalated => ({
+/** Escalates the case, naming the lines at fault and keeping every verified entry. */
+const escalate = (reason: EngineReason, entries: readonly Entry[], atFault: readonly Entry[]): Escalated => ({
   kind: 'escalated',
   reason,
-  lines: [...new Set(entries.map((entry) => entry.line))].sort(byLine),
+  lines: [...new Set(atFault.map((entry) => entry.line))].sort(byLine),
+  entries,
 });
 
 /** One dimension per entry with more than one reading, and one per proposed rule (ADR 0002). */
@@ -78,16 +80,17 @@ function verdictOf(line: LineId, antigen: Antigen, worlds: readonly World[], out
 
 export function assess(entries: readonly Entry[], child: Child, travel: readonly LineId[]): Assessment {
   // The NCIS covers birth to age 17 (QUESTIONS.md).
-  if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries);
+  if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries, entries);
   // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
   const impossible = entries.filter((entry) => entry.readings.some((reading) => reading < child.dob || reading > child.visit));
-  if (impossible.length > 0) return escalate('outside_child_dates', impossible);
+  if (impossible.length > 0) return escalate('outside_child_dates', entries, impossible);
 
   const dimensions = dimensionsOf(entries);
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
       'too_many_worlds',
+      entries,
       entries.filter((entry) => entry.readings.length > 1),
     );
 

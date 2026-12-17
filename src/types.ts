@@ -61,9 +61,15 @@ export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readon
   | { readonly status: 'needs_review'; readonly splitBy: readonly [DimensionId, ...DimensionId[]]; readonly alternatives: readonly Alternative[] }
 );
 
-export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_worlds' | 'outside_child_dates' | 'outside_ncis_ages';
+/** Escalations by pointer verification, before any entry is accepted. */
+export type VerificationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable';
 
-export type Escalated = { readonly kind: 'escalated'; readonly reason: EscalationReason; readonly lines: readonly LineId[] };
+/** Escalations by the engine, after verification: they keep the verified entries as evidence (ADR 0011). */
+export type EngineReason = 'too_many_worlds' | 'outside_child_dates' | 'outside_ncis_ages';
+
+export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly LineId[] } & (
+  { readonly reason: VerificationReason } | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
+);
 
 export type Assessment =
   | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
