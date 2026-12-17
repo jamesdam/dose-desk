@@ -2,8 +2,11 @@ import { useId, type ReactNode } from 'react';
 import type { Alternative, Antigen, ApprovalRecord, Because, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
 
-/** Marks evidence lines under a key: an open row's, or the one a chip points at. No lines clears the key. */
-export type Mark = (key: string, lines: readonly LineId[]) => void;
+/**
+ * What marks evidence lines: the rows open, by key, whose lines the screen reads from the payload it shows (so a rerun
+ * updates them), and the line chip pointed at.
+ */
+export type Marking = { readonly open: (row: string, open: boolean) => void; readonly point: (line: LineId | undefined) => void };
 
 const CHILD = { dob: "Child's date of birth", visit: 'Visit date' } as const;
 const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
@@ -14,9 +17,9 @@ function cited(knowledge: readonly CitedItem[], key: KnowledgeRef) {
   return { at, item: knowledge[at]! };
 }
 
-function LineChip({ line, mark }: { line: LineId; mark: Mark }) {
-  const point = () => mark('pointer', [line]);
-  const leave = () => mark('pointer', []);
+function LineChip({ line, marking }: { line: LineId; marking: Marking }) {
+  const point = () => marking.point(line);
+  const leave = () => marking.point(undefined);
   return (
     <a href={`#${line}`} onMouseEnter={point} onMouseLeave={leave} onFocus={point} onBlur={leave}>
       {line}
@@ -84,7 +87,9 @@ type Props = {
   path: string;
   knowledge: readonly CitedItem[];
   approvals: readonly ApprovalRecord[];
-  mark: Mark;
+  /** The row's key, the same across reruns. */
+  row: string;
+  marking: Marking;
 } & (
   | { because: Because; alternatives: readonly Alternative[]; antigens: readonly Antigen[] } // a verdict: its dose's product holds the antigens
   | { because: PlanBecause }
@@ -95,10 +100,9 @@ type Props = {
  * came from. Opening it marks the row's lines in the evidence column and scrolls the first into view.
  */
 export function Trace(props: Props) {
-  const { summary, path, because, knowledge, approvals, mark } = props;
-  const key = useId();
+  const { summary, path, because, knowledge, approvals, row, marking } = props;
   const toggled = (open: boolean) => {
-    mark(key, open ? because.lines : []);
+    marking.open(row, open);
     if (open && because.lines[0]) document.getElementById(because.lines[0])?.scrollIntoView({ block: 'nearest' });
   };
   return (
@@ -108,13 +112,13 @@ export function Trace(props: Props) {
       <ul className="chips">
         {because.lines.map((line) => (
           <li key={line}>
-            <LineChip line={line} mark={mark} />
+            <LineChip line={line} marking={marking} />
           </li>
         ))}
         {'travel' in because &&
           because.travel?.map((line) => (
             <li key={`travel ${line}`}>
-              Travel: <LineChip line={line} mark={mark} />
+              Travel: <LineChip line={line} marking={marking} />
             </li>
           ))}
         {'alternatives' in props &&

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { Assessment, CasePayload, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
+import { assess } from './api.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
-import { Trace, type Mark } from './trace.tsx';
+import { QuestionForm } from './question.tsx';
+import { Trace, type Marking } from './trace.tsx';
 
 const LIMITS = 'Draft for a nurse to check. MMR and varicella only. No contraindication screening.';
 
@@ -41,25 +43,27 @@ function Evidence({ sources, marked }: Pick<CasePayload, 'sources'> & { marked: 
   );
 }
 
-function Steps({ assessment }: { assessment: Assessment }) {
+function Steps({ assessment, sent, onConfirm }: { assessment: Assessment; sent?: string; onConfirm: (answer: string) => void }) {
   if (assessment.kind === 'escalated') return <p>Stopped before any verdict, for a person to check.</p>;
   const splits = [...assessment.verdicts, ...assessment.plan].flatMap((item) => ('splitBy' in item ? item.splitBy : []));
   return (
-    <ol>
-      <li>Read the booklet: entries {assessment.entries.map((entry) => entry.line).join(', ')}</li>
-      {splits.length > 0 && <li>Turns on: {[...new Set(splits)].map(described).join('; ')}</li>}
-      {assessment.question && (
-        <li>
-          Question: <span data-path="assessment.question.text">{assessment.question.text}</span>
-        </li>
-      )}
-    </ol>
+    <>
+      <ol>
+        <li>Read the booklet: entries {assessment.entries.map((entry) => entry.line).join(', ')}</li>
+        {splits.length > 0 && <li>Turns on: {[...new Set(splits)].map(described).join('; ')}</li>}
+      </ol>
+      {assessment.question && <QuestionForm question={assessment.question} sent={sent} onConfirm={onConfirm} />}
+    </>
   );
 }
 
-type Rows = Pick<CasePayload, 'knowledge' | 'approvals'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; mark: Mark };
+// Row keys that stay the same across reruns, so an open row keeps marking its lines from the payload on screen.
+const verdictRow = ({ line, antigen }: { line: string; antigen: string }) => `verdict ${line} ${antigen}`;
+const planRow = ({ antigen }: { antigen: string }) => `plan ${antigen}`;
 
-function Verdicts({ assessment, knowledge, approvals, mark }: Rows) {
+type Rows = Pick<CasePayload, 'knowledge' | 'approvals'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; marking: Marking };
+
+function Verdicts({ assessment, knowledge, approvals, marking }: Rows) {
   return (
     <table>
       <caption>Doses on the record</caption>
@@ -107,7 +111,8 @@ function Verdicts({ assessment, knowledge, approvals, mark }: Rows) {
                           antigens={'antigens' in entry ? entry.antigens : []}
                           knowledge={knowledge}
                           approvals={approvals}
-                          mark={mark}
+                          row={verdictRow(verdict)}
+                          marking={marking}
                         />
                       </li>
                     ),
@@ -132,7 +137,7 @@ function Flag({ flag, knowledge }: { flag: KnowledgeRef; knowledge: readonly Cit
   );
 }
 
-function Plans({ assessment, knowledge, approvals, mark }: Rows) {
+function Plans({ assessment, knowledge, approvals, marking }: Rows) {
   return (
     <table>
       <caption>Catch-up plan</caption>
@@ -156,7 +161,8 @@ function Plans({ assessment, knowledge, approvals, mark }: Rows) {
                 because={plan.because}
                 knowledge={knowledge}
                 approvals={approvals}
-                mark={mark}
+                row={planRow(plan)}
+                marking={marking}
               />
             </td>
             <td>{'dose' in plan && `Dose ${plan.dose}`}</td>
@@ -177,7 +183,7 @@ function Plans({ assessment, knowledge, approvals, mark }: Rows) {
   );
 }
 
-function Result({ assessment, knowledge, approvals, mark }: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals'> & { mark: Mark }) {
+function Result({ assessment, knowledge, approvals, marking }: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals'> & { marking: Marking }) {
   if (assessment.kind === 'escalated')
     return (
       <p>
@@ -186,18 +192,49 @@ function Result({ assessment, knowledge, approvals, mark }: Pick<CasePayload, 'a
     );
   return (
     <>
-      <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} mark={mark} />
-      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} mark={mark} />
+      <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
+      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
     </>
   );
 }
 
-/** The case screen (DESIGN.md): evidence, steps and assessment, rendered from the payload alone. */
+/** The lines an open row marks, read from the assessment on screen. */
+function linesOf(assessment: Assessment, open: ReadonlySet<string>): LineId[] {
+  if (assessment.kind === 'escalated') return [];
+  return [...assessment.verdicts.filter((verdict) => open.has(verdictRow(verdict))), ...assessment.plan.filter((plan) => open.has(planRow(plan)))].flatMap(
+    ({ because }) => because.lines,
+  );
+}
+
+/**
+ * The case screen (DESIGN.md): evidence, steps and assessment, rendered from the payload alone. Confirming an answer
+ * reruns the case through the API and shows the new payload; the answer sent is kept to show back.
+ */
 export function Screen({ caseId, payload }: { caseId: string; payload: CasePayload }) {
+  const [rerun, setRerun] = useState<{ readonly payload: CasePayload; readonly sent: string } | { readonly failed: true }>();
+  const shown = rerun && 'payload' in rerun ? rerun.payload : payload;
+  const confirm = (answer: string) => {
+    const { question } = shown.assessment as Extract<Assessment, { kind: 'assessed' }>;
+    const line = question!.dimension.slice('date:'.length);
+    assess(caseId, [`${line}=${answer}`]).then(
+      (next) => setRerun({ payload: next, sent: answer }),
+      () => setRerun({ failed: true }),
+    );
+  };
   // The evidence lines each open row, and the chip pointed at, mark (spec 006 check 7).
-  const [marks, setMarks] = useState<ReadonlyMap<string, readonly LineId[]>>(new Map());
-  const mark: Mark = (key, lines) => setMarks((current) => new Map(current).set(key, lines));
-  const marked = new Set([...marks.values()].flat());
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [pointed, setPointed] = useState<LineId>();
+  const marking: Marking = {
+    open: (row, isOpen) =>
+      setOpen((current) => {
+        const next = new Set(current);
+        if (isOpen) next.add(row);
+        else next.delete(row);
+        return next;
+      }),
+    point: setPointed,
+  };
+  const marked = new Set([...linesOf(shown.assessment, open), ...(pointed ? [pointed] : [])]);
   return (
     <>
       <header>
@@ -210,15 +247,16 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
       <main className="case">
         <section aria-labelledby="evidence">
           <h2 id="evidence">Evidence</h2>
-          <Evidence sources={payload.sources} marked={marked} />
+          <Evidence sources={shown.sources} marked={marked} />
         </section>
         <section aria-labelledby="steps">
           <h2 id="steps">Steps</h2>
-          <Steps assessment={payload.assessment} />
+          <Steps assessment={shown.assessment} sent={rerun && 'sent' in rerun ? rerun.sent : undefined} onConfirm={confirm} />
+          {rerun && 'failed' in rerun && <p role="alert">The answer could not be assessed. Ask for the run log.</p>}
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
-          <Result assessment={payload.assessment} knowledge={payload.knowledge} approvals={payload.approvals} mark={mark} />
+          <Result assessment={shown.assessment} knowledge={shown.knowledge} approvals={shown.approvals} marking={marking} />
         </section>
       </main>
     </>

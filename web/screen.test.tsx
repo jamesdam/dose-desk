@@ -186,7 +186,21 @@ function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
 const shownTraces = (container: HTMLElement) =>
   [...container.querySelectorAll('details')].map((trace) => [...trace.querySelectorAll('h4, .chips > li')].map((chip) => chip.textContent));
 
-const outside = (container: HTMLElement) => ['Evidence', 'Steps'].map((name) => within(container).getByRole('region', { name }).textContent);
+/** The Evidence region and the Steps list, apart from the question form. */
+const outside = (container: HTMLElement) => [
+  within(container).getByRole('region', { name: 'Evidence' }).textContent,
+  within(container).getByRole('region', { name: 'Steps' }).querySelector('ol')?.textContent,
+];
+
+// Check 8: the question as the payload words it, its answers in its order, dates written by the test.
+const expectedQuestion = ({ assessment }: CasePayload) => {
+  const { question } = assessment as Assessed;
+  return question ? [question.text, ...question.answers.map(expected)] : [];
+};
+const shownQuestion = (container: HTMLElement) => {
+  const fieldset = container.querySelector('fieldset');
+  return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map((label) => label.textContent!.trim())] : [];
+};
 
 /** Every date and status the tables and traces show, with the cell or trace it belongs to, so each can be changed alone. */
 function targets(payload: CasePayload) {
@@ -214,6 +228,9 @@ function targets(payload: CasePayload) {
     }),
     ...plan.flatMap((row, at) => answers(`assessment.plan.${at}`, row.because, verdicts.length + at)),
     ...approvalDates,
+    ...(assessed(payload).question?.answers ?? []).flatMap((answer, at) =>
+      isDate(answer) ? [{ path: `assessment.question.answers.${at}`, question: true }] : [],
+    ),
     ...entries.flatMap((entry, row) =>
       entry.readings.map((_, at) => ({ path: `assessment.entries.${row}.readings.${at}`, table: 'entries' as const, row, column: 2 })),
     ),
@@ -242,6 +259,8 @@ test.each(SCREENS)(
     const traces = shownTraces(container);
     expect(traces).toEqual(expectedTraces(payload));
     const around = outside(container);
+    const asked = shownQuestion(container);
+    expect(asked).toEqual(expectedQuestion(payload));
     for (const target of targets(payload)) {
       const { path } = target;
       const value = valueAt(payload, path) as string;
@@ -262,6 +281,14 @@ test.each(SCREENS)(
       expect(after, path).toEqual(expectedTables(mutated));
       expect(shownTraces(container), path).toEqual(expectedTraces(mutated));
       expect(outside(container), path).toEqual(around);
+      expect(shownQuestion(container), path).toEqual(expectedQuestion(mutated));
+      if ('question' in target) {
+        expect(after, path).toEqual(before);
+        expect(shownTraces(container), path).toEqual(traces);
+        expect(shownQuestion(container), path).not.toEqual(asked);
+        continue;
+      }
+      expect(shownQuestion(container), path).toEqual(asked);
       if ('traces' in target) {
         expect(after, path).toEqual(before);
         expect(target.traces.length, path).toBeGreaterThan(0);
