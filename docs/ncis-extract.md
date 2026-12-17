@@ -52,6 +52,14 @@ Each proposed rule names the precedent it follows. None of these is Singapore po
 | F7 | Same document, p114, glossary, "Previous Vaccine Dose Administered" | "a vaccine dose administered that occurred prior to or on the same day as a current vaccine dose administered" |
 | F8 | US CDC, *Clinical Decision Support for Immunization (CDSi): Logic Specification for ACIP Recommendations*, version 4.6, 13 Dec 2024, [PDF](https://www.cdc.gov/iis/downloads/logic-spec-acip-rec-4.6.pdf), p27, table 3-6, rules CALCDT-2, CALCDT-5 and CALCDT-6. Adopted for date arithmetic on 2026-12-17 (QUESTIONS.md, month-end dates); not a rule. | "The computed date of adding any number of months to an existing date must be calculated by incrementing the date-month (and date-year, if necessary) while holding the date-day constant." / "A computed date which is not a real date must be moved forward to first day of the next month." / "A computed date must be calculated by first adjusting the years, followed by the months, and finally the weeks and/or days." |
 
+## Conformance cases, not Singapore policy
+
+The engine is checked against these cases (spec 003 check 12). CDC's results are US policy; where Singapore's differs, the fixture labels the deviation and names its rule or decision. Read on 2026-12-17.
+
+| Ref | Source | Verbatim |
+| --- | --- | --- |
+| C1 | US CDC, *CDSi Test Cases – Healthy Childhood and Adult*, version 4.47, updated October 2026, [workbook](https://www.cdc.gov/iis/downloads/cdsi-healthy-childhood-and-adult-test-cases-v4.47.xlsx), SHA-256 `04aee59fb16b9edd465208beee6448c2cbe71859de55f7561a77eeece4b50f9a`, sheet "FITS Exported TestCases"; cases 2013-0540, 0541, 0542, 0544, 0545, 0546, 0547, 0548, 0573, 0574, 0808, 0809, 0810 and 0811, kept verbatim in `test/cdsi/cases.ts`. Terms: CDC's [Use of Agency Materials](https://www.cdc.gov/other/agencymaterials.html), with attribution and no implied endorsement. | "The third tab contains the currently published test cases with one test case per row." / "may be freely used or reproduced without obtaining copyright permission" |
+
 ## Where the NCIS is silent
 
 Each of these becomes a **proposed** rule (P1–P5, see [QUESTIONS.md](../QUESTIONS.md)) for the medical lead. Under invariant 6, a proposed rule that would change a dose's verdict makes that dose "needs review".
