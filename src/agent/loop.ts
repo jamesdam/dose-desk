@@ -32,7 +32,11 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
     specificationVersion: 'v4',
     wrapGenerate: async ({ doGenerate }) => {
       const response = await doGenerate();
-      const content = response.content.filter((part) => part.type !== 'tool-call' || ++requested <= BUDGET);
+      const content = response.content.filter((part) => {
+        if (part.type !== 'tool-call' || ++requested <= BUDGET) return true;
+        log({ event: 'tool_call', tool: part.toolName, input: part.input, error: 'over_budget' });
+        return false;
+      });
       return { ...response, content };
     },
   };
@@ -42,11 +46,20 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
     prompt: lines.map((line) => `${line.id}\t${line.text}`).join('\n'),
     tools: toolsFor(lines),
     stopWhen: [stepCountIs(BUDGET + 1), () => requested > BUDGET],
-    // Every call that ran is logged with its result; escalate has none, and requestClarification is seen only here.
-    onStepFinish: ({ toolCalls, toolResults }) => {
+    // Every call is logged with its result or why it has none. Escalate ends the loop without one, and
+    // requestClarification is seen only here.
+    onStepFinish: ({ toolCalls, toolResults, content }) => {
       for (const call of toolCalls) {
         const result = toolResults.find((candidate) => candidate.toolCallId === call.toolCallId);
-        log({ event: 'tool_call', tool: call.toolName, input: call.input, ...(result && { output: result.output }) });
+        // An unknown tool, invalid input or a failed query: logged by a fixed word, as the error text could quote input.
+        const failed = content.some((part) => part.type === 'tool-error' && part.toolCallId === call.toolCallId);
+        log({
+          event: 'tool_call',
+          tool: call.toolName,
+          input: call.input,
+          ...(result && { output: result.output }),
+          ...(failed && { error: 'failed' as const }),
+        });
       }
     },
   });

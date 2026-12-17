@@ -30,7 +30,7 @@ export type LogEvent =
       readonly travel: readonly LineId[];
       readonly approvals: readonly ApprovalRecord[];
     }
-  | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown }
+  | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown; readonly error?: 'failed' | 'over_budget' }
   | { readonly event: 'run_failed'; readonly reason: 'error' }
   | { readonly event: 'run_finished'; readonly knowledge: readonly KnowledgeRef[]; readonly assessment: unknown; readonly narrative?: string }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };

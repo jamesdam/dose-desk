@@ -97,3 +97,19 @@ test('escalate among the first eight calls of a batch that crosses the limit end
   expect(await investigate(scripted(batch), lines, log)).toEqual({ kind: 'escalated', reason: 'step_budget' });
   expect(ran()).toBe(7);
 });
+
+// Run-log PR review L2: a call that failed is logged with a fixed reason, and so is each call the budget dropped.
+test('failed and budget-dropped calls are logged with a fixed reason', async () => {
+  const failing = [call('noSuchTool'), call('readBooklet', { source: 'S9' }), call('compareEvidence', { first: 'S1-L1', second: 'S1-L99' })];
+  const batch = Array.from({ length: 6 }, () => call('getPatientRecords'));
+  const { events, log } = collecting();
+  await investigate(scripted(failing, batch), lines, log);
+  const calls = events.filter((event) => event.event === 'tool_call');
+  expect(calls.slice(0, 3).map((event) => [event.tool, 'error' in event && event.error])).toEqual([
+    ['noSuchTool', 'failed'],
+    ['readBooklet', 'failed'],
+    ['compareEvidence', 'failed'],
+  ]);
+  expect(calls.filter((event) => 'error' in event && event.error === 'over_budget')).toHaveLength(1);
+  expect(calls).toHaveLength(9);
+});
