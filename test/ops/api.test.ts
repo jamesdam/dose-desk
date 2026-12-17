@@ -119,3 +119,10 @@ test('a body that is not UTF-8 is refused with a fixed 400', async () => {
   ]);
   expect(await postSplit(body, 10)).toEqual({ status: 400, body: '{"error":"invalid_input"}' });
 });
+
+// Code review of PR A2, finding 2: the body and each item carry only the fields asked for.
+test('an extra field at the body root or inside the item is refused with a fixed 400', async () => {
+  const { post } = await api();
+  for (const body of [{ approvals: [MMR_II], date: '2026-01-01' }, { approvals: [{ ...MMR_II, item: { ...MMR_II.item, date: '2026-01-01' } }] }])
+    expect(await fixed(await post(JSON.stringify(body))), JSON.stringify(body)).toEqual(INVALID);
+});

@@ -138,11 +138,9 @@ const SINGAPORE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore',
 /** The calendar date in Singapore, where the clinics are, so an approval made before 08:00 isn't dated the day before. */
 export const singaporeDate = (now: Date) => SINGAPORE.format(now) as IsoDate;
 
-const SUBMITTED = ['item', 'role', 'basis'];
-
 /**
- * Boundary check on the body `{ "approvals": [{ item, role, basis }] }`. The server dates each record and marks it
- * simulated (ADR 0011), so a record that brings its own date, or any other field, is refused.
+ * Boundary check on the body `{ "approvals": [{ item: { id, version }, role, basis }] }`. The server dates each record
+ * and marks it simulated (ADR 0011), so a body, record or item that brings its own date, or any other field, is refused.
  */
 export function approvalsSubmitted(body: string, today: IsoDate): ApprovalRecord[] {
   let parsed: unknown;
@@ -151,9 +149,13 @@ export function approvalsSubmitted(body: string, today: IsoDate): ApprovalRecord
   } catch {
     throw new InputError('The body is not JSON');
   }
-  const { approvals } = (parsed ?? {}) as Record<string, unknown>;
-  const shaped = (record: unknown) => typeof record === 'object' && record !== null && Object.keys(record).every((key) => SUBMITTED.includes(key));
-  if (!Array.isArray(approvals) || !approvals.every(shaped)) throw new InputError('approvals must be a list of { item, role, basis }');
+  // Only the fields asked for, at every level: an object with any other key, such as a date of its own, is refused.
+  const only = (value: unknown, keys: readonly string[]) =>
+    typeof value === 'object' && value !== null && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
+  const shaped = (record: unknown) => only(record, ['item', 'role', 'basis']) && only((record as { item?: unknown }).item, ['id', 'version']);
+  if (!only(parsed, ['approvals'])) throw new InputError('The body must be { approvals }');
+  const { approvals } = parsed as { approvals?: unknown };
+  if (!Array.isArray(approvals) || !approvals.every(shaped)) throw new InputError('approvals must be a list of { item: { id, version }, role, basis }');
   try {
     return approvalsFrom(approvals.map((record: object) => ({ ...record, date: today, simulated: true })));
   } catch (error) {
