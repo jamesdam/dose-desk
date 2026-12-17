@@ -98,7 +98,11 @@ const isBookletLine = (line: Line | RecollectionLine): line is Line => line.id.s
 const Pointer = z.looseObject({ source: z.enum(['S1', 'S2']), line: z.number().int(), text: z.string() });
 
 /** The final JSON asked for: pointers, any other field kept for verify to check or ignore. */
-const Answer = z.looseObject({ entries: z.array(Pointer), leads: z.array(Pointer).optional() });
+const Answer = z.looseObject({
+  entries: z.array(Pointer),
+  leads: z.array(Pointer).optional(),
+  possibleDuplicates: z.array(z.tuple([z.string(), z.string()])).optional(),
+});
 
 /** The final answer as given, or undefined when it isn't that JSON: fenced, prose, empty or of another shape. */
 function answerIn(text: string): z.infer<typeof Answer> | undefined {

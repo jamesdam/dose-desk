@@ -86,6 +86,9 @@ test.each([
   ['an empty reply', ''],
   ['entries that are not pointers', '{"entries": "none"}'],
   ['a pointer of the wrong shape', '{"entries": [{"source": "S1", "line": "3"}]}'],
+  ['a possible duplicate that is not a pair', '{"entries": [], "possibleDuplicates": [["S1-L3"]]}'],
+  ['a possible duplicate that is not two line ids', '{"entries": [], "possibleDuplicates": [["S1-L3", 4]]}'],
+  ['possible duplicates that are not a list', '{"entries": [], "possibleDuplicates": "S1-L3 S1-L4"}'],
 ])('%s as the final answer escalates answer_unreadable', async (_kind, text) => {
   expect(await investigate(scripted([{ type: 'text', text }]), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
 });
