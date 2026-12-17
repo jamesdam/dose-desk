@@ -30,7 +30,8 @@ export type Injection =
       readonly readings: readonly (DoseLabel & { readonly date: IsoDate; readonly withinChildDates: boolean })[];
     }
   | { readonly kind: 'unknown-alias'; readonly lines: readonly [LineId]; readonly written: string }
-  | { readonly kind: 'duplicate' | 'conflict'; readonly lines: Pair; readonly clean: DoseLabel };
+  | { readonly kind: 'duplicate' | 'conflict'; readonly lines: Pair; readonly clean: DoseLabel }
+  | { readonly kind: 'missing-lot'; readonly lines: readonly [LineId] };
 
 type Pair = readonly [LineId, LineId];
 
@@ -151,4 +152,10 @@ export function conflict(clean: Drawn, dose: number, label: DoseLabel, days: num
   const vaccine = PRODUCTS[original.alias.product.id].antigens.some((antigen) => antigen === 'measles') ? 'mmr' : 'varicella';
   const plans = { ...clean.plans, [vaccine]: { status: 'needs_review', rules: [] } };
   return { ...clean, entries, plans, injections: [{ kind: 'conflict', lines: pair, clean: label }], pairs: [pair] };
+}
+
+/** Task 5e: one line's lot number left out, which changes no outcome; recorded for the data-quality report (S5b). */
+export function missingLot(drawn: Drawn, line: number): Drawn {
+  const entries = drawn.entries.map((entry, n) => (n === line ? { ...entry, lot: undefined } : entry));
+  return { ...drawn, entries, injections: [...drawn.injections, { kind: 'missing-lot', lines: [lineId(line)] }] };
 }

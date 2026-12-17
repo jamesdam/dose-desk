@@ -316,7 +316,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-complete case with MMR-II records the unsupported line and the outcome once the alias is approved', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-complete' && expected.injections.some(({ kind }) => kind === 'unknown-alias'))!;
+    const found = cases.find(({ expected }) => expected.template === 'mmr-complete' && expected.injections.map(({ kind }) => kind).join() === 'unknown-alias')!;
     expect(found.expected.injections).toEqual([{ kind: 'unknown-alias', lines: ['S1-L5'], written: 'MMR-II' }]);
     expect(lineText(found.booklet, 'S1-L5')).toMatch(/^\S+ MMR-II /);
     const clean = [
@@ -347,7 +347,9 @@ describe('seed 7', async () => {
       const { lines, clean } = expected.injections.find(({ kind }) => kind === 'duplicate')!;
       const [first, second] = lines.map((line) => lineText(booklet, line));
       expect(writtenDates(second!)[0]!.readings, entry.case).toEqual(writtenDates(first!)[0]!.readings);
-      expect(second!.replace(writtenDates(second!)[0]!.written, '')).toBe(first!.replace(writtenDates(first!)[0]!.written, ''));
+      // The same words, but for the date's format and a lot number a missing-lot injection may have taken from one line.
+      const words = (line: string) => line.replace(writtenDates(line)[0]!.written, '').replace(/ Lot \S+/, '');
+      expect(words(second!)).toBe(words(first!));
       expect(expected.pairs).toEqual([lines]);
       expect(expected.history.length).toBe(booklet.length - 4);
       for (const { accepted } of expected.verdicts.filter(({ line }) => lines.includes(line)))
@@ -356,7 +358,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-dose-1 duplicate records the pair and keeps the clean plans', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.some(({ kind }) => kind === 'duplicate'))!;
+    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'duplicate')!;
     expect(found.expected.injections).toEqual([{ kind: 'duplicate', lines: ['S1-L3', 'S1-L4'], clean: { status: 'counts', rules: ['R2'] } }]);
     expect(found.expected.verdicts).toEqual(
       ['S1-L3', 'S1-L4'].flatMap((line) => MMR.map((antigen) => ({ line, antigen, accepted: ['counts', 'does_not_count', 'needs_review'] }))),
@@ -384,7 +386,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-dose-1 conflict records the pair, 14 days apart, with MMR open', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.some(({ kind }) => kind === 'conflict'))!;
+    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'conflict')!;
     expect(found.expected.injections).toEqual([{ kind: 'conflict', lines: ['S1-L3', 'S1-L4'], clean: { status: 'counts', rules: ['R2'] } }]);
     const [given, stamped] = ['S1-L3', 'S1-L4'].map((line) => writtenDates(lineText(found.booklet, line))[0]!.readings[0]!);
     expect((Date.parse(stamped!) - Date.parse(given!)) / 86_400_000).toBe(14);
@@ -394,5 +396,22 @@ describe('seed 7', async () => {
       ...MMR.map((antigen) => ({ antigen, status: 'needs_review', rules: [] })),
       { antigen: 'varicella', status: 'due', dose: 1, rules: ['R1'] },
     ]);
+  });
+
+  // Task 5e: a missing lot number changes no outcome; it is recorded for the data-quality report (S5b).
+  test("a third of cases lose one line's lot number, recorded, and every other entry line keeps one", () => {
+    const missing = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'missing-lot'));
+    expect(missing.length).toBe(100);
+    for (const { entry, booklet, expected } of cases) {
+      const lost = expected.injections.filter(({ kind }) => kind === 'missing-lot').flatMap(({ lines }) => lines);
+      booklet.slice(2, -1).forEach((line, n) => expect(/ Lot [A-Z]{2}\d{3}[A-Z]\b/.test(line), `${entry.case} ${line}`).toBe(!lost.includes(`S1-L${n + 3}`)));
+    }
+  });
+
+  test('the first mmr-dose-1 case missing only a lot keeps its clean labels', () => {
+    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'missing-lot')!;
+    expect(found.expected.injections).toEqual([{ kind: 'missing-lot', lines: ['S1-L3'] }]);
+    expect(lineText(found.booklet, 'S1-L3')).not.toContain('Lot');
+    expect(found.expected.verdicts).toEqual(MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })));
   });
 });

@@ -10,6 +10,7 @@ import {
   conflict,
   duplicate,
   lineId,
+  missingLot,
   spelling,
   STAMPS,
   unknownAlias,
@@ -167,6 +168,8 @@ export async function generate(seed: number, out: string): Promise<void> {
         format,
         language: LANGUAGE_CYCLE[Math.floor(index / FORMAT_CYCLE.length) % LANGUAGE_CYCLE.length]!,
         kind: PARSED.includes(format) ? KIND_CYCLE[parsedSeen++ % KIND_CYCLE.length]! : 'none',
+        // Injections that change no outcome go anywhere, by allocation too.
+        missingLot: index % 3 === 0,
       };
     }),
   );
@@ -176,9 +179,10 @@ export async function generate(seed: number, out: string): Promise<void> {
   await mkdir(join(out, 'expected', 'generated'), { recursive: true });
 
   const index = [];
-  for (const [number, { clinic, format, language, kind }] of allocation.entries()) {
+  for (const [number, { clinic, format, language, kind, missingLot: lotless }] of allocation.entries()) {
     const random = stream(seed, String(number));
-    const drawn = kind === 'ambiguous-date' ? ambiguousDate(random.pick(PINNED), format, () => lot(random)) : free(random, format, kind);
+    const injected = kind === 'ambiguous-date' ? ambiguousDate(random.pick(PINNED), format, () => lot(random)) : free(random, format, kind);
+    const drawn = lotless ? missingLot(injected, random.below(injected.entries.length)) : injected;
     const { dob, visit, entries } = drawn;
     const labels = LANGUAGES[language];
     const lines = entries.map(({ alias, brand, date, format, lot, stamp }) => {
