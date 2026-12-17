@@ -228,6 +228,16 @@ test('a dose order that depends on how a date is read is judged in each order', 
 });
 
 // ADR 0002: above 4,096 worlds the whole case escalates, naming the line of every ambiguous fact.
+// ADR 0002: the escalation names every line that contributed a dimension, so five unsupported entries (3^5 contents
+// times the rule worlds) are named, not an empty list.
+test('five unsupported entries are too many worlds, naming each of them', () => {
+  const entries = [
+    mmr('S1-L1', '2025-02-11'),
+    ...['2025-03-01', '2025-03-15', '2025-04-01', '2025-04-15', '2025-05-01'].map((date, index) => unmapped(`S1-L${index + 2}`, date)),
+  ];
+  expect(assess(entries, CHILD, [])).toMatchObject({ kind: 'escalated', reason: 'too_many_worlds', lines: ['S1-L2', 'S1-L3', 'S1-L4', 'S1-L5', 'S1-L6'] });
+});
+
 test('thirteen ambiguous dates are too many worlds', () => {
   const entries = Array.from({ length: 13 }, (_, index) => mmr(`S1-L${index + 1}`, '2025-03-04', '2025-04-03'));
   expect(assess(entries, CHILD, [])).toMatchObject({ kind: 'escalated', reason: 'too_many_worlds', lines: entries.map((entry) => entry.line) });

@@ -239,7 +239,8 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
     return escalate(
       'too_many_worlds',
       entries,
-      entries.filter((entry) => entry.readings.length > 1),
+      // Every line that contributed a dimension: an ambiguous date, or an unsupported entry's content.
+      entries.filter((entry) => entry.readings.length > 1 || !('antigens' in entry)),
     );
 
   const verdicts = ANTIGENS.flatMap((antigen) => {
