@@ -1,0 +1,56 @@
+import { MockLanguageModelV4 } from 'ai/test';
+import { expect, test } from 'vitest';
+import { investigate } from '../../src/agent/loop.ts';
+import { bookletLines } from '../../src/data/booklet.ts';
+
+const lines = bookletLines('Immunisation record\nMMR Priorix 11 Feb 2025\n');
+const usage = {
+  inputTokens: { total: 1, noCache: undefined, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: 1, text: undefined, reasoning: undefined },
+};
+const call = (toolName: string, input = {}) => ({ type: 'tool-call' as const, toolCallId: crypto.randomUUID(), toolName, input: JSON.stringify(input) });
+const responding = (content: unknown[]) => ({
+  content,
+  finishReason: { unified: content.some((part) => (part as { type: string }).type === 'tool-call') ? 'tool-calls' : 'stop', raw: undefined },
+  usage,
+  warnings: [],
+});
+
+/** A mock model answering each call with the next response; the last one repeats. */
+function scripted(...responses: unknown[][]) {
+  let next = 0;
+  return new MockLanguageModelV4({ doGenerate: async () => responding(responses[Math.min(next++, responses.length - 1)]!) as never });
+}
+
+/** Tool results the loop produced, counted from the follow-up requests the model received. */
+const executed = (model: MockLanguageModelV4) =>
+  (model.doGenerateCalls.at(-1)?.prompt ?? []).flatMap((message) => (message.role === 'tool' ? message.content : [])).length;
+
+// Spec 005 check 6 (invariant 10): calls are counted from each response, before validation, so invalid calls count.
+test('nine invalid calls escalate step_budget at the ninth', async () => {
+  const model = scripted([call('noSuchTool')]);
+  expect(await investigate(model, lines)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(model.doGenerateCalls).toHaveLength(9);
+});
+
+test('a batch that crosses the limit runs the calls up to the eighth and none after', async () => {
+  const batch = Array.from({ length: 5 }, () => call('getPatientRecords'));
+  const model = scripted(batch, batch, [{ type: 'text', text: '{"entries": []}' }]);
+  expect(await investigate(model, lines)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(model.doGenerateCalls).toHaveLength(2);
+  const final = await investigate(scripted(batch, batch.slice(0, 3), [{ type: 'text', text: '{"entries": []}' }]), lines);
+  expect(final).toEqual({ kind: 'answer', final: { entries: [] } });
+});
+
+test('a model that never stops calling is stopped after eight calls have run', async () => {
+  const model = scripted([call('readBooklet', { source: 'S1' })]);
+  expect(await investigate(model, lines)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(model.doGenerateCalls).toHaveLength(9);
+  expect(executed(model)).toBe(8);
+});
+
+test('escalate ends the loop with its reason and lines; a final JSON answer is returned parsed', async () => {
+  const escalating = scripted([call('escalate', { reason: 'two booklets disagree', lines: ['S1-L2'] })]);
+  expect(await investigate(escalating, lines)).toEqual({ kind: 'escalated', reason: 'agent_escalated', commentary: 'two booklets disagree', lines: ['S1-L2'] });
+  expect(await investigate(scripted([{ type: 'text', text: '{"entries": []}' }]), lines)).toEqual({ kind: 'answer', final: { entries: [] } });
+});

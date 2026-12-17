@@ -1,0 +1,56 @@
+import { generateText, stepCountIs, wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
+import type { Line, LineId } from '../types.ts';
+import { toolsFor } from './tools.ts';
+
+/** Invariant 10: tool calls one case may run. */
+const BUDGET = 8;
+
+const SYSTEM = [
+  'You read a childhood vaccination record for a nurse. Each line starts with its source and line number, as S1-L3.',
+  'The tools are queries over the record and the knowledge table; use them as you need, then reply.',
+  'Reply with JSON only: {"entries": [{"source": "S1", "line": <number>, "text": <the line exactly as written>}], "narrative": <one short paragraph>}.',
+  'Give one entry for every line that records a vaccine dose. If the record cannot be read safely, call escalate.',
+].join('\n');
+
+export type LoopOutcome =
+  | { readonly kind: 'answer'; readonly final: unknown }
+  | { readonly kind: 'escalated'; readonly reason: 'step_budget' }
+  | { readonly kind: 'escalated'; readonly reason: 'agent_escalated'; readonly commentary: string; readonly lines: readonly LineId[] };
+
+type Model = Parameters<typeof wrapLanguageModel>[0]['model'];
+
+/**
+ * The agent's one loop (ADR 0009) over the case's masked lines. Tool calls are counted as each response arrives, before
+ * the SDK validates or runs them, so invalid calls count too; calls past the budget are dropped unrun, and the loop
+ * stops. Model calls are bounded as well, in case a model never stops.
+ */
+export async function investigate(model: Model, lines: readonly Line[]): Promise<LoopOutcome> {
+  let requested = 0;
+  const budget: LanguageModelMiddleware = {
+    specificationVersion: 'v4',
+    wrapGenerate: async ({ doGenerate }) => {
+      const response = await doGenerate();
+      const content = response.content.filter((part) => part.type !== 'tool-call' || ++requested <= BUDGET);
+      return { ...response, content };
+    },
+  };
+  const { steps, text } = await generateText({
+    model: wrapLanguageModel({ model, middleware: budget }),
+    system: SYSTEM,
+    prompt: lines.map((line) => `${line.id}\t${line.text}`).join('\n'),
+    tools: toolsFor(lines),
+    stopWhen: [stepCountIs(BUDGET + 1), () => requested > BUDGET],
+  });
+  const escalation = steps.flatMap((step) => step.staticToolCalls).find((call) => call.toolName === 'escalate');
+  if (escalation) return { kind: 'escalated', reason: 'agent_escalated', commentary: escalation.input.reason, lines: escalation.input.lines as LineId[] };
+  if (requested > BUDGET || steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
+  return { kind: 'answer', final: finalJson(text) };
+}
+
+function finalJson(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error('The model did not end with a JSON answer');
+  }
+}
