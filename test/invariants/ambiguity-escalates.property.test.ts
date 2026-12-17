@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
 import type { Assessment, Entry, IsoDate, LineId } from '../../src/types.ts';
-import { CHILD, history, PROPERTY_TIMEOUT_MS } from './histories.ts';
+import { CHILD, history, pinnedContents, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
 
 const statuses = (assessment: Assessment) =>
   assessment.kind === 'assessed' ? new Map(assessment.verdicts.map((verdict) => [`${verdict.line} ${verdict.antigen}`, verdict.status])) : assessment;
@@ -32,6 +32,33 @@ test(
         const final = assess(allPinned, CHILD, travel);
         if (final.kind === 'assessed')
           for (const verdict of final.verdicts) expect('splitBy' in verdict ? verdict.splitBy.filter((id) => id.startsWith('date:')) : []).toEqual([]);
+      }),
+    );
+  },
+  PROPERTY_TIMEOUT_MS,
+);
+
+// Invariant 3 over an unsupported entry: a settled verdict holds whatever the entry turns out to hold.
+test(
+  'settled verdicts hold when an unsupported entry is pinned to each content',
+  () => {
+    fc.assert(
+      fc.property(withUnsupported, ({ entries, travel, line }) => {
+        const assessment = assess(entries, CHILD, travel);
+        expect(assessment.kind).toBe('assessed');
+        if (assessment.kind !== 'assessed') return;
+        for (const verdict of assessment.verdicts) expect(verdict.status === 'needs_review').toBe('splitBy' in verdict && verdict.splitBy.length > 0);
+        const settled = assessment.verdicts.filter((verdict) => verdict.status !== 'needs_review');
+        for (const pinned of pinnedContents(entries, line)) {
+          const after = statuses(
+            assess(
+              pinned,
+              CHILD,
+              travel.filter((used) => pinned.some((entry) => entry.line === used)),
+            ),
+          );
+          for (const verdict of settled) expect(after instanceof Map && after.get(`${verdict.line} ${verdict.antigen}`)).toBe(verdict.status);
+        }
       }),
     );
   },

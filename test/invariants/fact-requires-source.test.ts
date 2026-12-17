@@ -6,7 +6,7 @@ import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 import type { Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
-import { CHILD, history, PROPERTY_TIMEOUT_MS } from './histories.ts';
+import { CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
 
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
@@ -117,7 +117,7 @@ test(
   'every reference resolves in generated assessments',
   () => {
     fc.assert(
-      fc.property(history, ({ entries, travel }) => {
+      fc.property(fc.oneof(history, withUnsupported), ({ entries, travel }) => {
         expect(dangling(assess(entries, CHILD, travel))).toEqual([]);
       }),
     );
