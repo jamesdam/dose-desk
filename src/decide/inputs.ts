@@ -8,6 +8,9 @@ import type { Verified } from './verify.ts';
 /** What the nurse and the medical lead add after the model step (SPEC.md invariant 12). */
 export type Inputs = { readonly answers: readonly Answer[]; readonly travel: readonly LineId[]; readonly approvals: readonly ApprovalRecord[] };
 
+/** An answer or travel input the case can't take: the nurse's input is wrong, not the engine. */
+export class InputError extends Error {}
+
 const isLine = (text: string): text is LineId => /^S1-L[1-9]\d*$/.test(text);
 
 /** Boundary check on `--answer S1-L<n>=YYYY-MM-DD` or `--answer "S1-L<n>=I don't know"`. */
@@ -15,13 +18,13 @@ export function answerFrom(text: string): Answer {
   const at = text.indexOf('=');
   const [line, reading] = [text.slice(0, at), text.slice(at + 1)];
   if (at < 0 || !isLine(line) || (reading !== "I don't know" && !isCalendarDate(reading)))
-    throw new Error(`--answer ${text}: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"`);
+    throw new InputError(`--answer ${text}: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"`);
   return { line, reading };
 }
 
 /** Boundary check on `--travel S1-L<n>`: the nurse confirms that dose was given for travel. */
 export function travelFrom(text: string): LineId {
-  if (!isLine(text)) throw new Error(`--travel ${text}: expected S1-L<n>`);
+  if (!isLine(text)) throw new InputError(`--travel ${text}: expected S1-L<n>`);
   return text;
 }
 
@@ -34,7 +37,7 @@ export function travelFrom(text: string): LineId {
 export function decide({ entries, written, leads, links }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
   const entryOf = (line: LineId) => {
     const entry = entries.find((candidate) => candidate.line === line);
-    if (entry === undefined) throw new Error(`${line} names no entry`);
+    if (entry === undefined) throw new InputError(`${line} names no entry`);
     return entry;
   };
   // R7 judges only measles-containing doses, so travel on any other read dose would be ignored; an unsupported entry's
@@ -42,14 +45,14 @@ export function decide({ entries, written, leads, links }: Verified, child: Chil
   for (const line of travel) {
     const entry = entryOf(line);
     if ('antigens' in entry && !entry.antigens.some((antigen) => RULES.R7.antigens.some((covered) => covered === antigen)))
-      throw new Error(`--travel ${line}: R7 covers measles-containing doses only, and ${line} is ${entry.product.id}`);
+      throw new InputError(`--travel ${line}: R7 covers measles-containing doses only, and ${line} is ${entry.product.id}`);
   }
   const answered = new Set<LineId>();
   for (const { line, reading } of answers) {
     const entry = entryOf(line);
-    if (answered.has(line)) throw new Error(`${line} is answered twice`);
+    if (answered.has(line)) throw new InputError(`${line} is answered twice`);
     if (reading !== "I don't know" && !entry.readings.includes(reading))
-      throw new Error(`${reading} is not a reading of ${line} (${entry.readings.join(', ')})`);
+      throw new InputError(`${reading} is not a reading of ${line} (${entry.readings.join(', ')})`);
     answered.add(line);
   }
   const assessment = assess(entries, child, travel, answers, { rules: RULES, approvals });

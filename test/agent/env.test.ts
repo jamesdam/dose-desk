@@ -5,9 +5,10 @@ import { join, resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { assessCase } from '../cli.ts';
 
-// Spec 005 check 3: no test may reach a network, whatever the code under test does.
-test('fetch throws in every test process', async () => {
-  await expect(fetch('http://127.0.0.1:9')).rejects.toThrow('Tests never use the network');
+// Spec 005 check 3: no test may reach a network, whatever the code under test does. Spec 006 lets a test reach a
+// server it started on the loopback address only, so any other host, local names included, still throws.
+test.each(['http://endpoint.invalid/v1', 'http://192.0.2.1', 'http://localhost:9'])('fetch to %s throws in every test process', async (url) => {
+  await expect(fetch(url)).rejects.toThrow('Tests never use the network');
 });
 
 // Spec 005 check 3: only the cli script loads .env, so a .env selecting live mode with a key in the working directory
