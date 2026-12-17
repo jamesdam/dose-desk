@@ -204,6 +204,24 @@ Defects: none. After the fixes, at the F10 commit: `pnpm check` exits 0 (21 file
 
 Defects: none. After the fixes: `pnpm check` exits 0 (21 files, 123 tests), and `pnpm cli assess hard-01` is byte-identical to `main`.
 
+**PR 4**, run at `b15845d` by an independent verifier against `main` at `a596062`, with temporary copies of the synthetic case (`$scratch/cases`) and approval files in `$scratch`. `assess CASE` abbreviates `node src/cli.ts assess CASE --cases "$scratch/cases"`. No defects were found; the code review's findings were fixed afterwards (F14–F18).
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile`, then `pnpm check` | Both exited 0. 24 test files passed, 138 tests passed. | Pass |
+| 2 | Unused approvals preserve hard-01 | `assess hard-01`, then with `--approvals alias.json` and `--approvals p2.json`; `cmp` | All three outputs were 5,834 bytes and identical. | Pass |
+| 3 | P2 changes only dependent verdicts | `assess gap25` with and without `--approvals p2.json` | In a 25-day Priorix pair only L2 changed: `needs_review` split by `rule:P2` to `counts`. | Pass |
+| 4–13 | The boundary rejects bad records | `assess hard-01 --approvals F` for a stale version, an approved rule, an unknown item, a blank basis, `2026-02-30`, a missing marker, a duplicate, a non-array, non-JSON and a wrong role | Each exited 1 naming the problem, e.g. `P2 v1 is not the current version, P2 v2`, `R2 v1 is already approved`, `P2 is approved twice`. | Pass |
+| 14 | Alias sibling isolation | `assess siblings` with and without `--approvals alias.json` | Only the `MMR-II` line changed, from `unsupported` to three `counts`; `M-M-R II` was identical and the unmapped line stayed `unsupported`. | Pass |
+| 15 | Rule and alias approvals are independent | `assess mixed` with the alias, then with alias and P2 | The alias alone left L2 split by P2; adding P2 resolved it to `counts`. | Pass |
+| 16 | Approving creates no new version | Compare `rulesEvaluated` and references across runs | Rule set identical (P2 v2, R2 v1); `alias:MMR-II` stayed v1. | Pass |
+| 17 | `because.approvals` present only when used | Compare traces across runs | Affected verdicts cited P2 v2, the alias, or both; unaffected verdicts omitted the property. | Pass |
+| 18 | Order independence, no model call | Both approval orders under `env -i PATH="$PATH"`; `cmp` | Exit 0 and byte-identical output. | Pass |
+| 19 | hard-01 matches main | `git archive origin/main` in scratch; `cmp` | Both 5,834 bytes; `cmp` exited 0. | Pass |
+| 20 | Reds recorded, mock removed | Tasks rows 10 and 11; `proposed-only-flags.test.ts` | Reds recorded; the test passes rule variants as values, with no `vi.mock`. | Pass |
+
+Defects: none. After the fixes, at `4fe8918`: `pnpm check` exits 0 (24 files, 145 tests), and `pnpm cli assess hard-01` is byte-identical to `main`.
+
 ## Code review
 
 **PR 1**, reviewing `main...76b9136`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
@@ -237,3 +255,12 @@ Also carried from PR 2's review: `proposed-only-flags.test.ts` keeps its mock of
 - 3, the resolver's new branches never ran: a test resolves an assessment with an unmapped entry, a proposed alias and a `product:` split, and shows a broken policy, an approved alias and a `product:` dimension on a read line are each reported (F12).
 
 Accepted deviations: the status kept on the entry (anything that counts doses must read entries as well as verdicts until the plan exists); both vaccines' rules evaluated when an entry is unsupported. The invariant properties also gained an explicit 60 s timeout: the machine ran at a load average above 700 during the fixes, and a CPU-bound property can exceed the 5 s default without any fault.
+
+**PR 4**, reviewing `main...b15845d`. Verdict: **REQUEST CHANGES → fixed**, approved at `4fe8918` after two re-reviews. No critical finding; four important findings and one from the re-review, all fixed in this PR.
+
+- 1, a decisive approval could be missing from the trace (a P2 approval deciding a dose through an earlier dose's decision; an alias approval excluding an earlier varicella reading): each judgement now carries what every earlier dose in its walk consulted, and the resolver checks `because.approvals` against the submitted approvals (F14). The re-review found a later same-day alias attributed to an earlier sibling; an alias approval is now named only on its own entry and the doses it precedes in walk order (F18).
+- 2, the parameter property accepted a split by the wrong rule: the variant carries its changed rule, and a flagged verdict must be split by that rule; the 19-day gap with nine days of grace is a fixed example. Check 8 was amended to separate approval subsets from a parameter change; invariant 6 is unchanged (F15).
+- 3, ignoring a rule approval could pass: the property pins every date and approves every proposed item and requires no split; the 35-day under-13 varicella pair counts with P4 approved (F16).
+- 4, the variant type let approved rules and versions drift: only the four proposed thresholds widen, and a record pins only at its item's current version (F17).
+
+Accepted deviations: approvals are traced in `because.approvals` until a run log exists; an alias approval is traced conservatively on every dose it precedes; the P2-out-of-force mutation needs a fixed example rather than the default 100 runs.
