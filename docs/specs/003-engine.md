@@ -184,6 +184,21 @@ After the fixes, at the F8 commit: `pnpm check` exits 0 (21 files, 106 tests). `
 
 Defects: none. After the fixes, at the F10 commit: `pnpm check` exits 0 (21 files, 117 tests), and `pnpm cli assess hard-01` differs from `main` only in P2's version in `rulesEvaluated` (1 to 2).
 
+**PR 3b**, run at `d5ac89e` by an independent verifier against `main` at `e9ed397`, with temporary copies of the synthetic case and whole-line replay pointers keyed to each edited booklet (`$scratch/cases`). Each assessment command exited 0. No defects were found; the code review's findings were fixed afterwards (F11–F13).
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile` then `pnpm check` | Both exited 0. Lockfile current. Typecheck, lint and format passed. 21 test files passed, 120 tests passed. | Pass |
+| 2 | Pointed unknown product is retained | `node src/cli.ts assess unknown --cases "$scratch/cases"` | `Priorix-Tetra 11 Feb 2025` returned `kind: assessed` with entry `S1-L1`, reading `2025-02-11`, `status: unsupported` and policy `unknown-product v1`. | Pass |
+| 3 | Proposed alias names the pending approval | `node src/cli.ts assess alias --cases "$scratch/cases"` | `MMR-II 11 Feb 2025` returned `status: unsupported`, policy `unknown-product v1` and `awaitingApproval: { id: "alias:MMR-II", version: 1 }`. | Pass |
+| 4 | Unsupported entry can split a later dose | `node src/cli.ts assess split --cases "$scratch/cases"` | With Priorix on 2 Jan and 3 Mar 2025 and UnknownBrand on 20 Feb, all three antigen verdicts for `S1-L3` were `needs_review` with `splitBy: ["product:S1-L2", "rule:P1"]`. The three product readings were `measles+mumps+rubella` → `extraneous`, `varicella` → `counts` or `does_not_count`, and `none` → `counts`. | Pass |
+| 5 | Three unsupported entries and an ambiguous date fit within the cap | `node src/cli.ts assess bounded --cases "$scratch/cases"` | `kind: assessed`. L2–L4 were `unsupported`. L5 preserved `2025-03-04` and `2025-04-03`, and its review verdicts included the date dimension and all three product dimensions. | Pass |
+| 6 | No date, two dates and two product mentions escalate | `node src/cli.ts assess no-date --cases "$scratch/cases"`, repeated with `two-dates` and `two-products` | `Priorix`, `Priorix 11 Feb 2025 and 12 Feb 2025`, and `Priorix plus Varivax 11 Feb 2025` each returned `{"kind":"escalated","reason":"entry_unreadable","lines":["S1-L1"]}`. | Pass |
+| 7 | `hard-01` is byte-identical to main | `git archive e9ed397 src data/cases/hard-01` extracted to `$scratch/main`; `node src/cli.ts assess hard-01` in both; `cmp` | `cmp` exited 0 with no output. Both files were 5,834 bytes. | Pass |
+| 8 | Task 9 records the red assertion | `git show HEAD:docs/specs/003-engine.md`, Tasks row 9 | Records the mismatch between actual `escalated` and expected `verified` for the unmapped and proposed-alias lines. Also records the pre-change error reading `some` from `undefined` for the two engine scenarios. | Pass |
+
+Defects: none. After the fixes: `pnpm check` exits 0 (21 files, 123 tests), and `pnpm cli assess hard-01` is byte-identical to `main`.
+
 ## Code review
 
 **PR 1**, reviewing `main...76b9136`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
@@ -209,3 +224,11 @@ Accepted deviations: the property committed after task 6; P5's pair (now exact, 
 - Important, the trace could not explain an age-band decision: a verdict an age decided cites `child: ['dob']`, and P4's path cites R3 v2 beside P4, asserted on and the day before the 13th birthday (F10).
 
 Also carried from PR 2's review: `proposed-only-flags.test.ts` keeps its mock of the rules module, because `assess` reads the knowledge base directly and has no seam for a rule variant; PR 4's invariant 6 property (check 8) changes a proposed rule's parameter and adds that seam, so the mock goes then.
+
+**PR 3b**, reviewing `main...d5ac89e`. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; three important findings, all fixed in this PR.
+
+- 1, `too_many_worlds` named no line, or the wrong one, when unsupported entries caused it: it now names every line that contributed a dimension, with five unsupported entries as the regression (F11); `QUESTIONS.md` records the real limit, five unmapped lines or four with one ambiguous date.
+- 2, the invariant properties never generated an unsupported entry: a separate bounded generator checks that settled verdicts hold with the entry pinned to an MMR dose, a varicella dose or none, and the resolver property draws from it too (F13).
+- 3, the resolver's new branches never ran: a test resolves an assessment with an unmapped entry, a proposed alias and a `product:` split, and shows a broken policy, an approved alias and a `product:` dimension on a read line are each reported (F12).
+
+Accepted deviations: the status kept on the entry (anything that counts doses must read entries as well as verdicts until the plan exists); both vaccines' rules evaluated when an entry is unsupported. The invariant properties also gained an explicit 60 s timeout: the machine ran at a load average above 700 during the fixes, and a CPU-bound property can exceed the 5 s default without any fault.
