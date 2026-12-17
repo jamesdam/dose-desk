@@ -65,3 +65,15 @@ test('escalate ends the loop with its reason and lines; a final JSON answer is r
   });
   expect(await investigate(scripted([{ type: 'text', text: '{"entries": []}' }]), lines, () => {})).toEqual({ kind: 'answer', final: { entries: [] } });
 });
+
+// PR B review B2: escalate's line ids come from the model, so only ids of the case's lines reach the assessment,
+// de-duplicated and sorted like verified pointers.
+test("escalate keeps only the case's line ids, de-duplicated and sorted", async () => {
+  const escalating = scripted([call('escalate', { reason: 'unclear', lines: ['S1-L999', 'S1-L2', 'S1-L1', 'S1-L2'] })]);
+  expect(await investigate(escalating, lines, () => {})).toEqual({
+    kind: 'escalated',
+    reason: 'agent_escalated',
+    commentary: 'unclear',
+    lines: ['S1-L1', 'S1-L2'],
+  });
+});

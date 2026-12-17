@@ -50,7 +50,16 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
     },
   });
   const escalation = steps.flatMap((step) => step.staticToolCalls).find((call) => call.toolName === 'escalate');
-  if (escalation) return { kind: 'escalated', reason: 'agent_escalated', commentary: escalation.input.reason, lines: escalation.input.lines as LineId[] };
+  if (escalation) {
+    // The model's ids are claims: only the case's own lines reach the assessment, in booklet order, once each.
+    const named = new Set(escalation.input.lines);
+    return {
+      kind: 'escalated',
+      reason: 'agent_escalated',
+      commentary: escalation.input.reason,
+      lines: lines.filter((line) => named.has(line.id)).map((line) => line.id),
+    };
+  }
   if (requested > BUDGET || steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
   return { kind: 'answer', final: finalJson(text) };
 }
