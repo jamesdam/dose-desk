@@ -29,7 +29,10 @@ export async function qualityOf(caseDir: string): Promise<Quality> {
       return [{ line: line.id, ...(awaiting && { awaitingApproval: awaiting.key }) }];
     }),
     twoReadings: doseLines.filter((line) => writtenDates(line.text).some((date) => date.readings.length > 1)).map((line) => line.id),
-    unreadDates: doseLines.filter((line) => dateLikeMatches(line.text).length > writtenDates(line.text).length).map((line) => line.id),
+    // A date in a parsed format with no valid reading, such as 31 February, is unread too: verification rejects it.
+    unreadDates: doseLines
+      .filter((line) => dateLikeMatches(line.text).length > writtenDates(line.text).filter((date) => date.readings.length > 0).length)
+      .map((line) => line.id),
     leads: (await readRecollection(caseDir)).map((line) => line.id),
   };
 }

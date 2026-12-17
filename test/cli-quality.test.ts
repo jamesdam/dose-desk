@@ -76,3 +76,10 @@ test('no generated case leaks an identity value into its record', async () => {
     expect(leaks(await qualityOf(caseDir), await readIdentity(join(caseDir, 'identity.json'))), id).toBe(false);
   }
 });
+
+// Code review of PR A, finding 1: a date in a parsed format with no valid reading is rejected by verification, so the
+// report lists it as unread.
+test('quality lists an impossible date in either parsed format as unread', async () => {
+  const casesDir = await casesWith({ impossible: { booklet: 'Name: X\nRecord\nMMR Priorix 31 Feb 2025 Lot A\nMMR Priorix 31/02/2025 Lot B\n' } });
+  expect(JSON.parse(quality(casesDir, 'impossible').stdout)).toMatchObject({ unreadDates: ['S1-L3', 'S1-L4'] });
+});
