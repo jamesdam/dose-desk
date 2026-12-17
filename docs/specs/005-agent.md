@@ -157,6 +157,16 @@ Defects: the two failures above, both also found by the code review and fixed (F
 
 Defects: the budget reason (fixed, budget checked before escalation). The run-log defect is the stacked PR's. After the fixes, at `8ba24c5`: `pnpm check` exits 0 (36 files, 282 tests); `hard-01` and `routine-01` byte-identical to `main`.
 
+**Run log (PR B, stacked)**, run at its first tip by the same independent verifier, offline.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 36 files, 278 tests. | Pass |
+| 2 | Run events | Replay both demos, parse every JSONL event | `run_started` with inputs and the approval set, `model_call`, `run_finished` with knowledge versions, statuses and narrative; booklet hash and verdicts match. | Pass |
+| 3 | Identity scan | Scan raw and decoded lines against each case's identity; put the synthetic name in an approval basis in scratch | Demo logs clean; the approval-basis name reached the log. | Fail (fixed in L-F3) |
+
+After the fixes, at `ddc36b9`: `pnpm check` exits 0 (36 files, 293 tests); `hard-01` and `routine-01` byte-identical to `main`.
+
 ## Code review
 
 **PR A**, reviewing `351aae9..49f409d`. Verdict: **REQUEST CHANGES → fixed**, approved at `d6630ba` after four re-reviews, each with offline probes (171 identity probes at the last).
@@ -177,3 +187,11 @@ Accepted: fail-closed substring matching, so a name token inside another word bl
 - Verifier: with a ninth call and an escalation in one reply, the reason is `step_budget` (B-F4).
 
 Accepted: the demo recordings answer directly and call no tool; the agent escalation reasons are typed in `src/types.ts`; `identity_leak` names no line.
+
+**Run log (PR B, stacked)**, reviewing its first tip. Verdict: **APPROVE WITH CHANGES → fixed**, after two re-reviews. No critical finding.
+
+- L1, a run failing after the model step logged no outcome: one `run_failed` line with a fixed reason (L-F1).
+- L2, failed and budget-dropped tool calls were not logged: logged as `failed` and `over_budget` (L-F2).
+- Verifier, an identity value in an approval basis reached the log: every line is scanned before it is written, a leaking line becomes a `redacted` event and the run fails closed (L-F3).
+- Re-review, the scan covered code-written words, so a patient named Ella or Ting (inside "rubella", "conflicting-date") could not be assessed; it now covers only values from outside the code (L-F4), and in `run_started` only the case name and each approval's basis (L-F6, a patient named Sim and the key `simulated`).
+- Re-review, a leak thrown in the SDK's step callback was swallowed and the run went on: the loop records the refusal, stops, and throws after the call returns (L-F5).
