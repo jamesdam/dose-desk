@@ -88,3 +88,12 @@ test.each([
 ])('%s as the final answer escalates answer_unreadable', async (_kind, text) => {
   expect(await investigate(scripted([{ type: 'text', text }]), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
 });
+
+// PR B verification, defect 2: a reply that escalates and also asks for a ninth call has crossed the budget, and the
+// budget decides the outcome.
+test('escalate among the first eight calls of a batch that crosses the limit ends in step_budget', async () => {
+  const batch = [call('escalate', { reason: 'unclear', lines: ['S1-L2'] }), ...Array.from({ length: 10 }, () => call('getPatientRecords'))];
+  const { log, ran } = collecting();
+  expect(await investigate(scripted(batch), lines, log)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(ran()).toBe(7);
+});

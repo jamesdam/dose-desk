@@ -50,6 +50,8 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
       }
     },
   });
+  // The budget comes first: a reply that crossed it ends the case there, whatever else it asked for.
+  if (requested > BUDGET) return { kind: 'escalated', reason: 'step_budget' };
   const escalation = steps.flatMap((step) => step.staticToolCalls).find((call) => call.toolName === 'escalate');
   if (escalation) {
     // The model's ids are claims: only the case's own lines reach the assessment, in booklet order, once each.
@@ -61,7 +63,8 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
       lines: lines.filter((line) => named.has(line.id)).map((line) => line.id),
     };
   }
-  if (requested > BUDGET || steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
+  // Still calling tools when the model-call bound stopped it.
+  if (steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
   const final = answerIn(text);
   return final ? { kind: 'answer', final } : { kind: 'escalated', reason: 'answer_unreadable' };
 }
