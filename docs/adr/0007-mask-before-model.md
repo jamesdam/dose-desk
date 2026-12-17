@@ -14,7 +14,7 @@ Patient identity is stored apart from the evidence text. Every prompt goes throu
 
 1. **Exact removal** of the case's known identity values, plus their normalised variants such as case, spacing and transliterations on file.
 2. **Pattern removal** of ID formats (for example, Singapore NRIC/FIN) in any case, with spaces or hyphens between their parts. The checksum is not checked: over-masking only hides text from the model, because code reads the original lines (amended 2026-12-18, spec 005 decision 4).
-3. **Leak scan** of the final prompt for any known identity value, strictly wider than step 1: values are compared without case or any non-alphanumeric character, and each name token is matched as a whole word. A hit blocks the call and escalates the case.
+3. **Leak scan** of the final prompt for any known identity value, strictly wider than step 1: decoded strings are compared before any serialization, without case or any non-alphanumeric character, and each name token is found anywhere in a string, even joined to other letters. A hit blocks the call and escalates the case.
 
 Sources are referred to as `S1`, `S2`, and so on. Identity never appears in tool schemas: schemas carry spans and ids only.
 

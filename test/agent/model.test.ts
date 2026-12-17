@@ -56,7 +56,7 @@ test('record writes a recording that replay reads back, and the wire body is mas
     prompt: PROMPT,
   });
   expect(bodies).toHaveLength(1);
-  expect(leaks(bodies[0]!, IDENTITY)).toBe(false);
+  expect(leaks(JSON.parse(bodies[0]!), IDENTITY)).toBe(false);
   expect(await readdir(dir)).toHaveLength(1);
 
   const replayed = await generateText({

@@ -1,11 +1,8 @@
 import { generateText, wrapLanguageModel } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { IdentityLeak, leaks, mask, maskingMiddleware } from '../../src/agent/mask.ts';
-import type { Identity } from '../../src/types.ts';
-
-// Synthetic identity, as in hard-01's identity.json.
-const IDENTITY: Identity = { name: 'Leo Marchetti', id: 'T0000001A' };
+import { FRAGMENTS, IDENTITY, placements } from '../planted.ts';
 
 const reply = {
   content: [{ type: 'text' as const, text: '{"entries": []}' }],
@@ -31,9 +28,9 @@ test('steps 1 and 2 remove the identity values and every ID-shaped token', () =>
 });
 
 // Spec 005 check 1, step 3: strictly wider than step 1. It ignores case and every non-alphanumeric character, and
-// scans each name token as a whole word.
+// finds each name token anywhere in a string, joined to other letters too.
 test('step 3 finds identity values that steps 1 and 2 leave', () => {
-  for (const planted of ['Marchetti, Leo', 'LEO', 'L E O MARCHETTI', 'leo.marchetti']) {
+  for (const planted of ['Marchetti, Leo', 'LEO', 'L E O MARCHETTI', 'leo.marchetti', ...FRAGMENTS]) {
     expect(mask(planted, IDENTITY)).toBe(planted);
     expect(leaks(planted, IDENTITY)).toBe(true);
   }
@@ -55,4 +52,14 @@ test('every outbound message is masked before the call', async () => {
   await generateText({ model: masked, system: 'Case of Leo Marchetti', prompt: 'S1-L1\tName: Leo Marchetti  ID: T0000001A' });
   expect(model.doGenerateCalls).toHaveLength(1);
   expect(JSON.stringify(model.doGenerateCalls[0]!.prompt)).not.toMatch(/Leo|Marchetti|T0000001A/);
+});
+
+// Review finding 1: fragments joined to an initial, dotted or split by a newline, in any outbound message kind, are
+// scanned as decoded strings and block the call.
+describe.each(FRAGMENTS)('the fragment %j', (planted) => {
+  test.each(Object.entries(placements(planted)))('in a %s message is blocked with zero model calls', async (_kind, request) => {
+    const { model, guarded: blocked } = guarded();
+    await expect(generateText({ model: blocked, ...request })).rejects.toThrow(IdentityLeak);
+    expect(model.doGenerateCalls).toHaveLength(0);
+  });
 });

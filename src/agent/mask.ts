@@ -15,12 +15,21 @@ export function mask(text: string, { name, id }: Identity): string {
 const squeezed = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
- * Step 3, the leak scan: strictly wider than step 1. A full value is compared without case or any non-alphanumeric
- * character, so `L E O MARCHETTI` matches; each name token is matched as a whole word, so `LEO` alone matches.
+ * Step 3, the leak scan: strictly wider than step 1. It walks decoded values, every string and key, before anything
+ * is serialized, so escaping can't split a value. Each string is compared without case or any non-alphanumeric
+ * character against the ID and each name token, found anywhere: `L E O`, `L.E.O.` and `LeoM` all match. The full
+ * name needs no check of its own, since it contains its tokens. Fail-closed: a word that merely contains a name token
+ * blocks too (QUESTIONS.md, leak scan).
  */
-export function leaks(text: string, { name, id }: Identity): boolean {
-  const words = new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u));
-  return [name, id].some((value) => squeezed(text).includes(squeezed(value))) || name.split(/\s+/).some((token) => words.has(token.toLowerCase()));
+export function leaks(value: unknown, { name, id }: Identity): boolean {
+  const values = [id, ...name.split(/\s+/)].map(squeezed).filter((token) => token !== '');
+  const scan = (item: unknown): boolean => {
+    if (typeof item === 'string') return values.some((token) => squeezed(item).includes(token));
+    if (Array.isArray(item)) return item.some(scan);
+    if (typeof item === 'object' && item !== null) return Object.entries(item).some(([key, nested]) => scan(key) || scan(nested));
+    return false;
+  };
+  return scan(value);
 }
 
 /** Thrown when the leak scan finds an identity value; it names none, so the escalation can't carry it. */
@@ -47,7 +56,7 @@ export const maskingMiddleware = (identity: Identity, onBlocked: () => void): La
   specificationVersion: 'v4',
   transformParams: async ({ params }) => {
     const masked = { ...params, prompt: maskedValue(params.prompt, identity) as typeof params.prompt };
-    if (leaks(JSON.stringify({ prompt: masked.prompt, tools: masked.tools }), identity)) {
+    if (leaks({ prompt: masked.prompt, tools: masked.tools }, identity)) {
       onBlocked();
       throw new IdentityLeak();
     }

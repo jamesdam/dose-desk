@@ -2,13 +2,12 @@ import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateText } from 'ai';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { runLog } from '../../src/agent/log.ts';
 import { IdentityLeak, leaks } from '../../src/agent/mask.ts';
 import { modelFor, settingsFrom } from '../../src/agent/model.ts';
 import type { Identity } from '../../src/types.ts';
-
-const IDENTITY: Identity = { name: 'Leo Marchetti', id: 'T0000001A' };
+import { FRAGMENTS, IDENTITY, placements } from '../planted.ts';
 const PROMPT = 'S1-L1\tName: Leo Marchetti  ID: T0000001A\nS1-L3\tMMR Priorix 11 Feb 2025';
 const ENDPOINT = { DOSE_DESK_BASE_URL: 'http://endpoint.invalid/v1', DOSE_DESK_API_KEY: 'test-key', DOSE_DESK_MODEL: 'stub' };
 
@@ -26,13 +25,10 @@ async function logLines(runs: string) {
   const files = await readdir(runs);
   expect(files).toHaveLength(1);
   const text = await readFile(join(runs, files[0]!), 'utf8');
-  return {
-    text,
-    lines: text
-      .trimEnd()
-      .split('\n')
-      .map((line) => JSON.parse(line) as Record<string, unknown>),
-  };
+  return text
+    .trimEnd()
+    .split('\n')
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
 }
 
 // Spec 005 check 4 (invariant 11): one file per run; each call's line holds the masked request, mode, hash, model id,
@@ -48,8 +44,8 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
   await expect(generateText({ model: replayer, prompt: 'Marchetti, Leo' })).rejects.toThrow(IdentityLeak);
   await expect(generateText({ model: replayer, prompt: 'nothing recorded' })).rejects.toThrow(/No recording/);
 
-  const { text, lines } = await logLines(runs);
-  expect(leaks(text, IDENTITY)).toBe(false);
+  const lines = await logLines(runs);
+  expect(leaks(lines, IDENTITY)).toBe(false);
   expect(lines.map((line) => line.event)).toEqual(['model_call', 'blocked', 'missing_recording']);
   const [call, blocked, missing] = lines;
   expect(call).toMatchObject({ mode: 'record', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), usage: expect.anything() });
@@ -64,6 +60,26 @@ test('no committed recording holds its case identity', async () => {
   for (const caseId of await readdir('data/cases')) {
     const identity = JSON.parse(await readFile(join('data/cases', caseId, 'identity.json'), 'utf8')) as Identity;
     const dir = join('data/cases', caseId, 'recordings');
-    for (const file of await readdir(dir)) expect(leaks(await readFile(join(dir, file), 'utf8'), identity), `${caseId}/${file}`).toBe(false);
+    for (const file of await readdir(dir)) {
+      const recording: unknown = JSON.parse(await readFile(join(dir, file), 'utf8'));
+      expect(leaks(recording, identity), `${caseId}/${file}`).toBe(false);
+    }
   }
+});
+
+// Review finding 1: a blocked fragment never reaches the endpoint, and the run's only line is the block's reason.
+describe.each(FRAGMENTS)('the fragment %j', (planted) => {
+  test.each(Object.entries(placements(planted)))('in a %s message leaves a reason-only log and no request', async (_kind, request) => {
+    const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+    const bodies: unknown[] = [];
+    const fetch = async (_url: unknown, init?: RequestInit) => {
+      bodies.push(init?.body);
+      return stubFetch();
+    };
+    const settings = settingsFrom({ ...ENDPOINT, DOSE_DESK_MODE: 'record' });
+    const model = modelFor(settings, { recordings: await mkdtemp(join(tmpdir(), 'recordings-')), identity: IDENTITY, log: runLog(runs, 'hard-01'), fetch });
+    await expect(generateText({ model, ...request })).rejects.toThrow(IdentityLeak);
+    expect(bodies).toEqual([]);
+    expect(await logLines(runs)).toEqual([{ event: 'blocked', reason: 'identity_leak' }]);
+  });
 });
