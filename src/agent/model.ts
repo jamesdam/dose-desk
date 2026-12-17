@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
 import type { Identity } from '../types.ts';
+import type { RunLog } from './log.ts';
 import { maskingMiddleware } from './mask.ts';
 
 /** ADR 0008. Replay needs no endpoint, so only record and live carry one. */
@@ -27,34 +28,37 @@ export function settingsFrom(env: Env): Settings {
   return { mode, model, baseURL, apiKey };
 }
 
-type Transport = { readonly recordings: string; readonly identity: Identity; readonly fetch?: typeof fetch };
+type Transport = { readonly recordings: string; readonly identity: Identity; readonly log: RunLog; readonly fetch?: typeof fetch };
 
 /**
  * The SDK model for one case, in spec 005's call order: masking and the leak scan run first, in every mode; then the
- * masked request is hashed and looked up (replay), sent and saved (record) or sent (live). Always a model object: a
- * string id would resolve through the SDK's hosted gateway.
+ * masked request is hashed and looked up (replay), sent and saved (record) or sent (live); then the call is logged.
+ * Always a model object: a string id would resolve through the SDK's hosted gateway.
  */
-export function modelFor(settings: Settings, { recordings, identity, fetch }: Transport) {
+export function modelFor(settings: Settings, { recordings, identity, log, fetch }: Transport) {
+  const { mode, model } = settings;
   const transport: LanguageModelMiddleware = {
     specificationVersion: 'v4',
     wrapGenerate: async ({ doGenerate, params }) => {
       const tools = params.tools?.map((tool) => ('inputSchema' in tool ? { name: tool.name, inputSchema: tool.inputSchema } : { name: tool.name }));
+      const request = { prompt: params.prompt, tools };
       const hash = createHash('sha256')
-        .update(JSON.stringify({ model: settings.model, prompt: params.prompt, tools }))
+        .update(JSON.stringify({ model, ...request }))
         .digest('hex');
       const file = join(recordings, `${hash}.json`);
-      if (settings.mode === 'replay') return replayed(file, hash);
-      const { content, finishReason, usage, warnings } = await doGenerate();
-      if (settings.mode === 'record') writeFileSync(file, `${JSON.stringify({ content, finishReason, usage, warnings }, null, 2)}\n`);
+      const started = performance.now();
+      if (mode === 'replay' && !existsSync(file)) {
+        log({ event: 'missing_recording', mode, model, hash });
+        throw new Error(`No recording for request ${hash}`);
+      }
+      const { content, finishReason, usage, warnings } = mode === 'replay' ? (JSON.parse(readFileSync(file, 'utf8')) as GenerateResult) : await doGenerate();
+      if (mode === 'record') writeFileSync(file, `${JSON.stringify({ content, finishReason, usage, warnings }, null, 2)}\n`);
+      log({ event: 'model_call', mode, model, hash, latencyMs: performance.now() - started, usage, request });
       return { content, finishReason, usage, warnings };
     },
   };
-  return wrapLanguageModel({ model: baseModel(settings, fetch), middleware: [maskingMiddleware(identity), transport] });
-}
-
-function replayed(file: string, hash: string): GenerateResult {
-  if (!existsSync(file)) throw new Error(`No recording for request ${hash}`);
-  return JSON.parse(readFileSync(file, 'utf8')) as GenerateResult;
+  const blocked = () => log({ event: 'blocked', reason: 'identity_leak' });
+  return wrapLanguageModel({ model: baseModel(settings, fetch), middleware: [maskingMiddleware(identity, blocked), transport] });
 }
 
 /** In replay nothing may reach a network, so the adapter is never built and the base model refuses every call. */

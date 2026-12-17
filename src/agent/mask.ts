@@ -43,7 +43,7 @@ function maskedValue(value: unknown, identity: Identity): unknown {
  * The three blocking steps on every outbound message (ADR 0007), before the request is hashed, replayed, sent or logged.
  * `onBlocked` lets the caller record the block without the request.
  */
-export const maskingMiddleware = (identity: Identity, onBlocked: () => void = () => {}): LanguageModelMiddleware => ({
+export const maskingMiddleware = (identity: Identity, onBlocked: () => void): LanguageModelMiddleware => ({
   specificationVersion: 'v4',
   transformParams: async ({ params }) => {
     const masked = { ...params, prompt: maskedValue(params.prompt, identity) as typeof params.prompt };

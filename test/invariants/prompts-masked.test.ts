@@ -18,7 +18,7 @@ const reply = {
 };
 const guarded = () => {
   const model = new MockLanguageModelV4({ doGenerate: reply });
-  return { model, guarded: wrapLanguageModel({ model, middleware: maskingMiddleware(IDENTITY) }) };
+  return { model, guarded: wrapLanguageModel({ model, middleware: maskingMiddleware(IDENTITY, () => {}) }) };
 };
 
 // Spec 005 check 1, steps 1 and 2: the identity values on file go, and so does any NRIC/FIN-shaped token, whatever

@@ -36,7 +36,7 @@ test('settings default to replay with the hand-authored model id, and reject an 
 });
 
 test('a missing recording is an error naming its hash, never a call', async () => {
-  const model = modelFor(settingsFrom({}), { recordings: await recordings(), identity: IDENTITY });
+  const model = modelFor(settingsFrom({}), { recordings: await recordings(), identity: IDENTITY, log: () => {} });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow(/^No recording for request [0-9a-f]{64}$/);
 });
 
@@ -52,14 +52,17 @@ test('record writes a recording that replay reads back, and the wire body is mas
   const { bodies, fetch } = stubEndpoint();
   const env = { DOSE_DESK_BASE_URL: 'http://endpoint.invalid/v1', DOSE_DESK_API_KEY: 'test-key', DOSE_DESK_MODEL: 'stub' };
   const recorded = await generateText({
-    model: modelFor(settingsFrom({ ...env, DOSE_DESK_MODE: 'record' }), { recordings: dir, identity: IDENTITY, fetch }),
+    model: modelFor(settingsFrom({ ...env, DOSE_DESK_MODE: 'record' }), { recordings: dir, identity: IDENTITY, log: () => {}, fetch }),
     prompt: PROMPT,
   });
   expect(bodies).toHaveLength(1);
   expect(leaks(bodies[0]!, IDENTITY)).toBe(false);
   expect(await readdir(dir)).toHaveLength(1);
 
-  const replayed = await generateText({ model: modelFor(settingsFrom({ DOSE_DESK_MODEL: 'stub' }), { recordings: dir, identity: IDENTITY }), prompt: PROMPT });
+  const replayed = await generateText({
+    model: modelFor(settingsFrom({ DOSE_DESK_MODEL: 'stub' }), { recordings: dir, identity: IDENTITY, log: () => {} }),
+    prompt: PROMPT,
+  });
   expect(replayed.text).toBe(recorded.text);
   expect(bodies).toHaveLength(1);
 });
