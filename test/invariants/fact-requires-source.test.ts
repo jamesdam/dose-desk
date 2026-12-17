@@ -47,6 +47,16 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
   if (question && !dimensionResolves(question.dimension)) missing.push(`question dimension ${question.dimension}`);
   const proposedItems = [...Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [rule.key] : [])), ...proposedAliases];
   missing.push(...(awaitingApproval ?? []).filter((item) => !resolves(item, proposedItems)).map((item) => `awaiting ${item.id}`));
+  // Spec 003 check 11: every plan date and flag cites rules, lines and dimensions that resolve, and names what splits it.
+  for (const { antigen, because, ...plan } of assessment.plan) {
+    const flags = plan.status === 'due' ? plan.flags : [];
+    missing.push(...[...because.rules, ...flags].filter((rule) => !resolves(rule, rules)).map((rule) => `${antigen} plan rule ${rule.id} v${rule.version}`));
+    missing.push(...flags.filter((flag) => !because.rules.some((rule) => rule.id === flag.id)).map((flag) => `${antigen} plan flag ${flag.id} uncited`));
+    missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${antigen} plan line ${used}`));
+    missing.push(...because.dimensions.filter((id) => !dimensionResolves(id)).map((id) => `${antigen} plan dimension ${id}`));
+    if (plan.status === 'needs_review')
+      missing.push(...plan.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${antigen} plan split ${id} untraced`));
+  }
   for (const { line, because, ...verdict } of assessment.verdicts) {
     missing.push(...because.rules.filter((rule) => !resolves(rule, rules)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${line} line ${used}`));

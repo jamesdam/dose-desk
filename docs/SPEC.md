@@ -20,7 +20,7 @@ Dose Desk: an agent investigates the evidence, deterministic and versioned rules
 | R2 | Catch-up MMR: 2 doses at least 4 weeks apart. Applied to planning and to past doses (the NCIS states a minimum). | NCIS p3 (Q5) | approved |
 | R3 | Catch-up varicella, under 13 years: 2 doses 3 months apart. Plans the next dose, and a past dose 2 given 3 calendar months or more after dose 1 counts (v2, an approved interpretation like R4's longer gap; a shorter gap is P4). | NCIS p3 (Q6) | approved |
 | R4 | Catch-up varicella, 13–17 years: 2 doses 4–8 weeks apart; 4 weeks is the minimum, and a longer gap is still valid. | NCIS p3 (Q7) | approved |
-| R5 | MMRV maximum age 12 years; separate MMR and/or VAR at 13–17. | NCIS p3 (Q9) | approved |
+| R5 | MMRV maximum age 12 years, and for dose 2 only from 15 months; separate MMR and/or VAR at 13–17. | NCIS p3 (Q8, Q9) | approved |
 | R6 | Separate MMR and VAR recommended for dose 1. MMRV as dose 1 at 12–47 months carries a higher febrile seizure risk; clinical advice and consent are needed. Raised as a plan flag. | NCIS p3 (Q10) | approved |
 | R7 | An early MMR dose given at 6–11 months before travel to a country with a measles outbreak or high incidence does not replace the two-dose series: the two NCIS doses are still needed. Other doses before 12 months fall under P3. | [MOH parliamentary answer, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) (Q11) | approved |
 | P1 | Two different live vaccines not given on the same day must be spaced apart. | NCIS silent | proposed |

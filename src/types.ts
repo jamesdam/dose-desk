@@ -113,6 +113,28 @@ export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly L
   { readonly reason: VerificationReason } | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
 );
 
+/**
+ * Why a plan says what it does (ADR 0011): the rules that set its date, product choice and flags; the doses it was
+ * measured from (or that completed the series, or an unsupported entry that could change it); the child's dates its ages
+ * and planned day came from; and the dimensions that moved its date or split it.
+ */
+export type PlanBecause = {
+  readonly rules: readonly RuleRef[];
+  readonly lines: readonly LineId[];
+  readonly child: readonly (keyof Child)[];
+  readonly dimensions: readonly DimensionId[];
+};
+
+/**
+ * The next dose of one antigen (spec 003 check 11): due, with its earliest date, the vaccines that may give it and the
+ * rules that flag it; complete; or needs_review, when the worlds disagree or an unsupported entry could change it.
+ */
+export type Plan = { readonly antigen: Antigen; readonly because: PlanBecause } & (
+  | { readonly status: 'due'; readonly dose: 1 | 2; readonly earliest: IsoDate; readonly vaccines: readonly Vaccine[]; readonly flags: readonly RuleRef[] }
+  | { readonly status: 'complete' }
+  | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[] }
+);
+
 /** The one question a case asks (SPEC.md invariant 3): its policy, the date it is about, its wording and the answers it takes. */
 export type Question = {
   readonly policy: KnowledgeRef;
@@ -121,13 +143,14 @@ export type Question = {
   readonly answers: readonly (IsoDate | "I don't know")[];
 };
 
-/** An assessment, with the question to ask, and the proposed items a split turns on, when there are any. */
+/** An assessment with a plan per antigen, the question to ask, and the proposed items a split turns on, when there are any. */
 export type Assessment =
   | {
       readonly kind: 'assessed';
       readonly rulesEvaluated: readonly RuleRef[];
       readonly entries: readonly Entry[];
       readonly verdicts: readonly Verdict[];
+      readonly plan: readonly Plan[];
       readonly question?: Question;
       readonly awaitingApproval?: readonly KnowledgeRef[];
     }

@@ -22,6 +22,7 @@ import type {
   Verdict,
 } from '../types.ts';
 import { addPeriod } from './calendar.ts';
+import { planFor } from './plan.ts';
 import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
@@ -277,7 +278,7 @@ export function assess(
   answers: readonly Answer[],
   { rules, approvals }: Knowledge,
 ): Assessment {
-  const { R3, R7, P3 } = rules;
+  const { R3, R7, P3, P5 } = rules;
   // A record pins its item only at the item's current version, so a stale one passed in memory pins nothing (ADR 0011).
   const current = [...proposedOf(rules), ...Object.values(ALIASES)].map(({ key }) => key);
   const pinning = approvals.filter(({ item }) => current.some(({ id, version }) => id === item.id && version === item.version));
@@ -306,10 +307,12 @@ export function assess(
       entries.filter((entry) => entry.readings.length > 1 || !('antigens' in entry)),
     );
 
-  const verdicts = [...rules.R2.antigens, ...R3.antigens].flatMap((antigen) => {
+  const antigens = [...rules.R2.antigens, ...R3.antigens];
+  const walksOf = new Map(antigens.map((antigen) => [antigen, new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel, rules)]))]));
+  const verdicts = antigens.flatMap((antigen) => {
     // Only read entries get verdicts; an unsupported entry is reported as such and judged only as other doses' evidence.
     const doses = entries.filter((entry): entry is ReadEntry => 'antigens' in entry && entry.antigens.includes(antigen));
-    const walks = new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel, rules)]));
+    const walks = walksOf.get(antigen)!;
     return doses.map((dose) => {
       const judgedIn = (world: World) => walks.get(world)!.get(dose.line)!;
       const judged = worlds.map(judgedIn);
@@ -347,5 +350,19 @@ export function assess(
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));
-  return { kind: 'assessed', rulesEvaluated, entries, verdicts };
+  const unsupported = entries.flatMap((entry) => ('antigens' in entry ? [] : [entry.line]));
+  const plan = antigens.map((antigen) => {
+    const walks = walksOf.get(antigen)!;
+    const walkedIn = (world: World) =>
+      [...walks.get(world)!].map(([line, { outcome }]) => ({
+        line,
+        date: dateIn(
+          world,
+          entries.find((entry) => entry.line === line)!,
+        ),
+        outcome,
+      }));
+    return planFor(antigen, worlds, walkedIn, (world) => inForce(world, P5), child, rules, unsupported);
+  });
+  return { kind: 'assessed', rulesEvaluated, entries, verdicts, plan };
 }
