@@ -38,9 +38,10 @@ async function investigate(caseDir: string, { settings, runs }: Agent): Promise<
   const lines = bookletLines(await readFile(join(caseDir, 'booklet.txt'), 'utf8'));
   const identity = await readIdentity(join(caseDir, 'identity.json'));
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
-  const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log: runLog(runs, basename(caseDir)) });
+  const log = runLog(runs, basename(caseDir));
+  const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log });
   // A blocked identity value escalates the case; the error names no value, and the log holds only its reason.
-  const outcome = await loop(model, maskedLines).catch((error: unknown) => {
+  const outcome = await loop(model, maskedLines, log).catch((error: unknown) => {
     if (error instanceof IdentityLeak) return { kind: 'escalated', reason: 'identity_leak' } as const;
     throw error;
   });

@@ -1,5 +1,6 @@
 import { generateText, stepCountIs, wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
 import type { Line, LineId } from '../types.ts';
+import type { RunLog } from './log.ts';
 import { toolsFor } from './tools.ts';
 
 /** Invariant 10: tool calls one case may run. */
@@ -24,7 +25,7 @@ type Model = Parameters<typeof wrapLanguageModel>[0]['model'];
  * the SDK validates or runs them, so invalid calls count too; calls past the budget are dropped unrun, and the loop
  * stops. Model calls are bounded as well, in case a model never stops.
  */
-export async function investigate(model: Model, lines: readonly Line[]): Promise<LoopOutcome> {
+export async function investigate(model: Model, lines: readonly Line[], log: RunLog): Promise<LoopOutcome> {
   let requested = 0;
   const budget: LanguageModelMiddleware = {
     specificationVersion: 'v4',
@@ -40,6 +41,13 @@ export async function investigate(model: Model, lines: readonly Line[]): Promise
     prompt: lines.map((line) => `${line.id}\t${line.text}`).join('\n'),
     tools: toolsFor(lines),
     stopWhen: [stepCountIs(BUDGET + 1), () => requested > BUDGET],
+    // Every call that ran is logged with its result; escalate has none.
+    onStepFinish: ({ toolCalls, toolResults }) => {
+      for (const call of toolCalls) {
+        const result = toolResults.find((candidate) => candidate.toolCallId === call.toolCallId);
+        log({ event: 'tool_call', tool: call.toolName, input: call.input, ...(result && { output: result.output }) });
+      }
+    },
   });
   const escalation = steps.flatMap((step) => step.staticToolCalls).find((call) => call.toolName === 'escalate');
   if (escalation) return { kind: 'escalated', reason: 'agent_escalated', commentary: escalation.input.reason, lines: escalation.input.lines as LineId[] };
