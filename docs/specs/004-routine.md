@@ -44,7 +44,7 @@ Test-first; tasks in the same group touch disjoint files.
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
 | 1 | routine-01 fixture, recording and CLI test for check 1 (`data/cases/routine-01/`, `test/routine-01.test.ts`) | A | Before the case existed: `expected 1 to be +0` (the CLI's exit status; the case directory was missing). | [x] |
-| 2 | Resolver over routine-01, with the entry, verdict and plan assertions of check 2; red by mutation, swapping the two MMR brands' alias and product pairs (`test/invariants/fact-requires-source.test.ts`) | B | | [ ] |
+| 2 | Resolver over routine-01, with the entry, verdict and plan assertions of check 2; red by mutation, swapping the two MMR brands' alias and product pairs (`test/invariants/fact-requires-source.test.ts`) | B | Test-only; red by mutation. With Priorix and M-M-R II swapped between S1-L3 and S1-L5 in the assessment's entries and verdicts, `dangling` still returned `[]`; the new entry assertion failed: `expected [ { line: 'S1-L3', …(3) }, …(2) ] to deeply equal [ { line: 'S1-L3', …(3) }, …(2) ]`. | [x] |
 | 3 | Hand-authored ground truth (`data/expected/routine-01.json`); no test, reviewed against check 1 | B | — | [ ] |
 
 ## Spec review
