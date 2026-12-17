@@ -46,8 +46,10 @@ export type RunLog = (event: LogEvent) => void;
  */
 function outsideValues(event: LogEvent): unknown {
   switch (event.event) {
+    // Answers and travel hold only line ids, dates and fixed words, and an approval's other fields are validated
+    // ids, a fixed role, a date and a flag: the basis is the only free text a user submits.
     case 'run_started':
-      return [event.case, event.answers, event.travel, event.approvals];
+      return [event.case, ...event.approvals.map((approval) => approval.basis)];
     case 'model_call':
       return event.request;
     case 'tool_call':

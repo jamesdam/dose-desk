@@ -272,3 +272,20 @@ test('a patient whose name tokens sit inside code-written words assesses and log
   expect(run.stdout).toBe(assessCase('hard-01').stdout);
   expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
 });
+
+// Run-log PR re-review 2, R3: in run_started only the free text from outside code is scanned, the case name and each
+// approval's basis; answers and travel hold line ids, dates and fixed words, and record keys are code's own words.
+test('a patient named Sim assesses with an approval and an answer, logged as any other', async () => {
+  const copy = await hard01Copy();
+  await writeFile(join(copy.casesDir, 'hard-01', 'identity.json'), JSON.stringify({ name: 'Sim Marchetti', id: 'T0000001A' }));
+  await copy.editBooklet((text) => text.replace('Leo Marchetti', 'Sim Marchetti'));
+  const approvals = join(await mkdtemp(join(tmpdir(), 'approvals-')), 'approvals.json');
+  const approval = { item: { id: 'P2', version: 2 }, role: 'medical lead', basis: 'Synthetic sign-off for the test', date: '2026-12-17', simulated: true };
+  await writeFile(approvals, JSON.stringify([approval]));
+  const options = ['--approvals', approvals, '--answer', 'S1-L4=2025-04-03'];
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', copy.casesDir, ['--runs', runs, ...options]);
+  expect(run.status).toBe(0);
+  expect(run.stdout).toBe(assessCase('hard-01', 'data/cases', options).stdout);
+  expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
+});
