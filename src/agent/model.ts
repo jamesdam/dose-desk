@@ -53,9 +53,11 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
         log({ event: 'failed', reason, mode, model, hash, latencyMs: performance.now() - started });
         throw error;
       };
-      const response = mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, fail)).data;
-      if (!response) return fail('endpoint_error', new Error('The model endpoint replied in a shape this project does not read'));
-      if (leaks(response, identity)) fail('identity_leak', new IdentityLeak('response'));
+      const reply = mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, fail)).data;
+      if (!reply) return fail('endpoint_error', new Error('The model endpoint replied in a shape this project does not read'));
+      const response = asRead(reply);
+      // The reply as given and the reply as the caller reads it are both scanned: either can hold a value the other splits.
+      if (leaks(reply, identity) || leaks(response, identity)) fail('identity_leak', new IdentityLeak('response'));
       if (mode === 'record') {
         const written = `${JSON.stringify(response, null, 2)}\n`;
         attempt(
@@ -73,7 +75,7 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
 
 type Fail = (reason: Failure, error: Error) => never;
 
-function replayed(file: string, hash: string, fail: Fail): GenerateResult {
+function replayed(file: string, hash: string, fail: Fail): z.infer<typeof Reply> {
   if (!existsSync(file)) return fail('missing_recording', new Error(`No recording for request ${hash}`));
   return attempt(
     () => Reply.parse(JSON.parse(readFileSync(file, 'utf8'))),
@@ -142,6 +144,16 @@ const Reply = z.object({
     ]),
   ),
 });
+
+/**
+ * The reply reduced to exactly what the caller reads: its text parts joined into one string, then each tool call.
+ * Reasoning is dropped, so it is never saved, logged or returned, and the scan sees the text as the caller will.
+ */
+function asRead({ content, ...reply }: z.infer<typeof Reply>): GenerateResult {
+  const text = content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('');
+  const toolCalls = content.filter((part) => part.type === 'tool-call');
+  return { ...reply, content: [...(text ? [{ type: 'text' as const, text }] : []), ...toolCalls] };
+}
 
 /** In replay nothing may reach a network, so the adapter is never built and the base model refuses every call. */
 function baseModel(settings: Settings, fetch: typeof globalThis.fetch | undefined): BaseModel {

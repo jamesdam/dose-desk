@@ -155,3 +155,55 @@ describe.each(Object.entries(SPLIT))('a response with a name split as %s', (_kin
     expect(await failureLines(runs)).toMatchObject([{ event: 'failed', reason: 'identity_leak' }]);
   });
 });
+
+// Re-review 3: what is scanned is what the caller reads. Reasoning, prepended or interleaved, can break every join
+// except the caller's own, so the reply is reduced to the joined text and the tool calls, and that is scanned.
+const READ_AS_JOINED: Record<string, Part[]> = {
+  'reasoning prepended to an escaped final JSON split across text parts': [
+    { type: 'reasoning', text: 'x' },
+    textPart('{"narrative": "L\\u00'),
+    textPart('65o March\\u0065tti"}'),
+  ],
+  'reasoning interleaved between plain name fragments': [
+    textPart('Le'),
+    { type: 'reasoning', text: 'x' },
+    textPart('o Marc'),
+    { type: 'reasoning', text: 'y' },
+    textPart('hetti'),
+  ],
+};
+
+/** Writes the parts given as the content of a fresh recording and returns its directory. */
+async function recordingOf(parts: Part[]) {
+  const { recordings } = await run('record', endpoint().fetch);
+  const [file] = await readdir(recordings);
+  const path = join(recordings, file!);
+  const recording = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
+  await writeFile(path, JSON.stringify({ ...recording, content: parts }));
+  return recordings;
+}
+
+test.each(Object.entries(READ_AS_JOINED))('%s is one identity_leak failure in replay mode, with nothing returned', async (_kind, parts) => {
+  const { result, error, runs } = await run('replay', undefined, await recordingOf(parts));
+  expect(result).toBeUndefined();
+  expect(error).toBeInstanceOf(IdentityLeak);
+  expect(await failureLines(runs)).toMatchObject([{ event: 'failed', reason: 'identity_leak' }]);
+});
+
+test('reasoning is never saved, returned or logged in record mode', async () => {
+  const reply = completionOf([{ type: 'reasoning', text: 'private chain' }, textPart('{"entries": []}')]);
+  const { result, recordings, runs } = await run('record', endpoint(reply).fetch);
+  expect(result?.text).toBe('{"entries": []}');
+  expect(result?.reasoningText).toBeUndefined();
+  const saved = JSON.stringify(await written(recordings)) + JSON.stringify(await written(runs));
+  expect(saved).not.toContain('private chain');
+  expect(saved).not.toContain('"type":"reasoning"');
+});
+
+test('reasoning in a recording is never returned in replay mode', async () => {
+  const recordings = await recordingOf([{ type: 'reasoning', text: 'private chain' }, textPart('{"entries": '), textPart('[]}')]);
+  const { result } = await run('replay', undefined, recordings);
+  expect(result?.text).toBe('{"entries": []}');
+  expect(result?.reasoningText).toBeUndefined();
+  expect(result?.content).toEqual([{ type: 'text', text: '{"entries": []}' }]);
+});
