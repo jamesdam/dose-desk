@@ -183,6 +183,19 @@ After the review fixes, at `3bf1932`: `pnpm check` exits 0 (430 tests). The coor
 
 After the review fix, at `f051c31`: `pnpm check` exits 0 (458 tests).
 
+**PR B**, run at `bafe6b3` by an independent verifier against `main` at `bb74d1a`; no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | Committed equals seed | Seed 7 into a temp dir; `diff -r` both ways; a second run | Identical. | Pass |
+| 5 | Counts | Over the 300 expected files (240 parsed) | Ambiguous date 30, unknown alias 60 (30 `MMR-II`), duplicate 30, conflict 30, missing lot 100, recollection 75; at most one outcome-changing kind per case. | Pass |
+| 5 | Every two-reading date recorded | Scan of every booklet's numeric dates | 30 two-reading tokens, each a recorded injection on that line with both readings. | Pass |
+| 5 | Rendered evidence | Three cases per kind, booklet against expected file | Each problem visible; expected files state the whole case with line ids after insertion. | Pass |
+| 5 | Labels against the engine (verification only) | Scratch script on five cases per outcome-changing kind, each ambiguous reading in turn | Ambiguous date, unknown alias and duplicate match (duplicates within decision 4). Conflicts differ in 21 fields: the engine treats both dates as separate doses (for example `counts`, `does_not_count`, dose 2 `due`); the labels follow decision 4. This is the engine gap S5b closes; no label changes. | Pass (labels) |
+| 7 | Full check and CLI parity | `pnpm check`; `cmp` against `main` | 478 tests; byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+After the review fixes, at `3ae92a4`, rerun by the coordinator: `pnpm check` exits 0 (484 tests); a fresh seed-7 run equals the committed set; all 30 `MMR-II` booklets are M-M-R II doses; the committed-output test passes under `ulimit -n 1024`.
+
 ## Code review
 
 **PR A1**, reviewed at `78b35b8`: request changes.
@@ -198,3 +211,10 @@ Re-review: F2–F5 closed; F1 closed by `19f1d17`, checked by the coordinator as
 **PR A2**, reviewed at `9409886`: approve with changes. Labels clinically correct (the 454–458 day range for 15 months is right), independence holds, and the margin test fails on a 360-day dose and a 26-day gap; its 30-placement loop adds nothing until PR B pins dates.
 
 - A2-F1: no test checked the label values copied into expected files, so a generator writing `counts` everywhere passed. Fixed in `f051c31` (hand-stated values for two fixed cases; two mutants fail it); task 5a notes that PR B adds the pinned templates with labels for both readings.
+
+**PR B**, reviewed at `bafe6b3`: request changes.
+
+- B-F1: the `MMR-II` spelling sat on Priorix doses in 16 of 30 cases, so approving the alias would name the wrong product. Fixed in `c3ee3cb` (the spelling only on M-M-R II doses, checked across all approval cases).
+- B-F2: per-line accepted sets let a duplicate count one dose twice. Fixed in `878f372` (a per-antigen joint check beside the accepted sets, five negative pairs, and a note for S5d).
+- B-F3: the committed-output test opened every file at once and failed with `EMFILE` under a 1,024 limit. Fixed in `912287f` (sequential reads).
+- Scope cuts in `3ae92a4`. The PR stays over the 400-line guideline (+732 lines excluding data, mostly tests); the coordinator accepted it unsplit.
