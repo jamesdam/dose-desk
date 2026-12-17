@@ -44,11 +44,21 @@ function answersIn(body: string): Answer[] {
   return answers.map(answerFrom);
 }
 
-const bodyOf = async (request: IncomingMessage) => {
+/** A body of answers is a few hundred bytes; a larger one is refused without being kept. */
+const MAX_BODY = 64 * 1024;
+
+class TooLarge extends Error {}
+
+async function bodyOf(request: IncomingMessage) {
   let body = '';
-  for await (const chunk of request) body += String(chunk);
+  let size = 0;
+  for await (const chunk of request as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size <= MAX_BODY) body += String(chunk);
+  }
+  if (size > MAX_BODY) throw new TooLarge();
   return body;
-};
+}
 
 /**
  * The case screen's API (spec 006, decision 2a): `POST /api/cases/:id/assess` reruns a case in replay, with no model
@@ -78,7 +88,8 @@ export function caseApi({ cases, runs }: { readonly cases: string; readonly runs
       const sources = leaked ? { withheld: true } : { S1: maskedLines, ...(recollection.masked.length > 0 && { S2: recollection.masked }) };
       send(200, { sources, assessment, knowledge: knowledgeIn(assessment) });
     } catch (error) {
-      if (error instanceof InputError) send(400, { error: 'invalid_input' });
+      if (error instanceof TooLarge) send(413, { error: 'too_large' });
+      else if (error instanceof InputError) send(400, { error: 'invalid_input' });
       else send(500, { error: 'assessment_failed' });
     }
   };

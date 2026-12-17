@@ -113,3 +113,10 @@ test('a booklet with a case-variant name is served with its evidence withheld', 
   expect(payload).toMatchObject({ sources: { withheld: true }, assessment: { kind: 'escalated', reason: 'identity_leak' } });
   expect(leaks(payload, await identityOf('hard-01'))).toBe(false);
 });
+
+// Review note (A-F3): the body is read with a bound, so a large post can't fill the process's memory.
+test('a body over 64 KiB is 413 with a fixed body', async () => {
+  const { post } = await api();
+  const body = JSON.stringify({ answers: [], padding: 'x'.repeat(65 * 1024) });
+  expect(await fixed(await post('/api/cases/hard-01/assess', body))).toEqual({ status: 413, type: 'application/json', body: '{"error":"too_large"}' });
+});
