@@ -23,6 +23,15 @@ test('R2: a second dose 23 days after the first does not count; 28 and 51 days c
   expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-04-03')])).toEqual(Array(6).fill('counts'));
 });
 
+// Spec 003 check 2: a repeat gap of 24-27 days meets R2 only with P2's proposed 4-day grace, so it is needs_review naming P2.
+test.each(['2025-03-07', '2025-03-10'])('a second dose on %s, 24 or 27 days after the first, is needs_review split by P2', (date) => {
+  const assessment = assess([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', date)], CHILD, []);
+  const second = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === 'S1-L2') : [];
+  expect(second.map((verdict) => verdict.status === 'needs_review' && [verdict.antigen, verdict.splitBy])).toEqual(
+    ['measles', 'mumps', 'rubella'].map((antigen) => [antigen, ['rule:P2']]),
+  );
+});
+
 // Spec 003 check 2: a first dose has no approved minimum age; it counts under R2's series. P3 is evaluated, but at 12
 // months or older it can't change the dose, so the trace names no dimension (check 3).
 test('a first dose at 12 months or older counts, citing R2 and its alias, with no dimension in its trace', () => {
