@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspect } from 'node:util';
 import { generateText } from 'ai';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { runLog } from '../../src/agent/log.ts';
 import { IdentityLeak, leaks } from '../../src/agent/mask.ts';
 import { modelFor, settingsFrom } from '../../src/agent/model.ts';
@@ -66,4 +66,41 @@ test('an endpoint rejection echoing an identity value surfaces without it', asyn
   expect((error as Error).message).toMatch(/withheld/);
   expect(leaks(inspect(error, { depth: 10 }), IDENTITY)).toBe(false);
   expect(leaks(await written(runs), IDENTITY)).toBe(false);
+});
+
+// Re-review finding 1: the final JSON is text inside the response, so a name escaped inside it (a Unicode escape or an
+// embedded newline in each token) must be found after decoding, in plain text and in a tool call's arguments alike.
+const ESCAPED = {
+  'Unicode-escaped letters': { text: '{"narrative": "L\\u0065o March\\u0065tti"}' },
+  'newline escapes inside each token': { text: '{"narrative": "Le\\no Marc\\nhetti"}' },
+  'a tool call argument': { input: '{"note": "L\\u0065o"}' },
+};
+
+const repliedWith = ({ text, input }: { text?: string; input?: string }) => {
+  const message = input
+    ? { role: 'assistant', content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'readLine', arguments: input } }] }
+    : { role: 'assistant', content: text };
+  return { ...COMPLETION, choices: [{ index: 0, message, finish_reason: input ? 'tool_calls' : 'stop' }] };
+};
+const recordedAs = ({ text, input }: { text?: string; input?: string }) =>
+  input ? [{ type: 'tool-call', toolCallId: 'c1', toolName: 'readLine', input }] : [{ type: 'text', text }];
+
+describe.each(Object.entries(ESCAPED))('a response holding a name as %s', (_kind, planted) => {
+  test('is not saved or returned in record mode', async () => {
+    const { error, recordings, runs } = await run('record', endpoint(repliedWith(planted)).fetch);
+    expect(error).toBeInstanceOf(IdentityLeak);
+    expect(await readdir(recordings)).toEqual([]);
+    expect(leaks(await written(runs), IDENTITY)).toBe(false);
+  });
+
+  test('is not returned in replay mode', async () => {
+    const { recordings } = await run('record', endpoint().fetch);
+    const [file] = await readdir(recordings);
+    const path = join(recordings, file!);
+    const recording = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
+    await writeFile(path, JSON.stringify({ ...recording, content: recordedAs(planted) }));
+    const { error, runs } = await run('replay', undefined, recordings);
+    expect(error).toBeInstanceOf(IdentityLeak);
+    expect(leaks(await written(runs), IDENTITY)).toBe(false);
+  });
 });

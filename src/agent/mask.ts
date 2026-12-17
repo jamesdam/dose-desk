@@ -15,16 +15,29 @@ export function mask(text: string, { name, id }: Identity): string {
 const squeezed = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 /**
+ * A string that is itself JSON, such as the model's final answer or a tool call's arguments, can hide a value behind an
+ * escape (`L\u0065o`, `Le\no`), so its decoded value is scanned too. Each parse yields a shorter string, so nesting ends.
+ */
+function decoded(text: string): unknown {
+  if (!/^\s*["[{]/.test(text)) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Step 3, the leak scan: strictly wider than step 1. It walks decoded values, every string and key, before anything
  * is serialized, so escaping can't split a value. Each string is compared without case or any non-alphanumeric
- * character against the ID and each name token, found anywhere: `L E O`, `L.E.O.` and `LeoM` all match. The full
- * name needs no check of its own, since it contains its tokens. Fail-closed: a word that merely contains a name token
- * blocks too (QUESTIONS.md, leak scan).
+ * character against the ID and each name token, found anywhere: `L E O`, `L.E.O.` and `LeoM` all match. A string
+ * that is JSON is scanned again once decoded. The full name needs no check of its own, since it contains its tokens.
+ * Fail-closed: a word that merely contains a name token blocks too (QUESTIONS.md, leak scan).
  */
 export function leaks(value: unknown, { name, id }: Identity): boolean {
   const values = [id, ...name.split(/\s+/)].map(squeezed).filter((token) => token !== '');
   const scan = (item: unknown): boolean => {
-    if (typeof item === 'string') return values.some((token) => squeezed(item).includes(token));
+    if (typeof item === 'string') return values.some((token) => squeezed(item).includes(token)) || scan(decoded(item));
     if (Array.isArray(item)) return item.some(scan);
     if (typeof item === 'object' && item !== null) return Object.entries(item).some(([key, nested]) => scan(key) || scan(nested));
     return false;

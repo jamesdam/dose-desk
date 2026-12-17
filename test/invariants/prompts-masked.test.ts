@@ -63,3 +63,10 @@ describe.each(FRAGMENTS)('the fragment %j', (planted) => {
     expect(model.doGenerateCalls).toHaveLength(0);
   });
 });
+
+// Re-review finding 1: a string that is itself JSON is scanned after decoding too, however deeply it nests.
+test('step 3 decodes strings that are JSON before scanning them', () => {
+  expect(leaks('{"narrative": "L\\u0065o"}', IDENTITY)).toBe(true);
+  expect(leaks(JSON.stringify(JSON.stringify({ narrative: 'Marc\nhetti' })), IDENTITY)).toBe(true);
+  expect(leaks('{"narrative": "MMR Priorix"}', IDENTITY)).toBe(false);
+});
