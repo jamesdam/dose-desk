@@ -149,3 +149,13 @@ test('an MMR dose 2 row offering MMRV carries R6 for the first VAR dose it gives
   const plan = planOf([priorix('S1-L1', '2021-01-01')], { dob: '2020-01-01', visit: '2021-05-01' }, 'measles');
   expect(plan).toMatchObject({ status: 'due', dose: 2, vaccines: ['MMR', 'MMRV'], flags: [RULES.R1.key, RULES.R6.key] });
 });
+
+// Re-review of PR 6, finding 1: P2's grace judges past doses only (QUESTIONS.md), so a planned dose keeps R2's full
+// 28 days from the travel dose that P5 measures from, whether or not P2 is approved.
+test('a planned dose keeps the full R2 interval when P2 is approved', () => {
+  const both = { ...CURRENT, approvals: APPROVALS.filter(({ item }) => item.id === 'P2' || item.id === 'P5') };
+  for (const knowledge of [approving('P5'), both]) {
+    const plan = planOf([priorix('S1-L1', '2020-12-10')], { dob: '2020-01-01', visit: '2021-01-01' }, 'measles', knowledge, ['S1-L1']);
+    expect(plan).toMatchObject({ status: 'due', dose: 1, earliest: '2021-01-07' });
+  }
+});

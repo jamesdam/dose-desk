@@ -42,7 +42,7 @@ const CONTENTS = new Map<string, readonly Antigen[]>([
 ]);
 
 /** What the walk judges: a verified entry, or the dose a plan proposes on its day, which has no product yet. */
-type Dose = Entry | { readonly line: LineId; readonly readings: readonly [IsoDate]; readonly antigens: readonly Antigen[] };
+type Dose = Entry | { readonly line: LineId; readonly readings: readonly [IsoDate]; readonly antigens: readonly Antigen[]; readonly planned: true };
 
 /** An entry's antigens in a world: its product's, or for an unsupported entry the content pinned there. */
 const antigensIn = (world: World, entry: Dose): readonly Antigen[] =>
@@ -156,7 +156,8 @@ function walk(antigen: Antigen, entries: readonly Dose[], world: World, child: C
         if (!inForce(world, P4)) return { outcome: 'undecided', rules: [R3.key, P4.key], interval };
         return { outcome: days >= P4.minIntervalDays ? 'counts' : 'does_not_count', rules: [R3.key, P4.key], interval };
       }
-      const grace = P2.graceFor.some((id) => id === minimum.key.id) ? P2.graceDays : 0;
+      // P2's grace judges past doses only (QUESTIONS.md): a planned dose keeps the full minimum.
+      const grace = !('planned' in dose) && P2.graceFor.some((id) => id === minimum.key.id) ? P2.graceDays : 0;
       if (days >= minimum.minIntervalDays - grace && days < minimum.minIntervalDays) consulted.push(dimensionOf(P2));
       const required = minimum.minIntervalDays - (inForce(world, P2) ? grace : 0);
       return { outcome: days >= required ? 'counts' : 'does_not_count', rules: [minimum.key], interval };
@@ -372,7 +373,7 @@ export function assess(
       because: { ...draft.because, rules: [...draft.because.rules, ...cited].sort((a, b) => a.id.localeCompare(b.id)) },
     });
     for (let day = start; day < end; day = addPeriod(day, 1, 'days')) {
-      const tried: Dose[] = [...entries, { line: candidate, readings: [day], antigens }];
+      const tried: Dose[] = [...entries, { line: candidate, readings: [day], antigens, planned: true }];
       const triedWorlds = worldsOf(dimensionsOf(tried, rulesFor(tried, rules), rules, approved, answered));
       // The planned vaccine can add P1's dimension; past the cap the day can't be checked, so a person decides it.
       if (triedWorlds === 'too many') return review([]);
