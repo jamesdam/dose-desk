@@ -149,4 +149,29 @@ Review of `91c2b86`: REQUEST CHANGES, 3 critical (F1–F3) and 7 important (F4�
 
 ## Verification
 
+**PR A1**, run at `78b35b8` by an independent verifier against `main` at `a61ba5f`, in temporary copies; no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Same seed, same bytes | `pnpm generate --seed 7` twice and `--seed 8`; `diff -r`; SHA-256 over sorted file lists | Seed 7 twice: identical, 1,201 files, one manifest hash. Seed 8: 1,196 files differ. | Pass |
+| 2 | Layout and identity | Inspection script over all 300 cases of each output | Existing layout; identity on line 1 and in `identity.json` only; `index.json` holds case, clinic and visit. | Pass |
+| 2 | Spread | Same | C01–C20: 15 cases each; visits 2026-11-01 to 2026-11-30; five languages, 60 each; four date formats. | Pass |
+| 3 | One reading per slash date | Same | 240 slash dates per seed, every one with a single reading. | Pass |
+| 7 | No model, no network | CLI on gen-001, 002, 006 and 007 with network denied at the process | `No recording for request`, exit 1, no stdout, zero network calls. | Pass |
+| 7 | CLI parity | `cmp` against `main` | Byte-identical for hard-01, routine-01, lead-01. | Pass |
+| 7 | Guard | A planted `evals/` import in `src/cli.ts`; `eslint --stdin` probes in `src/`, `web/` and the generator | Lint fails on each. | Pass |
+| - | Full check | `pnpm check` | 49 files, 415 tests. | Pass |
+
+After the review fixes, at `3bf1932`: `pnpm check` exits 0 (430 tests). The coordinator reran the generator over a root holding an unrelated `generated/gen-999/parent.txt`: it refused with exit 1, wrote nothing and the file survived; two fresh seed-7 runs were identical (300 cases plus the index).
+
 ## Code review
+
+**PR A1**, reviewed at `78b35b8`: request changes.
+
+- F1 (critical): the generator recursively removed its output directories, so a mistaken `--out` deleted unrelated files. A first fix that recognised earlier output still overwrote an unrelated index and deleted an out-of-range case on re-review. Resolved in `19f1d17`: the generator deletes and overwrites nothing and refuses a non-empty output directory.
+- F2: a joined-segment read and a dynamic import in a test passed the ground-truth guard. Fixed in `6ed5bb9` (segment scan over `src/`, `web/` and `test/`, dynamic imports refused, both probes as tests); its fixture path made portable in `3bf1932`.
+- F3: a traversal import let the generator reach the engine. Fixed in `85cfa0e` (whole-file exceptions, no `import()` in the generator).
+- F4: path keys broke on backslash platforms. Fixed in `70c2b02`.
+- F5: each test run left four datasets behind. Fixed in `9c5c235`.
+
+Re-review: F2–F5 closed; F1 closed by `19f1d17`, checked by the coordinator as above.
