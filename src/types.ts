@@ -41,8 +41,11 @@ export type Entry = {
   readonly readings: readonly [IsoDate, ...IsoDate[]];
 };
 
-/** A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003). */
-export type Outcome = 'counts' | 'does_not_count' | 'extraneous';
+/**
+ * A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003); `undecided` is a dose
+ * no approved or in-force rule judges (spec 003, decision 2), so it is never a verdict's status.
+ */
+export type Outcome = 'counts' | 'does_not_count' | 'extraneous' | 'undecided';
 
 /** For one reading of a dimension that splits a verdict, the outcomes the dose has in the worlds with that reading. */
 /** The days from an earlier dose that a dose's interval was measured over. */
@@ -71,7 +74,7 @@ export type Because = {
 };
 
 export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly because: Because } & (
-  | { readonly status: Outcome }
+  | { readonly status: Exclude<Outcome, 'undecided'> }
   | { readonly status: 'needs_review'; readonly splitBy: readonly [DimensionId, ...DimensionId[]]; readonly alternatives: readonly Alternative[] }
 );
 

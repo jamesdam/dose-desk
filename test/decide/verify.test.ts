@@ -59,11 +59,17 @@ test('an accepted entry without exactly one approved product and one readable da
 });
 
 // No silent omission: an entry the engine can't evaluate escalates instead of dropping out of the assessment.
-test('an entry escalates unless its alias is approved and its product holds only measles, mumps or rubella', () => {
+test('an entry escalates unless its alias is approved', () => {
   const unreadable = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
   const escalation = { kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L1'] };
   expect(unreadable('MMR MMR-II 03/04/2025')).toEqual(escalation);
-  expect(unreadable('VAR Varivax 11 Feb 2025')).toEqual(escalation);
+  // Spec 003 check 5: varicella's rules are wired, so a VARIVAX entry is read.
+  expect(unreadable('VAR Varivax 11 Feb 2025')).toEqual({
+    kind: 'verified',
+    entries: [
+      { line: 'S1-L1', product: { id: 'VARIVAX', version: 1 }, alias: { id: 'alias:Varivax', version: 1 }, antigens: ['varicella'], readings: ['2025-02-11'] },
+    ],
+  });
   expect(unreadable('MMR M-M-R II 11 Feb 2025')).toEqual({
     kind: 'verified',
     entries: [

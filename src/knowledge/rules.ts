@@ -34,16 +34,23 @@ export const R2 = {
 } as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly minIntervalDays: number };
 
 export const R3 = {
-  key: { id: 'R3', version: 1 },
+  key: { id: 'R3', version: 2 },
   antigens: ['varicella'],
-  appliesTo: 'plan',
+  appliesTo: 'both',
   sources: [{ ref: 'Q6', quote: 'Age <13 years • 2-dose series 3 months apart' }],
   status: 'approved',
-  approval: signedOff('NCIS catch-up varicella under 13, used to plan dose 2: 3 calendar months after dose 1'),
+  approval: signedOff('NCIS catch-up varicella under 13: plan dose 2 at 3 calendar months after dose 1, and a past dose 2 at 3 calendar months or more counts'),
   thresholdText: ['<13 years', '3 months'],
   belowAgeYears: 13,
   intervalMonths: 3,
-} as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly belowAgeYears: number; readonly intervalMonths: number };
+  // Our reading, not the NCIS text (spec 003, decision 2): like R4's longer gap, a past gap of 3 months or more is valid.
+  interpretation: 'A past dose 2 under 13 given 3 calendar months or more after dose 1 counts; a shorter gap is P4.',
+} as const satisfies Rule & {
+  readonly antigens: readonly Antigen[];
+  readonly belowAgeYears: number;
+  readonly intervalMonths: number;
+  readonly interpretation: string;
+};
 
 export const R4 = {
   key: { id: 'R4', version: 1 },
@@ -140,14 +147,14 @@ export const P1 = {
 } as const satisfies Rule & { readonly minIntervalDays: number };
 
 export const P2 = {
-  key: { id: 'P2', version: 1 },
+  key: { id: 'P2', version: 2 },
   appliesTo: 'past dose',
   status: 'proposed',
   silence: 'NCIS silent: a grace period on minimum ages or intervals',
   precedents: ['F2'],
   graceDays: 4,
-  // Only past-dose minimums chosen one by one; never P1, R7 or planning (QUESTIONS.md, P2).
-  graceFor: ['R2'],
+  // Only past-dose minimums chosen one by one; never P1, P4, R7 or planning (QUESTIONS.md, P2). v2 adds R4 (spec 003).
+  graceFor: ['R2', 'R4'],
 } as const satisfies Rule & { readonly graceDays: number; readonly graceFor: readonly RuleId[] };
 
 export const P3 = {
