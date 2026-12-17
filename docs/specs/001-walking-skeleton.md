@@ -96,7 +96,7 @@ Groups run in order (0 → D); tasks within a group touch disjoint files. Every 
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | `src/types.ts` (types only: `LineId`, `Reading`, refs, pointer, request, assessment union); fixtures; `cli` script, tsconfig and engines; `test/hard-01.test.ts` (check 1, spawns the CLI) as `test.fails` | 0 | | [ ] |
+| 1 | `src/types.ts` (types only: `LineId`, `Reading`, refs, pointer, request, assessment union); fixtures; `cli` script, tsconfig and engines; `test/hard-01.test.ts` (check 1, spawns the CLI) as `test.fails` | 0 | `execFileSync`: Cannot find module `src/cli.ts` (committed as `test.fails`) | [x] |
 | 2 | `src/data/dates.ts`: readings for `NN/NN/YYYY` and `D Mon YYYY`, invalid dates dropped, day = month gives one reading; date-like matcher | A | | [ ] |
 | 3 | `src/data/booklet.ts`: text → `S1-Ln` lines (CRLF-safe) | A | | [ ] |
 | 4 | `src/knowledge/rules.ts`, `products.ts`: R2 and Priorix records; whitespace-delimited product match (`Priorix-Tetra` no match) | A | | [ ] |

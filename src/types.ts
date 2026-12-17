@@ -1,0 +1,50 @@
+export type LineId = `S1-L${number}`;
+
+export type Line = { readonly id: LineId; readonly text: string };
+
+/** A calendar date as `YYYY-MM-DD`. */
+export type IsoDate = string;
+
+export type Antigen = 'measles' | 'mumps' | 'rubella';
+
+export type KnowledgeRef = { readonly id: string; readonly version: number };
+
+export type RuleRef = KnowledgeRef;
+
+export type DimensionId = `date:${LineId}`;
+
+export type Identity = { readonly name: string; readonly id: string };
+
+/** The model's claim that a whole line of a source is a dose entry. */
+export type Pointer = { readonly source: 'S1'; readonly line: number; readonly text: string };
+
+export type ModelRequest = {
+  readonly model: string;
+  readonly system: string;
+  readonly tools: readonly [];
+  readonly messages: readonly { readonly role: 'user'; readonly content: string }[];
+};
+
+export type Entry = {
+  readonly line: LineId;
+  readonly product: KnowledgeRef;
+  readonly antigens: readonly Antigen[];
+  readonly readings: readonly [IsoDate, ...IsoDate[]];
+};
+
+export type Outcome = 'counts' | 'does_not_count';
+
+export type ReadingOutcome = { readonly date: IsoDate; readonly intervalDays: number; readonly outcome: Outcome };
+
+export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly previous: LineId; readonly rule: RuleRef } & (
+  | { readonly status: Outcome; readonly readings: readonly [IsoDate, ...IsoDate[]] }
+  | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly ReadingOutcome[] }
+);
+
+export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_ambiguous';
+
+export type Escalated = { readonly kind: 'escalated'; readonly reason: EscalationReason; readonly lines: readonly LineId[] };
+
+export type Assessment =
+  | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
+  | Escalated;
