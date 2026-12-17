@@ -92,7 +92,7 @@ Each invariant gets an automated test, delivered by the task shown. A test name 
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the components, the trust boundaries and the hard case step by step. In short:
 - code normalises the evidence;
-- the typed knowledge layer holds products, rules and policies, each with source, version and status (ADR 0011);
+- the typed knowledge layer holds products, rules and policies, each with source and version; products and rules also carry a status, and policies don't, because they can't decide a verdict (ADR 0011);
 - the agent, with a fixed set of 8 tools, only points at evidence;
 - code verifies those pointers, enumerates every reading and applies the approved rules;
 - the UI renders the typed assessment.

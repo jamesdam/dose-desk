@@ -1,56 +1,93 @@
 # 002. Knowledge base as typed modules
 
-- **Issue:** #3 · **Critical:** yes · **Invariants:** 2, 6, 9 · **ADRs:** 0002, 0004, 0005, 0006, 0011
+- **Issue:** #3 · **Critical:** yes · **Invariants:** 2, 6, 9 · **ADRs:** 0001, 0002, 0004, 0005, 0006, 0011
 - **Approved:**
 
 ## Decisions for the human
 
-1. **What the two investigation policies carry.** (a) A key `{ id, version }`, a trigger, a cited source (SPEC/ADR section) and what code does, with no approval status; (b) the same approval model as rules. **Recommend (a):** a policy only asks a question or escalates; it can never make a dose count, so invariant 6 has nothing to gate, and an approval would be ceremony.
-2. **The S1 month-name false positive** ("May" in a name or header is a coverage gap). (a) Fix it here: a month word counts only next to a day or year number (`3rd April`, `May 2025`, `5 Mar 25`); (b) leave it for S2c. **Recommend (a):** about five lines in `dates.ts`; S1's coverage tests still hold, and a month word with no number can't date a dose, while a product token still flags the line.
-3. **One PR or two.** The estimate is about 420 changed lines excluding quotes (types 40, rules 80, products and aliases 60, policies 35, dates 5, tests 200). (a) Two PRs on this spec: **PR 1** tasks 1–3 (types, rules, quote check); **PR 2** tasks 4–6 (products, aliases, policies, month fix); (b) one PR. **Recommend (a):** each is reviewable alone, and the rules (the critical part) get their own review.
+1. **Policy status.** (a) Policies carry a key `{ id, version }`, a trigger and a source, but no status; (b) they get the same approval model as rules. **Recommend (a):** a policy only asks a question or escalates, so it can't decide a verdict. SPEC.md, ADR 0011 and ADR 0001 are amended to match in this commit.
+2. **Two readings that the NCIS leaves open.**
+   - **R5:** (a) it only plans (which product to offer at 13 or older); (b) it also judges a past MMRV dose given at 13 or older. **Recommend (a):** Q9 is about the product to use, so a past dose at 13 or older is "NCIS silent" (QUESTIONS.md).
+   - **R7:** (a) it applies only with an explicit `givenForTravel: true` input, and a dose before 12 months with no stated reason falls under P3 (`needs_review` until P3 is approved); (b) every dose given at 6–11 months is treated as R7. **Recommend (a):** the reason is evidence, not an assumption (QUESTIONS.md).
+3. **Split.** (a) Two linked PRs against #3, which stays open until PR 2 merges; (b) one PR of about 420 lines. **Recommend (a):** the rules get their own review.
 
 ## Outcome and checks
 
-R1–R7, P1–P4, the demo products, their aliases and two investigation policies exist as typed, sourced, versioned, readonly data that S2b's engine consumes; the S1 behaviour and tests stay green.
+R1–R7, P1–P4, the demo products and aliases, and two policy records exist as typed, sourced, versioned, readonly data for S2b. S1 behaviour is unchanged.
 
-| # | Acceptance check (command or observable behaviour) |
-| --- | --- |
-| 1 | **Typed status.** In `test/knowledge/types.test.ts`, each of these is a `@ts-expect-error` that `pnpm typecheck` enforces: an approved item without `approval`, or whose approval lacks basis, role or date; a proposed item without a `silence` note, or with an `approval`. |
-| 2 | **Typed links, keys, readonly.** Same file: an alias whose `product` is `{ id: 'Priorix', version: 2 }` or an unknown id, a product antigen outside `Antigen`, and assigning `R2.minIntervalDays` are compile errors. |
-| 3 | **Sources.** `test/knowledge/sources.test.ts`: every `{ id, version }` across rules, products, aliases and policies is unique, and every quote of an approved item appears verbatim inside the quoted text of the row its `ref` names in `docs/ncis-extract.md` (Q1–Q11, plus new label rows L1–L3). An approved alias appears, ignoring case, as a word in its product's quote (`Priorix` in "PRIORIX is a vaccine…"). |
-| 4 | **Content.** R1–R7 are `approved`, each citing its NCIS or MOH ref as in SPEC.md; P1–P4 are `proposed`, with an "NCIS silent" note and the precedent from QUESTIONS.md. Products Priorix, M-M-R II and VARIVAX are approved with label quotes. Aliases each carry their own status: `Priorix`, `M-M-R II`, `Varivax` approved; `MMR-II` proposed with "Label silent" (it is not in the M-M-R II label; for `ops-approve-01`). An unlisted name (`Priorix-Tetra`) resolves to nothing. |
-| 5 | **Boundary pairs.** `test/knowledge/rule-examples.ts` holds one pair per rule, typed `satisfies Record<RuleId, BoundaryPair>`, so a missing rule is a compile error. Each pair is two dated cases one day apart at the rule's threshold, citing the rule's ref, with different expected outcomes. R2's pair (27 vs 28 days, Q5) runs through `assess` now; S2b runs the rest. |
-| 6 | **Policies.** `conflicting-date v1` builds hard-01's question from the line and its readings, in date order: "Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?" (USERS.md's wording with a fixed order), with answers = each reading + "I don't know" (stays `needs_review`). `unknown-product v1` makes the entry `unsupported` with the reason naming the token. |
-| 7 | **Month fix (if 2a).** An unpointed `Name: May Tan` or `Clinic: May` is not a coverage gap; S1's `3rd April`, `2nd June` and `5 Mar 25` lines still are. |
-| 8 | `pnpm check` passes; `pnpm cli assess hard-01` output is byte-identical to `main`. |
+| # | PR | Acceptance check |
+| --- | --- | --- |
+| 1 | 1 | `test/knowledge/types.check.ts` (compiled by `tsc`, ignored by the runner) has one fixture that compiles and a `@ts-expect-error` for each of these: an approved item without `approval`, basis, role or date; a proposed item without `silence`, or with `approval`; a proposed rule without `precedent`; a table entry whose key isn't its item id; assigning to a rule field. |
+| 2 | 1 | `sources.test.ts`: each id has exactly one current version across all tables. Every `{ ref, quote }` lies inside the quoted text of its row in `docs/ncis-extract.md`. Every approved rule's `thresholdText` ("4 weeks", "12-47 months", "six to eleven months" …) lies inside one of its own quotes. |
+| 3 | 1 | R1–R7 are `approved`, P1–P4 `proposed`. Each has an `appliesTo: 'plan' \| 'past dose' \| 'both'` taken from SPEC.md, with R5 and R6 `plan`. Each P rule has a `silence: "NCIS silent: …"` note and a `precedent` ref. |
+| 4 | 1 | `rule-examples.ts` `satisfies Record<RuleId, BoundaryPair>`, so a missing rule doesn't compile. The pair type is a union: a dose status for past-dose rules, an earliest due date for R1 and R3, and a flag for R5 and R6. P1–P4 outcomes are labelled `ifInForce`: as proposed, the differing side is `needs_review`. The test asserts each pair is one day apart, away from month-ends, cites one of the rule's refs and has different outcomes. R2's pair (27 vs 28 days) runs through `assess` now. |
+| 5 | 2 | The matcher returns aliases `{ key, status, product }` and matches an alias as a run of whole tokens. `MMR M-M-R II 11 Feb 2025` gives M-M-R II; `M-M-R`, `M-M-R IIb` and `Priorix-Tetra` give nothing; `MMR-II` gives the proposed alias. |
+| 6 | 2 | **No silent omission.** `verify` accepts an entry only if its alias is approved and its product's antigens are all measles, mumps or rubella. A pointed `MMR MMR-II 03/04/2025` and a pointed `VAR Varivax 11 Feb 2025` each give `escalated/entry_unreadable`. An unpointed `MMR-II` line gives `coverage_gap`. |
+| 7 | 2 | `products.test.ts`: label quotes L2 and L3 pass check 2. Each approved alias is a word, ignoring case, of its product's quote. An empty antigen list doesn't compile. |
+| 8 | 2 | `policies.test.ts`: for hard-01, `conflicting-date v1` gives "Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?". The answers are each reading plus "I don't know", which stays `needs_review`. `unknown-product v1` is a record only: key, trigger, source and effect `unsupported`. |
+| 9 | both | `pnpm check` passes, and `pnpm cli assess hard-01` is byte-identical to `main`. |
 
 ## Plan
 
-- **Types** (`src/types.ts`, extending S1's shapes). `KnowledgeItem` is a discriminated union on `status`: `approved` needs `source` and `approval` (S1's `Approval`); `proposed` needs `silence: \`NCIS silent: ${string}\` | \`Label silent: ${string}\`` and an optional `precedent`, and `approval?: never`. `Source` gains `ref` (`'Q1'…'Q11' | 'L1'`, with `'L2' | 'L3'` added in task 4) and `quote` becomes `quotes: readonly [string, ...string[]]` (R1 needs two). `Antigen` adds `'varicella'`.
-- **Tables.** Each module exports one `as const satisfies Readonly<Record<Id, Item>>` table, so literal keys flow into link types: `ProductKey = (typeof PRODUCTS)[keyof typeof PRODUCTS]['key']`; an alias's `product: ProductKey`. Rule parameters are numbers in the source's unit (`minIntervalDays: 28` for "4 weeks", `intervalMonths: 3`); month arithmetic stays with S2b (CDSi month-end).
-- **Boundary pairs** (one day either side): R1 dose 1 due on the first birthday vs the day before; R2 27/28 days; R3 dose 2 planned 3 months after dose 1 vs one day earlier (under 13); R4 27/28 days (13–17); R5 MMRV the day before the 13th birthday vs on it; R6 MMRV dose 1 at 47 vs 48 months (flag vs none); R7 a dose the day before the first birthday vs on it (series still needs two vs R7 not applied); P1 27/28 days between live vaccines; P2 23/24 days against 28 with a 4-day grace; P3 the day before the first birthday vs on it; P4 27/28 days under 13. The age readings are assumptions in QUESTIONS.md.
-- **Products.** Antigens cite the US label's "Indications and usage" sentence (DailyMed/FDA). SNOMED CT "contains only" codes, checked on 2026-12-17 against the International Edition 2026-07-01 via a public FHIR terminology server: `871831003` (measles, mumps and rubella antigens only) for Priorix and M-M-R II; `871919004` (varicella-zoster antigen only) for VARIVAX. Alias ids are `alias:<text>` (`alias:Priorix`), so they never collide with product ids. Matching stays S1's whitespace-delimited exact token, now over **approved** aliases; proposed aliases are listed for S2b's worlds and still flag coverage.
-- **Policies** (`src/knowledge/policies.ts`): a union on `trigger`; the question is a function of typed readings, so no placeholder can ship unfilled. Agent tool sequencing is S3.
-- **Reuse:** TypeScript `as const`, `satisfies`, literal and template-literal types, mapped types (`Record<RuleId, …>`), `Readonly`; `@ts-expect-error` checked by `tsc` for compile-time checks; `node:fs` to read the extract; `Intl.DateTimeFormat` (en-GB, UTC) for the question's dates. **Hand-written:** the extract-row parser (~10 lines), because no package parses a Markdown table row we own.
-- **New dependencies:** none.
-- **Out of scope:** wiring R1, R3–R7, P1–P4, aliases or policies into the engine; approval records as engine inputs; the why-trace (all S2b); `routine-01`'s fixture (S2c); CVX/ATC codes; the corruption script (S5a).
+- **Types** (`src/types.ts`, extending S1):
+  - `KnowledgeItem` is a union on `status`. `approved` needs `sources` and `approval`. `proposed` needs `silence: \`${'NCIS' | 'Label'} silent: ${string}\``, has `approval?: never`, and needs `precedent` on rules.
+  - `sources` replaces S1's `source`, as `readonly [{ ref, quote }, ...]`. The extract is the one home for each ref's document, section, URL and date.
+  - `Antigen` adds `'varicella'`. Antigens are a non-empty readonly tuple; products carry `manufacturer` from the label.
+- **Tables:** each one is `as const satisfies { readonly [K in Id]: Item & { key: { id: K } } }`, so link types are literal. An alias's `product` is a `ProductKey`.
+- **Extract (PR 1):** fix the intro. Make Q10 and Q11 verbatim (checked 2026-12-17: NCIS p3 "…in children age 12-47 months is associated with higher risk of febrile seizures…", MOH "…infants aged six to eleven months travelling to countries with measles outbreaks or high measles incidence…"). Add a "Product labels" section (L1–L3) and a "Foreign precedent, not Singapore policy" section (F1–F4). R1 cites Q1 and Q4; R6 cites Q8 and Q10.
+- **R4:** Q7's quote stays "2-dose series 4-8 weeks apart". "A longer gap is still valid" is a separate `interpretation` field, citing SPEC.md, for the human to confirm.
+- **Sources** (all checked 2026-12-17 unless marked):
+
+  | Ref | Source | Use |
+  | --- | --- | --- |
+  | L1 | PRIORIX US label, §1, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | Priorix antigens |
+  | L2 | M-M-R II label, §1 Indications and Usage, [DailyMed setid 0a9e384f-e717-436b-b9a0-15e53cef0862](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a9e384f-e717-436b-b9a0-15e53cef0862), SPL v44 (15 Oct 2026); Merck Sharp & Dohme LLC | M-M-R II antigens. `MMR-II` doesn't occur in this label (searched), so the alias is proposed with "Label silent". |
+  | L3 | VARIVAX label, §1, [DailyMed setid 524cf052-e90e-4595-af0a-608edbe9bd31](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=524cf052-e90e-4595-af0a-608edbe9bd31), SPL v48 (17 Aug 2026); Merck Sharp & Dohme LLC | VARIVAX antigens |
+  | F1 | CDC, *Timing and Spacing of Immunobiologics* (24 Jul 2024): live vaccines "should be separated by at least 4 weeks"; the 4-day grace "should not be applied to this 4-week interval" | P1 |
+  | F2 | Same page: "vaccine doses administered ≤4 days before the minimum interval or age are considered valid" | P2 |
+  | F3 | UK Green Book, ch. 21 Measles (updated 14 Apr 2026): doses "given before their first birthday … should be discounted" | P3 |
+  | F4 | ACIP varicella recommendation accepting a ≥4-week dose 2 under 13: **not verified** (the CDC pages fetched don't say it) | P4 |
+
+  SNOMED CT "contains only" codes: `871831003` for Priorix and M-M-R II, and `871919004` for VARIVAX (International Edition 2026-07-01, public FHIR terminology server).
+- **Matcher and verify (PR 2):** the matcher replaces `productsIn` in `products.ts`. `verify` keeps S1's readable-entry rule and adds the filter in check 6. Proposed aliases and varicella stay unreadable until S2b gives them worlds and an engine.
+- **Policies:** a union on `trigger`. The question is a function of typed readings, so no placeholder can ship unfilled; dates are formatted with `Intl.DateTimeFormat('en-GB', { timeZone: 'UTC' })`.
+- **Reuse:** `as const`, `satisfies`, literal, template-literal and mapped types, `Readonly`, and `@ts-expect-error` under `tsc`; `node:fs`; `Intl`. **Hand-written:** a parser for the extract's table rows (~10 lines), for a format we own. **New dependencies:** none.
+- **Out of scope:**
+  - S2b: wiring R1, R3–R7 and P1–P4 into the engine, approval records, the why-trace, `unsupported` and `unknown-product`'s behaviour, and varicella and proposed-alias entries.
+  - S2c (#5): coverage's month-name heuristic, which fires on "May" in a name or header. Decide it against `routine-01`'s real lines and keep `2nd of June` and `June the 2nd` as gaps.
+  - S3: agent tool sequencing. Also out: CVX and ATC codes.
+- **Human rule review:** PR 1's description carries a table of each rule's parameters, `appliesTo`, `thresholdText` and quote. A matching quote can't catch a wrong number.
 
 ## Tasks
 
-Test-first; tasks in a group touch disjoint files; each commit is at green and passes `pnpm check`.
+Serial, test-first, one commit at green per task; each commit passes `pnpm check`.
 
-| # | Task | Group | Red: failing assertion seen | Done |
+| # | PR | Task | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | `src/types.ts` status union, `Source.ref`/`quotes`, `varicella`; migrate R2 and Priorix; `test/knowledge/types.test.ts` (checks 1, 2 for rules) | 0 | | [ ] |
-| 2 | `src/knowledge/rules.ts` R1, R3–R7, P1–P4; `test/knowledge/rule-examples.ts` + `rules.test.ts` (checks 4 rules, 5) | A | | [ ] |
-| 3 | `docs/ncis-extract.md` row L1 (Priorix); `test/knowledge/sources.test.ts` (check 3 for rules and Priorix) | B | | [ ] |
-| 4 | `src/knowledge/products.ts` M-M-R II, VARIVAX, aliases, SNOMED codes; `L2`/`L3` in `src/types.ts` and the extract; `products.test.ts`, `types.test.ts`, `sources.test.ts` (checks 2 links, 3, 4) | C | | [ ] |
-| 5 | `src/knowledge/policies.ts`, `policies.test.ts`; policies in `sources.test.ts` uniqueness (check 6) | D | | [ ] |
-| 6 | `src/data/dates.ts` month adjacency; `test/decide/verify.test.ts` (check 7) | C | | [ ] |
+| 1 | 1 | `sources.test.ts` and the extract parser; extract intro and row L1; `sources` on R2 and Priorix (check 2) | | [ ] |
+| 2 | 1 | Status union, key-to-id tie, `appliesTo`, `precedent`; `types.check.ts` (check 1) | | [ ] |
+| 3 | 1 | R1, R3–R7 with verbatim Q10 and Q11 rows and `thresholdText`; `rule-examples.ts`, `rules.test.ts` (checks 3, 4) | | [ ] |
+| 4 | 1 | P1–P4 with F1–F4 rows and `ifInForce` pairs (checks 3, 4) | | [ ] |
+| 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | | [ ] |
+| 6 | 2 | `policies.ts`, `policies.test.ts`; policies join the id check (check 8) | | [ ] |
 
-Groups run in order 0 → A → B (PR 1) → C → D (PR 2); 4 and 6 run in parallel. Checks: 8. Tasks: 6.
+PR 1: checks 1–4 and 9, tasks 1–4. PR 2: checks 5–9, tasks 5–6. Each PR records its own Verification rows.
 
 ## Spec review
+
+Two reviews (A, F), both "approve with changes". Every critical and important point is applied:
+
+- F1 (critical): matching over runs of whole tokens, so `M-M-R II` can match (check 5).
+- F2 (critical) / A3: sources are `{ ref, quote }` lists, Q10 and Q11 are verbatim, and `thresholdText` lies inside a quote (checks 2, 3).
+- F3 (critical): `appliesTo` on every rule, R5 and R6 plan-only, and past MMRV at 13 or older goes to QUESTIONS.md (decision 2).
+- A1 (critical) / F5: approved MMR-only aliases are the only path into S1's engine; varicella and proposed aliases are unreadable, and coverage is kept (check 6).
+- F4 / A4: pair outcomes are typed per kind, with `ifInForce` for P rules, R7's travel input, no month-end dates, and R2 run alone (check 4).
+- F6 / A2: policies have no status (decision 1); `unknown-product` is a record only; SPEC.md, ADR 0011 and ADR 0001 are amended.
+- F7 / A5: the month heuristic is deferred to S2c (out of scope).
+- F8 / A5: the sources test comes first; `types.check.ts` has a positive fixture; tasks are serial; L1 moves into task 1.
+- F-small: precedent is required on P rules; table keys are tied to ids; the extract gets a corrected intro and separate label and precedent sections.
+- A2: one current version per id; non-empty antigens; manufacturer recorded per label.
+- A3: exact L2/L3 URL, section and revision; a named precedent per P rule (F4 unverified); a label reference for `MMR-II`; R4's longer gap kept as a separate interpretation.
 
 ## Verification
 

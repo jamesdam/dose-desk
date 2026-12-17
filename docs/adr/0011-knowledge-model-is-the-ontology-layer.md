@@ -6,7 +6,7 @@
 
 ## Context
 
-The knowledge base (products, aliases, antigens, rules, policies) already carries a source, a version and a status on every item, and the model can only point at evidence (ADR 0001). To be trusted, that structure has to be visible: the medical lead and the informatics lead need to see why a verdict follows, and to change knowledge only through a controlled step. Industrial "ontology layers" converge on three things: typed objects and links, provenance on every fact, and writes only through gated actions. Putting ontology text into prompts has shown no clear accuracy gain, so the value here is traceability and control, not model accuracy.
+The knowledge base (products, aliases, antigens, rules, policies) already carries a source and a version on every item, and a status on every item that can decide a verdict (policies only ask or escalate, so they have none), and the model can only point at evidence (ADR 0001). To be trusted, that structure has to be visible: the medical lead and the informatics lead need to see why a verdict follows, and to change knowledge only through a controlled step. Industrial "ontology layers" converge on three things: typed objects and links, provenance on every fact, and writes only through gated actions. Putting ontology text into prompts has shown no clear accuracy gain, so the value here is traceability and control, not model accuracy.
 
 ## Decision
 
