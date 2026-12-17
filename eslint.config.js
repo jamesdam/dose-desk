@@ -77,12 +77,14 @@ export default tseslint.config(
         {
           patterns: [
             {
-              regex: '(^|/)src/(?!types\\.ts$|knowledge/)',
+              regex: '(^|/)src/(?!(types|knowledge/(products|rules|policies))\\.ts$)',
               message: 'The generator labels by hand: it imports only src/types.ts and src/knowledge/.',
             },
           ],
         },
       ],
+      // A run-time import could reach anything; the generator needs none.
+      'no-restricted-syntax': ['error', { selector: 'ImportExpression', message: 'The generator imports statically, so the rule above sees every import.' }],
     },
   },
 );

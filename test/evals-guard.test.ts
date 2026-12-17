@@ -41,3 +41,13 @@ test.each([
 ])('%s may not hold the dynamic %j', async (filePath, code) => {
   expect(await reported(filePath, code)).toContain('no-restricted-syntax');
 });
+
+// PR A1 review, finding 3: the exception names whole files, so no traversal or dynamic import leaves it.
+test.each([
+  ['evals/inject.ts', "import imported from '../src/knowledge/../decide/verify.ts';", 'no-restricted-imports'],
+  ['evals/generate.ts', "import imported from '../src/types.ts/../decide/verify.ts';", 'no-restricted-imports'],
+  ['evals/random.ts', "const imported = await import('../src/decide/verify.ts');", 'no-restricted-syntax'],
+  ['evals/templates.ts', "const imported = await import('../src/knowledge/products.ts');", 'no-restricted-syntax'],
+])('the generator file %s may not hold %j', async (filePath, code, rule) => {
+  expect(await reported(filePath, code)).toContain(rule);
+});
