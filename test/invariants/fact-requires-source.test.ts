@@ -42,6 +42,11 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
     ...(assessment.kind === 'escalated' ? assessment.lines.filter((line) => !lines.has(line)).map((line) => `escalation line ${line}`) : []),
   ];
   if (assessment.kind !== 'assessed') return missing;
+  const { question, awaitingApproval } = assessment;
+  if (question && !resolves(question.policy, policies)) missing.push(`question policy ${question.policy.id}`);
+  if (question && !dimensionResolves(question.dimension)) missing.push(`question dimension ${question.dimension}`);
+  const proposedItems = [...Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [rule.key] : [])), ...proposedAliases];
+  missing.push(...(awaitingApproval ?? []).filter((item) => !resolves(item, proposedItems)).map((item) => `awaiting ${item.id}`));
   for (const { line, because, ...verdict } of assessment.verdicts) {
     missing.push(...because.rules.filter((rule) => !resolves(rule, rules)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${line} line ${used}`));

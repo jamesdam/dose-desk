@@ -29,6 +29,14 @@ test('hard-01: MMR dose 1 counts and dose 2 needs review because 03/04/2025 has 
       ],
     })),
   ]);
+  // Spec 003 check 10: one question, about the date that splits L4.
+  expect(assessment.question).toEqual({
+    policy: { id: 'conflicting-date', version: 1 },
+    dimension: 'date:S1-L4',
+    text: 'Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?',
+    answers: ['2025-03-04', '2025-04-03', "I don't know"],
+  });
+  expect(assessment.awaitingApproval).toBeUndefined();
 });
 
 const statusesOfL4 = (options: string[]) => {

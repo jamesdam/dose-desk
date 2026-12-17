@@ -108,8 +108,24 @@ export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly L
   { readonly reason: VerificationReason } | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
 );
 
+/** The one question a case asks (SPEC.md invariant 3): its policy, the date it is about, its wording and the answers it takes. */
+export type Question = {
+  readonly policy: KnowledgeRef;
+  readonly dimension: `date:${LineId}`;
+  readonly text: string;
+  readonly answers: readonly (IsoDate | "I don't know")[];
+};
+
+/** An assessment, with the question to ask, and the proposed items a split turns on, when there are any. */
 export type Assessment =
-  | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
+  | {
+      readonly kind: 'assessed';
+      readonly rulesEvaluated: readonly RuleRef[];
+      readonly entries: readonly Entry[];
+      readonly verdicts: readonly Verdict[];
+      readonly question?: Question;
+      readonly awaitingApproval?: readonly KnowledgeRef[];
+    }
   | Escalated;
 
 /** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */

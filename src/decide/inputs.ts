@@ -2,6 +2,7 @@ import { isCalendarDate } from '../data/child.ts';
 import { RULES } from '../knowledge/rules.ts';
 import type { ApprovalRecord, Assessment, Child, Entry, IsoDate, LineId } from '../types.ts';
 import { assess } from './assess.ts';
+import { awaitingApprovalIn, questionFor } from './question.ts';
 import type { Verified } from './verify.ts';
 
 /** The nurse's answer to a date question: one of the entry's readings, or "I don't know", which pins nothing (ADR 0002). */
@@ -29,10 +30,10 @@ export function travelFrom(text: string): LineId {
 
 /**
  * Reruns code only, with no model step (ADR 0002, SPEC.md invariant 12): each answer narrows its entry to the reading
- * given, then the engine assesses under the travel inputs and approvals. An input naming no entry, or an answer naming
+ * given, then the engine assesses under the travel inputs and approvals, and the assessment gains its question. An input naming no entry, or an answer naming
  * no reading of it, is an error.
  */
-export function decide({ entries }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
+export function decide({ entries, written }: Verified, child: Child, { answers, travel, approvals }: Inputs): Assessment {
   const entryOf = (line: LineId) => {
     const entry = entries.find((candidate) => candidate.line === line);
     if (entry === undefined) throw new Error(`${line} names no entry`);
@@ -51,5 +52,9 @@ export function decide({ entries }: Verified, child: Child, { answers, travel, a
     const reading = answered.get(entry.line);
     return reading === undefined || reading === "I don't know" ? entry : { ...entry, readings: [reading] };
   });
-  return assess(pinned, child, travel, { rules: RULES, approvals });
+  const assessment = assess(pinned, child, travel, { rules: RULES, approvals });
+  if (assessment.kind !== 'assessed') return assessment;
+  const question = questionFor(assessment.verdicts, pinned, written);
+  const awaiting = awaitingApprovalIn(assessment.verdicts, pinned, RULES);
+  return { ...assessment, ...(question && { question }), ...(awaiting.length > 0 && { awaitingApproval: awaiting }) };
 }

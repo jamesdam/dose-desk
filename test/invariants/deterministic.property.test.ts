@@ -34,7 +34,8 @@ test(
   () => {
     fc.assert(
       fc.property(answered, shuffled, ({ entries, travel, answers, reordered }, { approvals, inOrder }) => {
-        const evidence = { kind: 'verified', entries } as const;
+        // Generated entries have no booklet text: each date is written as its readings.
+        const evidence = { kind: 'verified', entries, written: new Map(entries.map((entry) => [entry.line, entry.readings.join(' or ')])) } as const;
         expect(JSON.stringify(decide(evidence, CHILD, { answers: reordered, travel, approvals }))).toBe(
           JSON.stringify(decide(evidence, CHILD, { answers, travel, approvals: inOrder })),
         );

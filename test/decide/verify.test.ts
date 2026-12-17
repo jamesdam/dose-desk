@@ -20,6 +20,10 @@ test('verified whole-line pointers become entries with every reading, read by co
       { line: 'S1-L3', ...priorix, readings: ['2025-02-11'] },
       { line: 'S1-L4', ...priorix, readings: ['2025-03-04', '2025-04-03'] },
     ],
+    written: new Map([
+      ['S1-L3', '11 Feb 2025'],
+      ['S1-L4', '03/04/2025'],
+    ]),
   });
 });
 
@@ -62,8 +66,13 @@ test('an accepted entry without exactly one readable date, or with two product m
 test('a dated line with an unmapped product or a proposed alias is an unsupported entry', () => {
   const read = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
   const unsupported = { line: 'S1-L1', readings: ['2025-03-04', '2025-04-03'], status: 'unsupported', policy: { id: 'unknown-product', version: 1 } };
-  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported] });
-  expect(read('MMR MMR-II 03/04/2025')).toEqual({ kind: 'verified', entries: [{ ...unsupported, awaitingApproval: { id: 'alias:MMR-II', version: 1 } }] });
+  const written = new Map([['S1-L1', '03/04/2025']]);
+  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported], written });
+  expect(read('MMR MMR-II 03/04/2025')).toEqual({
+    kind: 'verified',
+    entries: [{ ...unsupported, awaitingApproval: { id: 'alias:MMR-II', version: 1 } }],
+    written,
+  });
 });
 
 test('an entry with an approved alias is read with its product', () => {
@@ -74,6 +83,7 @@ test('an entry with an approved alias is read with its product', () => {
     entries: [
       { line: 'S1-L1', product: { id: 'VARIVAX', version: 1 }, alias: { id: 'alias:Varivax', version: 1 }, antigens: ['varicella'], readings: ['2025-02-11'] },
     ],
+    written: new Map([['S1-L1', '11 Feb 2025']]),
   });
   expect(unreadable('MMR M-M-R II 11 Feb 2025')).toEqual({
     kind: 'verified',
@@ -86,6 +96,7 @@ test('an entry with an approved alias is read with its product', () => {
         readings: ['2025-02-11'],
       },
     ],
+    written: new Map([['S1-L1', '11 Feb 2025']]),
   });
 });
 

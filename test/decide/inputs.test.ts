@@ -16,7 +16,15 @@ const P5 = { item: RULES.P5.key, role: 'medical lead', basis: 'Synthetic sign-of
 // Spec 003 check 9: decide is pure. Here it runs on in-memory evidence with an answer, a travel input and an approval,
 // and no case directory: a travel dose at 8 months doesn't count (R7), and the answered dose counts, relying on P5.
 test('decide reruns in memory with answers, travel and approvals', () => {
-  const evidence = { kind: 'verified', entries: [priorix('S1-L1', '2020-09-15'), priorix('S1-L2', '2021-02-03', '2021-03-02')] } as const;
+  const entries = [priorix('S1-L1', '2020-09-15'), priorix('S1-L2', '2021-02-03', '2021-03-02')];
+  const evidence = {
+    kind: 'verified',
+    entries,
+    written: new Map([
+      ['S1-L1', '15 Sep 2020'],
+      ['S1-L2', '03/02/2021'],
+    ] as const),
+  } as const;
   const assessment = decide(
     evidence,
     { dob: '2020-01-15', visit: '2021-12-31' },
