@@ -9,8 +9,9 @@ export default defineConfig({
   root: 'web',
   publicDir: false,
   envDir: false,
-  // Vite's default allow list is the package root, the repo, so /@fs/ would serve the case files: only web/ is allowed.
-  server: { host: '127.0.0.1', fs: { strict: true, allow: ['web'] } },
+  // Vite's default allow list is the package root, the repo, so /@fs/ would serve the case files. Entries resolve
+  // against the root, so '.' allows web/ alone.
+  server: { host: '127.0.0.1', fs: { strict: true, allow: ['.'] } },
   plugins: [
     {
       name: 'case-api',

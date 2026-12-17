@@ -41,6 +41,13 @@ test.each([
   expect(body).not.toContain((await readFile(file, 'utf8')).trim());
 });
 
+// Review A-F1: the allow list is resolved against the root, so an entry that names web/ again would allow web/web and
+// refuse every module of the screen. PR A has no module in web/ to request, so the resolved list is checked; PR B
+// replaces this with a request for its first module.
+test('the allow list is web/ itself, so the screen modules load', () => {
+  expect(server.config.server.fs.allow).toContain(resolve('web'));
+});
+
 test('.env is not served', async () => {
   const { status, body } = await get('/.env');
   expect(body).not.toMatch(/DOSE_DESK_/);
