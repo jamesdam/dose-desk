@@ -57,7 +57,7 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
       if (!reply) return fail('endpoint_error', new Error('The model endpoint replied in a shape this project does not read'));
       const response = asRead(reply);
       // The reply as given and the reply as the caller reads it are both scanned: either can hold a value the other splits.
-      if (leaks(reply, identity) || leaks(response, identity)) fail('identity_leak', new IdentityLeak('response'));
+      if (leaks(reply, identity) || leaks(response, identity)) fail('identity_leak', new IdentityLeak('model response'));
       if (mode === 'record') {
         const written = `${JSON.stringify(response, null, 2)}\n`;
         attempt(

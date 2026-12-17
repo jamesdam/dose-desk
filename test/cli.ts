@@ -25,6 +25,8 @@ export async function hard01Copy() {
   const recordingPath = join(recordings, String(file));
   return {
     casesDir,
+    recordings,
+    recordingPath,
     async editRecording(edit: (recording: Recording) => void) {
       const reply = JSON.parse(await readFile(recordingPath, 'utf8')) as Reply;
       const recording = JSON.parse(reply.content[0].text) as Recording;

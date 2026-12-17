@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { runLog } from './agent/log.ts';
+import { runLog, type RunLog } from './agent/log.ts';
 import { investigate as loop } from './agent/loop.ts';
 import { IdentityLeak, mask } from './agent/mask.ts';
 import { modelFor, type Settings } from './agent/model.ts';
@@ -8,8 +9,11 @@ import { bookletLines } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
 import { approvalsFrom } from './decide/approvals.ts';
 import { decide, type Inputs } from './decide/inputs.ts';
-import { verify, type Verified } from './decide/verify.ts';
-import type { ApprovalRecord, Assessment, Escalated, Identity } from './types.ts';
+import { verify } from './decide/verify.ts';
+import { POLICIES } from './knowledge/policies.ts';
+import { ALIASES, PRODUCTS } from './knowledge/products.ts';
+import { RULES } from './knowledge/rules.ts';
+import type { ApprovalRecord, Assessment, Identity } from './types.ts';
 
 async function readIdentity(path: string): Promise<Identity> {
   const identity: unknown = JSON.parse(await readFile(path, 'utf8'));
@@ -34,24 +38,44 @@ export async function readApprovals(path: string): Promise<ApprovalRecord[]> {
 export type Agent = { readonly settings: Settings; readonly runs: string };
 
 /** The model step: booklet text → masked lines (the child's dates stay with code) → the agent's loop → verified entries. */
-async function investigate(caseDir: string, { settings, runs }: Agent): Promise<Verified | Escalated> {
-  const lines = bookletLines(await readFile(join(caseDir, 'booklet.txt'), 'utf8'));
-  const identity = await readIdentity(join(caseDir, 'identity.json'));
+async function investigate(caseDir: string, booklet: string, identity: Identity, settings: Settings, log: RunLog) {
+  const lines = bookletLines(booklet);
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
-  const log = runLog(runs, basename(caseDir));
   const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log });
   // A blocked identity value escalates the case; the error names no value, and the log holds only its reason.
   const outcome = await loop(model, maskedLines, log).catch((error: unknown) => {
     if (error instanceof IdentityLeak) return { kind: 'escalated', reason: 'identity_leak' } as const;
     throw error;
   });
-  if (outcome.kind === 'answer') return verify(outcome.final, lines, maskedLines);
-  return outcome.reason === 'agent_escalated' ? outcome : { ...outcome, lines: [] };
+  if (outcome.kind !== 'answer') return { evidence: outcome.reason === 'agent_escalated' ? outcome : { ...outcome, lines: [] } };
+  const { narrative } = (outcome.final ?? {}) as { narrative?: unknown };
+  return { evidence: verify(outcome.final, lines, maskedLines), ...(typeof narrative === 'string' && { narrative }) };
 }
 
-/** Investigates the case, then decides it under the inputs given after the model step. */
-export async function runCase(caseDir: string, inputs: Inputs, agent: Agent): Promise<Assessment> {
+const KNOWLEDGE = [RULES, PRODUCTS, ALIASES, POLICIES].flatMap((table) => Object.values(table).map((item) => item.key));
+
+/** What the log keeps of an assessment: its kind, and each verdict's status or the escalation's reason. */
+const summary = (assessment: Assessment) =>
+  assessment.kind === 'assessed'
+    ? { kind: assessment.kind, verdicts: assessment.verdicts.map(({ line, antigen, status }) => ({ line, antigen, status })) }
+    : { kind: assessment.kind, reason: assessment.reason };
+
+/** Investigates the case, then decides it under the inputs given after the model step, logging the run (invariant 11). */
+export async function runCase(caseDir: string, inputs: Inputs, { settings, runs }: Agent): Promise<Assessment> {
+  const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
   const child = await readChild(join(caseDir, 'child.json'));
-  const evidence = await investigate(caseDir, agent);
-  return evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
+  const identity = await readIdentity(join(caseDir, 'identity.json'));
+  const log = runLog(runs, basename(caseDir), identity);
+  const hash = createHash('sha256').update(booklet).digest('hex');
+  try {
+    log({ event: 'run_started', case: basename(caseDir), booklet: hash, child, ...inputs });
+    const { evidence, narrative } = await investigate(caseDir, booklet, identity, settings, log);
+    const assessment = evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
+    log({ event: 'run_finished', knowledge: KNOWLEDGE, assessment: summary(assessment), ...(narrative !== undefined && { narrative }) });
+    return assessment;
+  } catch (error) {
+    // The run's outcome is logged even when it fails; the error's text stays out, since it could quote a value.
+    log({ event: 'run_failed', reason: 'error' });
+    throw error;
+  }
 }

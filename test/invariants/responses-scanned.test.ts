@@ -15,7 +15,7 @@ async function run(mode: 'record' | 'replay', fetch?: typeof globalThis.fetch, r
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
   const dir = recordings ?? (await mkdtemp(join(tmpdir(), 'recordings-')));
   const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: mode });
-  const model = modelFor(settings, { recordings: dir, identity: IDENTITY, log: runLog(runs, 'hard-01'), fetch });
+  const model = modelFor(settings, { recordings: dir, identity: IDENTITY, log: runLog(runs, 'hard-01', IDENTITY), fetch });
   const outcome = await generateText({ model, prompt: PROMPT }).then(
     (result) => ({ result, error: undefined }),
     (error: unknown) => ({ result: undefined, error }),

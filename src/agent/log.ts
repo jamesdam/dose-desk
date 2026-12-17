@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Answer, ApprovalRecord, Child, Identity, KnowledgeRef, LineId } from '../types.ts';
+import { IdentityLeak, leaks } from './mask.ts';
 
 type Mode = 'replay' | 'record' | 'live';
 
@@ -19,14 +21,58 @@ export type LogEvent =
       readonly request: unknown;
     }
   | { readonly event: 'blocked'; readonly reason: 'identity_leak' }
-  | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown }
+  | {
+      readonly event: 'run_started';
+      readonly case: string;
+      /** The booklet's sha256: the log refers to the evidence, it doesn't copy it. */
+      readonly booklet: string;
+      readonly child: Child;
+      readonly answers: readonly Answer[];
+      readonly travel: readonly LineId[];
+      readonly approvals: readonly ApprovalRecord[];
+    }
+  | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown; readonly error?: 'failed' | 'over_budget' }
+  | { readonly event: 'run_failed'; readonly reason: 'error' }
+  | { readonly event: 'redacted'; readonly of: string }
+  | { readonly event: 'run_finished'; readonly knowledge: readonly KnowledgeRef[]; readonly assessment: unknown; readonly narrative?: string }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
 
 export type RunLog = (event: LogEvent) => void;
 
-/** One JSON-lines file per run, so concurrent runs never share a file. */
-export function runLog(dir: string, caseId: string): RunLog {
+/**
+ * The values in a line that come from outside code: user input, the case's directory name, model output and text
+ * derived from the booklet. Field names, knowledge keys, statuses and fixed reasons are code's own words, so a name
+ * token inside one (`ella` in `rubella`) is not a leak.
+ */
+function outsideValues(event: LogEvent): unknown {
+  switch (event.event) {
+    // Answers and travel hold only line ids, dates and fixed words, and an approval's other fields are validated
+    // ids, a fixed role, a date and a flag: the basis is the only free text a user submits.
+    case 'run_started':
+      return [event.case, ...event.approvals.map((approval) => approval.basis)];
+    case 'model_call':
+      return event.request;
+    case 'tool_call':
+      return [event.tool, event.input, event.output];
+    case 'run_finished':
+      return event.narrative;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * One JSON-lines file per run, so concurrent runs never share a file. Every value from outside code passes the leak
+ * scan before its line is written, since some is free text the user typed: a line that leaks is replaced by a fixed
+ * one, and the run stops.
+ */
+export function runLog(dir: string, caseId: string, identity: Identity): RunLog {
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${caseId}-${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}.jsonl`);
-  return (event) => appendFileSync(file, `${JSON.stringify(event)}\n`);
+  const write = (event: LogEvent) => appendFileSync(file, `${JSON.stringify(event)}\n`);
+  return (event) => {
+    if (!leaks(outsideValues(event), identity)) return write(event);
+    write({ event: 'redacted', of: event.event });
+    throw new IdentityLeak('log line');
+  };
 }
