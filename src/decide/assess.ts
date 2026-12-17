@@ -44,7 +44,7 @@ function judge(antigen: Antigen, pair: readonly [Entry, Entry], worlds: readonly
 
 export function assess(entries: readonly Entry[], child: Child): Assessment {
   // The NCIS covers birth to age 17 (QUESTIONS.md).
-  if (child.visit >= addPeriod(child.dob, { years: 18 })) return escalate('outside_ncis_ages', entries);
+  if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries);
   // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
   const impossible = entries.filter((entry) => entry.readings.some((reading) => reading < child.dob || reading > child.visit));
   if (impossible.length > 0) return escalate('outside_child_dates', impossible);
