@@ -147,4 +147,22 @@ APPROVE WITH CHANGES; seven important findings, all applied:
 
 ## Verification
 
+**PR A1**, run at `f2277d3` by an independent verifier against `main` at `f47f433`, with network denied at the process; no key, no model.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 2–3 | Every number traces to rows | Scratch script calling `opsPayload` with no approvals and with `alias:MMR-II` approved; an independent recount from `data/generated/` and per-case `assessByCode` runs | Every count equals its list and the recount: 81/159/60 before, 111/129/60 after; exactly the alias's 30 cases change. | Pass |
+| 2 | Held reasons | Same | Every held case under at least one reason, read from the assessment. | Pass |
+| - | No identity | Payload scanned for every value in the 300 `identity.json` files | No hit. | Pass |
+| - | No network, no model | Network denied at the process | No call. | Pass |
+| 1 | Full check and CLI parity | `pnpm check`; `cmp` against `main` | 544 tests; byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinned 300-case hash still holds.
+
 ## Code review
+
+**PR A1**, reviewed at `f2277d3`: approve with changes. The reviewer reproduced the pinned hash, found no identity in the payload or the 300 assessments, and confirmed the approval moves exactly the alias's 30 cases.
+
+- A1-F1: `assessByCode` ignored the leak flag, so a leaking case was assessed, not escalated. Fixed in `e8afd42`.
+- A1-F2: check 2's wording didn't match the code's deferrals to A2. Fixed in `14f1e5f` (and A2 asserts a held reason for every held case under approval).
+- A1-F3: `index.json` visits were cast to dates unchecked and an empty index accepted. Fixed in `943fc3e`.
