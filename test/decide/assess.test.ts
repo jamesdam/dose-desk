@@ -126,3 +126,13 @@ test('a visit on or after the 18th birthday escalates the case', () => {
   expect(assess(entries, { dob: '2007-04-03', visit: '2025-04-03' })).toEqual({ kind: 'escalated', reason: 'outside_ncis_ages', lines: ['S1-L3', 'S1-L4'] });
   expect(assess(entries, { dob: '2007-04-04', visit: '2025-04-03' }).kind).toBe('assessed');
 });
+
+// Regressions at both ends of the accepted date range (PR 1 review finding 2).
+test('the 18th birthday is exact at both ends of the accepted date range', () => {
+  const early = [mmr('S1-L3', '1901-02-11'), mmr('S1-L4', '1901-04-03')];
+  expect(assess(early, { dob: '1900-01-01', visit: '1918-01-01' }).kind).toBe('escalated');
+  expect(assess(early, { dob: '1900-01-01', visit: '1917-12-31' }).kind).toBe('assessed');
+  const late = [mmr('S1-L3', '2099-02-11'), mmr('S1-L4', '2099-04-03')];
+  expect(assess(late, { dob: '2081-12-31', visit: '2099-12-31' }).kind).toBe('escalated');
+  expect(assess(late, { dob: '2081-12-31', visit: '2099-12-30' }).kind).toBe('assessed');
+});

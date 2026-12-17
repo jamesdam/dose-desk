@@ -1,8 +1,13 @@
 import type { IsoDate } from '../types.ts';
 
-const DAY_MS = 86_400_000;
-
 export type Unit = 'years' | 'months' | 'days';
+
+/** A UTC date whose year stays literal: `Date.UTC` would read years 0-99 as 1900-1999. Month and day may overflow. */
+function utcDate(year: number, monthIndex: number, day: number): Date {
+  const date = new Date(0);
+  date.setUTCFullYear(year, monthIndex, day);
+  return date;
+}
 
 /**
  * CDSi calendar arithmetic (docs/ncis-extract.md F8). Years and months hold the day, and a day the month lacks moves to
@@ -11,10 +16,12 @@ export type Unit = 'years' | 'months' | 'days';
  */
 export function addPeriod(date: IsoDate, amount: number, unit: Unit): IsoDate {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
-  if (unit === 'days') return new Date(Date.UTC(year, month - 1, day) + amount * DAY_MS).toISOString().slice(0, 10);
+  if (unit === 'days')
+    return utcDate(year, month - 1, day + amount)
+      .toISOString()
+      .slice(0, 10);
   const monthIndex = year * 12 + month - 1 + (unit === 'years' ? amount * 12 : amount);
   const [targetYear, targetMonth] = [Math.floor(monthIndex / 12), monthIndex % 12];
-  const daysInMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
-  const moved = day <= daysInMonth ? Date.UTC(targetYear, targetMonth, day) : Date.UTC(targetYear, targetMonth + 1, 1);
-  return new Date(moved).toISOString().slice(0, 10);
+  const daysInMonth = utcDate(targetYear, targetMonth + 1, 0).getUTCDate();
+  return (day <= daysInMonth ? utcDate(targetYear, targetMonth, day) : utcDate(targetYear, targetMonth + 1, 1)).toISOString().slice(0, 10);
 }

@@ -20,3 +20,10 @@ test('a period of several units is added one unit at a time, normalising after e
   expect(addPeriod(addPeriod('2000-01-31', 6, 'months'), -4, 'days')).toBe('2000-07-27');
   expect(addPeriod(addPeriod('2024-02-29', 1, 'years'), 1, 'months')).toBe('2025-04-01');
 });
+
+// Years below 100 stay literal: a date constructor that reads them as 1900-1999 would move an age boundary by centuries.
+test('years 0 to 99 are literal', () => {
+  expect(addPeriod('0081-01-01', 18, 'years')).toBe('0099-01-01');
+  expect(addPeriod('0099-12-31', 1, 'days')).toBe('0100-01-01');
+  expect(addPeriod('0050-01-31', 1, 'months')).toBe('0050-03-01');
+});

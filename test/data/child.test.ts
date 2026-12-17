@@ -16,12 +16,19 @@ test('a child.json with real dates, the birth on or before the visit, is read', 
   expect(await readChild(await childFile('{ "dob": "2023-06-15", "visit": "2025-05-20" }'))).toEqual({ dob: '2023-06-15', visit: '2025-05-20' });
 });
 
+// Both ends of the accepted range (spec 003, decision 3): plausible years keep ages and ISO comparisons exact.
+test('dates from 1900-01-01 to 2099-12-31 are accepted', async () => {
+  expect(await readChild(await childFile('{ "dob": "1900-01-01", "visit": "2099-12-31" }'))).toEqual({ dob: '1900-01-01', visit: '2099-12-31' });
+});
+
 test.each([
   ['not JSON', '{'],
   ['a missing visit', '{ "dob": "2023-06-15" }'],
   ['a day the month lacks', '{ "dob": "2023-02-30", "visit": "2025-05-20" }'],
   ['a date with a time', '{ "dob": "2023-06-15T00:00", "visit": "2025-05-20" }'],
   ['a birth after the visit', '{ "dob": "2025-05-21", "visit": "2025-05-20" }'],
+  ['a birth before 1900', '{ "dob": "1899-12-31", "visit": "2025-05-20" }'],
+  ['a visit after 2099', '{ "dob": "2023-06-15", "visit": "2100-01-01" }'],
 ])('%s is an error', async (_, text) => {
   await expect(readChild(await childFile(text))).rejects.toThrow(/child\.json/);
 });

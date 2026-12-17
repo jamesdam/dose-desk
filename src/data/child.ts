@@ -1,8 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import type { Child, IsoDate } from '../types.ts';
 
+// A plausible range for a child's dates keeps years four-digit, so ages and ISO string comparisons stay exact.
+const [EARLIEST, LATEST] = ['1900-01-01', '2099-12-31'];
+
 const isCalendarDate = (value: unknown): value is IsoDate =>
-  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  value >= EARLIEST &&
+  value <= LATEST &&
+  new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 
 /** Boundary check on a case's synthetic child.json (spec 003, decision 3): read by code only, never sent to the model. */
 export async function readChild(path: string): Promise<Child> {
@@ -15,7 +22,7 @@ export async function readChild(path: string): Promise<Child> {
   }
   const { dob, visit } = (child ?? {}) as Record<string, unknown>;
   if (!isCalendarDate(dob) || !isCalendarDate(visit))
-    throw new Error(`${path}: child.json must hold real dates { "dob": "YYYY-MM-DD", "visit": "YYYY-MM-DD" }`);
+    throw new Error(`${path}: child.json must hold real dates from ${EARLIEST} to ${LATEST} { "dob": "YYYY-MM-DD", "visit": "YYYY-MM-DD" }`);
   if (dob > visit) throw new Error(`${path}: child.json has a dob after the visit`);
   return { dob, visit };
 }
