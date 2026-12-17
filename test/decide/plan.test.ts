@@ -82,7 +82,10 @@ test('worlds that disagree on the dose count make the plan needs_review, split b
 // plan is settled with no question.
 test('a measles dose at 9 months followed by two MMR doses has a settled, complete plan and no question', () => {
   const lines = bookletLines('Measles vaccine 15 Oct 2020\nMMR Priorix 20 Jan 2021\nMMR Priorix 1 Mar 2021\n');
-  const evidence = verify({ entries: lines.map((line, index) => ({ source: 'S1', line: index + 1, text: line.text })) }, lines, lines);
+  const evidence = verify({ entries: lines.map((line, index) => ({ source: 'S1', line: index + 1, text: line.text })) }, lines, lines, {
+    lines: [],
+    masked: [],
+  });
   if (evidence.kind !== 'verified') throw new Error(`expected verified entries, got ${evidence.reason}`);
   expect(evidence.entries[0]).toMatchObject({ line: 'S1-L1', status: 'unsupported' });
   const assessment = decide(evidence, { dob: '2020-01-15', visit: '2021-06-01' }, { answers: [], travel: [], approvals: [] });

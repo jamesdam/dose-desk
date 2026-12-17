@@ -41,7 +41,7 @@ test(
     fc.assert(
       fc.property(answered, shuffled, ({ entries, travel, answers, reordered }, { approvals, inOrder }) => {
         // Generated entries have no booklet text: each date is written as its readings.
-        const evidence = { kind: 'verified', entries, written: new Map(entries.map((entry) => [entry.line, entry.readings.join(' or ')])) } as const;
+        const evidence = { kind: 'verified', entries, written: new Map(entries.map((entry) => [entry.line, entry.readings.join(' or ')])), leads: [] } as const;
         expect(JSON.stringify(decide(evidence, CHILD, { answers: reordered, travel, approvals }))).toBe(
           JSON.stringify(decide(evidence, CHILD, { answers, travel, approvals: inOrder })),
         );
@@ -62,7 +62,7 @@ test('shuffled and repeated pointers, with shuffled approvals, give byte-identic
   const { entries: pointers } = JSON.parse(reply.content[0].text) as { entries: Pointer[] };
   const child = await readChild(`${dir}/child.json`);
   const assessed = (given: readonly Pointer[], approvals: typeof APPROVALS) => {
-    const verified = verify({ entries: given }, lines, maskedLines);
+    const verified = verify({ entries: given }, lines, maskedLines, { lines: [], masked: [] });
     return JSON.stringify(verified.kind === 'verified' ? assess(verified.entries, child, [], [], { ...CURRENT, approvals }) : verified);
   };
   const repeated = fc.subarray(pointers).chain((repeats) => fc.shuffledSubarray([...pointers, ...repeats], { minLength: pointers.length + repeats.length }));

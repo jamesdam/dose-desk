@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { writtenDates } from '../data/dates.ts';
 import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
 import { RULES } from '../knowledge/rules.ts';
-import type { Line } from '../types.ts';
+import type { Line, RecollectionLine } from '../types.ts';
 
 const lineId = z.string().regex(/^S1-L[1-9]\d*$/);
 const DAY_MS = 86_400_000;
@@ -12,9 +12,10 @@ const DAY_MS = 86_400_000;
  * The agent's tools (spec 005, decision 2): queries over the case's masked lines and code-read facts. None takes a
  * path or changes anything; pointers leave the agent only in its final JSON, which code verifies.
  */
-export function toolsFor(lines: readonly Line[]) {
+export function toolsFor(lines: readonly (Line | RecollectionLine)[]) {
+  const linesOf = (source: 'S1' | 'S2') => lines.filter((line) => line.id.startsWith(`${source}-`));
   const textOf = (id: string) => {
-    const line = lines.find((candidate) => candidate.id === id);
+    const line = linesOf('S1').find((candidate) => candidate.id === id);
     if (!line) throw new Error(`No line ${id} in S1`);
     return line.text;
   };
@@ -27,12 +28,15 @@ export function toolsFor(lines: readonly Line[]) {
     getPatientRecords: tool({
       description: "The case's sources: id, kind and line count.",
       inputSchema: z.object({}),
-      execute: async () => [{ source: 'S1', kind: 'booklet', lines: lines.length }],
+      execute: async () => [
+        { source: 'S1', kind: 'booklet', lines: linesOf('S1').length },
+        ...(linesOf('S2').length > 0 ? [{ source: 'S2', kind: 'recollection', lines: linesOf('S2').length }] : []),
+      ],
     }),
     readBooklet: tool({
       description: 'The masked lines of a source, each with its id.',
-      inputSchema: z.object({ source: z.literal('S1') }),
-      execute: async () => lines.map(({ id, text }) => ({ line: id, text })),
+      inputSchema: z.object({ source: z.enum(['S1', 'S2']) }),
+      execute: async ({ source }) => linesOf(source).map(({ id, text }) => ({ line: id, text })),
     }),
     resolveAlias: tool({
       description: 'Each product alias written in the text: its status, product and antigens.',

@@ -2,6 +2,11 @@ export type LineId = `S1-L${number}`;
 
 export type Line = { readonly id: LineId; readonly text: string };
 
+/** A line of S2, the parent's recollection (decision 3): a lead at most, so its id can't be an entry's. */
+export type RecollectionLineId = `S2-L${number}`;
+
+export type RecollectionLine = { readonly id: RecollectionLineId; readonly text: string };
+
 /** A calendar date as `YYYY-MM-DD`. */
 export type IsoDate = string;
 
@@ -22,8 +27,8 @@ export type Child = { readonly dob: IsoDate; readonly visit: IsoDate };
 
 export type Identity = { readonly name: string; readonly id: string };
 
-/** The model's claim that a whole line of a source is a dose entry. */
-export type Pointer = { readonly source: 'S1'; readonly line: number; readonly text: string };
+/** The model's claim about a whole line of a source; the source's kind decides what the line can be. */
+export type Pointer = { readonly source: 'S1' | 'S2'; readonly line: number; readonly text: string };
 
 /** An entry read with an approved alias: its product and the antigens the product holds. */
 export type ReadEntry = {
@@ -154,6 +159,8 @@ export type Assessment =
       readonly plan: readonly Plan[];
       readonly question?: Question;
       readonly awaitingApproval?: readonly KnowledgeRef[];
+      /** Recollection lines a person may follow up; never entries, and absent when there are none (invariant 4). */
+      readonly leads?: readonly RecollectionLineId[];
     }
   | Escalated;
 

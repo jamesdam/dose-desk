@@ -22,7 +22,11 @@ const varivax = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => (
 const decided = (entries: Entry[]) => {
   // The booklet's written dates, which only the question's wording uses.
   const written = new Map(entries.map((entry) => [entry.line, `written on ${entry.line}`]));
-  const assessment = decide({ kind: 'verified', entries, written }, { dob: '2020-01-15', visit: '2034-12-31' }, { answers: [], travel: [], approvals: [] });
+  const assessment = decide(
+    { kind: 'verified', entries, written, leads: [] },
+    { dob: '2020-01-15', visit: '2034-12-31' },
+    { answers: [], travel: [], approvals: [] },
+  );
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   return assessment;
 };

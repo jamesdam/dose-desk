@@ -1,6 +1,6 @@
 import { generateText, stepCountIs, wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
 import { z } from 'zod';
-import type { Line, LineId } from '../types.ts';
+import type { Line, LineId, RecollectionLine } from '../types.ts';
 import type { RunLog } from './log.ts';
 import { toolsFor } from './tools.ts';
 
@@ -9,9 +9,12 @@ const BUDGET = 8;
 
 const SYSTEM = [
   'You read a childhood vaccination record for a nurse. Each line starts with its source and line number, as S1-L3.',
+  'S1 is the booklet. S2, when present, is what a parent recalls: it is never a recorded dose.',
   'The tools are queries over the record and the knowledge table; use them as you need, then reply.',
-  'Reply with JSON only: {"entries": [{"source": "S1", "line": <number>, "text": <the line exactly as written>}], "narrative": <one short paragraph>}.',
-  'Give one entry for every line that records a vaccine dose. If the record cannot be read safely, call escalate.',
+  'A pointer is {"source": "S1" or "S2", "line": <number>, "text": <the line exactly as written>}.',
+  'Reply with JSON only: {"entries": [<pointer>], "leads": [<pointer>], "possibleDuplicates": [["S1-L<n>", "S1-L<n>"]], "narrative": <one short paragraph>}.',
+  'Give one entry for every booklet line that records a vaccine dose, and one lead for every recalled dose to follow up.',
+  'List pairs of entries that may be the same dose. If the record cannot be read safely, call escalate.',
 ].join('\n');
 
 export type LoopOutcome =
@@ -26,7 +29,7 @@ type Model = Parameters<typeof wrapLanguageModel>[0]['model'];
  * the SDK validates or runs them, so invalid calls count too; calls past the budget are dropped unrun, and the loop
  * stops. Model calls are bounded as well, in case a model never stops.
  */
-export async function investigate(model: Model, lines: readonly Line[], log: RunLog): Promise<LoopOutcome> {
+export async function investigate(model: Model, lines: readonly (Line | RecollectionLine)[], log: RunLog): Promise<LoopOutcome> {
   let requested = 0;
   // The SDK swallows an error thrown from onStepFinish, so a line the log refuses is kept here, stops the loop, and is
   // thrown once generateText returns: the run ends with no answer.
@@ -75,13 +78,13 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
   if (requested > BUDGET) return { kind: 'escalated', reason: 'step_budget' };
   const escalation = steps.flatMap((step) => step.staticToolCalls).find((call) => call.toolName === 'escalate');
   if (escalation) {
-    // The model's ids are claims: only the case's own lines reach the assessment, in booklet order, once each.
-    const named = new Set(escalation.input.lines);
+    // The model's ids are claims: only the booklet's own lines reach the assessment, in booklet order, once each.
+    const named = new Set<string>(escalation.input.lines);
     return {
       kind: 'escalated',
       reason: 'agent_escalated',
       commentary: escalation.input.reason,
-      lines: lines.filter((line) => named.has(line.id)).map((line) => line.id),
+      lines: lines.flatMap((line) => (isBookletLine(line) && named.has(line.id) ? [line.id] : [])),
     };
   }
   // Still calling tools when the model-call bound stopped it.
@@ -90,8 +93,12 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
   return final ? { kind: 'answer', final } : { kind: 'escalated', reason: 'answer_unreadable' };
 }
 
-/** The final JSON asked for: pointers into S1, any other field kept for verify to ignore. */
-const Answer = z.looseObject({ entries: z.array(z.looseObject({ source: z.literal('S1'), line: z.number().int(), text: z.string() })) });
+const isBookletLine = (line: Line | RecollectionLine): line is Line => line.id.startsWith('S1-');
+
+const Pointer = z.looseObject({ source: z.enum(['S1', 'S2']), line: z.number().int(), text: z.string() });
+
+/** The final JSON asked for: pointers, any other field kept for verify to check or ignore. */
+const Answer = z.looseObject({ entries: z.array(Pointer), leads: z.array(Pointer).optional() });
 
 /** The final answer as given, or undefined when it isn't that JSON: fenced, prose, empty or of another shape. */
 function answerIn(text: string): z.infer<typeof Answer> | undefined {
