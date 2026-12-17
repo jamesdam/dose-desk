@@ -7,6 +7,14 @@ import { CURRENT } from '../knowledge/current.ts';
 
 const statuses = (assessment: Assessment) =>
   assessment.kind === 'assessed' ? new Map(assessment.verdicts.map((verdict) => [`${verdict.line} ${verdict.antigen}`, verdict.status])) : assessment;
+const unstamped = <T extends { entries: readonly Entry[] }>(history: T): T => ({
+  ...history,
+  entries: history.entries.map((entry) => {
+    const copy = { ...entry };
+    delete copy.recorder;
+    return copy;
+  }),
+});
 const pinned = (entries: readonly Entry[], line: LineId, reading: IsoDate) =>
   entries.map((entry): Entry => (entry.line === line ? { ...entry, readings: [reading] } : entry));
 
@@ -32,7 +40,10 @@ test(
         const allPinned = entries.map((entry): Entry => ({ ...entry, readings: [entry.readings[0]] }));
         const final = assess(allPinned, CHILD, travel, [], { ...CURRENT, approvals: APPROVALS });
         expect(final.kind).toBe('assessed');
-        if (final.kind === 'assessed') for (const verdict of final.verdicts) expect(verdict.status).not.toBe('needs_review');
+        // No input settles a link in this slice (spec 008, decision 2), so a pair still holds its verdicts there, split by
+        // link dimensions only; a history with no pair has nothing left to split (QUESTIONS.md, data quality).
+        if (final.kind === 'assessed')
+          for (const verdict of final.verdicts) expect('splitBy' in verdict ? verdict.splitBy.filter((id) => !id.startsWith('link:')) : []).toEqual([]);
       }),
     );
   },
@@ -44,7 +55,9 @@ test(
   'settled verdicts hold when an unsupported entry is pinned to each content',
   () => {
     fc.assert(
-      fc.property(withUnsupported, ({ entries, travel, line }) => {
+      // Unstamped throughout: a stamp on either line pairs an unsupported entry with a read one only once its content is
+      // pinned, which is out of scope in spec 008 (QUESTIONS.md, data quality: an unsupported entry's stamp).
+      fc.property(withUnsupported.map(unstamped), ({ entries, travel, line }) => {
         const assessment = assess(entries, CHILD, travel, [], CURRENT);
         expect(assessment.kind).toBe('assessed');
         if (assessment.kind !== 'assessed') return;

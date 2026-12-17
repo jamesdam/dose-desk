@@ -59,6 +59,7 @@
    - The report holds line ids and knowledge keys, never line text, so no identity value can appear in it.
    - It describes the booklet as written: entries with no approvals and no answers.
    - Nothing in it is scored against ground truth: that is S5d.
+5. **The invariant 3 property beside links** (PR C, decided by the coordinator for the project owner). With no input to settle a link in this slice, the property "once every date is pinned and every item approved, nothing splits" narrows to "anything still `needs_review` is split by `link:` dimensions only". Histories with no pair keep the full assertion. A person confirming a link, a later input, restores it (`QUESTIONS.md`, settling a link).
 
 ## Outcome and checks
 
@@ -99,6 +100,7 @@ Code flags possible duplicates and conflicts across a case's lines and lists eac
   - scoring against ground truth (S5d);
   - the operations view (S5c);
   - changing the model's prompt.
+  - pairing an unsupported entry before its alias is approved (`QUESTIONS.md`, an unsupported entry's stamp). Counterexample: Priorix on 15 Jul 2020, an unmapped product on 15 Jul 2020 stamped North Clinic, Priorix on 3 Aug 2020: line 3 is `does_not_count` (R2) until line 2 reads as Priorix, then `needs_review` under the link.
 
 **PR split:**
 - **PR A, the detector and the report (checks 1–4, 9):** the policy, `recorder`, `links.ts`, the tool, `quality.ts`, the CLI command and the per-type tests. About 350 lines. **Demo:** `pnpm cli quality gen-037 --cases data/generated` shows MMR-II awaiting approval.
@@ -125,7 +127,7 @@ Test-first; tasks in the same group touch disjoint files.
 | 12 | B | Code review 4: an unsupported entry keeps its recorder, and `readWith` keeps it through alias approval; tests with a distinct recorder and with matching stamps across an approved MMR-II line (`src/decide/verify.ts`, `src/decide/assess.ts`, `src/types.ts`, `test/decide/same-dose.test.ts`) | B1 | `same-dose.test.ts`: the approved MMR-II entry failed to match `{ recorder: 'South Clinic' }` (the stamp was dropped), and matching stamps across the approval gave a conflict instead of none | [x] |
 | 13 | B | Code review of PR B, 1: P1 decides in the one-dose reading only if it holds whichever line of a pair is the dose; otherwise the dose is undecided under P1 and `possible-same-dose`, split by the link (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | B2 | `same-dose.test.ts`: with P1 approved, line 5 expected `'does_not_count'` to be `'needs_review'` | [x] |
 | 14 | B | Code review of PR B, 2: a verdict split by a link cites `possible-same-dose`, as a plan does (`src/decide/assess.ts`, `test/decide/same-dose.test.ts`) | B3 | `same-dose.test.ts`: line 5's rules `[ { id: 'R2', version: 1 } ]` did not contain `possible-same-dose` | [x] |
-| 15 | C | Before check 6, teach the source invariant the policy and links: a `link:` id resolves to two read entries of the case; `possible-same-dose` resolves only in a trace that also holds a `link:` dimension; the shared histories gain a recorder, so the determinism and ambiguity properties cover link worlds. Nothing it reports for rules is loosened (`test/invariants/fact-requires-source.test.ts`, `test/invariants/histories.ts`) | C0 | | [ ] |
+| 15 | C | Before check 6, teach the source invariant the policy and links: a `link:` id resolves to two read entries of the case; `possible-same-dose` resolves only in a trace that also holds a `link:` dimension; the shared histories gain a recorder, so the determinism and ambiguity properties cover link worlds. Nothing it reports for rules is loosened (`test/invariants/fact-requires-source.test.ts`, `test/invariants/histories.ts`) | C0 | `fact-requires-source.test.ts`: a stamped pair's assessment reported 18 dangling references (the policy in `because.rules` and every `link:` dimension) where none were expected | [x] |
 | 16 | C | Decision 1 amended: a conflict needs some pairing of readings, and its link is live only in the worlds whose dates make it one; the invariant 3 property's counterexample and a stamped `hard-01` (`src/decide/links.ts`, `src/decide/assess.ts`, `test/decide/links.test.ts`, `test/decide/same-dose.test.ts`) | C0 | `links.test.ts`: expected no conflicts to deeply equal `[['S1-L3', 'S1-L4']]`; `same-dose.test.ts`: `S1-L1` answered 16 January expected `'needs_review'` to be `'counts'` | [x] |
 
 **PR B deviations, recorded at its code review:**

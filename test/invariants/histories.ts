@@ -24,6 +24,10 @@ const otherReading = fc.option(
   { nil: undefined, freq: 2 },
 );
 
+// A clinic stamp on some lines, so a same-product dose under 28 days from one with another recorder is a conflict pair
+// and the properties walk its link worlds too (spec 008 task 15).
+const recorder = fc.option(fc.constantFrom('North Clinic', 'South Clinic'), { nil: undefined, freq: 2 });
+
 const PRIORIX = { product: PRODUCTS.Priorix.key, alias: ALIASES['alias:Priorix'].key, antigens: PRODUCTS.Priorix.antigens };
 const VARIVAX = { product: PRODUCTS.VARIVAX.key, alias: ALIASES['alias:Varivax'].key, antigens: PRODUCTS.VARIVAX.antigens };
 
@@ -34,8 +38,9 @@ export const history = fc
     otherReading,
     fc.array(fc.boolean(), { minLength: 4, maxLength: 4 }),
     fc.array(fc.boolean(), { minLength: 4, maxLength: 4 }),
+    fc.array(recorder, { minLength: 4, maxLength: 4 }),
   )
-  .map(([first, later, firstOther, travel, varicella]) => {
+  .map(([first, later, firstOther, travel, varicella, recorders]) => {
     const dated = [{ date: first, other: firstOther }];
     for (const [days, other] of later) dated.push({ date: addPeriod(dated.at(-1)!.date, days, 'days'), other });
     const ambiguousLeft = { count: 0 };
@@ -45,6 +50,7 @@ export const history = fc
         line: `S1-L${index + 1}`,
         ...(varicella[index] ? VARIVAX : PRIORIX),
         readings: second === undefined ? [date] : ([date, second].sort() as [IsoDate, IsoDate]),
+        ...(recorders[index] !== undefined && { recorder: recorders[index] }),
       };
     });
     return { entries, travel: entries.filter((_, index) => travel[index]).map((entry) => entry.line) };
@@ -68,6 +74,8 @@ export const withUnsupported = fc
               status: 'unsupported',
               policy: POLICIES['unknown-product'].key,
               ...(awaiting && { awaitingApproval: ALIASES['alias:MMR-II'].key }),
+              // Unstamped: the detector pairs an unsupported entry only once its alias is approved, so a stamped one could
+              // become a conflict when pinned to a content (QUESTIONS.md, data quality: an unsupported entry's stamp).
             }
           : entry,
       ),
@@ -79,7 +87,13 @@ export const withUnsupported = fc
 /** The unsupported entry pinned to each content its product dimension reads: an MMR dose, a varicella dose, or none. */
 export const pinnedContents = (entries: readonly Entry[], line: Entry['line']): Entry[][] =>
   [PRIORIX, VARIVAX, undefined].map((content) =>
-    entries.flatMap((entry): Entry[] => (entry.line !== line ? [entry] : content ? [{ line, ...content, readings: entry.readings }] : [])),
+    entries.flatMap((entry): Entry[] =>
+      entry.line !== line
+        ? [entry]
+        : content
+          ? [{ line, ...content, readings: entry.readings, ...(entry.recorder !== undefined && { recorder: entry.recorder }) }]
+          : [],
+    ),
   );
 
 /** One valid approval per proposed item, P1 to P5 and alias:MMR-II, in the knowledge base's order. */
