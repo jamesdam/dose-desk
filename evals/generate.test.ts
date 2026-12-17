@@ -1,16 +1,16 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { leaks } from '../src/agent/mask.ts';
 import { dateLikeMatches, writtenDates } from '../src/data/dates.ts';
 import { generate } from './generate.ts';
 
-/** Every file under a directory, as sorted relative paths with their bytes. */
+/** Every file under a directory, as sorted relative paths with their bytes; paths use `/` on every platform (review finding 4). */
 async function tree(root: string): Promise<Map<string, Buffer>> {
   const paths = (await readdir(root, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
-  const relative = paths.map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1)).sort();
-  return new Map(await Promise.all(relative.map(async (path) => [path, await readFile(join(root, path))] as const)));
+  const files = paths.map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/')).sort();
+  return new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(root, ...file.split('/')))] as const)));
 }
 
 async function generated(seed: number): Promise<Map<string, Buffer>> {
