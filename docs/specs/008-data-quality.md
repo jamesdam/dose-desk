@@ -120,7 +120,7 @@ Test-first; tasks in the same group touch disjoint files.
 | 8 | C | The screen labels `link:` (`web/screen.tsx`, `web/screen.test.tsx`) | C1 | | [ ] |
 | 9 | A | Code review 1: an impossible date in either parsed format is listed under `unreadDates` (`src/data/quality.ts`, `test/cli-quality.test.ts`) | A4 | `cli-quality.test.ts`: expected the record to match `{ unreadDates: ['S1-L3', 'S1-L4'] }`; it listed none | [x] |
 | 10 | A | Code review 2: the tool drops repeated line ids, so a pair is never a line with itself and is listed once (`src/agent/tools.ts`, `test/agent/tools.test.ts`) | A4 | `tools.test.ts`: expected three pairs (`S1-L3`–`S1-L3` and `S1-L3`–`S1-L5` twice) to deeply equal one, `S1-L3`–`S1-L5` | [x] |
-| 11 | A | Code review 3: stamp contents are trimmed and a whitespace-only stamp is absent, so padding alone never makes a second recorder (`src/decide/verify.ts`, `test/decide/links.test.ts`) | A4 | | [ ] |
+| 11 | A | Code review 3: stamp contents are trimmed and a whitespace-only stamp is absent, so padding alone never makes a second recorder (`src/decide/verify.ts`, `test/decide/links.test.ts`) | A4 | `links.test.ts`: expected `{ duplicates: [], conflicts: [ …(1) ] }` to deeply equal no pair: `(Clinic A)` and `( Clinic A )` read as two recorders | [x] |
 | 12 | B | Code review 4: an unsupported entry keeps its recorder, and `readWith` keeps it through alias approval; tests with a distinct recorder and with matching stamps across an approved MMR-II line (`src/decide/verify.ts`, `src/decide/assess.ts`, `src/types.ts`, `test/decide/same-dose.test.ts`) | B1 | | [ ] |
 
 ## Spec review

@@ -71,7 +71,8 @@ export function readEntry(line: Line): Entry | undefined {
   if (alias?.status !== 'approved')
     return { line: line.id, readings, status: 'unsupported', policy: POLICIES['unknown-product'].key, ...(alias && { awaitingApproval: alias.key }) };
   const product = PRODUCTS[alias.product.id];
-  const recorder = STAMP.exec(line.text)?.[1];
+  // Padding is not a different recorder, and an empty stamp is none.
+  const recorder = STAMP.exec(line.text)?.[1]!.trim();
   return { line: line.id, product: product.key, alias: alias.key, antigens: product.antigens, readings, ...(recorder && { recorder }) };
 }
 

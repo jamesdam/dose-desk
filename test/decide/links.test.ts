@@ -48,6 +48,12 @@ test('no conflict at 28 days, across two products, or from one recorder: R2 keep
   expect(possibleSameDose(entriesOf('MMR Priorix 13 Oct 2026 Lot AB123C', 'MMR Priorix 28 Oct 2026 Lot DE456F'))).toEqual(none);
 });
 
+// Code review of PR A, finding 3: padding inside a stamp is not a second recorder, and an empty stamp is no stamp.
+test('a 15-day one-recorder history stays one recorder whatever the stamp padding', () => {
+  expect(possibleSameDose(entriesOf('MMR Priorix 11 Feb 2025 (Clinic A)', 'MMR Priorix 26 Feb 2025 ( Clinic A )'))).toEqual(none);
+  expect(possibleSameDose(entriesOf('MMR Priorix 11 Feb 2025', 'MMR Priorix 26 Feb 2025 (  )'))).toEqual(none);
+});
+
 test('a conflict needs every pairing of readings under 28 days, and an answer narrows the readings first', () => {
   const [first, second] = entriesOf('MMR Priorix 11 Feb 2025', 'MMR Priorix 03/04/2025 (South Clinic)');
   // 4 March is 21 days after 11 February, 3 April is 51.
