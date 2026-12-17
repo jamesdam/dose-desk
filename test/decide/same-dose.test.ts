@@ -205,6 +205,23 @@ test('overlapping links keep one dose of each pair, so a varicella dose blocked 
   expect(blocked.plan.find((plan) => plan.antigen === 'varicella')!.status).toBe('due');
 });
 
+// Coordinator decision on the PR C re-review: three recorders inside 28 days link every pair, and reading all three
+// links as one dose leaves no choice that keeps one dose per pair. P1 on 25 January is then a guess, so it is held.
+test('when no choice keeps one dose of every linked pair, a varicella dose P1 would reject is held by the links', () => {
+  const held = assessed(
+    ['MMR Priorix 01 Jan 2025 (North Clinic)', 'MMR Priorix 10 Jan 2025 (South Clinic)', 'MMR Priorix 20 Jan 2025', 'Varicella Varivax 25 Jan 2025'],
+    { approvals: [signedOff(RULES.P1.key)] },
+  );
+  const LINKS = ['link:S1-L3~S1-L4', 'link:S1-L3~S1-L5', 'link:S1-L4~S1-L5'];
+  const verdict = held.verdicts.find((candidate) => candidate.line === 'S1-L6')!;
+  expect(verdict.status).toBe('needs_review');
+  expect(verdict.because.rules).toContainEqual(POLICY);
+  expect(verdict.because.dimensions).toEqual(expect.arrayContaining(LINKS));
+  const varicella = held.plan.find((plan) => plan.antigen === 'varicella')!;
+  expect(varicella.status).toBe('needs_review');
+  expect(varicella.because.rules).toContainEqual(POLICY);
+});
+
 // Code review of PR C, finding 2: the earlier line of a pair turns on an answer or approval about its later partner,
 // which never precedes it in walk order, so the trace must name it through the link.
 test("the earlier line's trace names the answer that creates or removes its link", () => {

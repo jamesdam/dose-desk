@@ -204,15 +204,12 @@ function walk(
         if (inForce(world, P3)) return { outcome: 'does_not_count', rules: [P3.key] };
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
-      const liveBefore = (excluded: readonly LineId[] = []) =>
-        entries.find(
-          (other) =>
-            !excluded.includes(other.line) &&
-            antigensIn(world, other).length > 0 &&
-            !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
-            dateIn(world, other) < date &&
-            daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
-        );
+      const blocks = (other: Dose) =>
+        antigensIn(world, other).length > 0 &&
+        !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
+        dateIn(world, other) < date &&
+        daysBetween(dateIn(world, other), date) < P1.minIntervalDays;
+      const liveBefore = (excluded: readonly LineId[] = []) => entries.find((other) => !excluded.includes(other.line) && blocks(other));
       const conflict = liveBefore();
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
@@ -224,6 +221,13 @@ function walk(
           .reduce<LineId[][]>((sets, pair) => sets.flatMap((set) => pair.map((notTheDose) => [...set, notTheDose])), [[]])
           .filter((excluded) => oneDose.every((pair) => pair.filter((line) => excluded.includes(line)).length === 1));
         const blocked = choices.map((excluded) => liveBefore(excluded) !== undefined);
+        // Three or more lines read as one dose leave no such choice, so which of them is the dose is unknown; unless a
+        // line outside the pairs meets P1, the dose is held (coordinator decision on the PR C re-review).
+        if (inForce(world, P1) && choices.length === 0 && liveBefore(oneDose.flat()) === undefined) {
+          const involved = oneDose.filter((pair) => pair.some((line) => blocks(entries.find((entry) => entry.line === line)!)));
+          consulted.push(...involved.map(linkOf));
+          return { outcome: 'undecided', rules: [P1.key, POLICIES['possible-same-dose'].key], lines: involved.flat() };
+        }
         if (inForce(world, P1) && new Set(blocked).size > 1) {
           // The pairs that two choices P1 disagrees on differ in, keeping only the smallest such sets: alone, a pair that
           // shares a line can't change without its neighbour, and a pair that never matters is left out.
