@@ -1,0 +1,246 @@
+// @vitest-environment happy-dom
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { cleanup, render, within } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
+import { settingsFrom } from '../src/agent/model.ts';
+import { answerFrom } from '../src/decide/inputs.ts';
+import { casePayload } from '../src/server/api.ts';
+import type { CasePayload } from '../src/types.ts';
+import { shown } from './format.ts';
+import { Screen } from './screen.tsx';
+
+afterEach(cleanup);
+
+/** A demo case's payload, as the API serves it, under the answers given. */
+async function payloadOf(caseId: string, answers: readonly string[] = []): Promise<CasePayload> {
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  return casePayload(`data/cases/${caseId}`, answers.map(answerFrom), { settings: settingsFrom({}), runs });
+}
+
+const SCREENS = [
+  ['routine-01', []],
+  ['hard-01', []],
+  ['hard-01', ['S1-L4=2025-03-04']],
+  ['hard-01', ['S1-L4=2025-04-03']],
+  ['hard-01', ["S1-L4=I don't know"]],
+  ['lead-01', []],
+] as const;
+
+const valueAt = (payload: CasePayload, path: string): unknown =>
+  path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], payload);
+
+/** Dates as the screen formats them, as booklets write them, and as a question words them. */
+const DATE_SHAPED =
+  /\b\d{1,2} [A-Z][a-z]{2,3} \d{4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December)\b/g;
+const STATUS_WORDS = /\b(Counts|Doesn't count|Needs review|Not covered|Extra dose|Due|Complete|No rule decides)\b/g;
+
+const textNodes = (root: Node): Text[] => {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  return nodes;
+};
+
+// The test's own expectations, written out apart from the screen's formatter, so a wrong label or date can't pass.
+const LABEL: Record<string, string> = {
+  counts: '✓ Counts',
+  does_not_count: "⊘ Doesn't count",
+  needs_review: '? Needs review',
+  unsupported: '▭ Not covered',
+  extraneous: '+ Extra dose',
+  due: '→ Due',
+  complete: '✓ Complete',
+  undecided: '· No rule decides',
+};
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const isDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const day = (iso: string) => {
+  const [year, month, date] = iso.split('-').map(Number) as [number, number, number];
+  return `${date} ${MONTHS[month - 1]} ${year}`;
+};
+const expected = (value: string) => (isDate(value) ? day(value) : (LABEL[value] ?? value));
+
+// Review B-F2: the eight labels are exactly DESIGN.md's icon and word.
+test('each status shows its DESIGN.md icon and word', () => {
+  for (const [status, label] of Object.entries(LABEL)) expect(shown(status), status).toBe(label);
+});
+
+// Spec 006 check 4 (invariant 2): every date-shaped text and every status word on screen sits in an element naming the
+// payload path it came from, and that element shows exactly that value as the test expects it.
+test.each(SCREENS)('%s %j: every date and status on screen is a payload value at a named path', async (caseId, answers) => {
+  const payload = await payloadOf(caseId, answers);
+  const { container } = render(<Screen caseId={caseId} payload={payload} />);
+  const facts = textNodes(container).flatMap((node) =>
+    [...(node.textContent ?? '').matchAll(DATE_SHAPED), ...(node.textContent ?? '').matchAll(STATUS_WORDS)].map(() =>
+      node.parentElement?.closest('[data-path]'),
+    ),
+  );
+  expect(facts.length).toBeGreaterThan(0);
+  for (const element of facts) {
+    expect(element).not.toBeNull();
+    const path = element!.getAttribute('data-path')!;
+    expect(element!.textContent, path).toBe(expected(valueAt(payload, path) as string));
+  }
+});
+
+type Assessed = Extract<CasePayload['assessment'], { kind: 'assessed' }>;
+const assessed = (payload: CasePayload) => payload.assessment as Assessed;
+
+/** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
+function expectedTables({ assessment, knowledge }: CasePayload) {
+  const { entries, verdicts, plan } = assessment as Assessed;
+  const wording = (id: string, version: number) => {
+    const item = knowledge.find(({ key }) => key.id === id && key.version === version);
+    return item && 'approval' in item ? item.approval.basis : '';
+  };
+  return {
+    entries: entries.map((entry) => [
+      entry.line,
+      'product' in entry ? entry.product.id : entry.policy.id,
+      entry.readings.map(day).join(' or '),
+      [
+        ...('status' in entry ? [LABEL[entry.status]] : []),
+        ...verdicts.filter((verdict) => verdict.line === entry.line).map((verdict) => `${verdict.antigen} ${LABEL[verdict.status]}`),
+      ].join('|'),
+    ]),
+    plan: plan.map((row) => [
+      row.antigen,
+      LABEL[row.status],
+      'dose' in row ? `Dose ${row.dose}` : '',
+      'earliest' in row ? day(row.earliest) : '',
+      ('vaccines' in row ? row.vaccines.join(', ') : '') +
+        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
+    ]),
+  };
+}
+
+/** Each table's cells as shown; a status cell lists its labels one per line. */
+const shownTables = (container: HTMLElement) => {
+  const table = (name: string) =>
+    [...container.querySelectorAll('table')]
+      .filter((element) => element.querySelector('caption')?.textContent === name)
+      .flatMap((element) => [...element.querySelectorAll('tbody tr')])
+      .map((row) =>
+        [...row.querySelectorAll('th, td')].map((cell) =>
+          cell.querySelector('li') ? [...cell.querySelectorAll('li')].map((item) => item.textContent).join('|') : cell.textContent,
+        ),
+      );
+  return { entries: table('Doses on the record'), plan: table('Catch-up plan') };
+};
+
+const outside = (container: HTMLElement) => ['Evidence', 'Steps'].map((name) => within(container).getByRole('region', { name }).textContent);
+
+/** Every date and status the tables show, with the cell it belongs to, so each can be changed alone. */
+function targets(payload: CasePayload) {
+  const { entries, verdicts, plan } = assessed(payload);
+  return [
+    ...entries.flatMap((entry, row) =>
+      entry.readings.map((_, at) => ({ path: `assessment.entries.${row}.readings.${at}`, table: 'entries' as const, row, column: 2 })),
+    ),
+    ...verdicts.map((verdict, at) => ({
+      path: `assessment.verdicts.${at}.status`,
+      table: 'entries' as const,
+      row: entries.findIndex((entry) => entry.line === verdict.line),
+      column: 3,
+    })),
+    ...plan.flatMap((row, at) => [
+      { path: `assessment.plan.${at}.status`, table: 'plan' as const, row: at, column: 1 },
+      ...('earliest' in row ? [{ path: `assessment.plan.${at}.earliest`, table: 'plan' as const, row: at, column: 3 }] : []),
+    ]),
+  ];
+}
+
+// Check 4: the tables read as the payload says, by line and antigen; changing any one date or status changes that cell,
+// as the test expects it, and nothing else.
+test.each(SCREENS)('%s %j: each table cell reads from the payload, and changing one date or status changes only its cell', async (caseId, answers) => {
+  const payload = await payloadOf(caseId, answers);
+  const { container, rerender } = render(<Screen caseId={caseId} payload={payload} />);
+  const before = shownTables(container);
+  expect(before).toEqual(expectedTables(payload));
+  const around = outside(container);
+  for (const { path, table, row, column } of targets(payload)) {
+    const value = valueAt(payload, path) as string;
+    const changed = isDate(value)
+      ? '1999-12-31'
+      : value === 'counts'
+        ? 'does_not_count'
+        : value === 'due'
+          ? 'complete'
+          : value === 'complete'
+            ? 'due'
+            : 'counts';
+    const mutated = structuredClone(payload);
+    const keys = path.split('.');
+    (valueAt(mutated, keys.slice(0, -1).join('.')) as Record<string, unknown>)[keys.at(-1)!] = changed;
+    rerender(<Screen caseId={caseId} payload={mutated} />);
+    const after = shownTables(container);
+    expect(after, path).toEqual(expectedTables(mutated));
+    expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
+    const others = (tables: typeof before) => ({
+      ...tables,
+      [table]: tables[table].map((cells, at) => (at === row ? cells.filter((_, c) => c !== column) : cells)),
+    });
+    expect(others(after), path).toEqual(others(before));
+    expect(outside(container), path).toEqual(around);
+  }
+  rerender(<Screen caseId={caseId} payload={payload} />);
+});
+
+// Check 5: three labelled regions, the limits strip, and the Steps region holding only what the assessment holds.
+test('hard-01 shows Evidence, Steps and Assessment, the limits strip, its entries, the date that splits and the question', async () => {
+  const payload = await payloadOf('hard-01');
+  const screen = render(<Screen caseId="hard-01" payload={payload} />);
+  for (const name of ['Evidence', 'Steps', 'Assessment']) expect(screen.getByRole('region', { name })).toBeTruthy();
+  expect(screen.getByText('Draft for a nurse to check. MMR and varicella only. No contraindication screening.')).toBeTruthy();
+  const steps = screen.getByRole('region', { name: 'Steps' });
+  expect(steps.textContent).toContain('S1-L3, S1-L4');
+  expect(steps.textContent).toContain('The date on S1-L4');
+  expect(steps.querySelector('[data-path="assessment.question.text"]')).not.toBeNull();
+});
+
+test('a row is one entry line with its product, readings and each antigen status as held, and no dose number', async () => {
+  const payload = await payloadOf('hard-01');
+  const screen = render(<Screen caseId="hard-01" payload={payload} />);
+  const row = screen.getByRole('row', { name: /S1-L4/ });
+  expect(row.textContent).toContain('Priorix');
+  expect(row.textContent).toContain('4 Mar 2025');
+  expect(row.textContent).toContain('3 Apr 2025');
+  expect(row.querySelectorAll('[data-path$=".status"]')).toHaveLength(3);
+  expect(row.textContent).not.toMatch(/dose \d/i);
+});
+
+test('withheld evidence says so and shows no line', async () => {
+  const payload = { ...(await payloadOf('hard-01')), sources: { withheld: true } } as const;
+  const screen = render(<Screen caseId="hard-01" payload={payload} />);
+  expect(screen.getByText('Evidence withheld: an identity value was found.')).toBeTruthy();
+  expect(screen.queryByText('MMR Priorix 11 Feb 2025')).toBeNull();
+});
+
+// Review B-F1: a plan row shows each flag the engine set, with its id and version and the rule's approved wording,
+// beside the vaccines it qualifies; a row with no flag shows none.
+const R6_WORDING = 'NCIS: MMRV planned as dose 1 at 12-47 months is flagged for clinical advice and consent';
+
+test.each([
+  ['lead-01', []],
+  ['hard-01', ['S1-L4=2025-03-04']],
+] as const)('%s %j: every plan row offering MMRV shows the R6 v1 flag and its wording', async (caseId, answers) => {
+  const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId, answers)} />);
+  const rows = within(screen.getByRole('table', { name: 'Catch-up plan' }))
+    .getAllByRole('row')
+    .slice(1);
+  expect(rows).toHaveLength(4);
+  for (const row of rows) {
+    const vaccines = row.querySelectorAll('td')[3]!;
+    expect(vaccines.textContent).toContain('MMRV');
+    expect(vaccines.textContent).toContain(`Flag: R6 v1. ${R6_WORDING}`);
+  }
+});
+
+test('routine-01: the varicella row, which the engine flags with nothing, shows no flag', async () => {
+  const screen = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  const row = within(screen.getByRole('table', { name: 'Catch-up plan' })).getByRole('row', { name: /varicella/ });
+  expect(row.textContent).toContain('VAR');
+  expect(row.textContent).not.toContain('Flag');
+});

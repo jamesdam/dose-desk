@@ -6,8 +6,8 @@ import { answerFrom, InputError } from '../decide/inputs.ts';
 import { POLICIES, type Policy } from '../knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import { RULES } from '../knowledge/rules.ts';
-import { readIdentity, runCase, sourcesOf } from '../run.ts';
-import type { Answer, Assessment, KnowledgeItem, KnowledgeRef } from '../types.ts';
+import { readIdentity, runCase, sourcesOf, type Agent } from '../run.ts';
+import type { Answer, Assessment, CasePayload, CitedItem, KnowledgeItem, KnowledgeRef, Sources } from '../types.ts';
 
 const ITEMS: readonly (KnowledgeItem | Policy)[] = [RULES, PRODUCTS, ALIASES, POLICIES].flatMap((table) => Object.values(table));
 
@@ -21,7 +21,7 @@ function refsIn(value: unknown): KnowledgeRef[] {
 }
 
 /** What a screen may cite of an item: its status with its citations and approval, or with the silence it was proposed on. */
-function cited(item: KnowledgeItem | Policy) {
+function cited(item: KnowledgeItem | Policy): CitedItem {
   if (!('status' in item)) return { key: item.key, source: item.source };
   return item.status === 'approved'
     ? { key: item.key, status: item.status, sources: item.sources, approval: item.approval }
@@ -60,6 +60,15 @@ async function bodyOf(request: IncomingMessage) {
   return body;
 }
 
+/** A case assessed under the answers given, with its masked lines unless an identity value survived masking (ADR 0007). */
+export async function casePayload(caseDir: string, answers: readonly Answer[], agent: Agent): Promise<CasePayload> {
+  const assessment = await runCase(caseDir, { answers, travel: [], approvals: [] }, agent);
+  const identity = await readIdentity(join(caseDir, 'identity.json'));
+  const { maskedLines, recollection, leaked } = await sourcesOf(caseDir, await readFile(join(caseDir, 'booklet.txt'), 'utf8'), identity);
+  const sources: Sources = leaked ? { withheld: true } : { S1: maskedLines, ...(recollection.masked.length > 0 && { S2: recollection.masked }) };
+  return { sources, assessment, knowledge: knowledgeIn(assessment) };
+}
+
 /**
  * The case screen's API (spec 006, decision 2a): `POST /api/cases/:id/assess` reruns a case in replay, with no model
  * call, under the answers given. It serves the assessment, the case's masked lines unless an identity value survived
@@ -81,12 +90,7 @@ export function caseApi({ cases, runs }: { readonly cases: string; readonly runs
       // A JSON body can't come from a plain cross-origin form, and a script must ask first, which the dev server refuses.
       if (request.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') return send(415, { error: 'unsupported_media_type' });
       const answers = answersIn(await bodyOf(request));
-      const caseDir = join(cases, caseId);
-      const assessment = await runCase(caseDir, { answers, travel: [], approvals: [] }, agent);
-      const identity = await readIdentity(join(caseDir, 'identity.json'));
-      const { maskedLines, recollection, leaked } = await sourcesOf(caseDir, await readFile(join(caseDir, 'booklet.txt'), 'utf8'), identity);
-      const sources = leaked ? { withheld: true } : { S1: maskedLines, ...(recollection.masked.length > 0 && { S2: recollection.masked }) };
-      send(200, { sources, assessment, knowledge: knowledgeIn(assessment) });
+      send(200, await casePayload(join(cases, caseId), answers, agent));
     } catch (error) {
       if (error instanceof TooLarge) send(413, { error: 'too_large' });
       else if (error instanceof InputError) send(400, { error: 'invalid_input' });

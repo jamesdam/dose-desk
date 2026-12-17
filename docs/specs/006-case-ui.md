@@ -94,7 +94,11 @@ Test-first; tasks in the same group touch disjoint files. Each PR is under about
 | A-F1 | A | PR A review, important 1: `server.fs.allow` entries resolve against the root, so `['web']` allowed `web/web` and would refuse every module of the screen. Now `['.']`, with a positive check that the resolved list holds `web/`. The case files, `.env` and `src/` stay refused (`vite.config.ts`, `test/server/dev-server.test.ts`) | A1 | `expected [ …(2) ] to include '<repo>/web'`: the list held `<repo>/web/web`. A first try requesting `/@fs/…/web/index.html` passed even with the bug, because Vite serves HTML by its own path, so the test checks the resolved list until PR B has a module to request. | [x] |
 | A-F2 | A | PR A verification defect: Vite's own refusals quoted the requested path, the root and the host. The dev server now answers every error status with the fixed body `Not served.`, and the API keeps its fixed JSON. The host check is shown to guard the API path too (`vite.config.ts`, `test/server/dev-server.test.ts`) | A1 | `expected { status: 403, …(1) } to deeply equal { status: 403, body: 'Not served.\n' }` for the foreign host on `/` and on the API, and for the `/@fs/` refusal: each status was already 403, with Vite's body. | [x] |
 | A-F3 | A | PR A review note: the request body is read with a 64 KiB bound, and a larger one is refused with 413 and a fixed body, without being kept (`src/server/api.ts`, `test/server/api.test.ts`) | A1 | `expected { status: 200, …(2) } to deeply equal { status: 413, …(2) }`: the 65 KiB body was buffered and the case assessed. | [x] |
-| 2 | B | `vitest.config.ts`, `tsconfig.json` and the ESLint guard for `web/`; screen shell, formatter, rows and the eight labels in DESIGN.md; the invariant 2 test (`web/`, `web/screen.test.tsx`) | B1 | | [ ] |
+| 2 | B | `vitest.config.ts`, `tsconfig.json` and the ESLint guard for `web/`; screen shell, formatter, rows and the eight labels in DESIGN.md; the invariant 2 test (`web/`, `web/screen.test.tsx`) | B1 | `Error: Failed to resolve import "./format.ts" from "web/screen.test.tsx"` (whole file). The dev-server request for `/main.tsx`, which replaces PR A's allow-list check (A-F1): `expected '<!doctype html>…' to contain 'createRoot'` without the module. | [x] |
+| B-F1 | B | PR B review, important 1: each plan row shows every flag the engine set, with its id and version and the rule's approved wording, beside the vaccines it offers; a row with no flag shows none (`web/screen.tsx`, `web/screen.test.tsx`) | B1 | `expected 'MMR, MMRV' to contain 'Flag: R6 v1. NCIS: MMRV planned as do…'` for lead-01 and hard-01 answered 4 March. The unflagged routine-01 varicella row passes from the start. | [x] |
+| B-F2 | B | PR B review, important 2, and verification defect 1: check 4 no longer trusts the screen's formatter or paths. The eight icon-and-word pairs are asserted exactly. Both tables are derived from the payload by line and antigen (plan doses, vaccines and flags included), with the test's own date formatting. Every shown date and status is changed in turn across all six states: its cell changes as expected, and every other cell, Evidence and Steps stay the same (`web/screen.test.tsx`) | B1 | A test of a correct screen can't start red, so each mutant was run against it. Swapping the Counts and Doesn't count words: 13 failed. Showing the 4 March answer's MMR repeat as 1 Apr 2025 whatever it holds: 3 failed. Measles shown as mumps: 6 failed. Plan dose numbers reversed: 6 failed. The verifier's formatter adding a day to 2024-03-14 only: 2 failed. The old mutation test, over two states and the screen's own paths, is replaced. | [x] |
+| B-F3 | B | PR B review, important 3: the `web/` lint rules keep the ground-truth import guard (invariant 8) beside the browser rules, and forbid `Date` and `Temporal` reached through `globalThis`, `window` or `self`. A test lints probe code as a `web/` module, loading no evaluation file (`eslint.config.js`, `test/web-guard.test.ts`) | B1 | Against the old config, 4 of 6 probes failed: a `data/expected` import, `globalThis.Date.now()`, `window.Date.now()` and `globalThis.Temporal` were each accepted. An engine import and a bare `new Date()` were already refused. | [x] |
+| B-F4 | B | PR B verification defect 2: every element that takes keyboard focus, the case list's links included, shows DESIGN.md's 2 px brand ring with an offset; the browser shows it (`web/screen.css`, `test/web-focus.test.ts`) | B1 | `expected '/* DESIGN.md tokens. */…' to match /(^|\n):focus-visible \{…/`: the old rule covered `a` and `button` only, with no offset. In the browser, a page driven without document focus matches neither `:focus` nor `:focus-visible`. After a click in the page, Tab to lead-01 gave `outline: solid 2px rgb(15, 95, 107)`. | [x] |
 | 3 | C | Why-trace chips and source-span marking (`web/trace.tsx`, `web/trace.test.tsx`) | C1 | | [ ] |
 | 4 | D | Question form and rerun through the API (`web/question.tsx`, `web/question.test.tsx`) | D1 | | [ ] |
 | 5 | D | Limits: escalations, leads, proposed links, awaiting approval, unsupported (`web/limits.tsx`, `web/limits.test.tsx`) | D2 | | [ ] |
@@ -134,6 +138,21 @@ Review of `7450859`: REQUEST CHANGES, 1 critical and 9 important. All three deci
 
 Defects: the refusal body (fixed). After the fixes, at `07ddbfe`: `pnpm check` exits 0 (345 tests); rechecked on a real `pnpm ui`: refusals return `Not served.`, the three cases equal CLI stdout, and an answer reruns.
 
+**PR B**, run at `e0255d9` by an independent verifier against `main` at `910eae6`, driving a real browser on `pnpm ui` (screenshots of routine-01, hard-01 and lead-01).
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 42 files, 357 tests. | Pass |
+| 2 | Screens against the API | Browser screenshots of each case; `curl` of each payload | Every date and status on screen matches the payload; three labelled regions, the limits strip, rows by line and antigen. | Pass |
+| 3 | Keyboard and focus | Tab through each case and the case list | Focus not visibly indicated on the case list. | Fail (fixed in B-F4) |
+| 4 | Console and loopback | Browser console and network capture; `lsof` | No console error; all 33 requests to `127.0.0.1`; listener on loopback only. | Pass |
+| 5 | Invariant 2 proof | Scratch mutations: flip a status word; shift every date; shift one date | The first two fail the check; shifting one date passed. | Fail (fixed in B-F2) |
+| 6 | CLI parity, red | `cmp` against `main`; the red with the formatter removed | Identical; red recorded. | Pass |
+
+Contrast, text on tint: Counts and Complete 6.49:1, Doesn't count 7.57:1, Needs review 6.38:1, Not covered 8.18:1, Extra dose 9.42:1, Due 6.32:1, No rule decides 7.63:1.
+
+Defects: two (fixed). After the fixes, at `9947502`: `pnpm check` exits 0 (371 tests); every mutant above, and the reviewer's, fails the check; CLI stdout unchanged.
+
 ## Code review
 
 **PR A**, reviewing `6b6c30f..62a8f5b`. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; one important.
@@ -143,3 +162,12 @@ Defects: the refusal body (fixed). After the fixes, at `07ddbfe`: `pnpm check` e
 - Notes taken: a foreign-host test on the API path; a 64 KiB request body limit, refused with 413 (A-F3).
 
 Accepted: each UI package arrives in the PR that first uses it (only `vite` here); the spec 005 network-block test now probes non-loopback addresses, since loopback is allowed; withheld evidence is `{ withheld: true }`; a policy is cited by its source text.
+
+**PR B**, reviewing `main...e0255d9`. Verdict: **REQUEST CHANGES → fixed**, approved at `9947502` on re-review (all five mutants caught). Three important findings.
+
+- The plan dropped flags beside the vaccine options (R6 on MMRV in lead-01 and hard-01 answered 4 March): each flag shows with its id, version and approved wording (B-F1).
+- Check 4 accepted wrong facts (swapped status words, a fixed repeat date, reversed dose numbers, a mislabelled antigen; and the verifier's one-date shift): the test derives expected rows from the payload with its own date formatting, asserts the eight icon-and-word pairs literally, and mutates each date and status alone across all six states (B-F2).
+- The browser lint block replaced the ground-truth import guard, and `globalThis.Date` slipped past: both restored and refused, probed without loading evaluation files (B-F3).
+- Verifier, invisible focus: a `:focus-visible` ring from the tokens (B-F4).
+
+Accepted: payload types in `src/types.ts` and `casePayload` exported for in-process tests; plan fields shown by presence; reason codes shown plainly until PR D; 800 lines, mostly CSS and the strengthened test.
