@@ -1,9 +1,9 @@
-import { execFileSync } from 'node:child_process';
+import { assessCase } from './cli.ts';
 import { expect, test } from 'vitest';
 
 // Acceptance check 1 (spec 001): the hard case from booklet text to assessment.
 test.fails('hard-01: MMR dose 2 needs review because 03/04/2025 has two readings', () => {
-  const stdout = execFileSync(process.execPath, ['src/cli.ts', 'assess', 'hard-01'], { encoding: 'utf8' });
+  const stdout = assessCase('hard-01').stdout;
   const assessment = JSON.parse(stdout);
 
   expect(assessment.kind).toBe('assessed');
