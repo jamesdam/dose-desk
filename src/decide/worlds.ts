@@ -18,15 +18,21 @@ export function worldsOf(dimensions: readonly Dimension[]): readonly World[] | '
   );
 }
 
-/** The dimensions that change the outcome on their own: some two worlds that differ only in that dimension disagree. */
+/**
+ * The dimensions that change the outcome on their own: some two worlds that differ only in that dimension disagree.
+ * Every world from `worldsOf` holds its dimensions in the same order, so a world's other readings, joined, identify it.
+ */
 export function splitBy(worlds: readonly World[], outcomeIn: (world: World) => string): DimensionId[] {
   const ids = [...(worlds[0]?.keys() ?? [])];
-  return ids.filter((id) => {
-    const outcomesByRest = new Map<string, Set<string>>();
-    for (const world of worlds) {
-      const rest = JSON.stringify([...world].filter(([other]) => other !== id));
-      outcomesByRest.set(rest, (outcomesByRest.get(rest) ?? new Set()).add(outcomeIn(world)));
-    }
-    return [...outcomesByRest.values()].some((outcomes) => outcomes.size > 1);
+  const readings = worlds.map((world) => [...world.values()]);
+  const outcomes = worlds.map(outcomeIn);
+  return ids.filter((_, index) => {
+    const outcomeByRest = new Map<string, string>();
+    return readings.some((reading, world) => {
+      const rest = reading.filter((_, other) => other !== index).join('\n');
+      const seen = outcomeByRest.get(rest);
+      if (seen === undefined) outcomeByRest.set(rest, outcomes[world]!);
+      return seen !== undefined && seen !== outcomes[world];
+    });
   });
 }
