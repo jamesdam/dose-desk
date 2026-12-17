@@ -5,22 +5,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** Runs the CLI as a separate process with only the environment given (no inherited API keys), logging to a temporary directory. */
-export function assessCase(caseId: string, casesDir = 'data/cases', options: readonly string[] = []) {
-  const runs = mkdtempSync(join(tmpdir(), 'runs-'));
+export function assessCase(caseId: string, casesDir = 'data/cases', options: readonly string[] = [], runs = mkdtempSync(join(tmpdir(), 'runs-'))) {
   const args = ['src/cli.ts', 'assess', caseId, '--cases', casesDir, '--runs', runs, ...options];
   const run = spawnSync(process.execPath, args, { encoding: 'utf8', env: {} });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
 /** The final JSON a recording's reply carries as its text. */
-type Recording = { entries: Record<string, unknown>[]; narrative: string };
+type Recording = { entries: Record<string, unknown>[]; narrative: string; [field: string]: unknown };
 type Reply = { content: [{ type: 'text'; text: string }] };
+/** A tool call a recording asks for, its input as the JSON text a reply carries. */
+type ToolCall = { toolName: string; input: string };
 
-/** Copies hard-01 to a temporary cases directory, keeping the recording under its original hash. */
-export async function hard01Copy() {
+/** Copies a case to a temporary cases directory, keeping its recording under its original hash. */
+export async function caseCopy(caseId: string) {
   const casesDir = await mkdtemp(join(tmpdir(), 'cases-'));
-  await cp('data/cases/hard-01', join(casesDir, 'hard-01'), { recursive: true });
-  const recordings = join(casesDir, 'hard-01', 'recordings');
+  await cp(`data/cases/${caseId}`, join(casesDir, caseId), { recursive: true });
+  const recordings = join(casesDir, caseId, 'recordings');
   const [file] = (await readdir(recordings)).filter((name) => name.endsWith('.json'));
   const recordingPath = join(recordings, String(file));
   return {
@@ -35,8 +36,19 @@ export async function hard01Copy() {
       await writeFile(recordingPath, JSON.stringify(reply));
     },
     async editBooklet(edit: (text: string) => string) {
-      const path = join(casesDir, 'hard-01', 'booklet.txt');
+      const path = join(casesDir, caseId, 'booklet.txt');
       await writeFile(path, edit(await readFile(path, 'utf8')));
+    },
+    /** Answers the request the case now makes, which has no recording yet, with the final JSON given or with tool calls. */
+    async recordMissing(final: Recording | ToolCall[]) {
+      const hash = assessCase(caseId, casesDir).stderr.match(/No recording for request ([0-9a-f]{64})/)?.[1];
+      if (!hash) throw new Error(`${caseId} made no unrecorded request`);
+      const reply = Array.isArray(final)
+        ? { content: final.map((call, index) => ({ type: 'tool-call', toolCallId: `c${index}`, ...call })), finishReason: { unified: 'tool-calls' } }
+        : { content: [{ type: 'text', text: JSON.stringify(final) }], finishReason: { unified: 'stop' } };
+      await writeFile(join(recordings, `${hash}.json`), JSON.stringify({ ...reply, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] }));
     },
   };
 }
+
+export const hard01Copy = () => caseCopy('hard-01');

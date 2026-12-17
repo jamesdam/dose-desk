@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { runLog, type RunLog } from './agent/log.ts';
 import { investigate as loop } from './agent/loop.ts';
-import { IdentityLeak, mask } from './agent/mask.ts';
+import { IdentityLeak, leaks, mask } from './agent/mask.ts';
 import { modelFor, type Settings } from './agent/model.ts';
-import { bookletLines } from './data/booklet.ts';
+import { bookletLines, recollectionLines } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
 import { approvalsFrom } from './decide/approvals.ts';
 import { decide, type Inputs } from './decide/inputs.ts';
@@ -37,19 +37,37 @@ export async function readApprovals(path: string): Promise<ApprovalRecord[]> {
 /** Where the model step runs: its mode and model (ADR 0008) and the directory each run's log goes to. */
 export type Agent = { readonly settings: Settings; readonly runs: string };
 
+/** S2, the parent's recollection; a case without `parent.txt` has none. */
+async function readRecollection(caseDir: string) {
+  const text = await readFile(join(caseDir, 'parent.txt'), 'utf8').catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return undefined;
+    throw error;
+  });
+  return text === undefined ? [] : recollectionLines(text);
+}
+
 /** The model step: booklet text → masked lines (the child's dates stay with code) → the agent's loop → verified entries. */
 async function investigate(caseDir: string, booklet: string, identity: Identity, settings: Settings, log: RunLog) {
   const lines = bookletLines(booklet);
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
+  const recalled = await readRecollection(caseDir);
+  const recollection = { lines: recalled, masked: recalled.map((line) => ({ id: line.id, text: mask(line.text, identity) })) };
+  // Masking works line by line, so a value split across lines survives it in fragments. Each source is scanned joined,
+  // and so are all sources in prompt order, before line labels are added or any line reaches the model or a tool.
+  const sources = [maskedLines, recollection.masked, [...maskedLines, ...recollection.masked]];
+  if (sources.some((source) => leaks(source.map((line) => line.text).join('\n'), identity))) {
+    log({ event: 'blocked', reason: 'identity_leak' });
+    return { evidence: { kind: 'escalated', reason: 'identity_leak', lines: [] } as const };
+  }
   const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log });
   // A blocked identity value escalates the case; the error names no value, and the log holds only its reason.
-  const outcome = await loop(model, maskedLines, log).catch((error: unknown) => {
+  const outcome = await loop(model, [...maskedLines, ...recollection.masked], log).catch((error: unknown) => {
     if (error instanceof IdentityLeak) return { kind: 'escalated', reason: 'identity_leak' } as const;
     throw error;
   });
   if (outcome.kind !== 'answer') return { evidence: outcome.reason === 'agent_escalated' ? outcome : { ...outcome, lines: [] } };
   const { narrative } = (outcome.final ?? {}) as { narrative?: unknown };
-  return { evidence: verify(outcome.final, lines, maskedLines), ...(typeof narrative === 'string' && { narrative }) };
+  return { evidence: verify(outcome.final, lines, maskedLines, recollection), ...(typeof narrative === 'string' && { narrative }) };
 }
 
 const KNOWLEDGE = [RULES, PRODUCTS, ALIASES, POLICIES].flatMap((table) => Object.values(table).map((item) => item.key));

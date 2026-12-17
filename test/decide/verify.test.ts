@@ -11,7 +11,7 @@ const L3 = { source: 'S1', line: 3, text: 'MMR Priorix 11 Feb 2025' };
 const L4 = { source: 'S1', line: 4, text: 'MMR Priorix 03/04/2025' };
 const priorix = { product: { id: 'Priorix', version: 1 }, alias: { id: 'alias:Priorix', version: 1 }, antigens: ['measles', 'mumps', 'rubella'] };
 
-const check = (entries: unknown[], { lines, maskedLines } = hard01) => verify({ entries }, lines, maskedLines);
+const check = (entries: unknown[], { lines, maskedLines } = hard01) => verify({ entries }, lines, maskedLines, { lines: [], masked: [] });
 
 test('verified whole-line pointers become entries with every reading, read by code', () => {
   expect(check([L3, L4])).toEqual({
@@ -24,6 +24,8 @@ test('verified whole-line pointers become entries with every reading, read by co
       ['S1-L3', '11 Feb 2025'],
       ['S1-L4', '03/04/2025'],
     ]),
+    leads: [],
+    links: [],
   });
 });
 
@@ -67,11 +69,13 @@ test('a dated line with an unmapped product or a proposed alias is an unsupporte
   const read = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
   const unsupported = { line: 'S1-L1', readings: ['2025-03-04', '2025-04-03'], status: 'unsupported', policy: { id: 'unknown-product', version: 1 } };
   const written = new Map([['S1-L1', '03/04/2025']]);
-  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported], written });
+  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported], written, leads: [], links: [] });
   expect(read('MMR MMR-II 03/04/2025')).toEqual({
     kind: 'verified',
     entries: [{ ...unsupported, awaitingApproval: { id: 'alias:MMR-II', version: 1 } }],
     written,
+    leads: [],
+    links: [],
   });
 });
 
@@ -84,6 +88,8 @@ test('an entry with an approved alias is read with its product', () => {
       { line: 'S1-L1', product: { id: 'VARIVAX', version: 1 }, alias: { id: 'alias:Varivax', version: 1 }, antigens: ['varicella'], readings: ['2025-02-11'] },
     ],
     written: new Map([['S1-L1', '11 Feb 2025']]),
+    leads: [],
+    links: [],
   });
   expect(unreadable('MMR M-M-R II 11 Feb 2025')).toEqual({
     kind: 'verified',
@@ -97,6 +103,8 @@ test('an entry with an approved alias is read with its product', () => {
       },
     ],
     written: new Map([['S1-L1', '11 Feb 2025']]),
+    leads: [],
+    links: [],
   });
 });
 
@@ -132,5 +140,36 @@ test('an unpointed line naming an approved product or a month is a coverage gap,
 });
 
 test('a response that is not a list of pointers fails loudly', () => {
-  expect(() => verify({ entries: [{ line: '4' }] }, hard01.lines, hard01.maskedLines)).toThrow(/not a list of pointers/);
+  expect(() => verify({ entries: [{ line: '4' }] }, hard01.lines, hard01.maskedLines, { lines: [], masked: [] })).toThrow(/not a list of pointers/);
+});
+
+// Spec 005 check 9, rule 2 (review C-F1): a booklet line the model files as a lead covers nothing, so it still needs a
+// verified entry, even when its text has no date, month or alias for the fallback to notice.
+test('an undated booklet dose filed as a lead is a coverage gap, and filed as an entry is unreadable', () => {
+  const doses = booklet('MMR Priorix 11 Feb 2025\nMMR second dose given\n');
+  const first = { source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' };
+  const second = { source: 'S1', line: 2, text: 'MMR second dose given' };
+  const none = { lines: [], masked: [] };
+  expect(verify({ entries: [first], leads: [second] }, doses.lines, doses.maskedLines, none)).toEqual({
+    kind: 'escalated',
+    reason: 'coverage_gap',
+    lines: ['S1-L2'],
+  });
+  expect(verify({ entries: [first, second] }, doses.lines, doses.maskedLines, none)).toEqual({
+    kind: 'escalated',
+    reason: 'entry_unreadable',
+    lines: ['S1-L2'],
+  });
+});
+
+// Review C-F5: a booklet pointer in `leads` is checked as a whole line like one in `entries`, so a shortened quote
+// can't take an undated dose out of the coverage check.
+test('a booklet lead quoting part of its line is rejected, as an entry pointer would be', () => {
+  const doses = booklet('MMR Priorix 11 Feb 2025\nMMR second dose given\n');
+  const first = { source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' };
+  const shortened = { source: 'S1', line: 2, text: 'MMR second dose' };
+  const none = { lines: [], masked: [] };
+  const rejected = { kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L2'] };
+  expect(verify({ entries: [first], leads: [shortened] }, doses.lines, doses.maskedLines, none)).toEqual(rejected);
+  expect(verify({ entries: [first, shortened] }, doses.lines, doses.maskedLines, none)).toEqual(rejected);
 });

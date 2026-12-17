@@ -20,6 +20,8 @@ test('decide reruns in memory with answers, travel and approvals', () => {
   const entries = [priorix('S1-L1', '2020-09-15'), priorix('S1-L2', '2021-02-03', '2021-03-02')];
   const evidence = {
     kind: 'verified',
+    leads: [],
+    links: [],
     entries,
     written: new Map([
       ['S1-L1', '15 Sep 2020'],
@@ -44,7 +46,7 @@ test('decide reruns in memory with answers, travel and approvals', () => {
 
 const decideWith = (entries: Entry[], visit: IsoDate, answers: { line: LineId; reading: IsoDate }[]) =>
   decide(
-    { kind: 'verified', entries, written: new Map(entries.map((entry) => [entry.line, `written on ${entry.line}`])) },
+    { kind: 'verified', entries, written: new Map(entries.map((entry) => [entry.line, `written on ${entry.line}`])), leads: [], links: [] },
     { dob: '2020-01-15', visit },
     {
       answers,
@@ -83,12 +85,12 @@ test('travel naming a dose with no measles antigen is an error', () => {
     antigens: PRODUCTS.VARIVAX.antigens,
     readings: ['2020-09-15'],
   };
-  const evidence = { kind: 'verified', entries: [varicella], written: new Map([['S1-L1', '15 Sep 2020']] as const) } as const;
+  const evidence = { kind: 'verified', entries: [varicella], written: new Map([['S1-L1', '15 Sep 2020']] as const), leads: [], links: [] } as const;
   expect(() => decide(evidence, { dob: '2020-01-15', visit: '2021-12-31' }, { answers: [], travel: ['S1-L1'], approvals: [] })).toThrow(/S1-L1.*measles/);
 });
 
 test('a question about a date with no written form is an error, never worded with a gap', () => {
   const entries = [priorix('S1-L1', '2021-02-11'), priorix('S1-L2', '2021-03-04', '2021-04-03')];
-  const evidence = { kind: 'verified', entries, written: new Map([['S1-L1', '11 Feb 2021']] as const) } as const;
+  const evidence = { kind: 'verified', entries, written: new Map([['S1-L1', '11 Feb 2021']] as const), leads: [], links: [] } as const;
   expect(() => decide(evidence, { dob: '2020-01-15', visit: '2021-12-31' }, { answers: [], travel: [], approvals: [] })).toThrow(/S1-L2/);
 });
