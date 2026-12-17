@@ -43,7 +43,7 @@ Test-first; tasks in the same group touch disjoint files.
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | routine-01 fixture, recording and CLI test for check 1 (`data/cases/routine-01/`, `test/routine-01.test.ts`) | A | | [ ] |
+| 1 | routine-01 fixture, recording and CLI test for check 1 (`data/cases/routine-01/`, `test/routine-01.test.ts`) | A | Before the case existed: `expected 1 to be +0` (the CLI's exit status; the case directory was missing). | [x] |
 | 2 | Resolver over routine-01, with the entry, verdict and plan assertions of check 2; red by mutation, swapping the two MMR brands' alias and product pairs (`test/invariants/fact-requires-source.test.ts`) | B | | [ ] |
 | 3 | Hand-authored ground truth (`data/expected/routine-01.json`); no test, reviewed against check 1 | B | — | [ ] |
 
