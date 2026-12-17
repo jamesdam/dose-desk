@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
 import type { Identity } from '../types.ts';
-import type { RunLog } from './log.ts';
+import type { Failure, RunLog } from './log.ts';
 import { IdentityLeak, leaks, maskingMiddleware } from './mask.ts';
 
 /** ADR 0008. Replay needs no endpoint, so only record and live carry one. */
@@ -47,13 +47,20 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
         .digest('hex');
       const file = join(recordings, `${hash}.json`);
       const started = performance.now();
-      if (mode === 'replay' && !existsSync(file)) {
-        log({ event: 'missing_recording', mode, model, hash });
-        throw new Error(`No recording for request ${hash}`);
+      // Every failure leaves its run one line with a fixed reason, never the raw error, which could quote a value.
+      const fail: Fail = (reason, error) => {
+        log({ event: 'failed', reason, mode, model, hash, latencyMs: performance.now() - started });
+        throw error;
+      };
+      const response = mode === 'replay' ? replayed(file, hash, fail) : replyOf(await sent(doGenerate, identity, fail));
+      if (leaks(response, identity)) fail('identity_leak', new IdentityLeak('response'));
+      if (mode === 'record') {
+        const written = `${JSON.stringify(response, null, 2)}\n`;
+        attempt(
+          () => writeFileSync(file, written),
+          () => fail('write_failed', new Error(`Recording ${hash} could not be written to ${recordings}`)),
+        );
       }
-      const response = replyOf(mode === 'replay' ? (JSON.parse(readFileSync(file, 'utf8')) as GenerateResult) : await sent(doGenerate, identity));
-      if (leaks(response, identity)) throw new IdentityLeak('response');
-      if (mode === 'record') writeFileSync(file, `${JSON.stringify(response, null, 2)}\n`);
       log({ event: 'model_call', mode, model, hash, latencyMs: performance.now() - started, usage: response.usage, request });
       return response;
     },
@@ -62,14 +69,36 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
   return wrapLanguageModel({ model: baseModel(settings, fetch), middleware: [maskingMiddleware(identity, blocked), transport] });
 }
 
+type Fail = (reason: Failure, error: Error) => never;
+
+function replayed(file: string, hash: string, fail: Fail): GenerateResult {
+  if (!existsSync(file)) return fail('missing_recording', new Error(`No recording for request ${hash}`));
+  return attempt(
+    () => replyOf(JSON.parse(readFileSync(file, 'utf8')) as GenerateResult),
+    () => fail('bad_recording', new Error(`Recording ${hash} is not a valid model response`)),
+  );
+}
+
+/** Runs a file step whose own error could quote the file's contents, so only the caller's failure surfaces. */
+function attempt<T>(step: () => T, failed: () => never): T {
+  try {
+    return step();
+  } catch {
+    return failed();
+  }
+}
+
 /**
  * An endpoint error may echo the request or the provider's records, so only its message passes, and only if it holds
  * no identity. The original error is dropped, not kept as a cause: its response body could carry any value.
  */
-const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity): Promise<GenerateResult> =>
+const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity, fail: Fail): Promise<GenerateResult> =>
   Promise.resolve(doGenerate()).catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(leaks(message, identity) ? 'The model endpoint failed; its error held an identity value and was withheld.' : message);
+    return fail(
+      'endpoint_error',
+      new Error(leaks(message, identity) ? 'The model endpoint failed; its error held an identity value and was withheld.' : message),
+    );
   });
 
 const count = (tokens: unknown) => (typeof tokens === 'number' ? tokens : undefined);

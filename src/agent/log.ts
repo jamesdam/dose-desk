@@ -4,7 +4,10 @@ import { join } from 'node:path';
 
 type Mode = 'replay' | 'record' | 'live';
 
-/** Invariant 11. Only masked requests reach a log line; a blocked request is logged by its reason alone. */
+/** Why a call failed, as a fixed word: the raw error could quote a request, a recording or an endpoint's reply. */
+export type Failure = 'missing_recording' | 'bad_recording' | 'endpoint_error' | 'identity_leak' | 'write_failed';
+
+/** Invariant 11. Only masked requests reach a log line; a blocked request or a failed call is logged by its reason alone. */
 export type LogEvent =
   | {
       readonly event: 'model_call';
@@ -16,7 +19,7 @@ export type LogEvent =
       readonly request: unknown;
     }
   | { readonly event: 'blocked'; readonly reason: 'identity_leak' }
-  | { readonly event: 'missing_recording'; readonly mode: 'replay'; readonly model: string; readonly hash: string };
+  | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
 
 export type RunLog = (event: LogEvent) => void;
 
