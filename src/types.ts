@@ -41,7 +41,7 @@ export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readon
   | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly ReadingOutcome[] }
 );
 
-export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_ambiguous' | 'series_unsupported';
+export type EscalationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable' | 'too_many_ambiguous' | 'series_unsupported' | 'order_ambiguous';
 
 export type Escalated = { readonly kind: 'escalated'; readonly reason: EscalationReason; readonly lines: readonly LineId[] };
 

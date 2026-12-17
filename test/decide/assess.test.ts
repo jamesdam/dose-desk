@@ -74,3 +74,12 @@ test('two entries on the same date, in any reading, settle no verdict', () => {
     lines: ['S1-L1', 'S1-L2'],
   });
 });
+
+test('a dose order that depends on how a date is read escalates instead of picking one', () => {
+  // 03/04/2025 is 4 March (before 20 Mar 2025) or 3 April (after it).
+  expect(assess([mmr('S1-L1', '2025-03-04', '2025-04-03'), mmr('S1-L2', '2025-03-20')])).toEqual({
+    kind: 'escalated',
+    reason: 'order_ambiguous',
+    lines: ['S1-L1', 'S1-L2'],
+  });
+});

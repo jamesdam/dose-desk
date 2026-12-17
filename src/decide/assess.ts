@@ -28,9 +28,6 @@ function inOrder([a, b]: readonly [Entry, Entry], world: World): [earlier: Entry
 function judge(antigen: Antigen, pair: readonly [Entry, Entry]): Verdict {
   const worlds = worldsFor(pair);
   const [earlier, later] = inOrder(pair, worlds[0]!);
-  if (!worlds.every((world) => inOrder(pair, world)[0] === earlier)) {
-    throw new Error(`Dose order for ${antigen} depends on how a date is read; not handled before S2b`);
-  }
   const readings = worlds.map((world) => {
     const intervalDays = (Date.parse(world.dateOf(later)) - Date.parse(world.dateOf(earlier))) / DAY_MS;
     const outcome: Outcome = intervalDays >= R2.minIntervalDays ? 'counts' : 'does_not_count';
@@ -58,11 +55,17 @@ export function assess(entries: readonly Entry[]): Assessment {
       unsupported.flatMap(({ doses }) => doses),
     );
 
-  const verdicts = series
-    .flatMap(({ antigen, doses }) => {
-      const [first, second] = doses;
-      return first && second ? [judge(antigen, [first, second])] : [];
-    })
-    .sort((a, b) => lineNumber(a.line) - lineNumber(b.line));
+  const pairs = series.flatMap(({ antigen, doses }) => {
+    const [first, second] = doses;
+    return first && second ? [{ antigen, pair: [first, second] as const }] : [];
+  });
+  const reordered = pairs.filter(({ pair }) => new Set(worldsFor(pair).map((world) => inOrder(pair, world)[0])).size > 1);
+  if (reordered.length > 0)
+    return escalate(
+      'order_ambiguous',
+      reordered.flatMap(({ pair }) => pair),
+    );
+
+  const verdicts = pairs.map(({ antigen, pair }) => judge(antigen, pair)).sort((a, b) => lineNumber(a.line) - lineNumber(b.line));
   return { kind: 'assessed', rulesEvaluated: [R2.key], entries, verdicts };
 }
