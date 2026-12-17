@@ -102,7 +102,14 @@ test(
 );
 
 type Indexed = { case: string; clinic: string; visit: string };
-type Expected = { template: string; format: string; language: string; history: { product: { id: string }; date: string }[] };
+type Expected = {
+  template: string;
+  format: string;
+  language: string;
+  history: { product: { id: string }; date: string }[];
+  verdicts: { line: string; antigen: string; status: string; rules: string[] }[];
+  plans: { antigen: string; status: string; rules: string[] }[];
+};
 
 const MONTH_WORDS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const ENTRY_DATE = {
@@ -149,6 +156,22 @@ describe('seed 7', async () => {
         ).toBe(false);
       }
       expect(leaks([booklet.slice(1).join('\n'), child, parent, JSON.stringify(entry)], identity), entry.case).toBe(false);
+    }
+  });
+
+  // Spec 007 check 4: the template's hand labels reach the expected file, one per entry line and antigen, one plan per antigen.
+  test('each expected file labels every entry line per antigen and plans every antigen', () => {
+    const antigens = (product: string) => (product === 'VARIVAX' ? ['varicella'] : ['measles', 'mumps', 'rubella']);
+    for (const { entry, expected } of cases) {
+      const labelled = expected.history.flatMap(({ product }, n) => antigens(product.id).map((antigen) => `S1-L${n + 3} ${antigen}`));
+      expect(
+        expected.verdicts.map(({ line, antigen }) => `${line} ${antigen}`),
+        entry.case,
+      ).toEqual(labelled);
+      expect(
+        expected.plans.map(({ antigen }) => antigen),
+        entry.case,
+      ).toEqual(['measles', 'mumps', 'rubella', 'varicella']);
     }
   });
 

@@ -64,7 +64,7 @@ const oneReading = (date: IsoDate) => Number(date.slice(8)) > 12 || date.slice(8
 
 const placed = (template: Template, visit: IsoDate) => {
   const dob = addDays(visit, -template.visitAge);
-  return { dob, doses: template.doses.map((dose) => ({ alias: ALIASES[dose.alias], date: addDays(dob, dose.age) })) };
+  return { dob, doses: template.doses.map((dose) => ({ alias: ALIASES[dose.alias], date: addDays(dob, dose.age), label: dose.label })) };
 };
 
 /** The November visits that write every dose date with one reading, so no ambiguity enters uninjected. */
@@ -148,7 +148,20 @@ export async function generate(seed: number, out: string): Promise<void> {
       writeFile(join(caseDir, 'identity.json'), json({ name, id })),
       writeFile(
         join(out, 'expected', 'generated', `${entry.case}.json`),
-        json({ template: template.id, format, language, history: doses.map(({ alias, date }) => ({ product: alias.product, date })) }),
+        json({
+          template: template.id,
+          format,
+          language,
+          history: doses.map(({ alias, date }) => ({ product: alias.product, date })),
+          // Copied from the template's hand labels: the generator runs no rule (decision 1).
+          verdicts: doses.flatMap(({ alias, label }, n) =>
+            PRODUCTS[alias.product.id].antigens.map((antigen) => ({ line: `S1-L${n + 3}`, antigen, status: label.status, rules: label.rules })),
+          ),
+          plans: (['measles', 'mumps', 'rubella', 'varicella'] as const).map((antigen) => ({
+            antigen,
+            ...(antigen === 'varicella' ? template.plans.varicella : template.plans.mmr),
+          })),
+        }),
       ),
     ]);
     index.push(entry);
