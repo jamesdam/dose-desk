@@ -45,7 +45,7 @@ export function planFor(
     const baseline = fromPrevious(world) ? doses.at(-1)! : first;
     const earliest =
       'intervalMonths' in series ? addPeriod(baseline.date, series.intervalMonths, 'months') : addPeriod(baseline.date, series.minIntervalDays, 'days');
-    return { status: 'due', dose: 2, earliest, lines: [baseline.line] };
+    return { status: 'due', dose: 2, earliest, lines: [...new Set([first.line, baseline.line])] };
   };
   const steps = new Map(worlds.map((world) => [world, stepIn(world)]));
   const all = [...steps.values()];

@@ -386,6 +386,16 @@ export function assess(
         ...lines.flatMap((used) => [`date:${used}`, `product:${used}`]),
       ]);
       const dimensions = [...triedWorlds[0]!.keys()].filter((id) => traced.has(id));
+      // The approvals and answers that pinned a traced dimension, or read a dose the plan rests on, chose its baseline.
+      const approvals = pinning
+        .filter(
+          ({ item }) =>
+            dimensions.some((id) => id === `rule:${item.id}`) ||
+            aliasRead.some((entry) => entry.awaitingApproval!.id === item.id && lines.includes(entry.line)),
+        )
+        .map(({ item }) => item)
+        .sort((a, b) => a.id.localeCompare(b.id));
+      const pinned = [...answered].flatMap(([line, reading]) => (dimensions.includes(`date:${line}`) ? [{ line, reading }] : []));
       const cited = [
         ...draft.because.rules,
         ...held.flatMap(({ rules }) => rules),
@@ -399,6 +409,8 @@ export function assess(
           rules: [...new Map(cited.map((rule) => [rule.id, rule])).values()].sort((a, b) => a.id.localeCompare(b.id)),
           lines: [...new Set([...draft.because.lines, ...lines])].filter((used) => used !== candidate).sort(byLine),
           dimensions,
+          ...(approvals.length > 0 && { approvals }),
+          ...(pinned.length > 0 && { answers: pinned }),
         },
       };
     }

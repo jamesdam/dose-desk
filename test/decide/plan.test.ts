@@ -122,3 +122,15 @@ test('a dose that could first be given at 18 needs review, with no offer', () =>
   expect(plan).toMatchObject({ status: 'needs_review', splitBy: [], because: { lines: ['S1-L1'] } });
   expect(plan.because.rules).toContainEqual(RULES.R5.key);
 });
+
+// Code review of PR 6, finding 4: approved P5 measures from the dose that didn't count, so the plan cites P5, its
+// approval, the dose that counted and the baseline.
+test('a plan measured from a rejected dose under approved P5 cites P5, its approval and both doses', () => {
+  const doses = [priorix('S1-L1', '2022-01-01'), priorix('S1-L2', '2022-01-12')];
+  expect(planOf(doses, { dob: '2020-01-01', visit: '2022-01-20' }, 'measles', approving('P5'))).toMatchObject({
+    status: 'due',
+    dose: 2,
+    earliest: '2022-02-09',
+    because: { rules: [RULES.P5.key, RULES.R2.key, RULES.R5.key], lines: ['S1-L1', 'S1-L2'], dimensions: ['rule:P5'], approvals: [RULES.P5.key] },
+  });
+});

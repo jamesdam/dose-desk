@@ -85,7 +85,13 @@ test('hard-01 answered "4 March" plans a repeat from 2025-04-01', () => {
     earliest: '2025-04-01',
     vaccines: ['MMR', 'MMRV'],
     flags: [],
-    because: { rules: [P5, R2, R5], lines: ['S1-L3', 'S1-L4'], child, dimensions: ['date:S1-L4', 'rule:P5'] },
+    because: {
+      rules: [P5, R2, R5],
+      lines: ['S1-L3', 'S1-L4'],
+      child,
+      dimensions: ['date:S1-L4', 'rule:P5'],
+      answers: [{ line: 'S1-L4', reading: '2025-03-04' }],
+    },
   });
   expect(plan[3]).toEqual({
     antigen: 'varicella',

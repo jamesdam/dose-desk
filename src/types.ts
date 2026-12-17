@@ -116,13 +116,16 @@ export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly L
 /**
  * Why a plan says what it does (ADR 0011): the rules that set its date, product choice and flags; the doses it was
  * measured from (or that completed the series, or an unsupported entry that could change it); the child's dates its ages
- * and planned day came from; and the dimensions that moved its date or split it.
+ * and planned day came from; the dimensions that moved its date or split it; and the approvals and answers that pinned
+ * one of those dimensions, such as the baseline P5 chose or the date an answer gave.
  */
 export type PlanBecause = {
   readonly rules: readonly RuleRef[];
   readonly lines: readonly LineId[];
   readonly child: readonly (keyof Child)[];
   readonly dimensions: readonly DimensionId[];
+  readonly approvals?: Because['approvals'];
+  readonly answers?: Because['answers'];
 };
 
 /**
