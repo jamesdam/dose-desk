@@ -82,22 +82,28 @@ export function planFor(
 }
 
 /**
- * The vaccines that may give a due dose on the day it is given, and the rules that flag it: MMRV under 13 (R5), and for
- * dose 2 only from 15 months (R5 v2, Q8); R6's consent for dose 1 as MMRV at 12–47 months; R1 for a dose 2 before 15 months.
+ * The vaccines that may give each due dose on the day it is given (code review of PR 6, finding 1). MMRV gives every
+ * antigen a dose, so a row offers it only under 13 (R5) and only if every antigen is due by that day, a dose 2 from
+ * 15 months (R5 v2, Q8); each row offering it carries R6's consent when it gives a dose 1 at 12–47 months. R1 flags a
+ * dose 2 due before 15 months (decision 5).
  */
-export function offer(draft: DueDraft, child: Child, { R1, R2, R5, R6 }: Rules): Plan {
-  const { dose, earliest } = draft;
+export function offer(drafts: readonly Draft[], child: Child, { R1, R2, R5, R6 }: Rules): Plan[] {
   const age = (months: number) => addPeriod(child.dob, months, 'months');
-  // The dose is given on the visit, or on its earliest date if that is later: product choice uses the child's age then.
-  const given = earliest > child.visit ? earliest : child.visit;
-  const underThirteen = given < addPeriod(child.dob, R5.mmrvMaxAgeYears + 1, 'years');
-  const mmrv = underThirteen && (dose === 1 || given >= age(R5.mmrvDose2FromAgeMonths));
-  const consent = dose === 1 && mmrv && given >= age(R6.fromAgeMonths) && given < age(R6.toAgeMonths + 1);
-  // Decision 5: a dose 2 due before R1's 15 months is shown, flagged with R1.
-  const early = dose === 2 && earliest < age(R1.doses[1].ageMonths);
-  const flags = [...(early ? [R1.key] : []), ...(consent ? [R6.key] : [])];
-  const vaccines: Vaccine[] = [R2.antigens.some((covered) => covered === draft.antigen) ? 'MMR' : 'VAR', ...(mmrv ? (['MMRV'] as const) : [])];
-  const cited = [...draft.because.rules, ...(early ? [R1.key] : []), R5.key, ...(dose === 1 ? [R6.key] : [])];
-  const rules = [...new Map(cited.map((rule) => [rule.id, rule])).values()].sort(byId);
-  return { antigen: draft.antigen, status: 'due', dose, earliest, vaccines, flags, because: { ...draft.because, rules } };
+  // A dose is given on the visit, or on its earliest date if that is later: product choice uses the child's age then.
+  const givenOf = ({ earliest }: DueDraft) => (earliest > child.visit ? earliest : child.visit);
+  return drafts.map((draft) => {
+    if (draft.status !== 'due') return draft;
+    const { dose, earliest } = draft;
+    const given = givenOf(draft);
+    const allowed = (other: Draft) => other.status === 'due' && givenOf(other) <= given && (other.dose === 1 || given >= age(R5.mmrvDose2FromAgeMonths));
+    const mmrv = given < addPeriod(child.dob, R5.mmrvMaxAgeYears + 1, 'years') && drafts.every(allowed);
+    const consent =
+      mmrv && drafts.some((other) => other.status === 'due' && other.dose === 1) && given >= age(R6.fromAgeMonths) && given < age(R6.toAgeMonths + 1);
+    const early = dose === 2 && earliest < age(R1.doses[1].ageMonths);
+    const flags = [...(early ? [R1.key] : []), ...(consent ? [R6.key] : [])];
+    const vaccines: Vaccine[] = [R2.antigens.some((covered) => covered === draft.antigen) ? 'MMR' : 'VAR', ...(mmrv ? (['MMRV'] as const) : [])];
+    const cited = [...draft.because.rules, ...(early ? [R1.key] : []), R5.key, ...(dose === 1 || consent ? [R6.key] : [])];
+    const rules = [...new Map(cited.map((rule) => [rule.id, rule])).values()].sort(byId);
+    return { antigen: draft.antigen, status: 'due', dose, earliest, vaccines, flags, because: { ...draft.because, rules } };
+  });
 }

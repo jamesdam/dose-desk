@@ -73,8 +73,8 @@ test('hard-01 answered cites the answer and keeps both readings', () => {
 
 // Spec 003 check 11: answered "4 March", dose 2 doesn't count, so it is repeated: from 4 March under P5 in force
 // (2025-04-01), from 11 Feb out of force (2025-03-11); the counts agree, so the later date, valid in every world, is shown,
-// citing P5 and the answered date that set the baseline.
-// Varicella has no dose yet: dose 1 under R1, with MMRV flagged for consent at 23 months (R6).
+// citing P5 and the answered date that set the baseline. Varicella has no dose yet: dose 1 under R1. MMRV would give
+// both, so each row offering it is flagged for consent at 23 months (R6).
 test('hard-01 answered "4 March" plans a repeat from 2025-04-01', () => {
   const { plan } = JSON.parse(assessCase('hard-01', 'data/cases', ['--answer', 'S1-L4=2025-03-04']).stdout);
   const child = ['dob', 'visit'];
@@ -84,9 +84,9 @@ test('hard-01 answered "4 March" plans a repeat from 2025-04-01', () => {
     dose: 2,
     earliest: '2025-04-01',
     vaccines: ['MMR', 'MMRV'],
-    flags: [],
+    flags: [R6],
     because: {
-      rules: [P5, R2, R5],
+      rules: [P5, R2, R5, R6],
       lines: ['S1-L3', 'S1-L4'],
       child,
       dimensions: ['date:S1-L4', 'rule:P5'],

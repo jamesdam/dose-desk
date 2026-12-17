@@ -45,7 +45,10 @@ test('a dose 2 due before 15 months is flagged with R1, and MMRV is offered only
     flags: [RULES.R1.key],
     because: { rules: [RULES.R1.key, RULES.R2.key, RULES.R5.key], lines: ['S1-L1'], child: ['dob', 'visit'], dimensions: [] },
   });
-  expect(planOf(dose1, { dob: '2020-01-15', visit: '2021-04-15' }, 'measles')).toMatchObject({ vaccines: ['MMR', 'MMRV'], flags: [RULES.R1.key] });
+  expect(planOf(dose1, { dob: '2020-01-15', visit: '2021-04-15' }, 'measles')).toMatchObject({
+    vaccines: ['MMR', 'MMRV'],
+    flags: [RULES.R1.key, RULES.R6.key],
+  });
 });
 
 const unsupported = (line: LineId, date: IsoDate): Entry => ({ line, readings: [date], status: 'unsupported', policy: POLICIES['unknown-product'].key });
@@ -131,6 +134,18 @@ test('a plan measured from a rejected dose under approved P5 cites P5, its appro
     status: 'due',
     dose: 2,
     earliest: '2022-02-09',
-    because: { rules: [RULES.P5.key, RULES.R2.key, RULES.R5.key], lines: ['S1-L1', 'S1-L2'], dimensions: ['rule:P5'], approvals: [RULES.P5.key] },
+    because: { rules: [RULES.P5.key, RULES.R2.key, RULES.R5.key, RULES.R6.key], lines: ['S1-L1', 'S1-L2'], dimensions: ['rule:P5'], approvals: [RULES.P5.key] },
   });
+});
+
+// Code review of PR 6, finding 1: MMRV gives every antigen a dose, so a row offers it only on a day every antigen's
+// dose may be given (R5: dose 2 from 15 months), and every row that offers it carries R6 when it gives a dose 1 at 12–47 months.
+test('MMRV is withheld from the VAR row when it would give MMR dose 2 before 15 months', () => {
+  const plan = planOf([priorix('S1-L1', '2021-01-01')], { dob: '2020-01-01', visit: '2021-02-01' }, 'varicella');
+  expect(plan).toMatchObject({ status: 'due', dose: 1, vaccines: ['VAR'], flags: [] });
+});
+
+test('an MMR dose 2 row offering MMRV carries R6 for the first VAR dose it gives', () => {
+  const plan = planOf([priorix('S1-L1', '2021-01-01')], { dob: '2020-01-01', visit: '2021-05-01' }, 'measles');
+  expect(plan).toMatchObject({ status: 'due', dose: 2, vaccines: ['MMR', 'MMRV'], flags: [RULES.R1.key, RULES.R6.key] });
 });

@@ -417,7 +417,7 @@ export function assess(
     }
     return review([rules.R5.key]);
   };
-  const plan = antigens.map((antigen) => {
+  const drafts = antigens.map((antigen) => {
     const walks = walksOf.get(antigen)!;
     const walkedIn = (world: World) =>
       [...walks.get(world)!].map(([line, { outcome }]) => ({
@@ -429,9 +429,8 @@ export function assess(
         outcome,
       }));
     const draft = planFor(antigen, worlds, walkedIn, (world) => inForce(world, P5), child, rules);
-    if (draft.status !== 'due') return draft;
-    const settled = settle(draft);
-    return settled.status === 'due' ? offer(settled, child, rules) : settled;
+    return draft.status === 'due' ? settle(draft) : draft;
   });
+  const plan = offer(drafts, child, rules);
   return { kind: 'assessed', rulesEvaluated, entries, verdicts, plan };
 }
