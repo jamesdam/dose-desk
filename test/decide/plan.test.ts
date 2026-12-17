@@ -170,3 +170,18 @@ test("a plan cites the reading that held back a world's first acceptable day", (
   expect(plan.because.dimensions).toEqual(expect.arrayContaining(['date:S1-L2', 'rule:P1']));
   expect(plan.because.rules).toContainEqual(RULES.P1.key);
 });
+
+// Re-review 2 of PR 6: every day tried before the day found was ruled out by something, so the plan traces the union of
+// those blockers: here L1's 1 February reading rules out the visit and L2, given at the visit, the days after it.
+test('a plan cites every blocker of the days tried before it, and the answer that pinned one', () => {
+  const doses = [{ ...priorix('S1-L1', '2022-01-02'), readings: ['2022-01-02', '2022-02-01'] } as Entry, priorix('S1-L2', '2022-02-05')];
+  const child = { dob: '2020-01-01', visit: '2022-02-05' };
+  for (const answers of [[], [{ line: 'S1-L1', reading: '2022-02-01' }]] as const) {
+    const assessment = assess(doses, child, [], answers, CURRENT);
+    const plan = assessment.kind === 'assessed' ? assessment.plan[3]! : undefined;
+    expect(plan).toMatchObject({ antigen: 'varicella', status: 'due', earliest: '2022-03-05', because: { lines: ['S1-L1', 'S1-L2'] } });
+    expect(plan!.because.dimensions).toEqual(expect.arrayContaining(['date:S1-L1', 'rule:P1']));
+    expect(plan!.because.rules).toContainEqual(RULES.P1.key);
+    expect(plan!.because.answers).toEqual(answers.length > 0 ? answers : undefined);
+  }
+});

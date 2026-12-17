@@ -363,9 +363,10 @@ export function assess(
   const settle = (draft: DueDraft): Draft => {
     const antigens = rules.R2.antigens.some((covered) => covered === draft.antigen) ? rules.R2.antigens : R3.antigens;
     const start = draft.earliest > child.visit ? draft.earliest : child.visit;
-    // Each world's latest failure before the day found: what set that world's first acceptable day (re-review, finding 2).
-    // Every day's trial has the same dimensions, so a world keeps its index from day to day.
-    const blocked = new Map<number, Judged>();
+    // Every failure, in any world, on a day tried before the day found: each ruled out an earlier day, so together they
+    // set the date (re-review 2 of PR 6). Conservative by design: a blocker later lifted is still traced. Kept once per
+    // traced content, so a long search over many worlds holds only the distinct blockers.
+    const blockers = new Map<string, Judged>();
     // Q9 offers separate MMR and VAR through age 17 (R5): a dose first possible later is outside the schedule.
     const end = addPeriod(child.dob, rules.R5.separateMaxAgeYears + 1, 'years');
     const review = (cited: readonly RuleRef[]): Draft => ({
@@ -380,9 +381,10 @@ export function assess(
       // The planned vaccine can add P1's dimension; past the cap the day can't be checked, so a person decides it.
       if (triedWorlds === 'too many') return review([]);
       const judged = triedWorlds.map((world) => walk(draft.antigen, tried, world, child, travel, rules).get(candidate)!);
-      judged.forEach((world, index) => world.outcome !== 'counts' && blocked.set(index, world));
-      if (judged.some(({ outcome }) => outcome !== 'counts')) continue;
-      const held = [...blocked.values()];
+      const failed = judged.filter(({ outcome }) => outcome !== 'counts');
+      for (const blocker of failed) blockers.set(JSON.stringify([blocker.rules, blocker.interval?.from, blocker.lines, blocker.relied]), blocker);
+      if (failed.length > 0) continue;
+      const held = [...blockers.values()];
       const lines = [...held, ...judged].flatMap(({ interval, lines }) => [...(interval ? [interval.from] : []), ...(lines ?? [])]);
       const traced = new Set([
         ...draft.because.dimensions,
