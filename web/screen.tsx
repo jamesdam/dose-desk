@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { Assessment, CasePayload, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
+import type { Assessment, CasePayload, Question, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
 import { assess } from './api.ts';
 import { StatusLabel, When } from './fact.tsx';
 import { Escalation, Limits } from './limits.tsx';
@@ -7,6 +7,8 @@ import { QuestionForm } from './question.tsx';
 import { Trace, type Marking } from './trace.tsx';
 
 const LIMITS = 'Draft for a nurse to check. MMR and varicella only. No contraindication screening.';
+
+const lineOf = (question: Question) => question.dimension.slice('date:'.length) as LineId;
 
 const DIMENSION = { date: 'The date on', product: 'The product on', rule: 'Whether this rule applies:' } as const;
 const described = (dimension: DimensionId) => {
@@ -44,7 +46,9 @@ function Evidence({ sources, marked }: Pick<CasePayload, 'sources'> & { marked: 
   );
 }
 
-function Steps({ assessment, sent, pending, onConfirm }: { assessment: Assessment; sent?: string; pending: boolean; onConfirm: (answer: string) => void }) {
+type Asking = { answers: ReadonlyMap<LineId, string>; pending: boolean; onConfirm: (answer: string) => void };
+
+function Steps({ assessment, answers, pending, onConfirm }: { assessment: Assessment } & Asking) {
   if (assessment.kind === 'escalated') return <p>Stopped before any verdict, for a person to check.</p>;
   const splits = [...assessment.verdicts, ...assessment.plan].flatMap((item) => ('splitBy' in item ? item.splitBy : []));
   return (
@@ -53,7 +57,16 @@ function Steps({ assessment, sent, pending, onConfirm }: { assessment: Assessmen
         <li>Read the booklet: entries {assessment.entries.map((entry) => entry.line).join(', ')}</li>
         {splits.length > 0 && <li>Turns on: {[...new Set(splits)].map(described).join('; ')}</li>}
       </ol>
-      {assessment.question && <QuestionForm question={assessment.question} sent={sent} pending={pending} onConfirm={onConfirm} />}
+      {assessment.question && (
+        // A new question is a new form, so no answer to another line stays checked or is shown back.
+        <QuestionForm
+          key={assessment.question.dimension}
+          question={assessment.question}
+          sent={answers.get(lineOf(assessment.question))}
+          pending={pending}
+          onConfirm={onConfirm}
+        />
+      )}
     </>
   );
 }
@@ -208,7 +221,8 @@ function linesOf(assessment: Assessment, open: ReadonlySet<string>): LineId[] {
  * reruns the case through the API and shows the new payload; the answer sent is kept to show back.
  */
 export function Screen({ caseId, payload }: { caseId: string; payload: CasePayload }) {
-  const [confirmed, setConfirmed] = useState<{ readonly payload: CasePayload; readonly sent: string }>();
+  // The answers confirmed so far, one per line: a new answer replaces only its own line's, and every rerun sends them all.
+  const [confirmed, setConfirmed] = useState<{ readonly payload: CasePayload; readonly answers: ReadonlyMap<LineId, string> }>();
   const [rerun, setRerun] = useState<'pending' | 'failed'>();
   // One rerun at a time: a second confirmation while one is pending is ignored, so an older response can't land last.
   const pending = useRef(false);
@@ -218,11 +232,14 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
     pending.current = true;
     setRerun('pending');
     const { question } = shown.assessment as Extract<Assessment, { kind: 'assessed' }>;
-    const line = question!.dimension.slice('date:'.length);
-    assess(caseId, [`${line}=${answer}`])
+    const answers = new Map(confirmed?.answers).set(lineOf(question!), answer);
+    assess(
+      caseId,
+      [...answers].map(([line, reading]) => `${line}=${reading}`),
+    )
       .then(
         (next) => {
-          setConfirmed({ payload: next, sent: answer });
+          setConfirmed({ payload: next, answers });
           setRerun(undefined);
         },
         // A failed rerun keeps the assessment and answer last confirmed.
@@ -260,7 +277,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="steps">
           <h2 id="steps">Steps</h2>
-          <Steps assessment={shown.assessment} sent={confirmed?.sent} pending={rerun === 'pending'} onConfirm={confirm} />
+          <Steps assessment={shown.assessment} answers={confirmed?.answers ?? new Map()} pending={rerun === 'pending'} onConfirm={confirm} />
           {rerun === 'failed' && <p role="alert">The answer could not be assessed. Ask for the run log.</p>}
         </section>
         <section aria-labelledby="assessment">

@@ -134,3 +134,70 @@ test('a failed rerun keeps the last assessment and the answer it confirmed, and 
   expect(screen.getByText("Your answer: I don't know")).toBeTruthy();
   expect(screen.container.querySelector('fieldset')!.disabled).toBe(false);
 });
+
+// Review D-F2: no demo case asks two questions, and a real one would need new recordings, so a stand-in for the case API
+// on loopback serves typed payloads for a booklet whose lines 4 and 5 each read 4 March or 3 April.
+const READINGS = ['2025-03-04', '2025-04-03'] as const;
+const askingAbout = (line: 'S1-L4' | 'S1-L5'): CasePayload => ({
+  sources: {
+    S1: [
+      { id: 'S1-L4', text: 'MMR Priorix 03/04/2025' },
+      { id: 'S1-L5', text: 'Varicella Varivax 03/04/2025' },
+    ],
+  },
+  assessment: {
+    kind: 'assessed',
+    rulesEvaluated: [],
+    entries: [
+      { line: 'S1-L4', product: { id: 'Priorix', version: 1 }, alias: { id: 'alias:Priorix', version: 1 }, antigens: ['measles'], readings: [...READINGS] },
+      { line: 'S1-L5', product: { id: 'VARIVAX', version: 1 }, alias: { id: 'alias:Varivax', version: 1 }, antigens: ['varicella'], readings: [...READINGS] },
+    ],
+    verdicts: [],
+    plan: [],
+    question: {
+      policy: { id: 'conflicting-date', version: 1 },
+      dimension: `date:${line}`,
+      text: `Booklet line ${line.slice(-1)} reads 03/04/2025. Is it 4 March or 3 April?`,
+      answers: [...READINGS, "I don't know"],
+    },
+  },
+  knowledge: [],
+  approvals: [],
+});
+
+test('a second question keeps the first answer, starts unanswered and sends the whole set', async () => {
+  const served: Record<string, CasePayload> = {
+    '[]': askingAbout('S1-L4'),
+    '["S1-L4=2025-04-03"]': askingAbout('S1-L5'),
+    '["S1-L4=2025-04-03","S1-L5=I don\'t know"]': askingAbout('S1-L5'),
+  };
+  const sent: string[] = [];
+  const standIn = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += String(chunk);
+    const { answers } = JSON.parse(body) as { answers: string[] };
+    sent.push(JSON.stringify(answers));
+    const payload = served[JSON.stringify(answers)];
+    response.writeHead(payload ? 200 : 404, { 'content-type': 'application/json' }).end(JSON.stringify(payload ?? { error: 'not_found' }));
+  });
+  await new Promise<void>((listening) => standIn.listen(0, '127.0.0.1', listening));
+  const { happyDOM } = window as unknown as { happyDOM: { setURL: (url: string) => void } };
+  const setURL = (url: string) => happyDOM.setURL(url);
+  const home = location.href;
+  setURL(`http://127.0.0.1:${(standIn.address() as AddressInfo).port}/?case=two-dates`);
+  try {
+    const screen = render(<Screen caseId="two-dates" payload={askingAbout('S1-L4')} />);
+    fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await screen.findByText(/Booklet line 5/);
+    expect(screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toEqual([]);
+    expect(screen.queryByText(/Your answer/)).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await screen.findByText("Your answer: I don't know");
+    expect(sent).toEqual(['["S1-L4=2025-04-03"]', '["S1-L4=2025-04-03","S1-L5=I don\'t know"]']);
+  } finally {
+    setURL(home);
+    await new Promise((closed) => standIn.close(closed));
+  }
+});

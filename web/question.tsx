@@ -4,8 +4,9 @@ import { Fact, When } from './fact.tsx';
 const isDate = (answer: string) => /^\d{4}-\d{2}-\d{2}$/.test(answer);
 
 /**
- * The case's one question (DESIGN.md "Question"): a native radio group, "I don't know" last as the payload orders it, and
- * the answer sent shown back while the question stands, which it does only after "I don't know".
+ * The case's one question (DESIGN.md "Question"): a native radio group, "I don't know" last as the payload orders it.
+ * `sent` is the answer confirmed for this question's line; "I don't know" leaves the question standing, so it is shown
+ * back. A date settles the line, and the row shows it instead.
  */
 export function QuestionForm({
   question,
@@ -43,7 +44,7 @@ export function QuestionForm({
       <button type="submit" disabled={pending}>
         Confirm
       </button>
-      {sent && <p>Your answer: {sent}</p>}
+      {sent === "I don't know" && <p>Your answer: {sent}</p>}
     </form>
   );
 }
