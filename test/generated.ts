@@ -14,11 +14,11 @@ export const generatedIds = async () =>
 
 /**
  * Assesses an S5a case with code pointing at every booklet line that may record a dose, as a stand-in for the model:
- * generated cases have no recordings (spec 008, exercising generated cases).
+ * generated cases have no recordings (spec 008, exercising generated cases). A test may edit the booklet text in memory.
  */
-export async function assessGenerated(id: string) {
+export async function assessGenerated(id: string, edit: (booklet: string) => string = (booklet) => booklet) {
   const caseDir = join('data/generated', id);
-  const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
+  const booklet = edit(await readFile(join(caseDir, 'booklet.txt'), 'utf8'));
   const { lines, maskedLines, recollection } = await sourcesOf(caseDir, booklet, await readIdentity(join(caseDir, 'identity.json')));
   const entries = lines.flatMap((line, index) =>
     index > 0 && mayRecordDose(line.text) ? [{ source: 'S1', line: index + 1, text: maskedLines[index]!.text }] : [],
