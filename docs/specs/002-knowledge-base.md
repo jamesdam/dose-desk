@@ -1,7 +1,7 @@
 # 002. Knowledge base as typed modules
 
 - **Issue:** #3 · **Critical:** yes · **Invariants:** 2, 6, 9 · **ADRs:** 0001, 0002, 0004, 0005, 0006, 0011
-- **Approved:**
+- **Approved:** project owner, 2026-12-17. Decisions: 1 (a) no policy status, 2 (a) R5 plan-only and R7 needs givenForTravel, 3 (a) two linked PRs.
 
 ## Decisions for the human
 
