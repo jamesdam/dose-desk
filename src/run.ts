@@ -101,7 +101,9 @@ export async function runCase(caseDir: string, inputs: Inputs, { settings, runs 
  */
 export async function assessByCode(caseDir: string, inputs: Inputs): Promise<Assessment> {
   const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
-  const { lines, maskedLines, recollection } = await sourcesOf(caseDir, booklet, await readIdentity(join(caseDir, 'identity.json')));
+  const { lines, maskedLines, recollection, leaked } = await sourcesOf(caseDir, booklet, await readIdentity(join(caseDir, 'identity.json')));
+  // As in the model step: a case whose identity survives masking escalates (ADR 0007).
+  if (leaked) return { kind: 'escalated', reason: 'identity_leak', lines: [] };
   const entries = dosePointers(lines).map(({ index }) => ({ source: 'S1', line: index + 1, text: maskedLines[index]!.text }));
   const verified = verify({ entries }, lines, maskedLines, recollection);
   return verified.kind === 'verified' ? decide(verified, await readChild(join(caseDir, 'child.json')), inputs) : verified;
