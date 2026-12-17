@@ -1,7 +1,7 @@
 # 008. Duplicate proposals, conflicts and the data-quality report
 
 - **Issue:** #9 · **Critical:** no · **Invariants:** 5 (and 1, 2, 3, 8 kept) · **ADRs:** 0001, 0002, 0007, 0011
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1a (second recorder), 2a (close the gap without merging), 3 as recorded, 4a (CLI report over a data-layer function).
 
 ## Where things stand
 
