@@ -122,4 +122,26 @@ Review of `b37dd47`: REQUEST CHANGES, 4 critical and 7 important. All four decis
 
 ## Verification
 
+**PR A**, run at `49f409d` by an independent verifier against `main` at `8b73910`, offline throughout (mock model and a stubbed `fetch`; no real endpoint or key).
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install, full check, exact pins | `pnpm install --frozen-lockfile`, `pnpm check`, manifest diff | Passed; 33 files, 216 tests; `ai` 7.1.11, `@ai-sdk/openai-compatible` 3.0.108 and `zod` 4.6.7 pinned exactly, no other runtime dependency. | Pass |
+| 2 | Masking of planted values | Probe scripts over system, user and tool-result messages | 21 requests masked and 24 blocked, each blocked one with zero model calls and value-free error text. A name split letter by letter with line breaks reached the mock. | Fail (fixed in F1) |
+| 3 | Replay, modes, `.env` isolation | `node src/cli.ts assess hard-01` with and without a live `.env`; offline record/replay | Spawned runs ignore `.env`; replay output identical. | Pass |
+| 4 | Run log | Probe runs | One file per run; a blocked event holds only its type and reason; recordings scan clean. A transport failure left no log line. | Fail (fixed in F3) |
+| 5 | Output parity, reds | `cmp` hard-01 and routine-01 against `main`; Tasks rows | Identical; reds recorded. | Pass |
+
+Defects: the two failures above, both also found by the code review and fixed (F1, F3). After all fixes, at `d6630ba`: `pnpm check` exits 0 (35 files, 263 tests), and `hard-01` and `routine-01` are byte-identical to `main`.
+
 ## Code review
+
+**PR A**, reviewing `351aae9..49f409d`. Verdict: **REQUEST CHANGES → fixed**, approved at `d6630ba` after four re-reviews, each with offline probes (171 identity probes at the last).
+
+- Critical, name fragments reached the wire and the log (a first name joined to an initial, a dotted first name, a name split by a newline): the scan walks decoded values and matches name tokens anywhere; log lines and recordings are parsed before scanning (F1).
+- Critical, response fields bypassed the scan (an extra usage field, saved responses, endpoint error text): only the consumed fields are kept, the response is scanned before it is saved or returned, and an unsafe error is replaced (F2).
+- Important, a failed call could leave no run record: every failure writes one `failed` line first (F3).
+- Important, the test process could read `.env` through variable expansion: `envDir: false` (F4).
+- Re-reviews: an identity escaped inside JSON text (F5); a malformed recording logged as success, now validated by a schema (F6); an identity split across parts (F7); and reasoning parts around the fragments (F8). The last fix ends the class: every reply is reduced at the boundary to exactly what the caller reads (joined text, then each tool call), reasoning is dropped, and that reduced form is what is scanned, saved and returned.
+
+Accepted: fail-closed substring matching, so a name token inside another word blocks the line (`QUESTIONS.md`); `--runs` wired in PR B; the committed recordings move to the reply shape in PR B.
