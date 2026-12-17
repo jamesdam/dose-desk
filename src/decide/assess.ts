@@ -1,3 +1,4 @@
+import { PRODUCTS } from '../knowledge/products.ts';
 import { P1, P2, P3, P4, P5, R2, R3, R4, R7, RULES } from '../knowledge/rules.ts';
 import type {
   Alternative,
@@ -13,6 +14,7 @@ import type {
   IsoDate,
   LineId,
   Outcome,
+  ReadEntry,
   RuleRef,
   Verdict,
 } from '../types.ts';
@@ -29,18 +31,28 @@ type Proposed = (typeof PROPOSED)[number];
 const MMR_RULES = [R2, R7, P2, P3, P5];
 const VARICELLA_RULES = [R3, R4, P2, P3, P4, P5];
 
+/** An unsupported entry's possible contents: each antigen set in the product table, or no dose at all (QUESTIONS.md). */
+const CONTENTS = new Map<string, readonly Antigen[]>([
+  ...Object.values(PRODUCTS).map((product) => [product.antigens.join('+'), product.antigens] as const),
+  ['none', []],
+]);
+
+/** An entry's antigens in a world: its product's, or for an unsupported entry the content pinned there. */
+const antigensIn = (world: World, entry: Entry): readonly Antigen[] =>
+  'antigens' in entry ? entry.antigens : CONTENTS.get(world.get(`product:${entry.line}`)!)!;
+
 /** Two different live vaccines are two products whose antigen sets differ (QUESTIONS.md, P1). */
-const sameVaccine = (a: Entry, b: Entry) => a.antigens.join() === b.antigens.join();
+const sameVaccine = (a: readonly Antigen[], b: readonly Antigen[]) => a.join() === b.join();
 
 /** The rules that can touch the case's doses, in the knowledge base's order: each vaccine's, and P1 when there are two. */
 function rulesFor(entries: readonly Entry[]): RuleRef[] {
-  const has = (antigens: readonly Antigen[]) => entries.some((entry) => entry.antigens.some((antigen) => antigens.includes(antigen)));
+  const read = entries.filter((entry) => 'antigens' in entry);
+  // An unsupported entry could hold any vaccine, so every vaccine's rules apply, and P1 once there is another entry.
+  const open = read.length < entries.length;
+  const has = (antigens: readonly Antigen[]) => open || read.some((entry) => entry.antigens.some((antigen) => antigens.includes(antigen)));
+  const twoVaccines = (open && entries.length > 1) || read.some((entry) => read.some((other) => !sameVaccine(entry.antigens, other.antigens)));
   const used = new Set<string>(
-    [
-      ...(has(R2.antigens) ? MMR_RULES : []),
-      ...(has(R3.antigens) ? VARICELLA_RULES : []),
-      ...(entries.some((entry) => entries.some((other) => !sameVaccine(entry, other))) ? [P1] : []),
-    ].map((rule) => rule.key.id),
+    [...(has(R2.antigens) ? MMR_RULES : []), ...(has(R3.antigens) ? VARICELLA_RULES : []), ...(twoVaccines ? [P1] : [])].map((rule) => rule.key.id),
   );
   return Object.values(RULES).flatMap((rule) => (used.has(rule.key.id) ? [rule.key] : []));
 }
@@ -55,9 +67,10 @@ const escalate = (reason: EngineReason, entries: readonly Entry[], atFault: read
   entries,
 });
 
-/** One dimension per entry with more than one reading, and one per proposed rule evaluated (ADR 0002). */
+/** One dimension per entry with more than one reading, one per unsupported entry, and one per proposed rule evaluated (ADR 0002). */
 const dimensionsOf = (entries: readonly Entry[], evaluated: readonly RuleRef[]): Dimension[] => [
   ...entries.filter((entry) => entry.readings.length > 1).map((entry): Dimension => ({ id: `date:${entry.line}`, readings: entry.readings })),
+  ...entries.flatMap((entry): Dimension[] => ('antigens' in entry ? [] : [{ id: `product:${entry.line}`, readings: [...CONTENTS.keys()] }])),
   ...PROPOSED.filter((rule) => evaluated.includes(rule.key)).map((rule): Dimension => ({ id: dimensionOf(rule), readings: [IN_FORCE, 'out of force'] })),
 ];
 
@@ -85,14 +98,8 @@ type Judged = {
 type Series = { readonly counted: readonly Entry[]; readonly previousOutcome?: Outcome };
 
 /** Walks one antigen's doses in a world, in date order (ties in line order), under its approved and proposed rules. */
-function walk(
-  antigen: Antigen,
-  doses: readonly Entry[],
-  entries: readonly Entry[],
-  world: World,
-  child: Child,
-  travel: readonly LineId[],
-): Map<LineId, Judged> {
+function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: Child, travel: readonly LineId[]): Map<LineId, Judged> {
+  const doses = entries.filter((entry) => antigensIn(world, entry).includes(antigen));
   const ordered = [...doses].sort((a, b) => dateIn(world, a).localeCompare(dateIn(world, b)) || byLine(a.line, b.line));
   const judged = new Map<LineId, Judged>();
   let previous: Entry | undefined;
@@ -138,7 +145,11 @@ function walk(
       }
       // P1: a different live vaccine on an earlier day, under 28 days before, with no grace (F1).
       const conflict = entries.find(
-        (other) => !sameVaccine(other, dose) && dateIn(world, other) < date && daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
+        (other) =>
+          antigensIn(world, other).length > 0 &&
+          !sameVaccine(antigensIn(world, other), antigensIn(world, dose)) &&
+          dateIn(world, other) < date &&
+          daysBetween(dateIn(world, other), date) < P1.minIntervalDays,
       );
       if (conflict !== undefined) {
         consulted.push(dimensionOf(P1));
@@ -187,7 +198,11 @@ function verdictOf(
 ): Verdict {
   const outcomeIn = (world: World) => judgedIn(world).outcome;
   const split = splitBy(worlds, outcomeIn);
-  const traced = new Set([...split, ...worlds.flatMap((world) => judgedIn(world).consulted), ...because.lines.map((used): DimensionId => `date:${used}`)]);
+  const traced = new Set([
+    ...split,
+    ...worlds.flatMap((world) => judgedIn(world).consulted),
+    ...because.lines.flatMap((used): DimensionId[] => [`date:${used}`, `product:${used}`]),
+  ]);
   const dimensions = [...worlds[0]!.keys()].filter((id) => traced.has(id));
   const [first, ...rest] = split;
   if (first === undefined) {
@@ -224,12 +239,14 @@ export function assess(entries: readonly Entry[], child: Child, travel: readonly
     return escalate(
       'too_many_worlds',
       entries,
-      entries.filter((entry) => entry.readings.length > 1),
+      // Every line that contributed a dimension: an ambiguous date, or an unsupported entry's content.
+      entries.filter((entry) => entry.readings.length > 1 || !('antigens' in entry)),
     );
 
   const verdicts = ANTIGENS.flatMap((antigen) => {
-    const doses = entries.filter((entry) => entry.antigens.includes(antigen));
-    const walks = new Map(worlds.map((world) => [world, walk(antigen, doses, entries, world, child, travel)]));
+    // Only read entries get verdicts; an unsupported entry is reported as such and judged only as other doses' evidence.
+    const doses = entries.filter((entry): entry is ReadEntry => 'antigens' in entry && entry.antigens.includes(antigen));
+    const walks = new Map(worlds.map((world) => [world, walk(antigen, entries, world, child, travel)]));
     return doses.map((dose) => {
       const judgedIn = (world: World) => walks.get(world)!.get(dose.line)!;
       const judged = worlds.map(judgedIn);
