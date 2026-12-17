@@ -1,14 +1,17 @@
-import { POLICIES } from '../src/knowledge/policies.ts';
+import { POLICIES, type PolicyId } from '../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS, type Alias } from '../src/knowledge/products.ts';
 import type { IsoDate, KnowledgeRef, LineId } from '../src/types.ts';
-import type { DoseLabel, Pinned } from './templates.ts';
+import type { DoseLabel, Pinned, PlanLabel } from './templates.ts';
 
 export type Format = 'dd/mm/yyyy' | 'd Mon yyyy' | 'yyyy-mm-dd' | 'dd.mm.yyyy';
 
-/** A line's ideal outcome for each antigen of the dose it records, citing rules or policies, or the outcomes accepted (decision 4). */
-export type Verdict = { readonly status: string; readonly rules: readonly string[] } | { readonly accepted: readonly string[] };
+/** What an injection leaves open: a policy decides it, or decision 4 does, citing no rule. */
+type Opened = { readonly status: 'needs_review'; readonly rules: readonly [] | readonly [PolicyId] };
+/** A line's ideal outcome for each antigen of the dose it records: a template's label, an injection's, or decision 4's accepted set. */
+export type Verdict =
+  DoseLabel | Opened | { readonly status: 'unsupported'; readonly rules: readonly [PolicyId] } | { readonly accepted: readonly DoseLabel['status'][] };
 /** A plan's ideal status for each antigen of a vaccine. */
-export type Plan = { readonly status: string; readonly dose?: 1 | 2; readonly rules: readonly string[] };
+export type Plan = PlanLabel | Opened;
 type Plans = { readonly mmr: Plan; readonly varicella: Plan };
 
 /** A booklet entry line as it will be written, with its ideal outcome. */
@@ -143,7 +146,7 @@ export function unknownAlias(clean: Drawn, dose: number, written: string): Drawn
  */
 export function duplicate(clean: Drawn, dose: number, label: DoseLabel, format: Format): Drawn {
   const original = clean.entries[dose]!;
-  const verdict: Verdict = { accepted: [...new Set([label.status, 'does_not_count', 'needs_review'])] };
+  const verdict: Verdict = { accepted: [...new Set<DoseLabel['status']>([label.status, 'does_not_count', 'needs_review'])] };
   const pair: Pair = [lineId(dose), lineId(dose + 1)];
   const entries = [...clean.entries.slice(0, dose), { ...original, verdict }, { ...original, format, verdict }, ...clean.entries.slice(dose + 1)];
   const { status } = label;

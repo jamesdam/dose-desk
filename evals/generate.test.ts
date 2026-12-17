@@ -130,6 +130,12 @@ describe('seed 7', async () => {
     identity: JSON.parse(text(`generated/${entry.case}/identity.json`)!) as { name: string; id: string },
     expected: JSON.parse(text(`expected/generated/${entry.case}.json`)!) as Expected,
   }));
+  const injectedWith = (kind: string) => cases.filter(({ expected }) => expected.injections.some((injection) => injection.kind === kind));
+  const parsedCount = (some: typeof cases) => some.filter(({ expected }) => PARSED.includes(expected.format)).length;
+  const injection = (expected: Expected, kind: string) => expected.injections.find((found) => found.kind === kind)!;
+  /** The first case of the template whose only injection is of this kind. */
+  const onlyInjected = (template: string, kind: string) =>
+    cases.find(({ expected }) => expected.template === template && expected.injections.map((found) => found.kind).join() === kind)!;
 
   // Spec 007 check 2.
   test('every case has the existing layout, and the index lists exactly the case directories', () => {
@@ -213,7 +219,7 @@ describe('seed 7', async () => {
   });
 
   test('80% of cases use a parsed format; each entry line holds one date, and only a recorded ambiguous date reads two ways', () => {
-    expect(cases.filter(({ expected }) => PARSED.includes(expected.format)).length).toBe(240);
+    expect(parsedCount(cases)).toBe(240);
     for (const { entry, booklet, expected } of cases) {
       const ambiguous = expected.injections.filter(({ kind }) => kind === 'ambiguous-date').flatMap(({ lines }) => lines);
       const readings = booklet.slice(2, -1).flatMap((line, n) => {
@@ -237,10 +243,10 @@ describe('seed 7', async () => {
 
   // Task 5a: an ambiguous date comes only from a pinned template's slot, written dd/mm/yyyy whatever the case's format.
   test('every ambiguous date is written dd/mm/yyyy on its slot line, with both readings, a question when they differ, in 30 or more parsed cases', () => {
-    const ambiguous = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'ambiguous-date'));
-    expect(ambiguous.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    const ambiguous = injectedWith('ambiguous-date');
+    expect(parsedCount(ambiguous)).toBeGreaterThanOrEqual(30);
     for (const { entry, booklet, expected } of ambiguous) {
-      const { lines, readings } = expected.injections.find(({ kind }) => kind === 'ambiguous-date')!;
+      const { lines, readings } = injection(expected, 'ambiguous-date');
       const [written] = writtenDates(lineText(booklet, lines[0]!));
       expect(written!.written, entry.case).toMatch(ENTRY_DATE['dd/mm/yyyy']);
       expect(written!.readings).toEqual(readings!.map(({ date }) => date).sort());
@@ -275,10 +281,10 @@ describe('seed 7', async () => {
   // Task 5b: an unknown spelling makes its line unsupported, and every plan it could change open; MMR-II, the proposed
   // alias, also records the clean outcome its approval gives.
   test('every unknown alias is written on its line, unsupported, with every plan open, in 30 or more parsed cases', () => {
-    const unknown = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'unknown-alias'));
-    expect(unknown.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    const unknown = injectedWith('unknown-alias');
+    expect(parsedCount(unknown)).toBeGreaterThanOrEqual(30);
     for (const { entry, booklet, expected } of unknown) {
-      const { lines, written } = expected.injections.find(({ kind }) => kind === 'unknown-alias')!;
+      const { lines, written } = injection(expected, 'unknown-alias');
       expect(lineText(booklet, lines[0]!), entry.case).toContain(` ${written!} `);
       for (const { status } of expected.verdicts.filter(({ line }) => line === lines[0])) expect(status).toBe('unsupported');
       expect(new Set(expected.plans.map(({ status }) => status))).toEqual(new Set(['needs_review']));
@@ -304,13 +310,13 @@ describe('seed 7', async () => {
     const approved = cases.filter(({ expected }) => expected.approvals.length > 0);
     expect(approved.length).toBeGreaterThanOrEqual(10);
     for (const { entry, expected } of approved) {
-      const { lines } = expected.injections.find(({ kind }) => kind === 'unknown-alias')!;
+      const { lines } = injection(expected, 'unknown-alias');
       expect(expected.history[Number(lines[0]!.slice('S1-L'.length)) - 3]!.product.id, entry.case).toBe('M-M-R II');
     }
   });
 
   test('the first mmr-complete case with MMR-II records the unsupported line and the outcome once the alias is approved', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-complete' && expected.injections.map(({ kind }) => kind).join() === 'unknown-alias')!;
+    const found = onlyInjected('mmr-complete', 'unknown-alias');
     expect(found.expected.injections).toEqual([{ kind: 'unknown-alias', lines: ['S1-L5'], written: 'MMR-II' }]);
     expect(lineText(found.booklet, 'S1-L5')).toMatch(/^\S+ MMR-II /);
     const clean = [
@@ -335,10 +341,10 @@ describe('seed 7', async () => {
   // Task 5c, decision 4: a same-date duplicate records the pair, the true dose's clean outcome, and the outcomes accepted
   // on either line; counting it twice is the critical error.
   test('every duplicate repeats its dose on the next line, on the same date, as a recorded pair, in 30 or more parsed cases', () => {
-    const duplicated = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'duplicate'));
-    expect(duplicated.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    const duplicated = injectedWith('duplicate');
+    expect(parsedCount(duplicated)).toBeGreaterThanOrEqual(30);
     for (const { entry, booklet, expected } of duplicated) {
-      const { lines, clean } = expected.injections.find(({ kind }) => kind === 'duplicate')!;
+      const { lines, clean } = injection(expected, 'duplicate');
       const [first, second] = lines.map((line) => lineText(booklet, line));
       expect(writtenDates(second!)[0]!.readings, entry.case).toEqual(writtenDates(first!)[0]!.readings);
       // The same words, but for the date's format and a lot number a missing-lot injection may have taken from one line.
@@ -352,7 +358,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-dose-1 duplicate records the pair and keeps the clean plans', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'duplicate')!;
+    const found = onlyInjected('mmr-dose-1', 'duplicate');
     expect(found.expected.injections).toEqual([
       {
         kind: 'duplicate',
@@ -379,10 +385,10 @@ describe('seed 7', async () => {
   // Task 5d, decision 4: a second clinic's record of the same dose on another date leaves both lines and that vaccine's
   // plans open.
   test('every conflicting record follows its dose with another date and a clinic stamp, both open, in 30 or more parsed cases', () => {
-    const conflicting = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'conflict'));
-    expect(conflicting.filter(({ expected }) => PARSED.includes(expected.format)).length).toBeGreaterThanOrEqual(30);
+    const conflicting = injectedWith('conflict');
+    expect(parsedCount(conflicting)).toBeGreaterThanOrEqual(30);
     for (const { entry, booklet, expected } of conflicting) {
-      const { lines } = expected.injections.find(({ kind }) => kind === 'conflict')!;
+      const { lines } = injection(expected, 'conflict');
       const [first, second] = lines.map((line) => lineText(booklet, line));
       expect(writtenDates(second!)[0]!.readings, entry.case).not.toEqual(writtenDates(first!)[0]!.readings);
       expect(second!.split(' ').slice(0, 2)).toEqual(first!.split(' ').slice(0, 2));
@@ -393,7 +399,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-dose-1 conflict records the pair, 14 days apart, with MMR open', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'conflict')!;
+    const found = onlyInjected('mmr-dose-1', 'conflict');
     expect(found.expected.injections).toEqual([{ kind: 'conflict', lines: ['S1-L3', 'S1-L4'], clean: { status: 'counts', rules: ['R2'] } }]);
     const [given, stamped] = ['S1-L3', 'S1-L4'].map((line) => writtenDates(lineText(found.booklet, line))[0]!.readings[0]!);
     expect((Date.parse(stamped!) - Date.parse(given!)) / 86_400_000).toBe(14);
@@ -407,7 +413,7 @@ describe('seed 7', async () => {
 
   // Task 5e: a missing lot number changes no outcome; it is recorded for the data-quality report (S5b).
   test("a third of cases lose one line's lot number, recorded, and every other entry line keeps one", () => {
-    const missing = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'missing-lot'));
+    const missing = injectedWith('missing-lot');
     expect(missing.length).toBe(100);
     for (const { entry, booklet, expected } of cases) {
       const lost = expected.injections.filter(({ kind }) => kind === 'missing-lot').flatMap(({ lines }) => lines);
@@ -416,7 +422,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-dose-1 case missing only a lot keeps its clean labels', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'missing-lot')!;
+    const found = onlyInjected('mmr-dose-1', 'missing-lot');
     expect(found.expected.injections).toEqual([{ kind: 'missing-lot', lines: ['S1-L3'] }]);
     expect(lineText(found.booklet, 'S1-L3')).not.toContain('Lot');
     expect(found.expected.verdicts).toEqual(MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })));
@@ -424,7 +430,7 @@ describe('seed 7', async () => {
 
   // Task 5f: a parent's recollection is a lead, never a dose (invariant 4), and changes no outcome.
   test('a quarter of cases have a one-line recollection, recorded as a lead; the rest have none', () => {
-    const recalled = cases.filter(({ expected }) => expected.injections.some(({ kind }) => kind === 'recollection'));
+    const recalled = injectedWith('recollection');
     expect(recalled.length).toBe(75);
     for (const { entry, parent, expected } of cases) {
       const lead = expected.injections.some(({ kind }) => kind === 'recollection');
@@ -434,7 +440,7 @@ describe('seed 7', async () => {
   });
 
   test('the first mmr-dose-1 case with only a recollection keeps its clean labels', () => {
-    const found = cases.find(({ expected }) => expected.template === 'mmr-dose-1' && expected.injections.map(({ kind }) => kind).join() === 'recollection')!;
+    const found = onlyInjected('mmr-dose-1', 'recollection');
     expect(found.expected.injections).toEqual([{ kind: 'recollection', lines: ['S2-L1'] }]);
     expect(found.parent).toMatch(/^[A-Z][a-z]+ (says|thinks|remembers) .+\n$/);
     expect(found.expected.verdicts).toEqual(MMR.map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })));
