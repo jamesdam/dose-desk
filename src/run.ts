@@ -68,8 +68,14 @@ export async function runCase(caseDir: string, inputs: Inputs, { settings, runs 
   const log = runLog(runs, basename(caseDir));
   const hash = createHash('sha256').update(booklet).digest('hex');
   log({ event: 'run_started', case: basename(caseDir), booklet: hash, child, ...inputs });
-  const { evidence, narrative } = await investigate(caseDir, booklet, settings, log);
-  const assessment = evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
-  log({ event: 'run_finished', knowledge: KNOWLEDGE, assessment: summary(assessment), ...(narrative !== undefined && { narrative }) });
-  return assessment;
+  try {
+    const { evidence, narrative } = await investigate(caseDir, booklet, settings, log);
+    const assessment = evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
+    log({ event: 'run_finished', knowledge: KNOWLEDGE, assessment: summary(assessment), ...(narrative !== undefined && { narrative }) });
+    return assessment;
+  } catch (error) {
+    // The run's outcome is logged even when it fails; the error's text stays out, since it could quote a value.
+    log({ event: 'run_failed', reason: 'error' });
+    throw error;
+  }
 }

@@ -215,3 +215,20 @@ test('an escalate call ends the run escalated with its reason, logged and scanne
   expect(eventsOf(lines, 'run_finished')[0]!.assessment).toEqual({ kind: 'escalated', reason: 'agent_escalated' });
   expect(leaks([run.stdout, lines], IDENTITY)).toBe(false);
 });
+
+// PR B review L1: every run leaves its outcome in the log: an escalation in run_finished, any other failure as one
+// run_failed line with a fixed reason and none of the error's text.
+test('a final answer that is not JSON is logged as an answer_unreadable escalation', async () => {
+  const { run, lines } = await twoStepRun([{ type: 'text', text: 'Two doses are recorded.' }], []);
+  expect(JSON.parse(run.stdout)).toEqual({ kind: 'escalated', reason: 'answer_unreadable', lines: [] });
+  expect(lines.at(-1)).toMatchObject({ event: 'run_finished', assessment: { kind: 'escalated', reason: 'answer_unreadable' } });
+});
+
+test('a run that fails after the model step logs one run_failed line before the error propagates', async () => {
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', 'data/cases', ['--runs', runs, '--answer', 'S1-L2=2025-04-03']);
+  expect(run.status).not.toBe(0);
+  const lines = await logLines(runs);
+  expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_failed']);
+  expect(lines.at(-1)).toEqual({ event: 'run_failed', reason: 'error' });
+});
