@@ -175,6 +175,40 @@ describe('seed 7', async () => {
     }
   });
 
+  // PR A2 review, important 1: the copied values, written out by hand for one settled and one needs_review template, each
+  // verdict's line holding its dose's brand so the line id is checked against the text.
+  test.each([
+    {
+      template: 'mmr-gap-too-short',
+      brands: { 'S1-L3': 'Priorix', 'S1-L4': 'M-M-R II' },
+      verdicts: [
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ line: 'S1-L3', antigen, status: 'counts', rules: ['R2'] })),
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ line: 'S1-L4', antigen, status: 'does_not_count', rules: ['R2'] })),
+      ],
+      plans: [
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ antigen, status: 'due', dose: 2, rules: ['R2'] })),
+        { antigen: 'varicella', status: 'due', dose: 1, rules: ['R1'] },
+      ],
+    },
+    {
+      template: 'mmr-soon-after-varicella',
+      brands: { 'S1-L3': 'Varivax', 'S1-L4': 'Priorix' },
+      verdicts: [
+        { line: 'S1-L3', antigen: 'varicella', status: 'counts', rules: ['R3'] },
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ line: 'S1-L4', antigen, status: 'needs_review', rules: ['P1'] })),
+      ],
+      plans: [
+        ...['measles', 'mumps', 'rubella'].map((antigen) => ({ antigen, status: 'needs_review', rules: ['P1'] })),
+        { antigen: 'varicella', status: 'due', dose: 2, rules: ['R3'] },
+      ],
+    },
+  ])('the first $template case carries its hand labels', ({ template, brands, verdicts, plans }) => {
+    const found = cases.find(({ expected }) => expected.template === template)!;
+    expect(found.expected.verdicts).toEqual(verdicts);
+    expect(found.expected.plans).toEqual(plans);
+    for (const [line, brand] of Object.entries(brands)) expect(found.booklet[Number(line.slice('S1-L'.length)) - 1]).toContain(` ${brand} `);
+  });
+
   // Spec 007 check 3.
   test('20 clinics of 15 cases, visits in November 2026, five languages', () => {
     const clinics = Array.from({ length: 20 }, (_, n) => `C${String(n + 1).padStart(2, '0')}`);
