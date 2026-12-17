@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mkdtemp, readdir } from 'node:fs/promises';
-import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,27 +17,44 @@ import { Screen } from './screen.tsx';
 // server keeps each body sent and served, and a test can hold the next requests or have the server refuse them.
 let server: Server;
 let runs: string;
-const traffic = { sent: [] as string[], served: [] as string[], hold: undefined as Promise<void> | undefined, release: () => {}, refuse: false };
+const traffic = {
+  sent: [] as string[],
+  served: [] as string[],
+  hold: undefined as Promise<void> | undefined,
+  release: () => {},
+  refuse: false,
+  handling: [] as Promise<void>[],
+};
 const holdRequests = () => (traffic.hold = new Promise((resolve) => (traffic.release = resolve)));
-afterEach(() => {
+// Review D-F6: a request still running when its test ends finishes before the next test starts, so a slow response
+// can't write its log or body into another test.
+afterEach(async () => {
   cleanup();
   traffic.release();
-  Object.assign(traffic, { sent: [], served: [], hold: undefined, release: () => {}, refuse: false });
+  await Promise.allSettled(traffic.handling);
+  Object.assign(traffic, { sent: [], served: [], hold: undefined, release: () => {}, refuse: false, handling: [] });
 });
+
+/** Every wait on a rerun gets the same allowance, well inside the test's own budget, so a slow response isn't a failure. */
+const RERUN = { timeout: 3000 };
 beforeAll(async () => {
   runs = await mkdtemp(join(tmpdir(), 'runs-'));
   const api = caseApi({ cases: 'data/cases', runs });
-  server = createServer(async (request, response) => {
+  server = createServer((request, response) => void traffic.handling.push(handle(request, response)));
+  const handle = async (request: IncomingMessage, response: ServerResponse) => {
     let body = '';
     for await (const chunk of request) body += String(chunk);
     traffic.sent.push(body);
     await traffic.hold;
-    if (traffic.refuse) return response.writeHead(500).end();
+    if (traffic.refuse) {
+      response.writeHead(500).end();
+      return;
+    }
     const end = response.end.bind(response);
     response.end = ((chunk: string) => (traffic.served.push(chunk), end(chunk))) as typeof response.end;
     const replayed = Object.assign(Readable.from([body]), { url: request.url, method: request.method, headers: request.headers });
     await api(replayed as unknown as IncomingMessage, response);
-  });
+  };
   await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));
   // The page's origin is the server's, as under `pnpm ui`.
   (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL(
@@ -87,8 +104,8 @@ test.each([
   fireEvent.click(screen.getByRole('radio', { name: answer }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
   // A date answer settles the question, so its form goes; "I don't know" keeps it and shows the answer sent.
-  if (answer === "I don't know") await within(screen.getByRole('region', { name: 'Steps' })).findByText("Your answer: I don't know");
-  else await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull());
+  if (answer === "I don't know") await within(screen.getByRole('region', { name: 'Steps' })).findByText("Your answer: I don't know", undefined, RERUN);
+  else await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull(), RERUN);
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(statuses);
   expect((await readdir(runs)).length).toBe(logged + 1);
   expect(traffic.sent).toEqual([JSON.stringify({ answers: [sent] })]);
@@ -116,13 +133,13 @@ test('a pending rerun disables the question, ignores a second confirmation and l
   const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
   fireEvent.click(screen.getByRole('radio', { name: '4 Mar 2025' }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-  await waitFor(() => expect(traffic.sent).toHaveLength(1));
+  await waitFor(() => expect(traffic.sent).toHaveLength(1), RERUN);
   const fieldset = screen.container.querySelector('fieldset')!;
   expect(fieldset.disabled).toBe(true);
   expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.submit(fieldset.closest('form')!);
   traffic.release();
-  await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull());
+  await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull(), RERUN);
   expect(traffic.sent).toEqual([JSON.stringify({ answers: ['S1-L4=2025-03-04'] })]);
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]);
   expectServedOnScreen(screen.container);
@@ -132,12 +149,12 @@ test('a failed rerun keeps the last assessment and the answer it confirmed, and 
   const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
   fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-  await screen.findByText("Your answer: I don't know");
+  await screen.findByText("Your answer: I don't know", undefined, RERUN);
   expectServedOnScreen(screen.container);
   traffic.refuse = true;
   fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-  await screen.findByRole('alert');
+  await screen.findByRole('alert', undefined, RERUN);
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']);
   expect(screen.getByText("Your answer: I don't know")).toBeTruthy();
   expect(screen.container.querySelector('fieldset')!.disabled).toBe(false);
@@ -197,13 +214,13 @@ test('a second question keeps the first answer, starts unanswered and sends the 
     const screen = render(<Screen caseId="two-dates" payload={askingAbout('S1-L4')} />);
     fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    await screen.findByText(/Booklet line 5/);
+    await screen.findByText(/Booklet line 5/, undefined, RERUN);
     expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'));
     expect(screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toEqual([]);
     expect(screen.queryByText(/Your answer/)).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-    await screen.findByText("Your answer: I don't know");
+    await screen.findByText("Your answer: I don't know", undefined, RERUN);
     expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'));
     expect(sent).toEqual(['["S1-L4=2025-04-03"]', '["S1-L4=2025-04-03","S1-L5=I don\'t know"]']);
   } finally {
