@@ -33,7 +33,8 @@ test.each(CASES)('CDSi $cdc.CDC_Test_ID: $cdc.Test_Case_Name', ({ cdc, singapore
     // A proposed rule's deviation is the review it causes: every verdict that differs from CDC's is split by that rule.
     const reviewed = assessment.verdicts.filter((verdict) => verdict.status === 'needs_review');
     expect(reviewed.length).toBeGreaterThan(0);
-    for (const verdict of reviewed) expect('splitBy' in verdict && verdict.splitBy).toContain(`rule:${deviation.names}`);
+    // Exactly that rule: another dimension in the split would be a cause the label doesn't name.
+    for (const verdict of reviewed) expect('splitBy' in verdict && verdict.splitBy).toEqual([`rule:${deviation.names}`]);
   }
   if (singapore.plan !== undefined) {
     const plan = assessment.plan.find(({ antigen }) => antigen === 'measles');
