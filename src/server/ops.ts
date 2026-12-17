@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isCalendarDate } from '../data/child.ts';
 import { qualityOf } from '../data/quality.ts';
 import { ALIASES } from '../knowledge/products.ts';
 import { assessByCode } from '../run.ts';
@@ -17,8 +18,12 @@ type Row = { readonly case: string; readonly clinic: string; readonly visit: Iso
 /** Boundary check on `index.json`, the S5a case list: a missing or malformed row fails loudly. */
 async function readIndex(cases: string): Promise<Row[]> {
   const rows: unknown = JSON.parse(await readFile(join(cases, 'index.json'), 'utf8'));
-  if (!Array.isArray(rows) || !rows.every((row) => ['case', 'clinic', 'visit'].every((key) => typeof (row as Record<string, unknown>)[key] === 'string')))
-    throw new Error(`${join(cases, 'index.json')} must list { case, clinic, visit }`);
+  const valid = (row: unknown) => {
+    const { case: id, clinic, visit } = (row ?? {}) as Record<string, unknown>;
+    return typeof id === 'string' && typeof clinic === 'string' && isCalendarDate(visit);
+  };
+  if (!Array.isArray(rows) || rows.length === 0 || !rows.every(valid))
+    throw new Error(`${join(cases, 'index.json')} must list at least one { case, clinic, visit }, each visit a real YYYY-MM-DD date`);
   return rows as Row[];
 }
 

@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, expect, test } from 'vitest';
 import { qualityOf } from '../../src/data/quality.ts';
@@ -93,4 +94,18 @@ test("the time total is each status's count times its assumed minutes", () => {
     { status: 'escalated', count: 60, minutes: 30 },
   ]);
   expect(ops.time.total.minutes).toBe(81 * 5 + 159 * 20 + 60 * 30);
+});
+
+// Code review of spec 009 PR A1, finding 3: index.json is checked at the boundary, so a bad visit or an empty list fails
+// loudly instead of becoming the view's period.
+test('an index with a visit that is no calendar date, or with no cases, is refused', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'ops-index-'));
+  try {
+    for (const rows of [[{ case: 'gen-001', clinic: 'C07', visit: '1/11/2026' }], [{ case: 'gen-001', clinic: 'C07', visit: '2026-02-30' }], []]) {
+      await writeFile(join(dir, 'index.json'), JSON.stringify(rows));
+      await expect(opsPayload([], { cases: dir }), JSON.stringify(rows)).rejects.toThrow('index.json');
+    }
+  } finally {
+    await rm(dir, { recursive: true });
+  }
 });
