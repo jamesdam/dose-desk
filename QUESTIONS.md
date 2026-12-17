@@ -56,9 +56,8 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 
 ## Agent (spec 005)
 
-- 2026-12-18: **Proposed dependencies (spec 005, decision 1), awaiting approval.** `ai` 7.1.x: the provider-agnostic SDK ADR 0009 names, for the tool loop, mock model and model wrapper; Apache-2.0, released weekly from github.com/vercel/ai. `@ai-sdk/openai-compatible` 3.0.x: one adapter for any compatible endpoint set in `.env`; Apache-2.0, same repository. `zod` 4.x: the SDK's peer dependency, also used to validate tool inputs; MIT. *Alternatives:* a single vendor's adapter, or a hand-written `fetch` client, which would supersede ADR 0009. *Assumption:* nothing is installed until approved.
 - 2026-12-18: **Model ids and committed recordings (spec 005).** The replay key hashes the model id, and the id may live only in `.env`. *Assumption:* with no `.env`, the id is `hand-authored`, the id committed recordings are keyed by, so CI replays without a key. Recordings made in record mode are keyed by the real id and are not committed until S6 decides how the demo's recordings are produced.
-- 2026-12-18: **NRIC/FIN checksum for masking step 2 (spec 005, decision 4).** ADR 0007 asks for checksum validation where the format has one, but the checksum has no source in the extract. *Assumption:* mask every NRIC/FIN-shaped token, valid or not, and amend ADR 0007; over-masking only hides text from the model.
+- 2026-12-18: **NRIC/FIN checksum for masking step 2 (spec 005, decision 4).** ADR 0007 asks for checksum validation where the format has one, but the checksum has no source in the extract. *Settled (decision 4a):* mask every NRIC/FIN-shaped token, valid or not, case-insensitive and with spaces or hyphens allowed; ADR 0007, SPEC.md invariant 7 and ARCHITECTURE.md are amended in PR A. Over-masking only hides text from the model.
 
 ## Resolved
 
@@ -77,5 +76,6 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-17: **Agent loop:** one bounded tool-calling loop, no framework (ADR 0009).
 - 2026-12-17: **Ontology layer:** the typed knowledge model, with a why-trace and approval records as engine inputs; no RDF store or export (ADR 0011).
 - 2026-12-17: **Demo approval** is the brand mapping in `ops-approve-01`, not rule P4: a clinical basis typed live would come too close to inventing a clinical fact.
+- 2026-12-18: **Approved dependencies (spec 005, decision 1a):** `ai` 7.1.11 (Apache-2.0, the provider-agnostic SDK ADR 0009 names: tool loop, mock model, model wrapper), `@ai-sdk/openai-compatible` 3.0.108 (Apache-2.0, the one provider adapter, for an endpoint set in `.env`) and `zod` 4.6.7 (MIT, the SDK's peer dependency and the tool-input validator), pinned exactly because hand-authored recordings follow the SDK's response shape. Approved by the coordinator, delegated by the project owner; added at the start of spec 005 PR A.
 - 2026-12-17: **Approved dependency:** fast-check (property-based tests), to be added when S2 first uses it.
 - 2026-12-17: **Licence:** MIT.
