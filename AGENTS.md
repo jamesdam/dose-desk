@@ -1,11 +1,11 @@
 # Rules for coding agents
 
-Read [docs/SPEC.md](docs/SPEC.md) first, then [docs/brief.md](docs/brief.md) and [TASKS.md](TASKS.md).
+Read [docs/SPEC.md](docs/SPEC.md) first, then [docs/brief.md](docs/brief.md), [docs/USERS.md](docs/USERS.md) (personas and lens questions) and the GitHub issue you were given.
 
 ## Process
 
 - Follow [docs/WORKFLOW.md](docs/WORKFLOW.md). Work only on your role in the current feature (`docs/specs/NNN-name/`). Implement only specs with a filled-in **Approved** line. Write your evidence into the spec's Verification or Review section instead of reporting only in chat.
-- Stay within the assigned task.
+- Stay within the assigned issue. If it turns out bigger than about 4 hours or 400 changed lines, propose a split instead of growing the PR.
 - Commit only on your feature branch; never on `main`.
 - Run `pnpm check` (typecheck, lint, format, tests) before every commit. It must pass.
 - When something is unclear or a clinical fact is missing, write it in `QUESTIONS.md` (date, question, what you assumed) and move on. Never invent a clinical fact: a rule without a source is `proposed`.

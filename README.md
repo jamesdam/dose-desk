@@ -5,7 +5,7 @@ An assistant that helps clinic nurses verify overseas vaccination records agains
 Dose Desk is an MVP built as a forward-deployed engineering exercise: a fictional customer, synthetic data, and a working demo of an agent that investigates messy, conflicting records while deterministic, versioned rules decide what the schedule allows.
 
 - **Project brief:** [docs/brief.md](docs/brief.md)
-- **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users:** [docs/USERS.md](docs/USERS.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
+- **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users and personas:** [docs/USERS.md](docs/USERS.md) · **Design:** [docs/DESIGN.md](docs/DESIGN.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
 - **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Decisions:** [docs/adr/](docs/adr/README.md) · **How features are built:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
 - **Status:** work in progress. Setup: Node 22 and pnpm, then `pnpm install` and `pnpm test`. Demo instructions will be added here. Work proceeds in vertical slices ([TASKS.md](TASKS.md)).
 
