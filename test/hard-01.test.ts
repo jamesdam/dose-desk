@@ -30,3 +30,33 @@ test('hard-01: MMR dose 1 counts and dose 2 needs review because 03/04/2025 has 
     })),
   ]);
 });
+
+const statusesOfL4 = (options: string[]) => {
+  const run = assessCase('hard-01', 'data/cases', options);
+  expect(run.status).toBe(0);
+  return JSON.parse(run.stdout).verdicts.flatMap((verdict: { line: string; status: string }) => (verdict.line === 'S1-L4' ? [verdict.status] : []));
+};
+
+// Spec 003 check 9: the nurse's answer pins the date, and the case reruns in code only.
+test.each([
+  ['2025-04-03', 'counts'],
+  ['2025-03-04', 'does_not_count'],
+])('hard-01 answered S1-L4=%s gives L4 %s for measles, mumps and rubella', (date, status) => {
+  expect(statusesOfL4(['--answer', `S1-L4=${date}`])).toEqual([status, status, status]);
+});
+
+test('hard-01 answered "I don\'t know" is unchanged', () => {
+  expect(assessCase('hard-01', 'data/cases', ['--answer', "S1-L4=I don't know"]).stdout).toBe(assessCase('hard-01').stdout);
+});
+
+test.each([
+  ['an answer naming no entry', ['--answer', 'S1-L9=2025-04-03'], /S1-L9/],
+  ['an answer naming no reading of the entry', ['--answer', 'S1-L4=2025-04-04'], /2025-04-04/],
+  ['an answer that is neither a date nor "I don\'t know"', ['--answer', 'S1-L4=April'], /April/],
+  ['two answers for one line', ['--answer', 'S1-L4=2025-04-03', '--answer', 'S1-L4=2025-03-04'], /S1-L4/],
+  ['a travel input naming no entry', ['--travel', 'S1-L9'], /S1-L9/],
+])('rejects %s with a non-zero exit', (_, options, message) => {
+  const run = assessCase('hard-01', 'data/cases', options);
+  expect(run.status).not.toBe(0);
+  expect(run.stderr).toMatch(message);
+});

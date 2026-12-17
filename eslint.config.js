@@ -14,4 +14,19 @@ export default tseslint.config(
       'no-restricted-imports': ['error', { patterns: [{ group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' }] }],
     },
   },
+  {
+    files: ['src/decide/**'],
+    rules: {
+      // Answers and approvals rerun code only, so decide must not reach the model step (spec 003 check 9).
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' },
+            { group: ['**/agent/**'], message: 'src/decide/ reruns code only: it must not import the model step.' },
+          ],
+        },
+      ],
+    },
+  },
 );
