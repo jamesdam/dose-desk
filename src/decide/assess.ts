@@ -363,7 +363,9 @@ export function assess(
   const settle = (draft: DueDraft): Draft => {
     const antigens = rules.R2.antigens.some((covered) => covered === draft.antigen) ? rules.R2.antigens : R3.antigens;
     const start = draft.earliest > child.visit ? draft.earliest : child.visit;
-    let held: readonly Judged[] = [];
+    // Each world's latest failure before the day found: what set that world's first acceptable day (re-review, finding 2).
+    // Every day's trial has the same dimensions, so a world keeps its index from day to day.
+    const blocked = new Map<number, Judged>();
     // Q9 offers separate MMR and VAR through age 17 (R5): a dose first possible later is outside the schedule.
     const end = addPeriod(child.dob, rules.R5.separateMaxAgeYears + 1, 'years');
     const review = (cited: readonly RuleRef[]): Draft => ({
@@ -378,8 +380,9 @@ export function assess(
       // The planned vaccine can add P1's dimension; past the cap the day can't be checked, so a person decides it.
       if (triedWorlds === 'too many') return review([]);
       const judged = triedWorlds.map((world) => walk(draft.antigen, tried, world, child, travel, rules).get(candidate)!);
-      if (day === start) held = judged.filter(({ outcome }) => outcome !== 'counts');
+      judged.forEach((world, index) => world.outcome !== 'counts' && blocked.set(index, world));
       if (judged.some(({ outcome }) => outcome !== 'counts')) continue;
+      const held = [...blocked.values()];
       const lines = [...held, ...judged].flatMap(({ interval, lines }) => [...(interval ? [interval.from] : []), ...(lines ?? [])]);
       const traced = new Set([
         ...draft.because.dimensions,

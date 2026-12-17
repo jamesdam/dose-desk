@@ -159,3 +159,14 @@ test('a planned dose keeps the full R2 interval when P2 is approved', () => {
     expect(plan).toMatchObject({ status: 'due', dose: 1, earliest: '2021-01-07' });
   }
 });
+
+// Re-review of PR 6, finding 2: the plan cites what set each world's first acceptable day, not only what failed on the
+// first day tried: here the 1 February reading of L2 holds VAR back to 1 March, after L1 stops doing so.
+test("a plan cites the reading that held back a world's first acceptable day", () => {
+  const doses = [priorix('S1-L1', '2022-01-15'), { ...priorix('S1-L2', '2022-01-02'), readings: ['2022-01-02', '2022-02-01'] } as Entry];
+  const plan = planOf(doses, { dob: '2020-01-01', visit: '2022-02-05' }, 'varicella');
+  expect(plan).toMatchObject({ status: 'due', earliest: '2022-03-01' });
+  expect(plan.because.lines).toEqual(['S1-L1', 'S1-L2']);
+  expect(plan.because.dimensions).toEqual(expect.arrayContaining(['date:S1-L2', 'rule:P1']));
+  expect(plan.because.rules).toContainEqual(RULES.P1.key);
+});
