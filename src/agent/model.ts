@@ -5,7 +5,7 @@ import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
 import type { Identity } from '../types.ts';
 import type { RunLog } from './log.ts';
-import { maskingMiddleware } from './mask.ts';
+import { IdentityLeak, leaks, maskingMiddleware } from './mask.ts';
 
 /** ADR 0008. Replay needs no endpoint, so only record and live carry one. */
 export type Settings =
@@ -51,14 +51,44 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
         log({ event: 'missing_recording', mode, model, hash });
         throw new Error(`No recording for request ${hash}`);
       }
-      const { content, finishReason, usage, warnings } = mode === 'replay' ? (JSON.parse(readFileSync(file, 'utf8')) as GenerateResult) : await doGenerate();
-      if (mode === 'record') writeFileSync(file, `${JSON.stringify({ content, finishReason, usage, warnings }, null, 2)}\n`);
-      log({ event: 'model_call', mode, model, hash, latencyMs: performance.now() - started, usage, request });
-      return { content, finishReason, usage, warnings };
+      const response = replyOf(mode === 'replay' ? (JSON.parse(readFileSync(file, 'utf8')) as GenerateResult) : await sent(doGenerate, identity));
+      if (leaks(response, identity)) throw new IdentityLeak('response');
+      if (mode === 'record') writeFileSync(file, `${JSON.stringify(response, null, 2)}\n`);
+      log({ event: 'model_call', mode, model, hash, latencyMs: performance.now() - started, usage: response.usage, request });
+      return response;
     },
   };
   const blocked = () => log({ event: 'blocked', reason: 'identity_leak' });
   return wrapLanguageModel({ model: baseModel(settings, fetch), middleware: [maskingMiddleware(identity, blocked), transport] });
+}
+
+/**
+ * An endpoint error may echo the request or the provider's records, so only its message passes, and only if it holds
+ * no identity. The original error is dropped, not kept as a cause: its response body could carry any value.
+ */
+const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity): Promise<GenerateResult> =>
+  Promise.resolve(doGenerate()).catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(leaks(message, identity) ? 'The model endpoint failed; its error held an identity value and was withheld.' : message);
+  });
+
+const count = (tokens: unknown) => (typeof tokens === 'number' ? tokens : undefined);
+
+/**
+ * Only what the SDK needs back, and the token counts as numbers: a provider's extra usage fields or response metadata
+ * could carry anything, so they are never saved, logged or returned.
+ */
+function replyOf({ content, finishReason, usage, warnings }: GenerateResult): GenerateResult {
+  const { inputTokens: input, outputTokens: output } = usage;
+  return {
+    content,
+    finishReason,
+    usage: {
+      inputTokens: { total: count(input.total), noCache: count(input.noCache), cacheRead: count(input.cacheRead), cacheWrite: count(input.cacheWrite) },
+      outputTokens: { total: count(output.total), text: count(output.text), reasoning: count(output.reasoning) },
+    },
+    warnings,
+  };
 }
 
 /** In replay nothing may reach a network, so the adapter is never built and the base model refuses every call. */

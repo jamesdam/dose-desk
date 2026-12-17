@@ -7,20 +7,8 @@ import { runLog } from '../../src/agent/log.ts';
 import { IdentityLeak, leaks } from '../../src/agent/mask.ts';
 import { modelFor, settingsFrom } from '../../src/agent/model.ts';
 import type { Identity } from '../../src/types.ts';
-import { FRAGMENTS, IDENTITY, placements } from '../planted.ts';
+import { endpoint, ENDPOINT_ENV, FRAGMENTS, IDENTITY, placements } from '../planted.ts';
 const PROMPT = 'S1-L1\tName: Leo Marchetti  ID: T0000001A\nS1-L3\tMMR Priorix 11 Feb 2025';
-const ENDPOINT = { DOSE_DESK_BASE_URL: 'http://endpoint.invalid/v1', DOSE_DESK_API_KEY: 'test-key', DOSE_DESK_MODEL: 'stub' };
-
-const completion = {
-  id: 'stub-1',
-  object: 'chat.completion',
-  created: 0,
-  model: 'stub',
-  choices: [{ index: 0, message: { role: 'assistant', content: '{"entries": []}' }, finish_reason: 'stop' }],
-  usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 },
-};
-const stubFetch = async () => new Response(JSON.stringify(completion), { headers: { 'content-type': 'application/json' } });
-
 async function logLines(runs: string) {
   const files = await readdir(runs);
   expect(files).toHaveLength(1);
@@ -37,7 +25,7 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
   const recordings = await mkdtemp(join(tmpdir(), 'recordings-'));
   const log = runLog(runs, 'hard-01');
-  const recorder = modelFor(settingsFrom({ ...ENDPOINT, DOSE_DESK_MODE: 'record' }), { recordings, identity: IDENTITY, log, fetch: stubFetch });
+  const recorder = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' }), { recordings, identity: IDENTITY, log, fetch: endpoint().fetch });
   await generateText({ model: recorder, prompt: PROMPT });
 
   const replayer = modelFor(settingsFrom({ DOSE_DESK_MODEL: 'stub' }), { recordings, identity: IDENTITY, log });
@@ -71,12 +59,8 @@ test('no committed recording holds its case identity', async () => {
 describe.each(FRAGMENTS)('the fragment %j', (planted) => {
   test.each(Object.entries(placements(planted)))('in a %s message leaves a reason-only log and no request', async (_kind, request) => {
     const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-    const bodies: unknown[] = [];
-    const fetch = async (_url: unknown, init?: RequestInit) => {
-      bodies.push(init?.body);
-      return stubFetch();
-    };
-    const settings = settingsFrom({ ...ENDPOINT, DOSE_DESK_MODE: 'record' });
+    const { bodies, fetch } = endpoint();
+    const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' });
     const model = modelFor(settings, { recordings: await mkdtemp(join(tmpdir(), 'recordings-')), identity: IDENTITY, log: runLog(runs, 'hard-01'), fetch });
     await expect(generateText({ model, ...request })).rejects.toThrow(IdentityLeak);
     expect(bodies).toEqual([]);

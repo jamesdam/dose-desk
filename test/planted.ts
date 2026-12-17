@@ -24,3 +24,24 @@ export function placements(planted: string): Record<string, { system?: string; m
     },
   };
 }
+
+export const COMPLETION = {
+  id: 'stub-1',
+  object: 'chat.completion',
+  created: 0,
+  model: 'stub',
+  choices: [{ index: 0, message: { role: 'assistant', content: '{"entries": []}' }, finish_reason: 'stop' }],
+  usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 },
+};
+
+/** A compatible endpoint that never leaves the process: it keeps every request body and answers with the reply given. */
+export function endpoint(reply: unknown = COMPLETION, status = 200) {
+  const bodies: string[] = [];
+  const fetch = async (_url: string | URL | Request, init?: RequestInit) => {
+    bodies.push(String(init?.body));
+    return new Response(JSON.stringify(reply), { status, headers: { 'content-type': 'application/json' } });
+  };
+  return { bodies, fetch };
+}
+
+export const ENDPOINT_ENV = { DOSE_DESK_BASE_URL: 'http://endpoint.invalid/v1', DOSE_DESK_API_KEY: 'test-key', DOSE_DESK_MODEL: 'stub' };

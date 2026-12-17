@@ -35,8 +35,8 @@ export function leaks(value: unknown, { name, id }: Identity): boolean {
 /** Thrown when the leak scan finds an identity value; it names none, so the escalation can't carry it. */
 export class IdentityLeak extends Error {
   readonly reason = 'identity_leak';
-  constructor() {
-    super('An identity value was found in an outbound model request; the call was blocked.');
+  constructor(where: 'request' | 'response' = 'request') {
+    super(`An identity value was found in a model ${where}; it was blocked.`);
   }
 }
 
