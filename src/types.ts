@@ -102,8 +102,8 @@ export type VerificationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_un
 /** Escalations by the engine, after verification: they keep the verified entries as evidence (ADR 0011). */
 export type EngineReason = 'too_many_worlds' | 'outside_child_dates' | 'outside_ncis_ages';
 
-/** Escalations by the agent boundary: a blocked identity value, the step budget, or the agent's own escalate call. */
-export type AgentReason = 'identity_leak' | 'step_budget';
+/** Escalations by the agent boundary: a blocked identity value, the step budget, or a final answer that isn't the JSON asked for. */
+export type AgentReason = 'identity_leak' | 'step_budget' | 'answer_unreadable';
 
 export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly LineId[] } & (
   | { readonly reason: VerificationReason | AgentReason }

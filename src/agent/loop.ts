@@ -1,4 +1,5 @@
 import { generateText, stepCountIs, wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
+import { z } from 'zod';
 import type { Line, LineId } from '../types.ts';
 import type { RunLog } from './log.ts';
 import { toolsFor } from './tools.ts';
@@ -15,7 +16,7 @@ const SYSTEM = [
 
 export type LoopOutcome =
   | { readonly kind: 'answer'; readonly final: unknown }
-  | { readonly kind: 'escalated'; readonly reason: 'step_budget' }
+  | { readonly kind: 'escalated'; readonly reason: 'step_budget' | 'answer_unreadable' }
   | { readonly kind: 'escalated'; readonly reason: 'agent_escalated'; readonly commentary: string; readonly lines: readonly LineId[] };
 
 type Model = Parameters<typeof wrapLanguageModel>[0]['model'];
@@ -61,13 +62,18 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
     };
   }
   if (requested > BUDGET || steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
-  return { kind: 'answer', final: finalJson(text) };
+  const final = answerIn(text);
+  return final ? { kind: 'answer', final } : { kind: 'escalated', reason: 'answer_unreadable' };
 }
 
-function finalJson(text: string): unknown {
+/** The final JSON asked for: pointers into S1, any other field kept for verify to ignore. */
+const Answer = z.looseObject({ entries: z.array(z.looseObject({ source: z.literal('S1'), line: z.number().int(), text: z.string() })) });
+
+/** The final answer as given, or undefined when it isn't that JSON: fenced, prose, empty or of another shape. */
+function answerIn(text: string): z.infer<typeof Answer> | undefined {
   try {
-    return JSON.parse(text) as unknown;
+    return Answer.safeParse(JSON.parse(text)).data;
   } catch {
-    throw new Error('The model did not end with a JSON answer');
+    return undefined;
   }
 }

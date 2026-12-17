@@ -77,3 +77,14 @@ test("escalate keeps only the case's line ids, de-duplicated and sorted", async 
     lines: ['S1-L1', 'S1-L2'],
   });
 });
+
+// PR B review B3: a final answer that isn't the JSON asked for escalates with a fixed reason; nothing repairs it.
+test.each([
+  ['fenced JSON', '```json\n{"entries": []}\n```'],
+  ['prose', 'Two MMR doses are recorded.'],
+  ['an empty reply', ''],
+  ['entries that are not pointers', '{"entries": "none"}'],
+  ['a pointer of the wrong shape', '{"entries": [{"source": "S1", "line": "3"}]}'],
+])('%s as the final answer escalates answer_unreadable', async (_kind, text) => {
+  expect(await investigate(scripted([{ type: 'text', text }]), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+});
