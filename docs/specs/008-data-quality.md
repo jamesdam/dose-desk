@@ -193,6 +193,18 @@ After the review fixes, at `b773567`: `pnpm check` exits 0 (511 tests).
 
 After the review fixes, at `95ce6ec`: `pnpm check` exits 0 (521 tests); demo stdout byte-identical to `main`.
 
+**PR C**, run at `3f49e14` by an independent verifier with a real `pnpm ui` on loopback and Orca's browser; no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | All 300 generated cases | Scratch run of the engine's public path; compared with `data/expected/generated` (verification only) | 30 conflicts held under `possible-same-dose` with the link and no question; 30 duplicates proposed and within decision 4's joint check; critical errors 0. | Pass |
+| 6 | Full parity with ground truth | Same | 60 cases differ: all are the unparsed-format cases, escalated `entry_unreadable` exactly as on `main` (needless escalations by spec 007, not critical). | As expected |
+| 1 | Stamped hard-01 | A scratch copy with a stamp on line 4; unanswered, 4 March, 3 April | Question asked; pair held under 4 March; settles under 3 April. | Pass |
+| 8 | Screen | `pnpm ui`; the stamped case in the browser; screenshot | "Possible same dose: S1-L3 and S1-L4", both ids real rows; no identity value. A duplicate React key warning for `S1-L3`. | Pass (warning fixed in `be7c978`) |
+| - | Full check and parity | `pnpm check`; `cmp` against `main` for three assessments and the quality report | 533 tests; all byte-identical. | Pass |
+
+After the review fixes, at `2098a8a`: `pnpm check` exits 0 (537 tests); demo stdout byte-identical to `main`; all 300 generated assessments byte-identical to `5476243`.
+
 ## Code review
 
 **PR A**, reviewed at `b90ca4c`: request changes. Report deterministic and identity-free over all 300 cases; demo output unchanged.
@@ -207,3 +219,13 @@ After the review fixes, at `95ce6ec`: `pnpm check` exits 0 (521 tests); demo std
 - B-F1: with P1 approved, a varicella dose beside a held pair got a confident verdict and plan. Fixed in `023322f` (P1 decides only if it holds for whichever line is the dose).
 - B-F2: a later dose split by the link but agreed in both states cited R2 only. Fixed in `bbc1621` (every verdict a link splits cites `possible-same-dose`).
 - B-F3: the spec's rows and check 6 didn't match the deviations. Fixed in `95ce6ec` (the `proposedLinks` join moved to PR C row 7; check 6 reworded for MMRV and R6 not offered while the pair's plan is held; row 15 teaches `fact-requires-source` the policy and link dimensions).
+
+**PR C**, reviewed at `5476243`: request changes.
+
+- C-F1 (critical): with P1 approved and two live pairs, excluding one line at a time missed the joint choice, giving a confident `does_not_count`. Fixed in `fe324d2` (P1 weighed over joint choices). Its regression on overlapping pairs (both lines of one dose excluded) found on re-review, fixed in `2ed3bb3` (only choices keeping one line of every pair). A history with no consistent choice (three recorders inside 28 days) is held, not guessed, in `2098a8a` (coordinator decision).
+- C-F2: a line's trace omitted the answer that creates or removes its link when the partner is later. Fixed in `3f49e14`.
+- C-F3: narrowed invariant 3 accepted stale and self links. Fixed in `0c6ba41` (remaining splits must be conflicts of the pinned entries; self-links rejected).
+- C-F4: the generated checks could pass with dropped entries or changed verdicts. Fixed in `6c78773` (full pointer list, a pre-link duplicate baseline, P1 exceptions found from booklet dates, R6 with MMRV).
+- C-F5: the policy source contradicted the amended detector. Fixed in `239c002`.
+
+Re-review: C-F2 to C-F5 closed; C-F1 closed after `2ed3bb3`. Size: about 530 lines of code, tests and docs plus a 371-line baseline fixture; accepted unsplit, since the growth is review fixes that belong with the change.
