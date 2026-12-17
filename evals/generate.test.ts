@@ -13,10 +13,17 @@ async function tree(root: string): Promise<Map<string, Buffer>> {
   return new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(root, ...file.split('/')))] as const)));
 }
 
+// One prefix per test process, so the cleanup check below sees only this file's directories.
+const PREFIX = join(tmpdir(), `generated-${process.pid}-`);
+
 async function generated(seed: number): Promise<Map<string, Buffer>> {
-  const out = await mkdtemp(join(tmpdir(), 'generated-'));
-  await generate(seed, out);
-  return tree(out);
+  const out = await mkdtemp(PREFIX);
+  try {
+    await generate(seed, out);
+    return await tree(out);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
 }
 
 // Each test here generates 300 cases up to three times, which takes seconds while the whole suite shares the machine.
@@ -35,11 +42,17 @@ test(
   GENERATING,
 );
 
+// Review finding 5: each generated set is about 19 MiB, so none outlives its test.
+test('no generated set is left in the temporary directory', async () => {
+  const name = PREFIX.slice(tmpdir().length + 1);
+  expect((await readdir(tmpdir())).filter((entry) => entry.startsWith(name))).toEqual([]);
+});
+
 // Review finding 1: a mistaken --out must cost nothing, so the generator refuses one holding files it didn't write.
 test(
   'a rerun over its own output works, and an output holding other files is refused untouched',
   async () => {
-    const out = await mkdtemp(join(tmpdir(), 'generated-'));
+    const out = await mkdtemp(PREFIX);
     try {
       await generate(7, out);
       await generate(7, out);
@@ -60,7 +73,7 @@ test(
 test(
   'an output whose generated directory is a symbolic link is refused untouched',
   async () => {
-    const [out, elsewhere] = [await mkdtemp(join(tmpdir(), 'generated-')), await mkdtemp(join(tmpdir(), 'generated-'))];
+    const [out, elsewhere] = [await mkdtemp(PREFIX), await mkdtemp(PREFIX)];
     try {
       await writeFile(join(elsewhere, 'notes.txt'), 'not generated');
       await mkdir(join(out, 'expected'));
