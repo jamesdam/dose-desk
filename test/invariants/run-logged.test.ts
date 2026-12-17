@@ -7,6 +7,7 @@ import { runLog } from '../../src/agent/log.ts';
 import { IdentityLeak, leaks } from '../../src/agent/mask.ts';
 import { modelFor, settingsFrom } from '../../src/agent/model.ts';
 import type { Identity } from '../../src/types.ts';
+import { assessCase, hard01Copy } from '../cli.ts';
 import { COMPLETION, endpoint, ENDPOINT_ENV, FRAGMENTS, IDENTITY, placements } from '../planted.ts';
 
 const PROMPT = 'S1-L1\tName: Leo Marchetti  ID: T0000001A\nS1-L3\tMMR Priorix 11 Feb 2025';
@@ -118,4 +119,25 @@ test('a recording with null content logs exactly one bad_recording line and a sa
   expect(await logLines(runs)).toEqual([
     { event: 'failed', reason: 'bad_recording', mode: 'replay', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
   ]);
+});
+
+// Spec 005 checks 4 and 8: a CLI run replays through the loop and logs to its own file in the --runs directory.
+test('a CLI run writes one log file under --runs, its model call masked', async () => {
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', 'data/cases', ['--runs', runs]);
+  expect(run.stderr).toBe('');
+  const lines = await logLines(runs);
+  expect(lines.map((line) => line.event)).toContain('model_call');
+  expect(leaks(lines, IDENTITY)).toBe(false);
+});
+
+// Spec 005 check 1: a value masking leaves blocks the call, and the case escalates identity_leak without it.
+test('a booklet holding a name variant escalates identity_leak, logged by reason only', async () => {
+  const copy = await hard01Copy();
+  await copy.editBooklet((text) => `${text}Parent: Marchetti, Leo\n`);
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', copy.casesDir, ['--runs', runs]);
+  expect(JSON.parse(run.stdout)).toEqual({ kind: 'escalated', reason: 'identity_leak', lines: [] });
+  expect(leaks(run.stdout + run.stderr, IDENTITY)).toBe(false);
+  expect(await logLines(runs)).toEqual([{ event: 'blocked', reason: 'identity_leak' }]);
 });

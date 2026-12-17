@@ -19,6 +19,7 @@ export type LogEvent =
       readonly request: unknown;
     }
   | { readonly event: 'blocked'; readonly reason: 'identity_leak' }
+  | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
 
 export type RunLog = (event: LogEvent) => void;

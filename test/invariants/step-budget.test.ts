@@ -1,0 +1,99 @@
+import { MockLanguageModelV4 } from 'ai/test';
+import { expect, test } from 'vitest';
+import type { LogEvent } from '../../src/agent/log.ts';
+import { investigate } from '../../src/agent/loop.ts';
+import { bookletLines } from '../../src/data/booklet.ts';
+
+const lines = bookletLines('Immunisation record\nMMR Priorix 11 Feb 2025\n');
+const usage = {
+  inputTokens: { total: 1, noCache: undefined, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: 1, text: undefined, reasoning: undefined },
+};
+const call = (toolName: string, input = {}) => ({ type: 'tool-call' as const, toolCallId: crypto.randomUUID(), toolName, input: JSON.stringify(input) });
+const responding = (content: unknown[]) => ({
+  content,
+  finishReason: { unified: content.some((part) => (part as { type: string }).type === 'tool-call') ? 'tool-calls' : 'stop', raw: undefined },
+  usage,
+  warnings: [],
+});
+
+/** A mock model answering each call with the next response; the last one repeats. */
+function scripted(...responses: unknown[][]) {
+  let next = 0;
+  return new MockLanguageModelV4({ doGenerate: async () => responding(responses[Math.min(next++, responses.length - 1)]!) as never });
+}
+
+/** A log that keeps every event, so a test sees each call that ran (logged with its output) in every step. */
+function collecting() {
+  const events: LogEvent[] = [];
+  return { events, log: (event: LogEvent) => events.push(event), ran: () => events.filter((event) => event.event === 'tool_call' && 'output' in event).length };
+}
+
+// Spec 005 check 6 (invariant 10): calls are counted from each response, before validation, so invalid calls count.
+test('nine invalid calls escalate step_budget at the ninth', async () => {
+  const model = scripted([call('noSuchTool')]);
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(model.doGenerateCalls).toHaveLength(9);
+});
+
+test('a batch that crosses the limit runs the calls up to the eighth and none after', async () => {
+  const batch = Array.from({ length: 5 }, () => call('getPatientRecords'));
+  const model = scripted(batch, batch, [{ type: 'text', text: '{"entries": []}' }]);
+  const { log, ran } = collecting();
+  expect(await investigate(model, lines, log)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(model.doGenerateCalls).toHaveLength(2);
+  expect(ran()).toBe(8);
+  const final = await investigate(scripted(batch, batch.slice(0, 3), [{ type: 'text', text: '{"entries": []}' }]), lines, () => {});
+  expect(final).toEqual({ kind: 'answer', final: { entries: [] } });
+});
+
+test('a model that never stops calling is stopped after eight calls have run', async () => {
+  const model = scripted([call('readBooklet', { source: 'S1' })]);
+  const { log, ran } = collecting();
+  expect(await investigate(model, lines, log)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(model.doGenerateCalls).toHaveLength(9);
+  expect(ran()).toBe(8);
+});
+
+test('escalate ends the loop with its reason and lines; a final JSON answer is returned parsed', async () => {
+  const escalating = scripted([call('escalate', { reason: 'two booklets disagree', lines: ['S1-L2'] })]);
+  expect(await investigate(escalating, lines, () => {})).toEqual({
+    kind: 'escalated',
+    reason: 'agent_escalated',
+    commentary: 'two booklets disagree',
+    lines: ['S1-L2'],
+  });
+  expect(await investigate(scripted([{ type: 'text', text: '{"entries": []}' }]), lines, () => {})).toEqual({ kind: 'answer', final: { entries: [] } });
+});
+
+// PR B review B2: escalate's line ids come from the model, so only ids of the case's lines reach the assessment,
+// de-duplicated and sorted like verified pointers.
+test("escalate keeps only the case's line ids, de-duplicated and sorted", async () => {
+  const escalating = scripted([call('escalate', { reason: 'unclear', lines: ['S1-L999', 'S1-L2', 'S1-L1', 'S1-L2'] })]);
+  expect(await investigate(escalating, lines, () => {})).toEqual({
+    kind: 'escalated',
+    reason: 'agent_escalated',
+    commentary: 'unclear',
+    lines: ['S1-L1', 'S1-L2'],
+  });
+});
+
+// PR B review B3: a final answer that isn't the JSON asked for escalates with a fixed reason; nothing repairs it.
+test.each([
+  ['fenced JSON', '```json\n{"entries": []}\n```'],
+  ['prose', 'Two MMR doses are recorded.'],
+  ['an empty reply', ''],
+  ['entries that are not pointers', '{"entries": "none"}'],
+  ['a pointer of the wrong shape', '{"entries": [{"source": "S1", "line": "3"}]}'],
+])('%s as the final answer escalates answer_unreadable', async (_kind, text) => {
+  expect(await investigate(scripted([{ type: 'text', text }]), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+});
+
+// PR B verification, defect 2: a reply that escalates and also asks for a ninth call has crossed the budget, and the
+// budget decides the outcome.
+test('escalate among the first eight calls of a batch that crosses the limit ends in step_budget', async () => {
+  const batch = [call('escalate', { reason: 'unclear', lines: ['S1-L2'] }), ...Array.from({ length: 10 }, () => call('getPatientRecords'))];
+  const { log, ran } = collecting();
+  expect(await investigate(scripted(batch), lines, log)).toEqual({ kind: 'escalated', reason: 'step_budget' });
+  expect(ran()).toBe(7);
+});

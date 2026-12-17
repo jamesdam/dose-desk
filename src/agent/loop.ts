@@ -1,0 +1,82 @@
+import { generateText, stepCountIs, wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
+import { z } from 'zod';
+import type { Line, LineId } from '../types.ts';
+import type { RunLog } from './log.ts';
+import { toolsFor } from './tools.ts';
+
+/** Invariant 10: tool calls one case may run. */
+const BUDGET = 8;
+
+const SYSTEM = [
+  'You read a childhood vaccination record for a nurse. Each line starts with its source and line number, as S1-L3.',
+  'The tools are queries over the record and the knowledge table; use them as you need, then reply.',
+  'Reply with JSON only: {"entries": [{"source": "S1", "line": <number>, "text": <the line exactly as written>}], "narrative": <one short paragraph>}.',
+  'Give one entry for every line that records a vaccine dose. If the record cannot be read safely, call escalate.',
+].join('\n');
+
+export type LoopOutcome =
+  | { readonly kind: 'answer'; readonly final: unknown }
+  | { readonly kind: 'escalated'; readonly reason: 'step_budget' | 'answer_unreadable' }
+  | { readonly kind: 'escalated'; readonly reason: 'agent_escalated'; readonly commentary: string; readonly lines: readonly LineId[] };
+
+type Model = Parameters<typeof wrapLanguageModel>[0]['model'];
+
+/**
+ * The agent's one loop (ADR 0009) over the case's masked lines. Tool calls are counted as each response arrives, before
+ * the SDK validates or runs them, so invalid calls count too; calls past the budget are dropped unrun, and the loop
+ * stops. Model calls are bounded as well, in case a model never stops.
+ */
+export async function investigate(model: Model, lines: readonly Line[], log: RunLog): Promise<LoopOutcome> {
+  let requested = 0;
+  const budget: LanguageModelMiddleware = {
+    specificationVersion: 'v4',
+    wrapGenerate: async ({ doGenerate }) => {
+      const response = await doGenerate();
+      const content = response.content.filter((part) => part.type !== 'tool-call' || ++requested <= BUDGET);
+      return { ...response, content };
+    },
+  };
+  const { steps, text } = await generateText({
+    model: wrapLanguageModel({ model, middleware: budget }),
+    system: SYSTEM,
+    prompt: lines.map((line) => `${line.id}\t${line.text}`).join('\n'),
+    tools: toolsFor(lines),
+    stopWhen: [stepCountIs(BUDGET + 1), () => requested > BUDGET],
+    // Every call that ran is logged with its result; escalate has none.
+    onStepFinish: ({ toolCalls, toolResults }) => {
+      for (const call of toolCalls) {
+        const result = toolResults.find((candidate) => candidate.toolCallId === call.toolCallId);
+        log({ event: 'tool_call', tool: call.toolName, input: call.input, ...(result && { output: result.output }) });
+      }
+    },
+  });
+  // The budget comes first: a reply that crossed it ends the case there, whatever else it asked for.
+  if (requested > BUDGET) return { kind: 'escalated', reason: 'step_budget' };
+  const escalation = steps.flatMap((step) => step.staticToolCalls).find((call) => call.toolName === 'escalate');
+  if (escalation) {
+    // The model's ids are claims: only the case's own lines reach the assessment, in booklet order, once each.
+    const named = new Set(escalation.input.lines);
+    return {
+      kind: 'escalated',
+      reason: 'agent_escalated',
+      commentary: escalation.input.reason,
+      lines: lines.filter((line) => named.has(line.id)).map((line) => line.id),
+    };
+  }
+  // Still calling tools when the model-call bound stopped it.
+  if (steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
+  const final = answerIn(text);
+  return final ? { kind: 'answer', final } : { kind: 'escalated', reason: 'answer_unreadable' };
+}
+
+/** The final JSON asked for: pointers into S1, any other field kept for verify to ignore. */
+const Answer = z.looseObject({ entries: z.array(z.looseObject({ source: z.literal('S1'), line: z.number().int(), text: z.string() })) });
+
+/** The final answer as given, or undefined when it isn't that JSON: fenced, prose, empty or of another shape. */
+function answerIn(text: string): z.infer<typeof Answer> | undefined {
+  try {
+    return Answer.safeParse(JSON.parse(text)).data;
+  } catch {
+    return undefined;
+  }
+}

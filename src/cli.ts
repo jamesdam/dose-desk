@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { settingsFrom } from './agent/model.ts';
 import { answerFrom, travelFrom } from './decide/inputs.ts';
 import { readApprovals, runCase } from './run.ts';
 
@@ -10,11 +11,12 @@ const { positionals, values } = parseArgs({
     approvals: { type: 'string' },
     answer: { type: 'string', multiple: true },
     travel: { type: 'string', multiple: true },
+    runs: { type: 'string', default: 'runs' },
   },
 });
 const [command, caseId] = positionals;
 if (command !== 'assess' || caseId === undefined) {
-  console.error('Usage: pnpm cli assess <case> [--cases <dir>] [--approvals <file>] [--answer S1-L<n>=<date>]... [--travel S1-L<n>]...');
+  console.error('Usage: pnpm cli assess <case> [--cases <dir>] [--approvals <file>] [--answer S1-L<n>=<date>]... [--travel S1-L<n>]... [--runs <dir>]');
   process.exit(2);
 }
 
@@ -25,4 +27,5 @@ const inputs = {
   travel: (values.travel ?? []).map(travelFrom),
   approvals: values.approvals === undefined ? [] : await readApprovals(values.approvals),
 };
-process.stdout.write(`${JSON.stringify(await runCase(join(values.cases, caseId), inputs), null, 2)}\n`);
+const agent = { settings: settingsFrom(process.env), runs: values.runs };
+process.stdout.write(`${JSON.stringify(await runCase(join(values.cases, caseId), inputs, agent), null, 2)}\n`);
