@@ -72,7 +72,7 @@ A nurse runs `pnpm ui`, opens routine-01 or hard-01, traces every row to its sou
   - Vite's dev server middleware.
 
   Nothing is hand-written beyond the handler, the components and the CSS.
-- **New dependencies:** the eight packages of decision 1, approved. They are added at the start of PR A.
+- **New dependencies:** the eight packages of decision 1, approved. Each is added in the PR that first uses it: `vite` in PR A, the rest in PR B.
 - **Out of scope:**
   - travel and approval inputs in the UI (S5c);
   - "Send to senior nurse" routing;
