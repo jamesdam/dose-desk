@@ -1,4 +1,4 @@
-import type { Rule, Table, Vaccine } from '../types.ts';
+import type { Antigen, Rule, Table, Vaccine } from '../types.ts';
 
 export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | 'P1' | 'P2' | 'P3' | 'P4';
 
@@ -24,16 +24,18 @@ export const R1 = {
 
 export const R2 = {
   key: { id: 'R2', version: 1 },
+  antigens: ['measles', 'mumps', 'rubella'],
   appliesTo: 'both',
   sources: [{ ref: 'Q5', quote: '2-dose series at least 4 weeks apart' }],
   status: 'approved',
   approval: signedOff('NCIS catch-up MMR minimum interval: 4 weeks = 28 days'),
   thresholdText: ['4 weeks'],
   minIntervalDays: 28,
-} as const satisfies Rule & { readonly minIntervalDays: number };
+} as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly minIntervalDays: number };
 
 export const R3 = {
   key: { id: 'R3', version: 1 },
+  antigens: ['varicella'],
   appliesTo: 'plan',
   sources: [{ ref: 'Q6', quote: 'Age <13 years • 2-dose series 3 months apart' }],
   status: 'approved',
@@ -41,10 +43,11 @@ export const R3 = {
   thresholdText: ['<13 years', '3 months'],
   belowAgeYears: 13,
   intervalMonths: 3,
-} as const satisfies Rule & { readonly belowAgeYears: number; readonly intervalMonths: number };
+} as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly belowAgeYears: number; readonly intervalMonths: number };
 
 export const R4 = {
   key: { id: 'R4', version: 1 },
+  antigens: ['varicella'],
   appliesTo: 'both',
   sources: [{ ref: 'Q7', quote: 'Age 13-17 years • 2-dose series 4-8 weeks apart' }],
   status: 'approved',
@@ -57,6 +60,7 @@ export const R4 = {
   // Our reading, not the NCIS text: SPEC.md R4 takes 4 weeks as the minimum, so a gap over 8 weeks still counts.
   interpretation: 'A gap longer than 8 weeks is still valid; 4 weeks is the minimum (SPEC.md, R4).',
 } as const satisfies Rule & {
+  readonly antigens: readonly Antigen[];
   readonly fromAgeYears: number;
   readonly toAgeYears: number;
   readonly minIntervalDays: number;
@@ -100,6 +104,7 @@ export const R6 = {
 
 export const R7 = {
   key: { id: 'R7', version: 1 },
+  antigens: ['measles', 'mumps', 'rubella'],
   appliesTo: 'past dose',
   sources: [
     {
@@ -116,7 +121,12 @@ export const R7 = {
   toAgeMonths: 11,
   // Decision 2 (a) in spec 002: the travel reason is evidence; without it, a dose before 12 months falls under P3.
   requiresGivenForTravel: true,
-} as const satisfies Rule & { readonly fromAgeMonths: number; readonly toAgeMonths: number; readonly requiresGivenForTravel: true };
+} as const satisfies Rule & {
+  readonly antigens: readonly Antigen[];
+  readonly fromAgeMonths: number;
+  readonly toAgeMonths: number;
+  readonly requiresGivenForTravel: true;
+};
 
 // Proposed rules (QUESTIONS.md): the NCIS is silent, so each only escalates until the medical lead approves it (ADR 0006).
 
@@ -142,21 +152,23 @@ export const P2 = {
 
 export const P3 = {
   key: { id: 'P3', version: 1 },
+  antigens: ['measles', 'mumps', 'rubella', 'varicella'],
   appliesTo: 'past dose',
   status: 'proposed',
   silence: 'NCIS silent: a minimum age for an MMR or varicella dose to count, beyond R7',
   precedent: 'F3',
   minAgeMonths: 12,
-} as const satisfies Rule & { readonly minAgeMonths: number };
+} as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly minAgeMonths: number };
 
 export const P4 = {
   key: { id: 'P4', version: 1 },
+  antigens: ['varicella'],
   appliesTo: 'past dose',
   status: 'proposed',
   silence: 'NCIS silent: whether a past varicella dose 2 under 13, given at least 4 weeks but under 3 months after dose 1, counts',
   precedent: 'F4',
   belowAgeYears: 13,
   minIntervalDays: 28,
-} as const satisfies Rule & { readonly belowAgeYears: number; readonly minIntervalDays: number };
+} as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly belowAgeYears: number; readonly minIntervalDays: number };
 
 export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4 } as const satisfies Table<RuleId, Rule>;

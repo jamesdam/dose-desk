@@ -5,7 +5,7 @@ export type Line = { readonly id: LineId; readonly text: string };
 /** A calendar date as `YYYY-MM-DD`. */
 export type IsoDate = string;
 
-export type Antigen = 'measles' | 'mumps' | 'rubella';
+export type Antigen = 'measles' | 'mumps' | 'rubella' | 'varicella';
 
 /** The vaccines the NCIS names (Q4, Q9). */
 export type Vaccine = 'MMR' | 'VAR' | 'MMRV';

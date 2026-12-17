@@ -6,6 +6,7 @@ import type { Entry, LineId, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
 
 const DAY_MS = 86_400_000;
+const R2KEY = { id: 'R2', version: 1 };
 
 test('each rule has the status and scope SPEC.md gives it', () => {
   expect(Object.values(RULES).map(({ key, status, appliesTo }) => `${key.id} ${status} ${appliesTo}`)).toEqual([
@@ -24,6 +25,29 @@ test('each rule has the status and scope SPEC.md gives it', () => {
 });
 
 const refsOf = (rule: Rule) => (rule.status === 'approved' ? rule.sources.map((source) => source.ref) : [rule.precedent]);
+
+// R2 and R7 cite MMR (Q5, Q11); R3, R4 and P4 cite varicella (Q6, Q7); P3 covers a first MMR or varicella dose.
+test('each rule that judges antigens names the ones its source covers', () => {
+  const { R2, R3, R4, R7, P3, P4 } = RULES;
+  expect(Object.fromEntries([R2, R3, R4, R7, P3, P4].map((rule) => [rule.key.id, rule.antigens]))).toEqual({
+    R2: ['measles', 'mumps', 'rubella'],
+    R3: ['varicella'],
+    R4: ['varicella'],
+    R7: ['measles', 'mumps', 'rubella'],
+    P3: ['measles', 'mumps', 'rubella', 'varicella'],
+    P4: ['varicella'],
+  });
+});
+
+test('R2 never judges a varicella pair', () => {
+  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRIORIX.key, antigens: ['varicella'], readings: [date] });
+  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')])).toEqual({
+    kind: 'assessed',
+    rulesEvaluated: [R2KEY],
+    entries: [varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')],
+    verdicts: [],
+  });
+});
 
 type Case = BoundaryPair['cases'][number];
 const inputDates = (example: Case) => [example.dob, ...example.doses.map((dose) => dose.date), ...('visit' in example ? [example.visit] : [])];
