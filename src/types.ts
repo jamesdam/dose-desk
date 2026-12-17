@@ -177,6 +177,24 @@ export type CitedItem =
   | { readonly key: KnowledgeRef; readonly status: 'proposed'; readonly silence: string };
 
 /** A case's masked lines, or none when an identity value survived masking (ADR 0007). */
+/** A pair that may record one dose, citing the policy that found it (spec 008 decision 1). */
+export type SameDoseProposal = { readonly lines: ProposedLink; readonly policy: KnowledgeRef };
+
+/**
+ * A case's data problems as written, by line id and knowledge key only, so no identity value can reach it (spec 008
+ * decision 4). Not scored against ground truth.
+ */
+export type Quality = {
+  readonly case: string;
+  readonly possibleDuplicates: readonly SameDoseProposal[];
+  readonly possibleConflicts: readonly SameDoseProposal[];
+  readonly missingLot: readonly LineId[];
+  readonly unknownProducts: readonly { readonly line: LineId; readonly awaitingApproval?: KnowledgeRef }[];
+  readonly twoReadings: readonly LineId[];
+  readonly unreadDates: readonly LineId[];
+  readonly leads: readonly RecollectionLineId[];
+};
+
 export type Sources = { readonly withheld: true } | { readonly S1: readonly Line[]; readonly S2?: readonly RecollectionLine[] };
 
 /** What the case API serves (spec 006 check 2): everything the screen shows comes from here. */

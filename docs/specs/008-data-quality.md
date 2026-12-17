@@ -112,7 +112,7 @@ Test-first; tasks in the same group touch disjoint files.
 | --- | --- | --- | --- | --- | --- |
 | 1 | A | The policy, the recorder and the detector: pairs per decision 1, the R2 cases yielding none, answers applied, demo cases yielding none (`src/knowledge/policies.ts`, `src/decide/verify.ts`, `src/decide/links.ts`, `src/types.ts`, `test/decide/links.test.ts`) | A1 | `links.test.ts`: cannot find module `src/decide/links.ts`; `policies.test.ts`: cannot destructure `key` of `POLICIES['possible-same-dose']`, undefined | [x] |
 | 2 | A | The tool uses the detector (`src/agent/tools.ts`, `test/agent/tools.test.ts`) | A2 | `tools.test.ts`: expected three pairs (the MMR-II line paired twice) to deeply equal the detector's one, `S1-L3`–`S1-L5` | [x] |
-| 3 | A | The record and the CLI: missing lot, unknown products and approval items, two readings, unread dates, leads; sorted JSON; no identity (`src/data/quality.ts`, `src/cli.ts`, `test/cli-quality.test.ts`) | A2 | | [ ] |
+| 3 | A | The record and the CLI: missing lot, unknown products and approval items, two readings, unread dates, leads; sorted JSON; no identity (`src/data/quality.ts`, `src/cli.ts`, `test/cli-quality.test.ts`) | A2 | `cli-quality.test.ts`: cannot find module `src/data/quality.ts` | [x] |
 | 4 | A | One test per injected problem type on committed S5a cases (`test/data/injected.test.ts`) | A3 | | [ ] |
 | 5 | B | The `link:` dimension and the two-state fork; a later dose's citation; the plan's lines; the R2 cases through `decide` (`src/decide/assess.ts`, `src/decide/plan.ts`, `src/decide/inputs.ts`, `test/decide/same-dose.test.ts`) | B1 | | [ ] |
 | 6 | C | All 30 conflict cases and every duplicate case (`test/data/conflicts.test.ts`) | C1 | | [ ] |
