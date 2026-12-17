@@ -224,6 +224,23 @@ Defects: none. After the fixes: `pnpm check` exits 0 (21 files, 123 tests), and 
 
 Defects: none. After the fixes, at `4fe8918`: `pnpm check` exits 0 (24 files, 145 tests), and `pnpm cli assess hard-01` is byte-identical to `main`.
 
+**PR 5**, run at `91132c7` by an independent verifier against `main` at `0c0b14e`, with synthetic scratch copies and matching replay fixtures. `assess` abbreviates `node src/cli.ts assess`. No defects were found; the code review's finding was fixed afterwards (F19, F20).
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile`, then `pnpm check` | Both exited 0. 26 test files, 157 tests passed. | Pass |
+| 2–4 | Answers on hard-01 | `assess hard-01 --answer S1-L4=2025-04-03`, `=2025-03-04`, `="I don't know"` | L4 `counts`, then `does_not_count`, for all three antigens; "I don't know" is byte-identical to the unanswered output, question included. | Pass |
+| 5–8 | Answer boundary | An unknown line, a reading not on the entry, a duplicate, a malformed answer | Each exited 1: `S1-L9 names no entry`, `2025-04-04 is not a reading of S1-L4 (2025-03-04, 2025-04-03)`, `S1-L4 is answered twice`, the syntax. | Pass |
+| 9 | Confirmed travel | `assess travel` with and without `--travel S1-L3` | A dose at 8 months 27 days: `needs_review` split by `rule:P3`; confirmed, `does_not_count` citing R7 v1. | Pass |
+| 10 | hard-01 without answers | Branch vs `main`, with `question` removed | Only `question` added (`conflicting-date v1`, `date:S1-L4`); the rest byte-identical. | Pass |
+| 11 | Proposed-only split | Priorix on 11 Feb and 8 Mar 2025 | Split by `rule:P2`; no question; `awaitingApproval` lists P2 v2. | Pass |
+| 12–13 | Question ranking and tie | Two ambiguous dates; then a tie | Picks the date in more `splitBy` lists (`date:S1-L6`); on a tie, the earlier line (`date:S1-L3`). | Pass |
+| 14 | Order independence, no model call | Reversed answers and approvals, then `env -i PATH="$PATH"` | All outputs identical (4,207 bytes). | Pass |
+| 15 | Import guard | Add an import of `src/agent/` under `src/decide/`, `pnpm lint` | Exit 0, then 1 (`no-restricted-imports`), then 0 after removal. | Pass |
+| 16 | Reds recorded | Tasks rows 12 and 13 | Recorded. | Pass |
+
+Defects: none. After the fixes: `pnpm check` exits 0 (26 files, 163 tests); `hard-01` without answers still differs from `main` only by the question.
+
 ## Code review
 
 **PR 1**, reviewing `main...76b9136`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
@@ -266,3 +283,10 @@ Accepted deviations: the status kept on the entry (anything that counts doses mu
 - 4, the variant type let approved rules and versions drift: only the four proposed thresholds widen, and a record pins only at its item's current version (F17).
 
 Accepted deviations: approvals are traced in `because.approvals` until a run log exists; an alias approval is traced conservatively on every dose it precedes; the P2-out-of-force mutation needs a fixed example rather than the default 100 runs.
+
+**PR 5**, reviewing `main...91132c7`. Verdict: **APPROVE WITH CHANGES → fixed**, approved on re-review. No critical finding; one important finding, fixed in this PR.
+
+- 1, a verdict decided by an answer did not cite it, and the answer rewrote the entry's readings, so an answered case looked like an unambiguous booklet and an answered-away out-of-range reading no longer escalated: an answer now pins its entry's `date:` dimension, the readings stay, and `because.answers` names each answer that pinned the dose or an entry ahead of it in walk order; the resolver checks it (F19).
+- Notes taken as well: `--travel` on a dose with no measles antigen is an error, and a question whose date has no written form throws (F20); `QUESTIONS.md` records that "I don't know" with two ambiguous dates re-asks the same date.
+
+Accepted deviations: `decide` lives in `inputs.ts` beside the input boundary; `Verified` carries the written dates for the question's text; `awaitingApproval` appears beside a date question; the import rule is direct-import only; `data/expected/hard-01.json` is left for the evaluation harness (S5) to decide whether it scores the question.
