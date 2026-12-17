@@ -68,7 +68,7 @@ Code flags possible duplicates and conflicts across a case's lines and lists eac
 | 1 | A | **The report.** `pnpm cli quality --cases data/generated` prints one sorted JSON record per case directory, the same bytes each run. A record lists:<br>• `possibleDuplicates` and `possibleConflicts`, as line pairs citing `possible-same-dose` (decision 1);<br>• `missingLot`: dose lines with no `Lot` label;<br>• `unknownProducts`: lines with no approved alias, with the proposed alias awaiting approval, if any (`alias:MMR-II`);<br>• `twoReadings`: dates that read two ways;<br>• `unreadDates`: date-like text the parser can't read;<br>• `leads`: recollection lines.<br>A dose line is any line after the first that `mayRecordDose` accepts. |
 | 2 | A | **One test per injected problem type,** on S5a's committed cases read from `data/generated/` (never `data/expected/`), with no model and no network. Each test names fixed case ids, found from the booklet text, and asserts that problem's report entry:<br>• ambiguous date;<br>• unknown alias: MMR-II with its approval item, and a misspelling;<br>• duplicate;<br>• conflicting record;<br>• missing lot;<br>• recollection.<br>A clean case in a parsed format lists nothing. |
 | 3 | A | **No identity in the report:** `leaks` (`src/agent/mask.ts`) finds no identity value in any case's record. |
-| 4 | A | **One predicate, and R2 kept** (decision 1).<br>• The query tool returns the detector's duplicate pairs: an MMR and an MMRV line on one day are a pair.<br>• A same-brand history 15 days apart with no stamp yields no pair.<br>• `hard-01` with line 4 answered 4 March yields no pair.<br>• A two-recorder pair under 28 days apart is a conflict, and is removed by an answer that puts it 28 days or more apart. |
+| 4 | A | **One predicate, and R2 kept** (decision 1).<br>• The query tool returns the detector's duplicate pairs, and an MMR entry and a four-antigen entry on one day are a pair (built in the test, since no MMRV product is mapped in the knowledge tables; amended by the coordinator after PR A's verification).<br>• A same-brand history 15 days apart with no stamp yields no pair.<br>• `hard-01` with line 4 answered 4 March yields no pair.<br>• A two-recorder pair under 28 days apart is a conflict, and is removed by an answer that puts it 28 days or more apart. |
 | 5 | B | **One dose, two states** (decision 2), on hand-built cases with a two-recorder MMR pair 14 days apart:<br>• both lines `undecided` in the *one dose* world, so `needs_review` with `link:` in `splitBy`;<br>• a later dose that counts in both states `counts`, citing R2 only;<br>• a later dose that counts from line a but not from line b is `needs_review`, citing `possible-same-dose`, with no P4;<br>• the plan's `because.lines` holds both line ids and no `~`.<br>Plus the two R2 tests through `decide`: the 15-day one-recorder history and `hard-01` answered 4 March keep line 4 `does_not_count` (R2), with no link. |
 | 6 | C | **The conflict gap is closed** on all 30 S5a conflict cases (code points at every dose line, as a stand-in for the model; there are no recordings). Fixed ids: `gen-050` (MMR) and `gen-017` (varicella under 13).<br>• Both linked lines and the pair's antigen plan are `needs_review`, with `link:` among `splitBy` (with `rule:P4` too for varicella under 13), citing `possible-same-dose`.<br>• The other vaccine's plan is unchanged.<br>• No `question` is present.<br>On every S5a duplicate case, the link is proposed and every verdict is unchanged. |
 | 7 | C | **Invariant 5: no code path merges records.** `test/invariants/no-auto-merge.test.ts` gains a test over every S5a case with a code-found pair. The assessment keeps one entry per dose line and a verdict for both lines of every pair, and lists the pair under `proposedLinks`. The C-F4 test is replaced as decision 3 says. Spec 005's model-named pair test still holds byte for byte. |
@@ -142,4 +142,24 @@ REQUEST CHANGES at `9f7f30f` (1 critical, 4 important), resolved as follows:
 
 ## Verification
 
+**PR A**, run at `b90ca4c` by an independent verifier (rerun on the review-fix commits up to `55a78e1`); no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 2 | Report on all 300 cases | `pnpm cli quality --cases data/generated`; a scratch comparison with `data/expected/generated` (verification only) | Pairs, missing lots, unknown products, two-reading dates and leads match the recorded injections; no mismatch. | Pass |
+| 2 | Deterministic, offline | Two runs; network denied at the process | Byte-identical; no network call. | Pass |
+| 3 | No identity | Scan of every report for each case's identity values | No hit. | Pass |
+| 4 | Scratch booklets | Same brand 15 days apart with one recorder; with a stamp on one line; two lines on one date | No pair; one conflict; one duplicate. `hard-01` answered 4 March: no pair. | Pass |
+| 4 | MMR with MMRV from text | Priorix and Priorix-Tetra on one date through the query tool | No pair: no MMRV product is mapped. Check 4 amended to a built four-antigen entry, which pairs. | Fail (check amended) |
+| - | Full check and CLI parity | `pnpm check`; `cmp` against `main` | 511 tests; byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+After the review fixes, at `b773567`: `pnpm check` exits 0 (511 tests).
+
 ## Code review
+
+**PR A**, reviewed at `b90ca4c`: request changes. Report deterministic and identity-free over all 300 cases; demo output unchanged.
+
+- A-F1: an impossible date (`31 Feb 2025`, `31/02/2025`) left the report clean. Fixed in `3808ed0` (listed as unread).
+- A-F2: repeated line ids in the query tool produced self-links and duplicate pairs. Fixed in `55a78e1`.
+- A-F3: padded stamps (`(Clinic A)`, `( Clinic A )`) made one recorder look like two. Fixed in `b773567` (trimmed; an empty stamp is none).
+- A-F4: approving an alias drops the entry's recorder, so a conflict would be missed once the engine uses the detector. Moved to PR B (Tasks row 12).
