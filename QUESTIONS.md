@@ -70,7 +70,6 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 
 ## Synthetic cases (spec 007)
 
-- 2026-12-18: **Ideal outcome of a possible same dose.** Invariant 5 says possible matches need a person's confirmation, but not what each line's verdict should be meanwhile. *Assumption:* for an injected duplicate or conflicting clinic record, the ground truth labels both lines `needs_review` and records the pair; S5b may revise the label with its report.
 - 2026-12-18: **Ideal outcome of a date the parser can't read.** A careful nurse reads `2025-04-03` or `03.04.2025` unambiguously. *Assumption:* ground truth keeps the true outcome for unparsed formats, so a system escalation there counts as needless escalation, not a critical error.
 - 2026-12-18: **Invented names.** Generated names come from invented syllable tables, but no test can prove a name belongs to no real person. *Assumption:* invented syllables, never lists of real names, are enough for public synthetic data.
 - 2026-12-18: **No recordings for generated cases.** *Assumption:* S5a records nothing; S5c and S5d choose between recording once in `record` mode and a stand-in that never reads ground truth (invariant 8).

@@ -1,88 +1,111 @@
 # 007. Seeded synthetic cases and corruption script
 
-- **Issue:** #8 · **Critical:** no · **Invariants:** 8 (and 7, 9 kept) · **ADRs:** 0007, 0008, 0011
+- **Issue:** #8 · **Critical:** no · **Invariants:** 8 (and 4, 5, 7, 9 kept) · **ADRs:** 0007, 0008, 0011
 - **Approved:**
 
 ## Decisions for the human
 
 1. **Where the ground truth comes from.** If our engine labels the generated cases, the evaluation grades the engine against itself.
-   - (a) **Hand-labelled templates.** About 12 small history templates. Each one states the doses in days from birth and the visit day. Each also states, by hand, the ideal outcome per line and antigen and the plan status per antigen, citing the rule behind each label (R1–R7, P1–P5).
-     - Every injection slot in a template carries its own hand-stated outcome, for example "S1-L4 read as 4 March: doesn't count (R2, 21 days); as 3 April: counts (R2, 51 days); so `needs_review` and one question".
-     - The generator only picks templates, slots and wording, and copies their labels into `data/expected/`. It runs no rule.
-   - (b) **The engine on the clean history.** The engine labels the uncorrupted version of each case. It is cheap, but the evaluation is circular, and a rule bug becomes ground truth.
-   - (c) **A second, independent reference evaluator** written for the generator. It is independent only if it is written separately, and it doubles the rule code to review.
-   - **Recommend (a):** the labels are as independent as the hand-written `hard-01.json`, and the generator stays a text renderer.
-     - The cost is low diversity: 300 cases come from about 12 histories.
-     - That fits the purpose of this dataset (SPEC.md, Evaluation, dataset b): it measures how messy evidence is handled. Rule coverage is datasets (a) and (c).
+   - (a) **Hand-labelled templates.** About 12 small history templates. Each states the ideal outcome per line and antigen, and the plan status per antigen, citing the rule behind each label. Every injection slot states its effect on the whole case. The generator picks templates, slots and wording, copies the labels into `data/expected/` and runs no rule.
+   - (b) **The engine labels the uncorrupted case.** It is cheap, but the evaluation becomes circular, and a rule bug becomes ground truth.
+   - (c) **A second, independent reference evaluator** written for the generator. It doubles the rule code to review.
+   - **Recommend (a):** the labels are as independent as the hand-written `hard-01.json`. The cost is low diversity: 300 cases come from about 12 histories. That fits this dataset's purpose (SPEC.md, Evaluation, dataset b), which is how messy evidence is handled. Rule coverage comes from datasets (a) and (c).
+   - **Independence is also a process rule.** No S5a test compares a label with the engine. A label that disagrees with the engine changes only with a `QUESTIONS.md` entry citing the rule.
 2. **Committed output.**
-   - (a) **Commit it.** The seeded output is committed, and a test proves it equals what the seed generates.
-     - Cases go in `data/generated/<case-id>/`, in the existing layout, with an `index.json` of case id, clinic and visit.
-     - Ground truth goes in `data/expected/generated/<case-id>.json`.
-   - (b) **Generate it at evaluation time.** Nothing is committed, so S5c's precomputed view and S5d each regenerate the set.
-   - **Recommend (a):** reviewers and S5c see the data a number came from (every number traces to rows), and the size is small (text, about 1,500 files).
-3. **Size.**
-   - (a) About 300 cases (SPEC.md).
-   - (b) About 50 (the issue's fallback).
-   - **Recommend (a):** generation is a renderer, so 300 cost what 50 do; only review of the committed files grows, and that review is by sampling and the tests.
+   - (a) Commit seed 7's output, with a test that it equals what the seed generates:
+     - cases in `data/generated/<case-id>/`, in the existing layout;
+     - an `index.json` of case id, clinic and visit;
+     - ground truth in `data/expected/generated/<case-id>.json`.
+   - (b) Generate the set at evaluation time.
+   - **Recommend (a):** reviewers and S5c see the rows a number came from, and the set is small (text, about 1,500 files).
+3. **Size.** (a) About 300 cases (SPEC.md). (b) About 50. **Recommend (a):** the generator is a renderer, so 300 cost what 50 do.
+4. **A same-date duplicate** (F2). *Decided by the coordinator, delegated by the project owner, 2026-12-18:*
+   - The expected file records the pair, the one true dose with its clean outcome, and an accepted set per line: either both lines `needs_review`, or one line with the clean outcome and the other `does_not_count` or `needs_review`.
+   - A critical error is counting more doses of an antigen than the true history has, or a confident plan status that differs from the truth.
+   - A conflicting clinic record (two dates for one dose) stays `needs_review` on both lines and on the plans for that slot's antigens.
+5. **What `index.json` holds** (F4). *Decided by the coordinator, delegated by the project owner, 2026-12-18:* case id, clinic and visit only. A case's date format answers its date question, so format and language are ground truth and go in the expected file.
+6. **Three PRs** (F10). *Decided by the coordinator, delegated by the project owner, 2026-12-18:* A1, A2 and B, as below.
 
 ## Outcome and checks
 
-`pnpm generate` writes about 300 synthetic overseas-record cases across 20 clinics over one month, the same bytes for the same seed. Each case's injected problems and hand-labelled ideal outcome are held apart in `data/expected/generated/`.
+`pnpm generate` writes about 300 synthetic overseas-record cases across 20 clinics over one month, the same bytes for the same seed. Each case's injected problem and hand-labelled ideal outcome are held apart in `data/expected/generated/`.
 
 | # | PR | Acceptance check |
 | --- | --- | --- |
-| 1 | A | **Determinism.** A test generates seed 7 twice into two temporary directories and compares every file byte for byte; seed 8 differs. Output never depends on time, locale, the platform or directory order: names are sorted and dates are computed in UTC. |
-| 2 | A | **The case layout is the existing one.**<br>• Each case has `booklet.txt`, `child.json { dob, visit }`, `identity.json { name, id }`, and `parent.txt` when it has recollections.<br>• Identity appears only on the booklet's first line, as in `hard-01`, and never in `child.json`, `parent.txt` or `index.json`.<br>• Names are built from invented syllable tables, not lists of real names. IDs follow the NRIC/FIN shape (`T` + 7 digits + a letter, no checksum), as the hand cases do.<br>• Every entry of `index.json` names a case directory, and every directory is listed. |
-| 3 | A | **20 clinics, one month, about 300 cases.**<br>• `index.json` holds 300 cases over clinics `C01`–`C20`, every clinic with at least 5 cases.<br>• Visits fall within 2026-11-01 to 2026-11-30.<br>• Booklets mix English, French, Spanish, Malay and German labels and four date formats. The parser reads two of the formats today (`dd/mm/yyyy` and `d Mon yyyy`); the other two are `yyyy-mm-dd` and `dd.mm.yyyy`.<br>• `index.json` records the format and language of each case, so S5d can slice by them. About 80% of cases use the parsed formats. |
-| 4 | A | **Ground truth is hand-labelled, not computed** (decision 1).<br>• The generator imports nothing from `src/` but `src/types.ts` and the alias texts of `src/knowledge/products.ts` (data, not rules); a lint rule enforces it.<br>• Each template label cites a rule id.<br>• A margin test shows that placing a template in any month keeps every interval and age at least 7 days from the thresholds its labels depend on. Thresholds are hand-copied constants citing their rules: 28 days (R2, R4), 3 calendar months (R3), the first birthday (P3), 15 months and 13 years (R5). Templates that sit on a boundary are pinned to fixed dates instead. |
-| 5 | B | **The six injected problems** (SPEC.md, Data), each recorded in the case's expected file with its kind, lines and hand-stated effect. Each kind is in at least 30 cases, and about 20% of cases have none. A test per kind checks the rendered text on a fixed case. See the table below. |
-| 6 | B | **Committed output matches the seed.** An evaluation-harness test regenerates seed 7 into a temporary directory and compares it, byte for byte, with `data/generated/` and `data/expected/generated/`. |
-| 7 | A, B | **Ground truth stays out of runtime** (invariant 8).<br>• The generator and its tests live in `evals/`, the evaluation harness, which is the only code that may write or read `data/expected/`.<br>• The ESLint guard forbids `src/` and `web/` from importing `evals/` or `data/expected/`. A probe test, like `test/web-guard.test.ts`, proves it.<br>• CLI stdout for `routine-01`, `hard-01` and `lead-01` is unchanged. |
+| 1 | A1 | **Determinism.** Seed 7, generated twice into two temporary directories, gives the same sorted list of relative paths and the same bytes in every file; seed 8 differs. This proves determinism within one process. Check 6, run in CI, is the cross-platform proof. Output never depends on time, `Intl` data, locale or directory order:<br>• labels and month abbreviations come from hand tables;<br>• sorting is by code unit (`sort()` with no comparator), never `localeCompare`;<br>• a hash becomes a number through its first 6 bytes read as an integer, then modulo, with no float involved;<br>• files are UTF-8; JSON is `JSON.stringify` with two spaces, keys in the order the code writes them, and one `\n` at the end. |
+| 2 | A1 | **The case layout is the existing one.**<br>• Each case has `booklet.txt`, `child.json { dob, visit }`, `identity.json { name, id }`, and `parent.txt` when it has recollections.<br>• Identity appears only on the booklet's first line, as in `hard-01`, and never in `child.json`, `parent.txt` or `index.json`.<br>• IDs have the NRIC/FIN shape (`T` + 7 digits + a letter, no checksum).<br>• Names are built from invented syllables; every name token has at least 5 letters (F7).<br>• A test over all cases checks that no name token and no ID, squeezed as the leak scan squeezes them (`leaks`, `src/agent/mask.ts`: no case, spaces or punctuation), occurs in the case's text outside line 1. It also checks that no token is an English month name or abbreviation. The generator redraws any name that fails.<br>• Every entry of `index.json` names a case directory, and every directory is listed. |
+| 3 | A1 | **20 clinics, one month, about 300 cases.**<br>• Clinics `C01`–`C20` are assigned by a fixed allocation over the case index, 15 cases each, then shuffled by the seeded stream; quotas never rest on luck (F6).<br>• Visits fall within 2026-11-01 to 2026-11-30.<br>• Booklets use English, French, Spanish, Malay and German labels.<br>• Four date formats: `dd/mm/yyyy` (zero-padded) and `d Mon yyyy` with English abbreviations, which the parser reads; `yyyy-mm-dd` and `dd.mm.yyyy`, which it doesn't. A localised month name is never written (F8).<br>• About 80% of cases use the parsed formats, by allocation.<br>• An entry line holds one date and nothing else numeric with separators or of four digits. Lot numbers have the `XX000X` shape, and a clinic stamp carries no year or number (`readEntry` rejects a second date-like token).<br>• **No unrecorded ambiguity** (F1). A test over all cases checks that every numeric date with two readings (`writtenDates`) is a recorded ambiguous-date injection; this covers the second line of a duplicate written in two formats. Every other `dd/mm/yyyy` date has one reading: its day is over 12 or equals the month. The generator picks only from placements a test has shown are safe. |
+| 4 | A2 | **Ground truth is hand-labelled, not computed** (decision 1).<br>• Each template label cites a rule id.<br>• **Margin test (F5).** For each free template it enumerates all 30 placements (the visit on each day of November 2026). In every placement, every interval and age on a dose date, and the age on the visit, is at least 7 days clear of each threshold range the labels can depend on. Calendar periods are hand-written day ranges with their source, so the test needs no month arithmetic and imports nothing from the engine:<br>&nbsp;&nbsp;• 28 days (R2, R4; P1 for an MMR and a varicella product on different days; P4's lower bound);<br>&nbsp;&nbsp;• 3 months = 89–92 days (R3, P4's upper bound);<br>&nbsp;&nbsp;• 12 months = 365–366 days (P3, R7);<br>&nbsp;&nbsp;• 15 months = 456–458 days (R5);<br>&nbsp;&nbsp;• 13 years = 4,748–4,749 days (R3/R4 split, R5);<br>&nbsp;&nbsp;• 18 years = 6,574–6,575 days on the visit (`outside_ncis_ages`).<br>&nbsp;&nbsp;P2's 24–27 day window lies inside the 7-day margin of 28 days, so the margin must not be narrowed.<br>• Templates on a boundary, and every template with an ambiguous-date slot, are pinned to fixed dates (dob, doses and a visit in November 2026). |
+| 5 | B | **One outcome-changing injection per case at most** (F3): ambiguous date, unknown alias, duplicate or conflict. Missing lot and parent recollection change no outcome and may be added freely.<br>• Injections are assigned by a fixed allocation over the case index.<br>• Each outcome-changing kind is in at least 30 parsed-format cases. In unparsed-format cases the whole case escalates, so an injection there can't be seen.<br>• At least 10 parsed-format cases write `MMR-II` with no other outcome-changing injection, so S5c's `ops-approve-01` has cases whose status changes on approval.<br>• Each slot's effect states the whole case: every line and antigen and every plan, with line ids as they are after any inserted line.<br>• One test per kind checks the rendered text and the expected record on a fixed case (table below). |
+| 6 | B | **Committed output matches the seed.** An evaluation-harness test regenerates seed 7 into a temporary directory. It compares the sorted relative paths, in both directions, and every file's bytes with `data/generated/` and `data/expected/generated/`, so a stale or a missing file fails. This, in CI, is the cross-platform proof of check 1. |
+| 7 | A1, B | **Ground truth stays out of runtime** (invariant 8).<br>• The generator and its tests live in `evals/`, the evaluation harness, the only code that may write or read `data/expected/`.<br>• ESLint forbids `src/` and `web/` from importing `evals/` or `data/expected/`.<br>• The generator's files (`evals/generate.ts`, `evals/templates.ts`, `evals/inject.ts`, `evals/random.ts`) may import only `src/types.ts` and the knowledge tables. S5d's harness, also in `evals/`, may import the engine (F9).<br>• A probe test, like `test/web-guard.test.ts`, covers both rules.<br>• `test/invariants/no-ground-truth-access.test.ts` extends its string scan to `web/` and to the word `evals/`, because ESLint sees imports, not file reads.<br>• `data/generated/` and `data/expected/generated/` go in `.prettierignore`, and in `.gitattributes` as `-text`, so formatting and line-ending conversion never touch committed bytes (F6).<br>• CLI stdout for `routine-01`, `hard-01` and `lead-01` is unchanged. |
 
 **Injected problems and their hand-stated effects** (check 5):
 
 | Problem | What the text shows | Ideal outcome recorded | Report owned by |
 | --- | --- | --- | --- |
-| Ambiguous date | A slot's date written `dd/mm/yyyy` with both parts ≤ 12 | The slot's hand-labelled readings and outcomes. Where they differ: `needs_review` and one question on that line; otherwise the shared outcome, no question. | Engine today (question); S5d scores it |
-| Unknown alias | A slot's brand as `MMR-II` (proposed alias) or an invented misspelling (`Prioriks`, `Varivaks`) | That line `unsupported`, with the slot's hand-labelled plan statuses. For `MMR-II`, also the clean labels once `alias:MMR-II` v1 is approved, which feeds S5c's `ops-approve-01`. | Engine today; S5c counts; S5d scores |
-| Duplicate entry | The same dose written twice on one date, possibly in two formats | One true dose. The pair is a possible same dose, both lines `needs_review`, never merged (invariant 5). | S5b |
-| Conflicting clinic record | A second clinic's stamp for the same dose on a different date | One true dose. The pair is a possible same dose, both lines and the slot's antigens' plans `needs_review`. | S5b |
-| Missing lot number | A line's `Lot XX000X` removed (templates write one on most lines) | No change to any outcome: lots decide nothing. It is recorded for the data-quality report. | S5b |
-| Parent recollection | `parent.txt` lines describing a dose | Each line a lead, not a dose (invariant 4); outcomes unchanged | Engine today; S5b reports |
+| Ambiguous date | A pinned template's slot written `dd/mm/yyyy` with both parts 12 or less | Both readings as dates, each reading's outcome, and whether it lies between birth and the visit. Where the outcomes differ: `needs_review` and one question on that line; otherwise the shared outcome, no question. | Engine today (question); S5d scores it |
+| Unknown alias | A slot's brand written `MMR-II` (proposed alias) or an invented misspelling (`Prioriks`, `Varivaks`) | That line `unsupported`, plus every other line and plan the slot names (an unsupported entry can turn later lines and all four plans to `needs_review`). For `MMR-II`, also the clean outcome once `alias:MMR-II` v1 is approved. | Engine today; S5c counts; S5d scores |
+| Duplicate entry | The same dose written twice on one date, possibly in two formats | The pair, the one true dose with its clean outcome, and the accepted set per line (decision 4) | S5b |
+| Conflicting clinic record | A second clinic's stamp for the same dose on a different date | The pair, the one true dose, and `needs_review` on both lines and the slot's plans (decision 4) | S5b |
+| Missing lot number | A line's `Lot XX000X` removed (templates write one on most lines) | No outcome changes; recorded for the data-quality report | S5b |
+| Parent recollection | `parent.txt` lines describing a dose | Each line a lead, not a dose (invariant 4); no outcome changes | Engine today; S5b reports |
 
-**What an expected file holds:** the template id and the true history (product key and date of each dose given). It also holds each injection (kind, lines, effect) and the ideal outcome: per line and antigen a status, per antigen a plan status, the question line or none, leads, possible same-dose pairs, and any approval that changes the outcome.
+**An expected file holds:**
+- the template id, the case's date format and language;
+- the true history (product key and date of each dose given);
+- each injection (kind, lines, effect);
+- the ideal outcome:
+  - a status per line and antigen, or an accepted set where decision 4 gives one;
+  - a plan status per antigen;
+  - the question line or none;
+  - leads and possible same-dose pairs;
+  - any approval that changes the outcome.
 
-- The ideal is what a careful nurse concludes from this evidence. An unparsed format such as `2025-04-03` therefore keeps its true outcome: if the system escalates it, S5d counts a needless escalation, not a critical error.
-- Plan dates are not recorded: deriving them would mean applying the rules, so S5d compares plan statuses only.
+The ideal is what a careful nurse concludes from this evidence. An unparsed format such as `2025-04-03` keeps its true outcome, so a system escalation there counts as needless escalation, not as a critical error. Plan dates are not recorded: deriving them would mean applying the rules, so S5d compares plan statuses only.
 
-**Model recordings: none.** Generated cases have no replay recordings, so `pnpm cli assess` on one stops with a replay miss (invariant 12); it never makes a live call. This means:
-- **S5d variant 1** (rules on clean structured records) can run on the `history` in each expected file, inside the harness, with no model.
-- **Variants 2 and 3, and the pipeline runs behind S5c's numbers,** need model pointers. Those slices decide between recording once in `record` mode (needs a key, costs money, and its output must be reviewed for leaks) and a stand-in.
+**Model recordings: none.** Generated cases have no replay recordings, so `pnpm cli assess` on one stops with a replay miss (invariant 12) and never makes a live call.
+- **S5d variant 1** (rules on clean structured records) can run on each expected file's `history` inside the harness, with no model.
+- **Variants 2 and 3, and the pipeline runs behind S5c's numbers,** need model pointers. Those slices decide between recording once in `record` mode (needs a key, costs money, and the output must be checked for leaks) and a stand-in.
 - **A stand-in that points from the expected file is ruled out:** the agent would read ground truth (invariant 8).
-- **Recording stays out of scope here:** it is neither cheap nor deterministic.
+- **Recording is out of scope here.**
 
 ## Plan
 
-- **Approach:** `evals/generate.ts` takes `--seed` and `--out`. For each case it draws, from a per-case seeded stream:
-  - a clinic, a visit day, a template, a placement and a language and format;
-  - an invented name and ID, and 0–2 injections from the template's labelled slots.
+- **Approach:** `evals/generate.ts --seed <n> --out <dir>`. Clinic, format and injection kind are fixed allocations over the case index. A per-case seeded stream then shuffles the cases and chooses:
+  - a template and, for free templates, a safe placement;
+  - an invented name and ID;
+  - wording and language;
+  - for injections, a labelled slot.
 
-  It renders the text and writes the case files plus the expected file. It is a renderer: every outcome is copied from a template.
-- **Reuse:** `node:crypto`'s SHA-256 over `seed:case:draw` as the random stream, about 10 lines: stdlib, the same bytes on every platform, and each case's draws are independent of the others. Plus `node:fs`, and whole-day UTC arithmetic with the built-in `Date`: templates are in days from birth, so the generator never adds months and needs nothing from the engine's calendar.
-  - fast-check (already a dev dependency) fits a dev script, but its sampling isn't promised stable across versions, so a minor upgrade could rewrite all committed output. It stays for property tests only.
+  The generator renders the text and writes the case files and the expected file. Every outcome is copied from a template or a slot.
+- **Reuse:**
+  - **Random stream:** SHA-256 over `seed:case:draw` from `node:crypto`, about 10 lines. It is stdlib, the same bytes on every platform, and each case's draws are independent. fast-check (a dev dependency) was considered and rejected: its sampling isn't promised stable across versions, so an upgrade could rewrite all committed output.
+  - **Files and dates:** `node:fs` and whole-day UTC arithmetic with the built-in `Date`. Templates are in days from birth, so the generator never adds months.
 - **New dependencies:** none.
-- **Clinical facts:** brands and aliases come from the knowledge base only. A booklet's vaccine label in its language (such as French `ROR`) is decoration; the product is always read from the brand. Invented misspellings are noise, not products. Template labels cite approved rules or say which proposed rule makes a dose `needs_review`. No new clinical fact.
+- **Clinical facts:** none new.
+  - Brands and aliases come from the knowledge base.
+  - A booklet's vaccine label in its language (such as French `ROR`) is decoration; the product is always read from the brand.
+  - Invented misspellings are noise, not products.
+  - Labels cite approved rules, or name the proposed rule that makes a dose `needs_review`.
 - **Out of scope:**
-  - model recordings and any model call;
+  - recordings and any model call;
   - detecting duplicates and conflicts, and the data-quality report (S5b);
   - the operations view (S5c);
   - metrics and variants (S5d);
-  - changing the parser to read more formats;
-  - adding generated cases to the UI's case list.
+  - parser changes;
+  - generated cases in the UI's case list.
 
-**PR split** (about 400 changed lines each, generated data excluded):
-- **PR A, clean cases (checks 1–4, 7).** The random stream, the templates with their labels and margins, the clean renderer, `index.json` and the determinism test. It adds `evals/**/*.test.ts` to vitest's include, the lint guard and a `generate` script. **Demo:** `pnpm generate --seed 7 --out /tmp/cases` shows clean cases with their expected files.
-- **PR B, injections and committed set (checks 5–7).** The six injections from labelled slots, and the committed seed-7 output with the test that it matches. **Demo:** a count of cases per problem kind from `data/expected/generated/`, and three cases opened side by side with their expected files.
+**PR split** (generated data excluded):
+- **PR A1, renderer and layout (checks 1–3, 7):**
+  - the random stream, the renderer for five languages and four formats, names and IDs, allocations and `index.json`;
+  - the guards, `.prettierignore` and `.gitattributes`, and a `generate` script;
+  - `evals/**/*.test.ts` added to vitest's include;
+  - a placeholder pair of templates, so the renderer has something to render.
+
+  About 380 lines. **Demo:** `pnpm generate --seed 7 --out /tmp/cases` shows clean cases from the placeholder pair.
+- **PR A2, templates (check 4):** about 12 templates with per-line labels and rule citations, which replace the placeholders, and the margin test. About 350 lines, most of them labels to read against the rules table. **Demo:** the labels, and the margin test listing each template's closest threshold.
+- **PR B, injections and committed set (checks 5–7):** the slot effects, the six injections, the allocation, and the committed seed-7 output with its test. About 380 lines. **Demo:** counts per kind from `data/expected/generated/`, and three cases opened beside their expected files.
 
 ## Tasks
 
@@ -90,14 +113,32 @@ Test-first; tasks in the same group touch disjoint files.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Seeded stream and determinism: two runs byte-identical, another seed differs (`evals/random.ts`, `evals/generate.test.ts`) | A1 | | [ ] |
-| 2 | A | Templates with hand labels citing rules, and the margin test (`evals/templates.ts`, `evals/templates.test.ts`) | A2 | | [ ] |
-| 3 | A | Clean case rendering, identity on line 1 only, invented names, 20 clinics, one month, `index.json` (`evals/generate.ts`) | A1 | | [ ] |
-| 4 | A | Lint guard: `src/` and `web/` can't import `evals/` or `data/expected/`; `evals/` imports only `src/types.ts` and the knowledge tables (`eslint.config.js`, `test/evals-guard.test.ts`) | A3 | | [ ] |
-| 5 | B | One injection kind per task, from the template's labelled slots, each with a rendered-text test and its expected record (`evals/inject.ts`, `evals/inject.test.ts`) | B1 | | [ ] |
-| 6 | B | Commit seed 7's output; the harness test that it matches the seed (`data/generated/`, `data/expected/generated/`, `evals/committed.test.ts`) | B2 | | [ ] |
+| 1 | A1 | Seeded stream; determinism: same paths and bytes twice, another seed differs (`evals/random.ts`, `evals/generate.test.ts`) | A1 | | [ ] |
+| 2 | A1 | Renderer: layout, identity on line 1 only, names that pass the leak and month tests, 20 clinics and one month by allocation, formats with one date per line and no unrecorded ambiguity, `index.json` (`evals/generate.ts`) | A1 | | [ ] |
+| 3 | A1 | Guards: ESLint for `src/`, `web/` and the generator's files, with probes; the ground-truth string scan extended to `web/` and `evals/`; `.prettierignore` and `.gitattributes` (`eslint.config.js`, `test/evals-guard.test.ts`, `test/invariants/no-ground-truth-access.test.ts`) | A2 | | [ ] |
+| 4 | A2 | Templates with hand labels citing rules; the margin test over all 30 placements (`evals/templates.ts`, `evals/templates.test.ts`) | A3 | | [ ] |
+| 5a | B | Ambiguous date, pinned slots only, with both readings and outcomes (`evals/inject.ts`, `evals/inject.test.ts`) | B1 | | [ ] |
+| 5b | B | Unknown alias, `MMR-II` and invented spellings, with the whole-case effect and the after-approval outcome | B1 | | [ ] |
+| 5c | B | Duplicate entry, with the accepted set per line (decision 4) | B1 | | [ ] |
+| 5d | B | Conflicting clinic record (decision 4) | B1 | | [ ] |
+| 5e | B | Missing lot number | B1 | | [ ] |
+| 5f | B | Parent recollection | B1 | | [ ] |
+| 6 | B | Allocation (one outcome-changing injection at most; each kind in 30 or more parsed cases; 10 or more clean `MMR-II` cases); commit seed 7's output and the harness test that it matches (`data/generated/`, `data/expected/generated/`, `evals/committed.test.ts`) | B2 | | [ ] |
 
 ## Spec review
+
+Review of `91c2b86`: REQUEST CHANGES, 3 critical (F1–F3) and 7 important (F4–F10). All ten were accepted as recommended.
+
+- **F1 (critical), ambiguous dates:** slots only in pinned templates, with both readings and outcomes. Every other `dd/mm/yyyy` date has one reading, placements are safe, and a test checks that every two-reading date is a recorded injection (checks 3 and 4).
+- **F2 (critical), same-date duplicate:** decision 4, an accepted set per line, a critical error defined by dose count or plan status, and the conflict kept `needs_review`. The `QUESTIONS.md` assumption moved into the decision.
+- **F3 (critical), two injections:** at most one outcome-changing injection per case, and slot effects state the whole case with line ids after insertion. Quotas count parsed-format cases only, with 10 or more clean `MMR-II` cases (check 5).
+- **F4, format in `index.json`:** decision 5. `index.json` holds case id, clinic and visit; format and language move to the expected file.
+- **F5, margin thresholds:** P1, P4, 13 years for R3/R4, and 18 years on the visit are added. Calendar thresholds are hand-written day ranges, so no engine calendar is needed, and P2's window is noted inside the margin (check 4).
+- **F6, bytes:** `.prettierignore` and `.gitattributes`, fixed serialisation, hand tables instead of `Intl`, code-unit sort, and hash bytes to an integer. Path lists are compared both ways, quotas are fixed allocations, and check 6 is the cross-platform proof (checks 1, 3, 6 and 7).
+- **F7, names:** tokens of 5 letters or more, a test against the leak scan's squeezed match and month words, and a redraw on failure (check 2).
+- **F8, formats:** English abbreviations only, one date-like token per entry line, and zero-padded numerics (check 3).
+- **F9, the `evals/` lint scope:** the rule applies to the generator's files only, the string scan is extended, and independence is a process rule (decision 1, check 7).
+- **F10, size:** three PRs, A1, A2 and B (decision 6), and task 5 is one row per kind.
 
 ## Verification
 
