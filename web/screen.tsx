@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Assessment, CasePayload, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
 import { assess } from './api.ts';
 import { StatusLabel, When } from './fact.tsx';
@@ -44,7 +44,7 @@ function Evidence({ sources, marked }: Pick<CasePayload, 'sources'> & { marked: 
   );
 }
 
-function Steps({ assessment, sent, onConfirm }: { assessment: Assessment; sent?: string; onConfirm: (answer: string) => void }) {
+function Steps({ assessment, sent, pending, onConfirm }: { assessment: Assessment; sent?: string; pending: boolean; onConfirm: (answer: string) => void }) {
   if (assessment.kind === 'escalated') return <p>Stopped before any verdict, for a person to check.</p>;
   const splits = [...assessment.verdicts, ...assessment.plan].flatMap((item) => ('splitBy' in item ? item.splitBy : []));
   return (
@@ -53,7 +53,7 @@ function Steps({ assessment, sent, onConfirm }: { assessment: Assessment; sent?:
         <li>Read the booklet: entries {assessment.entries.map((entry) => entry.line).join(', ')}</li>
         {splits.length > 0 && <li>Turns on: {[...new Set(splits)].map(described).join('; ')}</li>}
       </ol>
-      {assessment.question && <QuestionForm question={assessment.question} sent={sent} onConfirm={onConfirm} />}
+      {assessment.question && <QuestionForm question={assessment.question} sent={sent} pending={pending} onConfirm={onConfirm} />}
     </>
   );
 }
@@ -208,15 +208,27 @@ function linesOf(assessment: Assessment, open: ReadonlySet<string>): LineId[] {
  * reruns the case through the API and shows the new payload; the answer sent is kept to show back.
  */
 export function Screen({ caseId, payload }: { caseId: string; payload: CasePayload }) {
-  const [rerun, setRerun] = useState<{ readonly payload: CasePayload; readonly sent: string } | { readonly failed: true }>();
-  const shown = rerun && 'payload' in rerun ? rerun.payload : payload;
+  const [confirmed, setConfirmed] = useState<{ readonly payload: CasePayload; readonly sent: string }>();
+  const [rerun, setRerun] = useState<'pending' | 'failed'>();
+  // One rerun at a time: a second confirmation while one is pending is ignored, so an older response can't land last.
+  const pending = useRef(false);
+  const shown = confirmed?.payload ?? payload;
   const confirm = (answer: string) => {
+    if (pending.current) return;
+    pending.current = true;
+    setRerun('pending');
     const { question } = shown.assessment as Extract<Assessment, { kind: 'assessed' }>;
     const line = question!.dimension.slice('date:'.length);
-    assess(caseId, [`${line}=${answer}`]).then(
-      (next) => setRerun({ payload: next, sent: answer }),
-      () => setRerun({ failed: true }),
-    );
+    assess(caseId, [`${line}=${answer}`])
+      .then(
+        (next) => {
+          setConfirmed({ payload: next, sent: answer });
+          setRerun(undefined);
+        },
+        // A failed rerun keeps the assessment and answer last confirmed.
+        () => setRerun('failed'),
+      )
+      .finally(() => (pending.current = false));
   };
   // The evidence lines each open row, and the chip pointed at, mark (spec 006 check 7).
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -248,8 +260,8 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="steps">
           <h2 id="steps">Steps</h2>
-          <Steps assessment={shown.assessment} sent={rerun && 'sent' in rerun ? rerun.sent : undefined} onConfirm={confirm} />
-          {rerun && 'failed' in rerun && <p role="alert">The answer could not be assessed. Ask for the run log.</p>}
+          <Steps assessment={shown.assessment} sent={confirmed?.sent} pending={rerun === 'pending'} onConfirm={confirm} />
+          {rerun === 'failed' && <p role="alert">The answer could not be assessed. Ask for the run log.</p>}
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>

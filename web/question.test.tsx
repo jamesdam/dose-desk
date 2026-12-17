@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import { mkdtemp, readdir } from 'node:fs/promises';
-import { createServer, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
@@ -11,14 +12,31 @@ import { casePayload, caseApi } from '../src/server/api.ts';
 import type { CasePayload } from '../src/types.ts';
 import { Screen } from './screen.tsx';
 
-afterEach(cleanup);
-
-// The screen reruns through the real API on a loopback server, in replay: no model call, one run log per request.
+// The screen reruns through the real API on a loopback server, in replay: no model call, one run log per request. The
+// server keeps each body sent and served, and a test can hold the next requests or have the server refuse them.
 let server: Server;
 let runs: string;
+const traffic = { sent: [] as string[], served: [] as string[], hold: undefined as Promise<void> | undefined, release: () => {}, refuse: false };
+const holdRequests = () => (traffic.hold = new Promise((resolve) => (traffic.release = resolve)));
+afterEach(() => {
+  cleanup();
+  traffic.release();
+  Object.assign(traffic, { sent: [], served: [], hold: undefined, release: () => {}, refuse: false });
+});
 beforeAll(async () => {
   runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  server = createServer(caseApi({ cases: 'data/cases', runs }));
+  const api = caseApi({ cases: 'data/cases', runs });
+  server = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += String(chunk);
+    traffic.sent.push(body);
+    await traffic.hold;
+    if (traffic.refuse) return response.writeHead(500).end();
+    const end = response.end.bind(response);
+    response.end = ((chunk: string) => (traffic.served.push(chunk), end(chunk))) as typeof response.end;
+    const replayed = Object.assign(Readable.from([body]), { url: request.url, method: request.method, headers: request.headers });
+    await api(replayed as unknown as IncomingMessage, response);
+  });
   await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));
   // The page's origin is the server's, as under `pnpm ui`.
   (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL(
@@ -83,4 +101,36 @@ test('an open row marks the lines of the current payload after it changes', asyn
   (changed.assessment as unknown as { verdicts: { because: { lines: string[] } }[] }).verdicts[3]!.because.lines = ['S1-L4'];
   rerender(<Screen caseId="hard-01" payload={changed} />);
   expect(marked()).toEqual(['S1-L4']);
+});
+
+// Review D-F1: while a rerun is pending the question can't be answered again, a second confirmation sends nothing, and a
+// failed rerun keeps the assessment last shown.
+test('a pending rerun disables the question, ignores a second confirmation and lands as sent', async () => {
+  holdRequests();
+  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
+  fireEvent.click(screen.getByRole('radio', { name: '4 Mar 2025' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await waitFor(() => expect(traffic.sent).toHaveLength(1));
+  const fieldset = screen.container.querySelector('fieldset')!;
+  expect(fieldset.disabled).toBe(true);
+  expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.submit(fieldset.closest('form')!);
+  traffic.release();
+  await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull());
+  expect(traffic.sent).toEqual([JSON.stringify({ answers: ['S1-L4=2025-03-04'] })]);
+  expect(statusesOf(screen.container, 'S1-L4')).toEqual(["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]);
+});
+
+test('a failed rerun keeps the last assessment and the answer it confirmed, and lets the nurse try again', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
+  fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await screen.findByText("Your answer: I don't know");
+  traffic.refuse = true;
+  fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await screen.findByRole('alert');
+  expect(statusesOf(screen.container, 'S1-L4')).toEqual(['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']);
+  expect(screen.getByText("Your answer: I don't know")).toBeTruthy();
+  expect(screen.container.querySelector('fieldset')!.disabled).toBe(false);
 });
