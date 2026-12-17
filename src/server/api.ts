@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -52,15 +53,18 @@ export const declaresJson = (request: IncomingMessage) => request.headers['conte
 
 export class TooLarge extends Error {}
 
+/** The body's bytes, decoded once as strict UTF-8, so a character split across chunks is read whole (PR A2 review, finding 1). */
 export async function bodyOf(request: IncomingMessage) {
-  let body = '';
+  const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size <= MAX_BODY) body += String(chunk);
+    if (size <= MAX_BODY) chunks.push(chunk);
   }
   if (size > MAX_BODY) throw new TooLarge();
-  return body;
+  const bytes = Buffer.concat(chunks);
+  if (!isUtf8(bytes)) throw new InputError('The body is not UTF-8');
+  return bytes.toString('utf8');
 }
 
 /**

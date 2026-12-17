@@ -1,4 +1,5 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile } from 'node:fs/promises';
+import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
@@ -20,7 +21,19 @@ async function api() {
   close = server.close;
   const post = (body: string, { path = '/api/ops', type = 'application/json' } = {}) =>
     fetch(`${server.base}${path}`, { method: 'POST', headers: { 'content-type': type }, body });
-  return { runs, post, ops: (approvals: unknown[]) => post(JSON.stringify({ approvals })) };
+  /** Sends the body's bytes in two writes, split at the byte given, as a client may. */
+  const postSplit = (body: Buffer, at: number) =>
+    new Promise<{ status: number; body: string }>((done, fail) => {
+      const sent = request(`${server.base}/api/ops`, { method: 'POST', headers: { 'content-type': 'application/json' } }, (response) => {
+        let text = '';
+        response.on('data', (chunk: Buffer) => (text += chunk.toString()));
+        response.on('end', () => done({ status: response.statusCode ?? 0, body: text }));
+      });
+      sent.on('error', fail);
+      sent.write(body.subarray(0, at));
+      setTimeout(() => sent.end(body.subarray(at)), 50);
+    });
+  return { runs, post, postSplit, ops: (approvals: unknown[]) => post(JSON.stringify({ approvals })) };
 }
 const fixed = async (response: Response) => ({ status: response.status, type: response.headers.get('content-type'), body: await response.text() });
 const INVALID = { status: 400, type: 'application/json', body: '{"error":"invalid_input"}' };
@@ -69,4 +82,40 @@ test('the boundary is the case API one: 415 for another content type, 413 over 6
     body: '{"error":"too_large"}',
   });
   expect(await fixed(await post('{"approvals":[]}', { path: '/api/ops/x' }))).toEqual({ status: 404, type: 'application/json', body: '{"error":"not_found"}' });
+});
+
+// Code review of PR A2, finding 1 (critical): the body is decoded once, as strict UTF-8, so a character split across
+// two chunks is read whole. Decoded per chunk, a basis of one no-break space became two replacement characters, which
+// passed the blank check and approved the mapping.
+const bodyWith = (basis: string) => Buffer.from(JSON.stringify({ approvals: [{ ...MMR_II, basis }] }));
+const insideFirst = (body: Buffer, char: string) => body.indexOf(Buffer.from(char)) + 1;
+
+test('a basis of a no-break space alone is blank, however its bytes are split', async () => {
+  const { postSplit } = await api();
+  const body = bodyWith('\u00a0');
+  for (const at of [body.length - 1, insideFirst(body, '\u00a0')])
+    expect(await postSplit(body, at), String(at)).toEqual({ status: 400, body: '{"error":"invalid_input"}' });
+});
+
+test('a multilingual basis split inside a character is read, returned and logged whole', async () => {
+  const { postSplit, runs } = await api();
+  const basis = 'Gleiches Produkt wie M-M-R II, geprüft; 同一产品';
+  const body = bodyWith(basis);
+  for (const char of ['ü', '同']) {
+    const response = await postSplit(body, insideFirst(body, char));
+    expect(response.status, char).toBe(200);
+    expect((JSON.parse(response.body) as OpsPayload).approvals[0]!.basis, char).toBe(basis);
+  }
+  for (const log of await readdir(runs))
+    expect((JSON.parse(await readFile(join(runs, log), 'utf8')) as { approvals: { basis: string }[] }).approvals[0]!.basis).toBe(basis);
+}, 30_000);
+
+test('a body that is not UTF-8 is refused with a fixed 400', async () => {
+  const { postSplit } = await api();
+  const body = Buffer.concat([
+    Buffer.from('{"approvals":[{"item":{"id":"alias:MMR-II","version":1},"role":"medical lead","basis":"'),
+    Buffer.from([0xff]),
+    Buffer.from('"}]}'),
+  ]);
+  expect(await postSplit(body, 10)).toEqual({ status: 400, body: '{"error":"invalid_input"}' });
 });
