@@ -180,3 +180,5 @@ Accepted choices: worlds wired into S1's engine; `too_many_ambiguous` kept until
 - 5, the rule-pair test was weaker than the R2 test it replaced: it asserts each pair's exact verdict on all three antigens, and 24 and 27 days are `needs_review` split by `rule:P2`; P5's pair stays one day apart, with its exact two-outcome alternative and the reason in a comment (F8).
 
 Accepted deviations: the property committed after task 6; P5's pair (now exact, finding 5); the property pinning dates only until PR 4; fast-check 4.10.1, pinned exactly; travel as a third `assess` parameter until PR 5; PR 2's size, with PR 3 re-cut below.
+
+**PR 3a**, carried from PR 2's review: `proposed-only-flags.test.ts` keeps its mock of the rules module, because `assess` reads the knowledge base directly and has no seam for a rule variant; PR 4's invariant 6 property (check 8) changes a proposed rule's parameter and adds that seam, so the mock goes then.
