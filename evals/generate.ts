@@ -1,4 +1,4 @@
-import { lstat, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -93,34 +93,21 @@ function identity(random: Random, rest: string) {
 const lot = (random: Random) =>
   `${random.pick([...LETTERS])}${random.pick([...LETTERS])}${String(random.below(1000)).padStart(3, '0')}${random.pick([...LETTERS])}`;
 
-const CASE_FILES = ['booklet.txt', 'child.json', 'identity.json', 'parent.txt'];
-
-async function isDirectory(path: string): Promise<boolean | 'absent'> {
-  try {
-    return (await lstat(path)).isDirectory();
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return 'absent';
-    throw error;
-  }
-}
-
-/** Every entry in the output that the generator didn't write, symbolic links included, so a mistaken --out loses nothing. */
-async function foreignEntries(out: string): Promise<string[]> {
-  const [cases, truth] = [join(out, 'generated'), join(out, 'expected', 'generated')];
-  const parents = [cases, join(out, 'expected'), truth];
-  const notDirectories = (await Promise.all(parents.map(isDirectory))).flatMap((kind, n) => (kind === false ? [parents[n]!] : []));
-  if (notDirectories.length > 0) return notDirectories;
-  const listed = async (dir: string) => ((await isDirectory(dir)) === true ? readdir(dir, { withFileTypes: true }) : []);
-  const foreign = [];
-  for (const entry of await listed(cases)) {
-    if (entry.isFile() && entry.name === 'index.json') continue;
-    if (!entry.isDirectory() || !/^gen-\d{3}$/.test(entry.name)) foreign.push(join(cases, entry.name));
-    else
-      for (const file of await listed(join(cases, entry.name)))
-        if (!file.isFile() || !CASE_FILES.includes(file.name)) foreign.push(join(cases, entry.name, file.name));
-  }
-  for (const entry of await listed(truth)) if (!entry.isFile() || !/^gen-\d{3}\.json$/.test(entry.name)) foreign.push(join(truth, entry.name));
-  return foreign;
+/** The output directories that already hold something: the generator deletes nothing, so it writes only into empty ones. */
+async function heldDirectories(out: string): Promise<string[]> {
+  const dirs = [join(out, 'generated'), join(out, 'expected', 'generated')];
+  const held = await Promise.all(
+    dirs.map((dir) =>
+      readdir(dir).then(
+        (entries) => entries.length > 0,
+        (error: NodeJS.ErrnoException) => {
+          if (error.code === 'ENOENT') return false;
+          throw error;
+        },
+      ),
+    ),
+  );
+  return dirs.filter((_, n) => held[n]);
 }
 
 export async function generate(seed: number, out: string): Promise<void> {
@@ -132,9 +119,9 @@ export async function generate(seed: number, out: string): Promise<void> {
       language: LANGUAGE_CYCLE[Math.floor(index / FORMAT_CYCLE.length) % LANGUAGE_CYCLE.length]!,
     })),
   );
-  const foreign = await foreignEntries(out);
-  if (foreign.length > 0) throw new Error(`Refusing to write to ${out}: it holds files the generator didn't write: ${foreign.join(', ')}`);
-  await Promise.all(['generated', 'expected/generated'].map((dir) => rm(join(out, dir), { recursive: true, force: true })));
+  const held = await heldDirectories(out);
+  if (held.length > 0) throw new Error(`Refusing to write anything. Not empty, so remove it first: ${held.join(', ')}`);
+  await mkdir(join(out, 'generated'), { recursive: true });
   await mkdir(join(out, 'expected', 'generated'), { recursive: true });
 
   const index = [];
@@ -171,6 +158,9 @@ export async function generate(seed: number, out: string): Promise<void> {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { seed: { type: 'string' }, out: { type: 'string' } } });
-  if (!values.seed || !/^\d+$/.test(values.seed) || !values.out) throw new Error('Usage: pnpm generate --seed <n> --out <dir>');
+  if (!values.seed || !/^\d+$/.test(values.seed) || !values.out)
+    throw new Error(
+      'Usage: pnpm generate --seed <n> --out <dir>, where <dir>/generated/ and <dir>/expected/generated/ are absent or empty: remove them first, since nothing is deleted or overwritten.',
+    );
   await generate(Number(values.seed), values.out);
 }

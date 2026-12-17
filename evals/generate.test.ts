@@ -48,21 +48,36 @@ test('no generated set is left in the temporary directory', async () => {
   expect((await readdir(tmpdir())).filter((entry) => entry.startsWith(name))).toEqual([]);
 });
 
-// Review finding 1: a mistaken --out must cost nothing, so the generator refuses one holding files it didn't write.
+// Review finding 1: the generator deletes nothing, so a mistaken --out costs nothing. It writes only into an absent or
+// empty generated/ and expected/generated/, and refuses before writing anything otherwise.
 test(
-  'a rerun over its own output works, and an output holding other files is refused untouched',
+  'an output already holding a file, even one named like generated output, is refused with nothing written',
+  async () => {
+    for (const held of [join('generated', 'index.json'), join('expected', 'generated', 'gen-001.json'), join('generated', 'gen-001', 'booklet.txt')]) {
+      const out = await mkdtemp(PREFIX);
+      try {
+        await mkdir(join(out, held, '..'), { recursive: true });
+        await writeFile(join(out, held), 'not generated');
+        await expect(generate(7, out), held).rejects.toThrow('remove it first');
+        expect(await readFile(join(out, held), 'utf8')).toBe('not generated');
+        expect((await readdir(out, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).length, held).toBe(1);
+      } finally {
+        await rm(out, { recursive: true, force: true });
+      }
+    }
+  },
+  GENERATING,
+);
+
+test(
+  'an output with empty generated directories is written',
   async () => {
     const out = await mkdtemp(PREFIX);
     try {
+      await mkdir(join(out, 'generated'));
+      await mkdir(join(out, 'expected', 'generated'), { recursive: true });
       await generate(7, out);
-      await generate(7, out);
-      const markers = [join(out, 'generated', 'notes.txt'), join(out, 'expected', 'generated', 'notes.txt'), join(out, 'generated', 'gen-001', 'notes.txt')];
-      for (const marker of markers) {
-        await writeFile(marker, 'not generated');
-        await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
-        expect(await readFile(marker, 'utf8')).toBe('not generated');
-        await rm(marker);
-      }
+      expect((await readdir(join(out, 'generated'))).length).toBe(301);
     } finally {
       await rm(out, { recursive: true, force: true });
     }
@@ -71,14 +86,13 @@ test(
 );
 
 test(
-  'an output whose generated directory is a symbolic link is refused untouched',
+  'a symbolic link to a directory holding a file is refused, and the file survives',
   async () => {
     const [out, elsewhere] = [await mkdtemp(PREFIX), await mkdtemp(PREFIX)];
     try {
       await writeFile(join(elsewhere, 'notes.txt'), 'not generated');
-      await mkdir(join(out, 'expected'));
       await symlink(elsewhere, join(out, 'generated'));
-      await expect(generate(7, out)).rejects.toThrow("files the generator didn't write");
+      await expect(generate(7, out)).rejects.toThrow('remove it first');
       expect(await readFile(join(elsewhere, 'notes.txt'), 'utf8')).toBe('not generated');
     } finally {
       await Promise.all([out, elsewhere].map((dir) => rm(dir, { recursive: true, force: true })));
