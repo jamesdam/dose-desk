@@ -135,6 +135,12 @@ Test-first; tasks in the same group touch disjoint files.
 - MMRV is not offered while the pair's plan is held (check 6).
 - The source invariant doesn't yet resolve the policy or `link:` dimensions; task 15 adds them before check 6 runs.
 
+**PR C deviations:**
+- Decision 1 amended (task 16, decided by the coordinator for the project owner): a conflict needs some pairing of readings, and its link is live only in the worlds whose dates make it one. The demo stdout and the 300 S5a assessments were unchanged by it.
+- The invariant 3 property narrows, once every date is pinned and every item approved, to "anything still `needs_review` is split by `link:` dimensions only" (decision 5). Its property over unsupported entries runs unstamped, and `withUnsupported` keeps the unsupported line unstamped (`QUESTIONS.md`, an unsupported entry's stamp).
+- Check 6's "lines": the other vaccine's plan keeps its status, dose, date and lines, and its trace may add the pair's other line, since P1 can block from either (`gen-050`'s varicella plan names both lines).
+- Task 4 of PR A and task 6 here had no red of their own: each tests code already written, on committed cases.
+
 ## Spec review
 
 REQUEST CHANGES at `9f7f30f` (1 critical, 4 important), resolved as follows:
