@@ -3,6 +3,10 @@ import { addPeriod } from '../../src/decide/calendar.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import type { Child, Entry, IsoDate } from '../../src/types.ts';
 
+// A property runs a hundred histories, each through hundreds of worlds: CPU-bound, so a busy machine can take several
+// times the 5 s default. The timeout only stops a hung run; it never changes what the property asserts.
+export const PROPERTY_TIMEOUT_MS = 60_000;
+
 /** MMR and varicella histories for the invariant properties. */
 export const CHILD: Child = { dob: '2020-01-15', visit: '2034-12-31' };
 

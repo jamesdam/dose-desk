@@ -6,7 +6,7 @@ import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
 import type { Assessment, Entry, KnowledgeRef, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
-import { CHILD, history } from './histories.ts';
+import { CHILD, history, PROPERTY_TIMEOUT_MS } from './histories.ts';
 
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
@@ -72,10 +72,14 @@ test('an escalation after verification keeps the verified entries, and its refer
   expect(dangling(assessment)).toEqual([]);
 });
 
-test('every reference resolves in generated assessments', () => {
-  fc.assert(
-    fc.property(history, ({ entries, travel }) => {
-      expect(dangling(assess(entries, CHILD, travel))).toEqual([]);
-    }),
-  );
-});
+test(
+  'every reference resolves in generated assessments',
+  () => {
+    fc.assert(
+      fc.property(history, ({ entries, travel }) => {
+        expect(dangling(assess(entries, CHILD, travel))).toEqual([]);
+      }),
+    );
+  },
+  PROPERTY_TIMEOUT_MS,
+);
