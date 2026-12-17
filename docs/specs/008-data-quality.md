@@ -163,6 +163,18 @@ REQUEST CHANGES at `9f7f30f` (1 critical, 4 important), resolved as follows:
 
 After the review fixes, at `b773567`: `pnpm check` exits 0 (511 tests).
 
+**PR B**, run at `020cedc` by an independent verifier; the detector's pairs supplied as links in a scratch script outside the repo (PR C wires them in); no key, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | All 30 conflicts | Scratch run of the engine with each case's pair; compared with `data/expected/generated` (verification only) | Both lines and the pair's plans `needs_review`, `possible-same-dose` cited, `link:` among `splitBy`, no question, nothing merged; no mismatch. | Pass |
+| 5 | All 30 duplicates | Same | Verdicts unchanged from `main`. | Pass |
+| 5 | Later dose | Hand-built stamped pair plus a later dose, both variants | Cites the policy, never P4; `because.lines` holds real line ids. | Pass |
+| 12 | Recorder through approval | Stamped `MMR-II`, approved, 15 days after an unstamped M-M-R II line | Still a conflict. | Pass |
+| - | Full check and CLI parity | `pnpm check`; `cmp` against `main` | 519 tests; byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+After the review fixes, at `95ce6ec`: `pnpm check` exits 0 (521 tests); demo stdout byte-identical to `main`.
+
 ## Code review
 
 **PR A**, reviewed at `b90ca4c`: request changes. Report deterministic and identity-free over all 300 cases; demo output unchanged.
@@ -171,3 +183,9 @@ After the review fixes, at `b773567`: `pnpm check` exits 0 (511 tests).
 - A-F2: repeated line ids in the query tool produced self-links and duplicate pairs. Fixed in `55a78e1`.
 - A-F3: padded stamps (`(Clinic A)`, `( Clinic A )`) made one recorder look like two. Fixed in `b773567` (trimmed; an empty stamp is none).
 - A-F4: approving an alias drops the entry's recorder, so a conflict would be missed once the engine uses the detector. Moved to PR B (Tasks row 12).
+
+**PR B**, reviewed at `020cedc`: approve with changes. Old and new engines agree byte for byte on 4,000 recorder-free histories; the fork, the cap, no question and the recorder through approval hold.
+
+- B-F1: with P1 approved, a varicella dose beside a held pair got a confident verdict and plan. Fixed in `023322f` (P1 decides only if it holds for whichever line is the dose).
+- B-F2: a later dose split by the link but agreed in both states cited R2 only. Fixed in `bbc1621` (every verdict a link splits cites `possible-same-dose`).
+- B-F3: the spec's rows and check 6 didn't match the deviations. Fixed in `95ce6ec` (the `proposedLinks` join moved to PR C row 7; check 6 reworded for MMRV and R6 not offered while the pair's plan is held; row 15 teaches `fact-requires-source` the policy and link dimensions).
