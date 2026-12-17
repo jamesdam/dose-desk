@@ -82,6 +82,9 @@ Test-first, with one commit at green per task; every commit passes `pnpm check`.
 | 13 | 5 | Question selection (`src/decide/question.ts`, test) | | [ ] |
 | 14 | 6 | Plan with R1, R3, R5 v2 and R6, the R1 flag, the per-world earliest date and the 9-month pattern (`src/decide/plan.ts`, `src/knowledge/rules.ts`, tests) | | [ ] |
 | 15 | 7 | Row C1; CDSi fixture and conformance test (`docs/ncis-extract.md`, `test/cdsi/cases.ts`, `test/cdsi/conformance.test.ts`) | | [ ] |
+| F1 | 1 | Review fix 1: one calendar unit per call, normalising after each; mixed periods removed (`src/decide/calendar.ts`, `src/decide/assess.ts`, `test/decide/calendar.test.ts`) | `AssertionError: expected '2000-01-01' to be '2003-01-01'` and seven more (the old signature ignored a positional amount) | [x] |
+| F2 | 1 | Review fix 2: literal years in the calendar; child dates from 1900-01-01 to 2099-12-31 (`src/decide/calendar.ts`, `src/data/child.ts`, tests) | `expected '1999-01-01' to be '0099-01-01'`; `promise resolved "{ dob: '1899-12-31', …(1) }" instead of rejecting`, and the same for a 2100 visit | [x] |
+| F3 | 1 | Verification fix: impossible dates give the `child.json` diagnostic (`src/data/child.ts`, `test/data/child.test.ts`) | `expected [Function] to throw error matching /child\.json/ but got 'Invalid time value'` for `2023-13-01` and `2023-06-00` | [x] |
 
 Estimated sizes, excluding fixtures: PR 1 about 200 lines, PR 2 about 400, PR 3 about 350, PR 4 about 250, PR 5 about 300, PR 6 about 350, PR 7 about 80. Each PR records its own Verification rows.
 
@@ -104,4 +107,35 @@ Review F (one reviewer, critical issue), verdict "approve with changes". All 12 
 
 ## Verification
 
+**PR 1**, run at `76b9136` by an independent verifier against `main` at `126f12b`, with case mutations in a temporary directory (`$cases`) and an export of `main` (`$baseline`). Rows and defects marked **fixed** failed there and were fixed afterwards.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Frozen install and full check | `pnpm install --frozen-lockfile`, then `pnpm check` | Both exited 0. Typecheck, lint and format passed. 18 test files, 84 tests passed. | Pass |
+| 2 | Calendar month end, leap day and day adjustment | Called `addPeriod` from `src/decide/calendar.ts` with the three date and period pairs shown. | `2000-01-31 + 1 month = 2000-03-01`; `2024-02-29 + 1 year = 2025-03-01`; `2000-01-31 + 6 months − 4 days = 2000-07-27`. PR 1's CLI uses the calendar only for the 18-year boundary, so the month and day operations were exercised directly. | Pass |
+| 3 | World multiplication and 4,096 cap | `pnpm --silent cli assess worlds-12 --cases "$cases"` and the same command for `worlds-13`; called `worldsOf` directly for the boundary count. Each entry had two valid readings and a replay pointer. | 12 binary dimensions produced exactly 4,096 worlds and reached `too_many_ambiguous`, the inherited assessment limit. 13 binary dimensions produced `too_many_worlds` with all 13 line IDs. Both exits 0. | Pass |
+| 4 | `splitBy` identifies verdict-changing dimensions | `pnpm --silent cli assess hard-01`; called `splitBy` on four worlds from two binary dimensions with the outcome depending on the second dimension alone. | CLI reports `["date:S1-L4"]` for all three antigen verdicts. The March reading gives 21 days and `does_not_count`, April gives 51 days and `counts`. The two-dimension probe returned only `date:S1-L2`. The inherited assessment limit prevents that second probe through the CLI. | Pass |
+| 5 | Missing, malformed and reversed `child.json` | Ran `pnpm --silent cli assess <case> --cases "$cases"` for `missing`, `malformed`, and `reversed`. | Exit 1 for each. `ENOENT`, `child.json is not JSON`, and `child.json has a dob after the visit`, respectively. | Pass |
+| 6 | Readings outside the child dates | Same command for `before` with DOB `2025-02-12` and `after` with visit `2025-03-20`. | Exit 0 and `outside_child_dates` for both. The first names `S1-L3`. The second names `S1-L4`, whose April reading is after the visit while its March reading is within range. | Pass |
+| 7 | Outside NCIS ages | Same command for `age18`, with DOB `2007-05-20` and visit `2025-05-20`. | Exit 0 and `outside_ncis_ages` on the 18th birthday. | Pass |
+| 8 | Unchanged hard case and recording key | `pnpm --silent cli assess hard-01 > feature.json`; `pnpm --dir "$baseline" --silent cli assess hard-01 > main.json`; `cmp main.json feature.json`; compared the request implementation, booklet and recording files. | Both CLI runs replayed successfully. The request implementation, booklet and recording had no diff. `cmp` exited 0 with no output. Both outputs were 2,303 bytes. | Pass |
+| 9 | Verify the F8 quotations in the source | Opened the linked PDF at page 27 and captured Table 3-6. | CALCDT-2, CALCDT-5 and CALCDT-6 match the wording in F8. | Pass |
+| 10 | Recorded reds and test landing order | `git log --reverse --name-status main..HEAD`; `git show <commit>:docs/specs/003-engine.md`; reran `pnpm check` from each task snapshot. | `0055ac1` records the missing calendar module and lands its test with the code (71 tests passed). `e996e7d` records the missing worlds module and the old cap reason, with both tests in the implementation commit (75 passed). `76b9136` records the missing child module and the absent child-date and age escalations, with tests in the implementation commit (84 passed). | Pass |
+| 11 | 18-year boundary for an accepted four-digit year below 0100 | Same CLI command for `early-year` with DOB `0081-01-01` and visit `0099-01-01`; called `addPeriod('0081-01-01', { years: 18 })`. | The helper returned `1999-01-01`, and the CLI reported `outside_child_dates`. The visit is exactly 18 years after birth and should give `outside_ncis_ages`. | Fail → **fixed** (F2): the calendar keeps years literal (`0081-01-01` + 18 years = `0099-01-01`), and `child.json` now accepts dates from 1900-01-01 to 2099-12-31 only, so this input is a boundary error |
+
+Defects:
+
+- Years 0–99 were read as 1900–1999 by the date constructor in `src/decide/calendar.ts`, so the age escalation could be wrong (check 11). **Fixed** in F2, with regressions at both ends of the accepted range.
+- An impossible month in valid JSON, such as DOB `2023-13-01`, exited 1 with `RangeError: Invalid time value` instead of the diagnostic naming `child.json` and its fields. **Fixed** in F3: it now gives that diagnostic, still with exit 1.
+- Coverage note (mixed year and month periods normalising once): **fixed** in F1 by removing mixed periods.
+
+After the fixes, at `59c262c`: `pnpm check` exits 0 (18 files, 91 tests), and `pnpm cli assess hard-01` is byte-identical to `main` (`cmp` exit 0; 2,303 bytes, SHA-256 `b736bba2…`).
+
 ## Code review
+
+**PR 1**, reviewing `main...76b9136`. Verdict: **REQUEST CHANGES → fixed.** There were two important findings and no critical ones; both were fixed in this PR.
+
+- 1, mixed periods skipped the year step's month-end correction (`2024-02-29` + 1 year + 1 month gave `2025-03-29`): table 3-6 doesn't settle when a mixed period normalises, and no planned caller needs one, so the calendar takes one unit per call and normalises after each; callers chain calls in CALCDT-6's order. The regression gives `2025-04-01` (F1).
+- 2, accepted years could bypass or invert the age cutoff (`0001-01-01` to `0100-01-01`, and `9982-01-01`): the calendar sets years with `setUTCFullYear`, so they stay literal, and `child.json` accepts dates from 1900-01-01 to 2099-12-31 only, which keeps years four-digit and ISO comparisons exact; regressions cover both ends of the range (F2).
+
+Accepted choices: worlds wired into S1's engine; `too_many_ambiguous` kept until PR 2's per-world ordering; rejected approvals as boundary errors (asserted in PR 4); the parse catch that adds the path and expected shape.
