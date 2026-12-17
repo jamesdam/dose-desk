@@ -67,6 +67,13 @@ test('the host check also guards the API, so a page on another name cannot reach
   expect(await get('/api/cases/hard-01/assess', 'evil.example', 'POST')).toEqual(REFUSED);
 });
 
+// Spec 009 check 4: the operations API is mounted behind the same host check, on the same loopback server.
+test('the operations API is mounted, and the host check guards it too', async () => {
+  expect(await get('/api/ops', 'evil.example', 'POST')).toEqual(REFUSED);
+  // An empty body reaches the operations boundary (400); the case API would answer 404 for this path.
+  expect(await get('/api/ops', undefined, 'POST')).toEqual({ status: 400, body: '{"error":"invalid_input"}' });
+});
+
 test('a refused file outside web/ gets a fixed body that names no path', async () => {
   expect(await get(`/@fs${resolve('data/cases/hard-01/identity.json')}`)).toEqual(REFUSED);
 });

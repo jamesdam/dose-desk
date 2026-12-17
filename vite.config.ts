@@ -1,8 +1,10 @@
 import type { ServerResponse } from 'node:http';
 import { defineConfig } from 'vite';
 import { caseApi } from './src/server/api.ts';
+import { opsApi } from './src/server/ops.ts';
 
 const api = caseApi({ cases: 'data/cases', runs: 'runs' });
+const ops = opsApi({ cases: 'data/generated', runs: 'runs', clock: () => new Date() });
 const REFUSED = 'Not served.\n';
 const ANSWERING = ['writeHead', 'write', 'end'] as const;
 
@@ -49,7 +51,7 @@ export default defineConfig({
         server.middlewares.use((request, response, next) => {
           if (!request.url?.startsWith('/api/')) return next();
           for (const method of ANSWERING) Reflect.deleteProperty(response, method);
-          void api(request, response);
+          void (new URL(request.url, 'http://127.0.0.1').pathname === '/api/ops' ? ops : api)(request, response);
         });
       },
     },
