@@ -6,3 +6,5 @@ pnpm-lock.yaml
 research_notes/
 reports/
 *.md
+data/generated/
+data/expected/generated/

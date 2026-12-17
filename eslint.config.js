@@ -2,6 +2,12 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
+// Ground truth, and the harness that writes it, are for evals/ only (invariant 8, spec 007 check 7).
+const groundTruth = [
+  { group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' },
+  { group: ['**/evals/**'], message: 'Runtime code must not reach the evaluation harness.' },
+];
+
 export default tseslint.config(
   { ignores: ['node_modules/', 'dist/', 'coverage/', 'runs/'] },
   js.configs.recommended,
@@ -10,8 +16,12 @@ export default tseslint.config(
   {
     ignores: ['evals/**'],
     rules: {
-      // Ground truth is for the evaluation harness only (invariant 8).
-      'no-restricted-imports': ['error', { patterns: [{ group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' }] }],
+      'no-restricted-imports': ['error', { patterns: groundTruth }],
+      // no-restricted-imports doesn't see import(); a path built at run time is left to the invariant 8 scan.
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'ImportExpression[source.value=/(^|\\/)(evals|data\\/expected)\\//]', message: 'Runtime code must not reach ground truth or the harness.' },
+      ],
     },
   },
   {
@@ -23,10 +33,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            { group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' },
-            { group: ['**/src/**', '!**/src/types.ts'], message: 'The screen renders the payload: it imports types only from src/.' },
-          ],
+          patterns: [...groundTruth, { group: ['**/src/**', '!**/src/types.ts'], message: 'The screen renders the payload: it imports types only from src/.' }],
         },
       ],
       'no-restricted-globals': [
@@ -55,12 +62,29 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          patterns: [...groundTruth, { group: ['**/agent/**'], message: 'src/decide/ reruns code only: it must not import the model step.' }],
+        },
+      ],
+    },
+  },
+  {
+    // Spec 007 decision 1: the generator copies hand labels and runs no rule, so it reaches only types and the
+    // knowledge tables. The rest of evals/, the harness that scores the engine, may import it (F9).
+    files: ['evals/generate.ts', 'evals/templates.ts', 'evals/inject.ts', 'evals/random.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
           patterns: [
-            { group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' },
-            { group: ['**/agent/**'], message: 'src/decide/ reruns code only: it must not import the model step.' },
+            {
+              regex: '(^|/)src/(?!(types|knowledge/(products|rules|policies))\\.ts$)',
+              message: 'The generator labels by hand: it imports only src/types.ts and src/knowledge/.',
+            },
           ],
         },
       ],
+      // A run-time import could reach anything; the generator needs none.
+      'no-restricted-syntax': ['error', { selector: 'ImportExpression', message: 'The generator imports statically, so the rule above sees every import.' }],
     },
   },
 );

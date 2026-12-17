@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "cli": "node --env-file-if-exists=.env src/cli.ts",
     "ui": "vite",
+    "generate": "node evals/generate.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

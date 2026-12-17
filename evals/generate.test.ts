@@ -1,0 +1,188 @@
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, relative, sep } from 'node:path';
+import { describe, expect, test } from 'vitest';
+import { leaks } from '../src/agent/mask.ts';
+import { dateLikeMatches, writtenDates } from '../src/data/dates.ts';
+import { generate } from './generate.ts';
+
+/** Every file under a directory, as sorted relative paths with their bytes; paths use `/` on every platform (review finding 4). */
+async function tree(root: string): Promise<Map<string, Buffer>> {
+  const paths = (await readdir(root, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
+  const files = paths.map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/')).sort();
+  return new Map(await Promise.all(files.map(async (file) => [file, await readFile(join(root, ...file.split('/')))] as const)));
+}
+
+// One prefix per test process, so the cleanup check below sees only this file's directories.
+const PREFIX = join(tmpdir(), `generated-${process.pid}-`);
+
+async function generated(seed: number): Promise<Map<string, Buffer>> {
+  const out = await mkdtemp(PREFIX);
+  try {
+    await generate(seed, out);
+    return await tree(out);
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+}
+
+// Each test here generates 300 cases up to three times, which takes seconds while the whole suite shares the machine.
+const GENERATING = 30_000;
+
+// Spec 007 check 1: the same seed gives the same paths and bytes; another seed gives other cases.
+test(
+  'a seed generates the same files twice, and another seed differs',
+  async () => {
+    const [first, second, other] = [await generated(7), await generated(7), await generated(8)];
+    expect(first.size).toBeGreaterThan(0);
+    expect([...second.keys()]).toEqual([...first.keys()]);
+    for (const [path, bytes] of first) expect(second.get(path)?.equals(bytes), path).toBe(true);
+    expect([...first].some(([path, bytes]) => !other.get(path)?.equals(bytes))).toBe(true);
+  },
+  GENERATING,
+);
+
+// Review finding 5: each generated set is about 19 MiB, so none outlives its test.
+test('no generated set is left in the temporary directory', async () => {
+  const name = PREFIX.slice(tmpdir().length + 1);
+  expect((await readdir(tmpdir())).filter((entry) => entry.startsWith(name))).toEqual([]);
+});
+
+// Review finding 1: the generator deletes nothing, so a mistaken --out costs nothing. It writes only into an absent or
+// empty generated/ and expected/generated/, and refuses before writing anything otherwise.
+test(
+  'an output already holding a file, even one named like generated output, is refused with nothing written',
+  async () => {
+    for (const held of [join('generated', 'index.json'), join('expected', 'generated', 'gen-001.json'), join('generated', 'gen-001', 'booklet.txt')]) {
+      const out = await mkdtemp(PREFIX);
+      try {
+        await mkdir(join(out, held, '..'), { recursive: true });
+        await writeFile(join(out, held), 'not generated');
+        await expect(generate(7, out), held).rejects.toThrow('remove it first');
+        expect(await readFile(join(out, held), 'utf8')).toBe('not generated');
+        expect((await readdir(out, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).length, held).toBe(1);
+      } finally {
+        await rm(out, { recursive: true, force: true });
+      }
+    }
+  },
+  GENERATING,
+);
+
+test(
+  'an output with empty generated directories is written',
+  async () => {
+    const out = await mkdtemp(PREFIX);
+    try {
+      await mkdir(join(out, 'generated'));
+      await mkdir(join(out, 'expected', 'generated'), { recursive: true });
+      await generate(7, out);
+      expect((await readdir(join(out, 'generated'))).length).toBe(301);
+    } finally {
+      await rm(out, { recursive: true, force: true });
+    }
+  },
+  GENERATING,
+);
+
+test(
+  'a symbolic link to a directory holding a file is refused, and the file survives',
+  async () => {
+    const [out, elsewhere] = [await mkdtemp(PREFIX), await mkdtemp(PREFIX)];
+    try {
+      await writeFile(join(elsewhere, 'notes.txt'), 'not generated');
+      await symlink(elsewhere, join(out, 'generated'));
+      await expect(generate(7, out)).rejects.toThrow('remove it first');
+      expect(await readFile(join(elsewhere, 'notes.txt'), 'utf8')).toBe('not generated');
+    } finally {
+      await Promise.all([out, elsewhere].map((dir) => rm(dir, { recursive: true, force: true })));
+    }
+  },
+  GENERATING,
+);
+
+type Indexed = { case: string; clinic: string; visit: string };
+type Expected = { template: string; format: string; language: string; history: { product: { id: string }; date: string }[] };
+
+const MONTH_WORDS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const ENTRY_DATE = {
+  'dd/mm/yyyy': /^\d{2}\/\d{2}\/\d{4}$/,
+  'd Mon yyyy': /^\d{1,2} [A-Z][a-z]{2} \d{4}$/,
+  'yyyy-mm-dd': /^\d{4}-\d{2}-\d{2}$/,
+  'dd.mm.yyyy': /^\d{2}\.\d{2}\.\d{4}$/,
+} as const;
+
+describe('seed 7', async () => {
+  const files = await generated(7);
+  const text = (path: string) => files.get(path)?.toString('utf8');
+  const index = JSON.parse(text('generated/index.json')!) as Indexed[];
+  const cases = index.map((entry) => ({
+    entry,
+    booklet: text(`generated/${entry.case}/booklet.txt`)!.split('\n'),
+    child: text(`generated/${entry.case}/child.json`)!,
+    parent: text(`generated/${entry.case}/parent.txt`) ?? '',
+    identity: JSON.parse(text(`generated/${entry.case}/identity.json`)!) as { name: string; id: string },
+    expected: JSON.parse(text(`expected/generated/${entry.case}.json`)!) as Expected,
+  }));
+
+  // Spec 007 check 2.
+  test('every case has the existing layout, and the index lists exactly the case directories', () => {
+    const directories = new Set([...files.keys()].filter((path) => path.startsWith('generated/gen-')).map((path) => path.split('/')[1]));
+    expect([...directories].sort()).toEqual(index.map((entry) => entry.case).sort());
+    for (const { entry, child, identity, booklet } of cases) {
+      expect(Object.keys(entry)).toEqual(['case', 'clinic', 'visit']);
+      expect(Object.keys(JSON.parse(child) as object)).toEqual(['dob', 'visit']);
+      expect(identity.id).toMatch(/^T\d{7}[A-Z]$/);
+      expect(booklet[0]).toContain(identity.name);
+      expect(booklet[0]).toContain(identity.id);
+      expect(booklet.at(-1)).toBe('');
+    }
+  });
+
+  test('identity appears only on line 1, in invented tokens of 5 or more letters that are no month', () => {
+    for (const { entry, booklet, child, parent, identity } of cases) {
+      for (const token of identity.name.split(' ')) {
+        expect(token).toMatch(/^\p{L}{5,}$/u);
+        expect(
+          MONTH_WORDS.some((month) => [month, month.slice(0, 3)].includes(token.toLowerCase())),
+          token,
+        ).toBe(false);
+      }
+      expect(leaks([booklet.slice(1).join('\n'), child, parent, JSON.stringify(entry)], identity), entry.case).toBe(false);
+    }
+  });
+
+  // Spec 007 check 3.
+  test('20 clinics of 15 cases, visits in November 2026, five languages', () => {
+    const clinics = Array.from({ length: 20 }, (_, n) => `C${String(n + 1).padStart(2, '0')}`);
+    expect(index.map((entry) => entry.clinic).sort()).toEqual(clinics.flatMap((clinic) => Array<string>(15).fill(clinic)));
+    for (const { visit } of index) expect(visit >= '2026-11-01' && visit <= '2026-11-30', visit).toBe(true);
+    expect(new Set(cases.map(({ expected }) => expected.language))).toEqual(new Set(['English', 'French', 'Spanish', 'Malay', 'German']));
+  });
+
+  test('80% of cases use a parsed format; each entry line holds one date, in its format, with one reading', () => {
+    const parsed = cases.filter(({ expected }) => expected.format === 'dd/mm/yyyy' || expected.format === 'd Mon yyyy');
+    expect(parsed.length).toBe(240);
+    for (const { entry, booklet, expected } of cases) {
+      const lines = booklet.slice(2, -1);
+      expect(lines.length, entry.case).toBe(expected.history.length);
+      lines.forEach((line, n) => {
+        const [date, ...others] = dateLikeMatches(line);
+        expect(others, line).toEqual([]);
+        expect(line).toContain(expected.history[n]!.date.slice(0, 4));
+        const written = writtenDates(line);
+        if (parsed.some((parsedCase) => parsedCase.entry === entry)) {
+          // No unrecorded ambiguity (F1): this PR injects nothing, so every parsed date has its one true reading.
+          expect(
+            written.map(({ readings }) => readings),
+            line,
+          ).toEqual([[expected.history[n]!.date]]);
+          expect(written[0]!.written, line).toMatch(ENTRY_DATE[expected.format as keyof typeof ENTRY_DATE]);
+        } else {
+          expect(written, line).toEqual([]);
+          expect(date ?? '', line).toMatch(ENTRY_DATE[expected.format as keyof typeof ENTRY_DATE]);
+        }
+      });
+    }
+  });
+});

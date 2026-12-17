@@ -68,6 +68,12 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-18: **Facts the design shows that the assessment doesn't hold.** DESIGN.md's header shows the child's age; answered rows are marked "Updated"; rows read "MMR dose 1" with one status per vaccine. All would be computed in the browser. *Assumption:* all are left out under invariant 2 until the assessment carries them. A row is one entry line with each antigen's status, and the Steps column lists only what the assessment holds (entries read, dimensions, the question), not the agent's tool calls.
 - 2026-12-18: **Dates in the browser.** *Assumption:* the browser may format an ISO date from the assessment as `3 Apr 2025` (`Intl.DateTimeFormat`, UTC) in one module, and does no date arithmetic; a lint rule enforces it.
 
+## Synthetic cases (spec 007)
+
+- 2026-12-18: **Ideal outcome of a date the parser can't read.** A careful nurse reads `2025-04-03` or `03.04.2025` unambiguously. *Assumption:* ground truth keeps the true outcome for unparsed formats, so a system escalation there counts as needless escalation, not a critical error.
+- 2026-12-18: **Invented names.** Generated names come from invented syllable tables, but no test can prove a name belongs to no real person. *Assumption:* invented syllables, never lists of real names, are enough for public synthetic data.
+- 2026-12-18: **No recordings for generated cases.** *Assumption:* S5a records nothing; S5c and S5d choose between recording once in `record` mode and a stand-in that never reads ground truth (invariant 8).
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
