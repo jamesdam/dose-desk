@@ -153,7 +153,8 @@ function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
     'From the rules',
     ...because.rules.map((rule) => {
       const cited = item(rule);
-      return `${ref(rule)} ${'status' in cited ? cited.status : 'policy'}`;
+      const pinned = approvals.some(({ item }) => item.id === rule.id && item.version === rule.version);
+      return `${ref(rule)} ${!('status' in cited) ? 'policy' : cited.status === 'proposed' && !pinned ? 'Proposed, not yet approved' : cited.status}`;
     }),
     ...(because.answers ?? []).map((answer) => `Answer: ${answer.line} is ${day(answer.reading)}`),
     ...(because.approvals ?? []).map((approved) => {
@@ -197,6 +198,26 @@ const expectedQuestion = ({ assessment }: CasePayload) => {
   const { question } = assessment as Assessed;
   return question ? [question.text, ...question.answers.map(expected)] : [];
 };
+// Check 9: the limits list as the payload says it reads.
+const expectedLimits = ({ assessment }: CasePayload) => {
+  const { entries, leads = [], proposedLinks = [], awaitingApproval = [] } = assessment as Assessed;
+  return [
+    ...entries.flatMap((entry) =>
+      'status' in entry
+        ? [
+            `${entry.line}: ${LABEL[entry.status]}, under ${ref(entry.policy)}.` +
+              (entry.awaitingApproval ? ` ${ref(entry.awaitingApproval)}: Proposed, not yet approved` : ''),
+          ]
+        : [],
+    ),
+    ...leads.map((line) => `${line}: Lead, not a dose`),
+    ...proposedLinks.map(([first, second]) => `${first} and ${second}: Possible same dose. A person confirms.`),
+    ...awaitingApproval.map((item) => `${ref(item)}: Proposed, not yet approved`),
+  ];
+};
+const shownLimits = (container: HTMLElement) =>
+  [...(within(container).queryByRole('list', { name: 'Limits of this assessment' })?.querySelectorAll(':scope > li') ?? [])].map((item) => item.textContent);
+
 const shownQuestion = (container: HTMLElement) => {
   const fieldset = container.querySelector('fieldset');
   return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map((label) => label.textContent!.trim())] : [];
@@ -261,6 +282,8 @@ test.each(SCREENS)(
     const around = outside(container);
     const asked = shownQuestion(container);
     expect(asked).toEqual(expectedQuestion(payload));
+    const limits = shownLimits(container);
+    expect(limits).toEqual(expectedLimits(payload));
     for (const target of targets(payload)) {
       const { path } = target;
       const value = valueAt(payload, path) as string;
@@ -282,6 +305,7 @@ test.each(SCREENS)(
       expect(shownTraces(container), path).toEqual(expectedTraces(mutated));
       expect(outside(container), path).toEqual(around);
       expect(shownQuestion(container), path).toEqual(expectedQuestion(mutated));
+      expect(shownLimits(container), path).toEqual(limits);
       if ('question' in target) {
         expect(after, path).toEqual(before);
         expect(shownTraces(container), path).toEqual(traces);

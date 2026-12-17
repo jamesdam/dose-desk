@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Assessment, CasePayload, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
 import { assess } from './api.ts';
-import { Fact, StatusLabel, When } from './fact.tsx';
+import { StatusLabel, When } from './fact.tsx';
+import { Escalation, Limits } from './limits.tsx';
 import { QuestionForm } from './question.tsx';
 import { Trace, type Marking } from './trace.tsx';
 
@@ -184,14 +185,10 @@ function Plans({ assessment, knowledge, approvals, marking }: Rows) {
 }
 
 function Result({ assessment, knowledge, approvals, marking }: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals'> & { marking: Marking }) {
-  if (assessment.kind === 'escalated')
-    return (
-      <p>
-        Not assessed: <Fact path="assessment.reason" value={assessment.reason} />. Lines: {assessment.lines.join(', ') || 'none'}.
-      </p>
-    );
+  if (assessment.kind === 'escalated') return <Escalation assessment={assessment} />;
   return (
     <>
+      <Limits assessment={assessment} />
       <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
       <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
     </>

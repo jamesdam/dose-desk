@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import type { Alternative, Antigen, ApprovalRecord, Because, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
+import { PROPOSED } from './limits.tsx';
 
 /**
  * What marks evidence lines: the rows open, by key, whose lines the screen reads from the payload it shows (so a rerun
@@ -59,11 +60,14 @@ function Reading({ alternative, path, rules }: { alternative: Alternative; path:
   );
 }
 
-function Rule({ rule, knowledge }: { rule: KnowledgeRef; knowledge: readonly CitedItem[] }) {
+/** A rule with its version and status; a proposed rule no submitted record pinned says it is not yet approved. */
+function Rule({ rule, knowledge, approvals }: { rule: KnowledgeRef; knowledge: readonly CitedItem[]; approvals: readonly ApprovalRecord[] }) {
   const { at, item } = cited(knowledge, rule);
+  const pinned = approvals.some(({ item: approved }) => approved.id === rule.id && approved.version === rule.version);
   return (
     <li>
-      {ref(rule)} {'status' in item ? <span data-path={`knowledge.${at}.status`}>{item.status}</span> : 'policy'}
+      {ref(rule)}{' '}
+      {'status' in item ? <span data-path={`knowledge.${at}.status`}>{item.status === 'proposed' && !pinned ? PROPOSED : item.status}</span> : 'policy'}
     </li>
   );
 }
@@ -142,7 +146,7 @@ export function Trace(props: Props) {
       <h4>From the rules</h4>
       <ul className="chips">
         {because.rules.map((rule) => (
-          <Rule key={ref(rule)} rule={rule} knowledge={knowledge} />
+          <Rule key={ref(rule)} rule={rule} knowledge={knowledge} approvals={approvals} />
         ))}
         {because.answers?.map((answer, at) => (
           <li key={answer.line}>
