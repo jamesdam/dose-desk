@@ -115,6 +115,7 @@ td ul {
 
 .status {
   display: inline-block;
+  white-space: nowrap;
   padding: 0 0.4rem;
   border: 1px solid;
   border-radius: 3px;
