@@ -181,6 +181,43 @@ test.each(['2025-03-07', '2025-03-10'])('a varicella dose 2 at 15 on %s, 24 or 2
   ]);
 });
 
+const unmapped = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
+  line,
+  readings,
+  status: 'unsupported',
+  policy: { id: 'unknown-product', version: 1 },
+});
+
+// Spec 003 check 6: an unsupported entry's content is a dimension over the table's antigen sets plus "none", so a dose
+// it could change is needs_review naming it. Here L2, if it was an MMR dose, completes the series before L3; if it was
+// varicella, L3 is 11 days after it (P1); if it was no dose, L3 is dose 2.
+test('a dose an unsupported entry could change is needs_review split by its product dimension', () => {
+  const entries = [mmr('S1-L1', '2025-01-02'), unmapped('S1-L2', '2025-02-20'), mmr('S1-L3', '2025-03-03')];
+  const assessment = assess(entries, CHILD, []);
+  const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3')! : undefined;
+  expect(
+    third?.status === 'needs_review' &&
+      third.alternatives.filter(({ dimension }) => dimension === 'product:S1-L2').map(({ reading, outcomes }) => [reading, outcomes]),
+  ).toEqual([
+    ['measles+mumps+rubella', ['extraneous']],
+    ['varicella', ['counts', 'does_not_count']],
+    ['none', ['counts']],
+  ]);
+  expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => verdict.line)).not.toContain('S1-L2');
+});
+
+// QUESTIONS.md, unmapped entries: three readings per entry keep ordinary booklets under the 4,096-world cap.
+test('three unsupported entries and one ambiguous date are assessed, not too_many_worlds', () => {
+  const entries = [
+    mmr('S1-L1', '2025-02-11'),
+    unmapped('S1-L2', '2025-03-01'),
+    unmapped('S1-L3', '2025-03-15'),
+    unmapped('S1-L4', '2025-04-01'),
+    mmr('S1-L5', '2025-03-04', '2025-04-03'),
+  ];
+  expect(assess(entries, CHILD, []).kind).toBe('assessed');
+});
+
 // ADR 0002: each world orders its own doses, so an order that depends on a reading is judged in both orders.
 test('a dose order that depends on how a date is read is judged in each order', () => {
   // 03/04/2025 is 4 March (before 20 March) or 3 April (after it); the later dose is under 24 days either way.

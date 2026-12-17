@@ -14,8 +14,8 @@ export type KnowledgeRef = { readonly id: string; readonly version: number };
 
 export type RuleRef = KnowledgeRef;
 
-/** An ambiguous date, or a proposed rule evaluated in force and out of force (ADR 0002). */
-export type DimensionId = `date:${LineId}` | `rule:P${number}`;
+/** An ambiguous date, an unsupported entry's content, or a proposed rule evaluated in force and out of force (ADR 0002). */
+export type DimensionId = `date:${LineId}` | `product:${LineId}` | `rule:P${number}`;
 
 /** The child's synthetic date of birth and the visit, which is the as-of date (invariant 9). */
 export type Child = { readonly dob: IsoDate; readonly visit: IsoDate };
@@ -32,7 +32,8 @@ export type ModelRequest = {
   readonly messages: readonly { readonly role: 'user'; readonly content: string }[];
 };
 
-export type Entry = {
+/** An entry read with an approved alias: its product and the antigens the product holds. */
+export type ReadEntry = {
   readonly line: LineId;
   readonly product: KnowledgeRef;
   /** The approved alias verification read the product from, so the trace links alias → product → antigens. */
@@ -40,6 +41,20 @@ export type Entry = {
   readonly antigens: readonly Antigen[];
   readonly readings: readonly [IsoDate, ...IsoDate[]];
 };
+
+/**
+ * A dated entry whose product can't be mapped (SPEC.md, Products): `unsupported` under its policy, never zero doses.
+ * A proposed alias names itself as awaiting approval. Its content is a `product:` dimension (QUESTIONS.md).
+ */
+export type UnsupportedEntry = {
+  readonly line: LineId;
+  readonly readings: readonly [IsoDate, ...IsoDate[]];
+  readonly status: 'unsupported';
+  readonly policy: KnowledgeRef;
+  readonly awaitingApproval?: KnowledgeRef;
+};
+
+export type Entry = ReadEntry | UnsupportedEntry;
 
 /**
  * A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003); `undecided` is a dose

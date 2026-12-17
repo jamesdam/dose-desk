@@ -1,14 +1,17 @@
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
+import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
-import type { Assessment, Entry, KnowledgeRef } from '../../src/types.ts';
+import type { Assessment, Entry, KnowledgeRef, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { CHILD, history } from './histories.ts';
 
 const rules: readonly KnowledgeRef[] = Object.values(RULES).map((rule) => rule.key);
 const products: readonly KnowledgeRef[] = Object.values(PRODUCTS).map((product) => product.key);
+const policies: readonly KnowledgeRef[] = Object.values(POLICIES).map((policy) => policy.key);
+const proposedAliases: readonly KnowledgeRef[] = Object.values(ALIASES).flatMap((alias) => (alias.status === 'proposed' ? [alias.key] : []));
 const resolves = (ref: KnowledgeRef, table: readonly KnowledgeRef[]) => table.some(({ id, version }) => id === ref.id && version === ref.version);
 /** An alias resolves when it is in the table and links to the product the entry or verdict names. */
 const aliasLinks = (alias: KnowledgeRef, product: KnowledgeRef) =>
@@ -19,10 +22,21 @@ function dangling(assessment: Assessment): string[] {
   const entries: readonly Entry[] = assessment.kind === 'assessed' ? assessment.entries : 'entries' in assessment ? assessment.entries : [];
   const lines = new Set(entries.map((entry) => entry.line));
   const proposed = new Set(Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [`rule:${rule.key.id}`] : [])));
-  const dimensionResolves = (id: string) => (id.startsWith('date:') ? lines.has(id.slice('date:'.length) as Entry['line']) : proposed.has(id));
+  const read = entries.filter((entry) => 'antigens' in entry);
+  const unsupported = entries.filter((entry): entry is UnsupportedEntry => !('antigens' in entry));
+  const dimensionResolves = (id: string) =>
+    id.startsWith('date:')
+      ? lines.has(id.slice('date:'.length) as Entry['line'])
+      : id.startsWith('product:')
+        ? unsupported.some((entry) => `product:${entry.line}` === id)
+        : proposed.has(id);
   const missing = [
-    ...entries.filter((entry) => !resolves(entry.product, products)).map((entry) => `${entry.line} product ${entry.product.id}`),
-    ...entries.filter((entry) => !aliasLinks(entry.alias, entry.product)).map((entry) => `${entry.line} alias ${entry.alias.id}`),
+    ...read.filter((entry) => !resolves(entry.product, products)).map((entry) => `${entry.line} product ${entry.product.id}`),
+    ...read.filter((entry) => !aliasLinks(entry.alias, entry.product)).map((entry) => `${entry.line} alias ${entry.alias.id}`),
+    ...unsupported.filter((entry) => !resolves(entry.policy, policies)).map((entry) => `${entry.line} policy ${entry.policy.id}`),
+    ...unsupported
+      .filter(({ awaitingApproval }) => awaitingApproval && !resolves(awaitingApproval, proposedAliases))
+      .map((entry) => `${entry.line} awaiting ${entry.awaitingApproval!.id}`),
     ...(assessment.kind === 'escalated' ? assessment.lines.filter((line) => !lines.has(line)).map((line) => `escalation line ${line}`) : []),
   ];
   if (assessment.kind !== 'assessed') return missing;

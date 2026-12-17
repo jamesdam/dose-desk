@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES, type RuleId } from '../../src/knowledge/rules.ts';
-import type { DimensionId, Entry, LineId, Outcome, Rule } from '../../src/types.ts';
+import type { DimensionId, LineId, Outcome, ReadEntry, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
 
 const DAY_MS = 86_400_000;
@@ -160,7 +160,7 @@ const VARIVAX = { product: PRODUCTS.VARIVAX.key, alias: ALIASES['alias:Varivax']
 test.each(Object.keys(THROUGH_ENGINE) as (keyof typeof THROUGH_ENGINE)[])("%s's boundary pair gives its exact verdict through the engine", (id) => {
   RULE_EXAMPLES[id].cases.forEach((example, index) => {
     const expected = THROUGH_ENGINE[id][index]!;
-    const entries = example.doses.map((dose, index): Entry => ({
+    const entries = example.doses.map((dose, index): ReadEntry => ({
       line: `S1-L${index + 1}` as LineId,
       ...(dose.vaccine === 'VAR' ? VARIVAX : PRIORIX),
       readings: [dose.date],

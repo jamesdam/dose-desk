@@ -1,4 +1,5 @@
 import { dateLikeMatches, mentionsMonth, writtenDates } from '../data/dates.ts';
+import { POLICIES } from '../knowledge/policies.ts';
 import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
 import type { Entry, Escalated, Line, LineId, Pointer, VerificationReason } from '../types.ts';
 
@@ -18,19 +19,22 @@ function pointersIn(response: unknown): Pointer[] {
 }
 
 /**
- * Code reads the product and dates from the original line; the model only said which line to read.
- * A proposed alias or a product the engine can't evaluate leaves the entry unreadable until S2b gives it worlds and rules.
+ * Code reads the product and dates from the original line; the model only said which line to read. A line needs one
+ * readable date and at most one product mention; with no approved alias it is unsupported (`unknown-product`).
  */
 function readEntry(line: Line): Entry | undefined {
   const aliases = aliasesIn(line.text);
   const dates = writtenDates(line.text);
   const [alias] = aliases;
   const [date] = dates;
-  if (aliases.length !== 1 || !alias || alias.status !== 'approved' || dateLikeMatches(line.text).length !== 1 || dates.length !== 1 || !date) return undefined;
-  const product = PRODUCTS[alias.product.id];
+  if (aliases.length > 1 || dateLikeMatches(line.text).length !== 1 || dates.length !== 1 || !date) return undefined;
   const [first, ...rest] = date.readings;
   if (first === undefined) return undefined;
-  return { line: line.id, product: product.key, alias: alias.key, antigens: product.antigens, readings: [first, ...rest] };
+  const readings: Entry['readings'] = [first, ...rest];
+  if (alias?.status !== 'approved')
+    return { line: line.id, readings, status: 'unsupported', policy: POLICIES['unknown-product'].key, ...(alias && { awaitingApproval: alias.key }) };
+  const product = PRODUCTS[alias.product.id];
+  return { line: line.id, product: product.key, alias: alias.key, antigens: product.antigens, readings };
 }
 
 const escalate = (reason: VerificationReason, lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });

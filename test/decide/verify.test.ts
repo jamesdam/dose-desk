@@ -48,21 +48,26 @@ test('a pointer that is not the exact whole masked line is rejected', () => {
   expect(check([{ source: 'S1', line: 1, text: '[REDACTED] MMR Priorix 11 Feb 2025' }], { lines, maskedLines })).toMatchObject({ kind: 'verified' });
 });
 
-test('an accepted entry without exactly one approved product and one readable date escalates', () => {
+test('an accepted entry without exactly one readable date, or with two product mentions, escalates', () => {
   const unreadable = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
   const escalation = { kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L1'] };
-  expect(unreadable('MMRV Priorix-Tetra 03/04/2025')).toEqual(escalation);
   expect(unreadable('Immunisation record')).toEqual(escalation);
   expect(unreadable('MMR Priorix 11 Feb 2025 03/04/2025')).toEqual(escalation);
   expect(unreadable('MMR Priorix 31/04/2025')).toEqual(escalation);
   expect(unreadable('MMR Priorix 2025-02-11')).toEqual(escalation);
 });
 
-// No silent omission: an entry the engine can't evaluate escalates instead of dropping out of the assessment.
-test('an entry escalates unless its alias is approved', () => {
+// Spec 003 check 6 and SPEC.md, Products: an entry whose product can't be mapped is unsupported with a visible reason,
+// never zero doses; a proposed alias names itself as awaiting approval.
+test('a dated line with an unmapped product or a proposed alias is an unsupported entry', () => {
+  const read = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
+  const unsupported = { line: 'S1-L1', readings: ['2025-03-04', '2025-04-03'], status: 'unsupported', policy: { id: 'unknown-product', version: 1 } };
+  expect(read('MMRV Priorix-Tetra 03/04/2025')).toEqual({ kind: 'verified', entries: [unsupported] });
+  expect(read('MMR MMR-II 03/04/2025')).toEqual({ kind: 'verified', entries: [{ ...unsupported, awaitingApproval: { id: 'alias:MMR-II', version: 1 } }] });
+});
+
+test('an entry with an approved alias is read with its product', () => {
   const unreadable = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
-  const escalation = { kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L1'] };
-  expect(unreadable('MMR MMR-II 03/04/2025')).toEqual(escalation);
   // Spec 003 check 5: varicella's rules are wired, so a VARIVAX entry is read.
   expect(unreadable('VAR Varivax 11 Feb 2025')).toEqual({
     kind: 'verified',
