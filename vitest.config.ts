@@ -1,3 +1,4 @@
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({ test: { include: ['test/**/*.test.ts'], setupFiles: ['test/setup.ts'] } });
+// envDir: false keeps .env out of the test process; only the cli script loads it (spec 005 check 3).
+export default defineConfig({ envDir: false, test: { include: ['test/**/*.test.ts'], setupFiles: ['test/setup.ts'] } });
