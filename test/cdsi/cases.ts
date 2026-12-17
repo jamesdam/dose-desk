@@ -79,7 +79,7 @@ export const CASES: readonly CdsiCase[] = [
   {
     cdc: {
       CDC_Test_ID: '2013-0544',
-      Test_Case_Name: 'Dose 1 to dose 2 interval 28 days',
+      Test_Case_Name: 'Dose 1 to dose 2 interval 28 days ',
       DOB: '2024-09-11',
       Assessment_Date: '2026-10-09',
       doses: [
@@ -106,7 +106,7 @@ export const CASES: readonly CdsiCase[] = [
   {
     cdc: {
       CDC_Test_ID: '2013-0574',
-      Test_Case_Name: 'Dose 1 to dose 2 interval 28-4 days',
+      Test_Case_Name: 'Dose 1 to dose 2 interval 28-4 days ',
       DOB: '2025-08-15',
       Assessment_Date: '2026-10-09',
       doses: [
