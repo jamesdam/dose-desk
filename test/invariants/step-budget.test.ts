@@ -2,6 +2,7 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { expect, test } from 'vitest';
 import type { LogEvent } from '../../src/agent/log.ts';
 import { investigate } from '../../src/agent/loop.ts';
+import { IdentityLeak } from '../../src/agent/mask.ts';
 import { bookletLines } from '../../src/data/booklet.ts';
 
 const lines = bookletLines('Immunisation record\nMMR Priorix 11 Feb 2025\n');
@@ -112,4 +113,21 @@ test('failed and budget-dropped calls are logged with a fixed reason', async () 
   ]);
   expect(calls.filter((event) => 'error' in event && event.error === 'over_budget')).toHaveLength(1);
   expect(calls).toHaveLength(9);
+});
+
+// Run-log PR re-review R2: a tool_call line the log refuses stops the run with no answer, even from the last step,
+// whose output no further request would carry to the outbound scan.
+const refusingToolCalls = (event: LogEvent) => {
+  if (event.event === 'tool_call' && event.tool === 'getPatientRecords') throw new IdentityLeak('log line');
+};
+
+test('a refused tool_call line stops the loop before the next model call', async () => {
+  const model = scripted([call('getPatientRecords')], [{ type: 'text', text: '{"entries": []}' }]);
+  await expect(investigate(model, lines, refusingToolCalls)).rejects.toThrow(IdentityLeak);
+  expect(model.doGenerateCalls).toHaveLength(1);
+});
+
+test('a refused tool_call line in the last step still ends the run with no answer', async () => {
+  const model = scripted([call('getPatientRecords'), call('escalate', { reason: 'unclear', lines: ['S1-L2'] })]);
+  await expect(investigate(model, lines, refusingToolCalls)).rejects.toThrow(IdentityLeak);
 });
