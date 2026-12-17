@@ -40,9 +40,9 @@ R1–R7, P1–P4, the demo products and aliases, and two policy records exist as
 
   | Ref | Source | Use |
   | --- | --- | --- |
-  | L1 | PRIORIX US label, §1, [FDA](https://www.fda.gov/media/189623/download); GlaxoSmithKline Biologicals SA | Priorix antigens |
-  | L2 | M-M-R II label, §1 Indications and Usage, [DailyMed setid 0a9e384f-e717-436b-b9a0-15e53cef0862](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a9e384f-e717-436b-b9a0-15e53cef0862), SPL v44 (15 Oct 2026); Merck Sharp & Dohme LLC | M-M-R II antigens. `MMR-II` doesn't occur in this label (searched), so the alias is proposed with "Label silent". |
-  | L3 | VARIVAX label, §1, [DailyMed setid 524cf052-e90e-4595-af0a-608edbe9bd31](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=524cf052-e90e-4595-af0a-608edbe9bd31), SPL v48 (17 Aug 2026); Merck Sharp & Dohme LLC | VARIVAX antigens |
+  | L1 | PRIORIX US label, §1, [FDA](https://www.fda.gov/media/189623/download); manufacturer line "Manufactured by GlaxoSmithKline Biologicals Rixensart, Belgium" | Priorix antigens |
+  | L2 | M-M-R II label, §1 Indications and Usage, [DailyMed setid 0a9e384f-e717-436b-b9a0-15e53cef0862](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a9e384f-e717-436b-b9a0-15e53cef0862), SPL v44, archive publication date 2026-10-15, SPL effective date 2025-11-07; Merck Sharp & Dohme LLC | M-M-R II antigens. `MMR-II` doesn't occur in this label (searched), so the alias is proposed with "Label silent". |
+  | L3 | VARIVAX label, §1, [DailyMed setid 524cf052-e90e-4595-af0a-608edbe9bd31](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=524cf052-e90e-4595-af0a-608edbe9bd31), SPL v48, archive publication date 2026-08-17, SPL effective date 2026-08-06; Merck Sharp & Dohme LLC | VARIVAX antigens |
   | F1 | CDC, *Timing and Spacing of Immunobiologics* (24 Jul 2024): live vaccines "should be separated by at least 4 weeks"; the 4-day grace "should not be applied to this 4-week interval" | P1 |
   | F2 | Same page: "vaccine doses administered ≤4 days before the minimum interval or age are considered valid" | P2 |
   | F3 | UK Green Book, ch. 21 Measles (updated 14 Apr 2026): doses "given before their first birthday … should be discounted" | P3 |

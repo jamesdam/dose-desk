@@ -36,7 +36,7 @@ export const PRODUCTS = {
     sources: [PRIORIX_LABEL],
     status: 'approved',
     approval: signedOff(contentBasis),
-    manufacturer: 'GlaxoSmithKline Biologicals SA',
+    manufacturer: 'GlaxoSmithKline Biologicals',
     antigens: ['measles', 'mumps', 'rubella'],
     snomed: '871831003',
   },
