@@ -1,0 +1,62 @@
+import { dateLikeMatches, writtenDates } from '../data/dates.ts';
+import { productsIn } from '../knowledge/products.ts';
+import type { Entry, Escalated, Line, LineId, Pointer } from '../types.ts';
+
+export type Verified = { readonly kind: 'verified'; readonly entries: readonly Entry[] };
+
+function isPointer(value: unknown): value is Pointer {
+  if (typeof value !== 'object' || value === null) return false;
+  const { source, line, text } = value as Record<string, unknown>;
+  return source === 'S1' && Number.isInteger(line) && typeof text === 'string';
+}
+
+/** Boundary check on the model's output. Fields other than the pointers (claimed dates, verdicts, narrative) are never read. */
+function pointersIn(response: unknown): Pointer[] {
+  const entries = typeof response === 'object' && response !== null ? (response as Record<string, unknown>).entries : undefined;
+  if (!Array.isArray(entries) || !entries.every(isPointer)) throw new Error('Model response is not a list of pointers: {"entries": [{ source, line, text }]}');
+  return entries;
+}
+
+/** Code reads the product and dates from the original line; the model only said which line to read. */
+function readEntry(line: Line): Entry | undefined {
+  const products = productsIn(line.text);
+  const dates = writtenDates(line.text);
+  const [product] = products;
+  const [date] = dates;
+  if (products.length !== 1 || !product || dateLikeMatches(line.text).length !== 1 || dates.length !== 1 || !date) return undefined;
+  const [first, ...rest] = date.readings;
+  if (first === undefined) return undefined;
+  return { line: line.id, product: product.key, antigens: product.antigens, readings: [first, ...rest] };
+}
+
+const escalate = (reason: Escalated['reason'], lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });
+
+export function verify(response: unknown, lines: readonly Line[], maskedLines: readonly Line[]): Verified | Escalated {
+  // De-duplicated and sorted by code, so pointer order and repetition can't change the assessment.
+  const pointed = [...new Map(pointersIn(response).map((pointer) => [pointer.line, pointer])).values()].sort((a, b) => a.line - b.line);
+
+  const rejected = pointed.filter((pointer) => maskedLines[pointer.line - 1]?.text !== pointer.text);
+  if (rejected.length > 0)
+    return escalate(
+      'pointer_rejected',
+      rejected.map((pointer): LineId => `S1-L${pointer.line}`),
+    );
+
+  const accepted = pointed.map((pointer) => lines[pointer.line - 1]).filter((line) => line !== undefined);
+  const read = accepted.map((line) => ({ line, entry: readEntry(line) }));
+  const unreadable = read.filter(({ entry }) => entry === undefined);
+  if (unreadable.length > 0)
+    return escalate(
+      'entry_unreadable',
+      unreadable.map(({ line }) => line.id),
+    );
+
+  const uncovered = lines.filter((line) => !accepted.includes(line) && dateLikeMatches(line.text).length > 0);
+  if (uncovered.length > 0)
+    return escalate(
+      'coverage_gap',
+      uncovered.map((line) => line.id),
+    );
+
+  return { kind: 'verified', entries: read.map(({ entry }) => entry).filter((entry) => entry !== undefined) };
+}

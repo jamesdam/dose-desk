@@ -1,0 +1,66 @@
+import { expect, test } from 'vitest';
+import { bookletLines } from '../../src/data/booklet.ts';
+import { verify } from '../../src/decide/verify.ts';
+
+const booklet = (text: string) => {
+  const lines = bookletLines(text);
+  return { lines, maskedLines: lines };
+};
+const hard01 = booklet('Name: [REDACTED]\nImmunisation record\nMMR Priorix 11 Feb 2025\nMMR Priorix 03/04/2025\n');
+const L3 = { source: 'S1', line: 3, text: 'MMR Priorix 11 Feb 2025' };
+const L4 = { source: 'S1', line: 4, text: 'MMR Priorix 03/04/2025' };
+const priorix = { product: { id: 'Priorix', version: 1 }, antigens: ['measles', 'mumps', 'rubella'] };
+
+const check = (entries: unknown[], { lines, maskedLines } = hard01) => verify({ entries }, lines, maskedLines);
+
+test('verified whole-line pointers become entries with every reading, read by code', () => {
+  expect(check([L3, L4])).toEqual({
+    kind: 'verified',
+    entries: [
+      { line: 'S1-L3', ...priorix, readings: ['2025-02-11'] },
+      { line: 'S1-L4', ...priorix, readings: ['2025-03-04', '2025-04-03'] },
+    ],
+  });
+});
+
+test('duplicated or reordered pointers give the same entries', () => {
+  expect(check([L4, L3, L4])).toEqual(check([L3, L4]));
+});
+
+test('a pointer that is not the exact whole masked line is rejected', () => {
+  expect(check([L3, { ...L4, text: 'MMR Priorix 03/04/2O25' }])).toEqual({ kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L4'] });
+  expect(check([L3, { ...L4, text: 'MMR Priorix' }])).toEqual({ kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L4'] });
+  expect(check([L3, L4, { source: 'S1', line: 9, text: 'MMR Priorix 03/04/2025' }])).toEqual({
+    kind: 'escalated',
+    reason: 'pointer_rejected',
+    lines: ['S1-L9'],
+  });
+  const lines = bookletLines('Leo MMR Priorix 11 Feb 2025');
+  const maskedLines = bookletLines('[REDACTED] MMR Priorix 11 Feb 2025');
+  expect(check([{ source: 'S1', line: 1, text: 'Leo MMR Priorix 11 Feb 2025' }], { lines, maskedLines })).toMatchObject({ reason: 'pointer_rejected' });
+  expect(check([{ source: 'S1', line: 1, text: '[REDACTED] MMR Priorix 11 Feb 2025' }], { lines, maskedLines })).toMatchObject({ kind: 'verified' });
+});
+
+test('an accepted entry without exactly one approved product and one readable date escalates', () => {
+  const unreadable = (line: string) => check([{ source: 'S1', line: 1, text: line }], booklet(line));
+  const escalation = { kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L1'] };
+  expect(unreadable('MMRV Priorix-Tetra 03/04/2025')).toEqual(escalation);
+  expect(unreadable('Immunisation record')).toEqual(escalation);
+  expect(unreadable('MMR Priorix 11 Feb 2025 03/04/2025')).toEqual(escalation);
+  expect(unreadable('MMR Priorix 31/04/2025')).toEqual(escalation);
+  expect(unreadable('MMR Priorix 2025-02-11')).toEqual(escalation);
+});
+
+test('a date-like line that no accepted pointer covers is a coverage gap', () => {
+  expect(check([L3])).toEqual({ kind: 'escalated', reason: 'coverage_gap', lines: ['S1-L4'] });
+  const withIsoLine = booklet('MMR Priorix 11 Feb 2025\nVAR 2025-06-01\n');
+  expect(check([{ source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' }], withIsoLine)).toEqual({
+    kind: 'escalated',
+    reason: 'coverage_gap',
+    lines: ['S1-L2'],
+  });
+});
+
+test('a response that is not a list of pointers fails loudly', () => {
+  expect(() => verify({ entries: [{ line: '4' }] }, hard01.lines, hard01.maskedLines)).toThrow(/not a list of pointers/);
+});
