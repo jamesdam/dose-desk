@@ -397,6 +397,10 @@ export function assess(
   // The detector reads each entry's dates after answers, as the walk does (spec 008 decision 1).
   const { conflicts } = possibleSameDose(entries.map((entry) => (answered.has(entry.line) ? { ...entry, readings: [answered.get(entry.line)!] } : entry)));
   const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved, answered, conflicts);
+  // The pairs some reading could make a conflict: an answer about either line creates or removes the link, and an
+  // approval that read either line's product created it, so both belong in each line's trace (PR C review, finding 2).
+  const linkable = possibleSameDose(entries).conflicts;
+  const linkedTo = (entry: Entry, dose: Entry) => linkable.some((pair) => pair.includes(entry.line) && pair.includes(dose.line));
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
@@ -437,12 +441,12 @@ export function assess(
         .filter(
           ({ item }) =>
             judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||
-            aliasRead.some((entry) => entry.awaitingApproval!.id === item.id && mayPrecede(entry, dose)),
+            aliasRead.some((entry) => entry.awaitingApproval!.id === item.id && (mayPrecede(entry, dose) || linkedTo(entry, dose))),
         )
         .map(({ item }) => item)
         .sort((a, b) => a.id.localeCompare(b.id));
       const pinned = entries
-        .filter((entry) => answered.has(entry.line) && entry.readings.length > 1 && mayPrecede(entry, dose))
+        .filter((entry) => answered.has(entry.line) && entry.readings.length > 1 && (mayPrecede(entry, dose) || linkedTo(entry, dose)))
         .map((entry) => ({ line: entry.line, reading: answered.get(entry.line)! }));
       return {
         ...verdict,

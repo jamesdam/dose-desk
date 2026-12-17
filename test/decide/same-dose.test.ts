@@ -193,3 +193,18 @@ test('P1 weighs every joint choice of the live pairs, and a varicella dose they 
   expect(verdict.because.dimensions).toEqual(expect.arrayContaining(['link:S1-L3~S1-L4', 'link:S1-L5~S1-L6']));
   expect(verdict.because.rules).toContainEqual(POLICY);
 });
+
+// Code review of PR C, finding 2: the earlier line of a pair turns on an answer or approval about its later partner,
+// which never precedes it in walk order, so the trace must name it through the link.
+test("the earlier line's trace names the answer that creates or removes its link", () => {
+  const STAMPED = ['MMR Priorix 11 Feb 2025', 'MMR Priorix 03/04/2025 (South Clinic)'];
+  for (const reading of ['2025-03-04', '2025-04-03']) {
+    const answered = assessed(STAMPED, { answers: [{ line: 'S1-L4', reading }] });
+    expect(verdictOn(answered, 'S1-L3').because.answers, reading).toEqual([{ line: 'S1-L4', reading }]);
+  }
+});
+
+test("the earlier line's trace names the alias approval that creates its link", () => {
+  const approved = assessed(['MMR M-M-R II 11 Feb 2025', 'MMR MMR-II 26 Feb 2025 (South Clinic)'], { approvals: [MMR_II] });
+  expect(verdictOn(approved, 'S1-L3').because.approvals).toEqual([ALIASES['alias:MMR-II'].key]);
+});
