@@ -157,3 +157,11 @@ button:focus-visible {
   background: #ffffff;
   border-style: dotted;
 }
+
+td p {
+  margin: 0.25rem 0 0;
+}
+
+.flag {
+  color: var(--ink-muted);
+}

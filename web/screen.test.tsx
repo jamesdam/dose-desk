@@ -2,7 +2,7 @@
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
 import { answerFrom } from '../src/decide/inputs.ts';
@@ -128,4 +128,31 @@ test('withheld evidence says so and shows no line', async () => {
   const screen = render(<Screen caseId="hard-01" payload={payload} />);
   expect(screen.getByText('Evidence withheld: an identity value was found.')).toBeTruthy();
   expect(screen.queryByText('MMR Priorix 11 Feb 2025')).toBeNull();
+});
+
+// Review B-F1: a plan row shows each flag the engine set, with its id and version and the rule's approved wording,
+// beside the vaccines it qualifies; a row with no flag shows none.
+const R6_WORDING = 'NCIS: MMRV planned as dose 1 at 12-47 months is flagged for clinical advice and consent';
+
+test.each([
+  ['lead-01', []],
+  ['hard-01', ['S1-L4=2025-03-04']],
+] as const)('%s %j: every plan row offering MMRV shows the R6 v1 flag and its wording', async (caseId, answers) => {
+  const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId, answers)} />);
+  const rows = within(screen.getByRole('table', { name: 'Catch-up plan' }))
+    .getAllByRole('row')
+    .slice(1);
+  expect(rows).toHaveLength(4);
+  for (const row of rows) {
+    const vaccines = row.querySelectorAll('td')[3]!;
+    expect(vaccines.textContent).toContain('MMRV');
+    expect(vaccines.textContent).toContain(`Flag: R6 v1. ${R6_WORDING}`);
+  }
+});
+
+test('routine-01: the varicella row, which the engine flags with nothing, shows no flag', async () => {
+  const screen = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  const row = within(screen.getByRole('table', { name: 'Catch-up plan' })).getByRole('row', { name: /varicella/ });
+  expect(row.textContent).toContain('VAR');
+  expect(row.textContent).not.toContain('Flag');
 });

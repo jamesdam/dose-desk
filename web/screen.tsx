@@ -1,4 +1,4 @@
-import type { Assessment, CasePayload, DimensionId, Line, RecollectionLine } from '../src/types.ts';
+import type { Assessment, CasePayload, CitedItem, DimensionId, KnowledgeRef, Line, RecollectionLine } from '../src/types.ts';
 import { shown, type Status } from './format.ts';
 
 const LIMITS = 'Draft for a nurse to check. MMR and varicella only. No contraindication screening.';
@@ -115,7 +115,18 @@ function Verdicts({ assessment }: { assessment: Extract<Assessment, { kind: 'ass
   );
 }
 
-function Plans({ assessment }: { assessment: Extract<Assessment, { kind: 'assessed' }> }) {
+/** A flag the engine set on a plan row: the rule's id and version, and the wording it was approved with. */
+function Flag({ flag, knowledge }: { flag: KnowledgeRef; knowledge: readonly CitedItem[] }) {
+  const at = knowledge.findIndex(({ key }) => key.id === flag.id && key.version === flag.version);
+  const item = knowledge[at];
+  return (
+    <span className="flag">
+      Flag: {flag.id} v{flag.version}. {item && 'approval' in item && <span data-path={`knowledge.${at}.approval.basis`}>{item.approval.basis}</span>}
+    </span>
+  );
+}
+
+function Plans({ assessment, knowledge }: { assessment: Extract<Assessment, { kind: 'assessed' }>; knowledge: readonly CitedItem[] }) {
   return (
     <table>
       <caption>Catch-up plan</caption>
@@ -137,7 +148,15 @@ function Plans({ assessment }: { assessment: Extract<Assessment, { kind: 'assess
             </td>
             <td>{'dose' in plan && `Dose ${plan.dose}`}</td>
             <td>{'earliest' in plan && <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />}</td>
-            <td>{'vaccines' in plan && plan.vaccines.join(', ')}</td>
+            <td>
+              {'vaccines' in plan && plan.vaccines.join(', ')}
+              {'flags' in plan &&
+                plan.flags.map((flag) => (
+                  <p key={flag.id}>
+                    <Flag flag={flag} knowledge={knowledge} />
+                  </p>
+                ))}
+            </td>
           </tr>
         ))}
       </tbody>
@@ -145,7 +164,7 @@ function Plans({ assessment }: { assessment: Extract<Assessment, { kind: 'assess
   );
 }
 
-function Result({ assessment }: { assessment: Assessment }) {
+function Result({ assessment, knowledge }: Pick<CasePayload, 'assessment' | 'knowledge'>) {
   if (assessment.kind === 'escalated')
     return (
       <p>
@@ -155,7 +174,7 @@ function Result({ assessment }: { assessment: Assessment }) {
   return (
     <>
       <Verdicts assessment={assessment} />
-      <Plans assessment={assessment} />
+      <Plans assessment={assessment} knowledge={knowledge} />
     </>
   );
 }
@@ -182,7 +201,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
-          <Result assessment={payload.assessment} />
+          <Result assessment={payload.assessment} knowledge={payload.knowledge} />
         </section>
       </main>
     </>
