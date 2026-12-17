@@ -22,8 +22,11 @@ export type KnowledgeRef = { readonly id: string; readonly version: number };
 
 export type RuleRef = KnowledgeRef;
 
-/** An ambiguous date, an unsupported entry's content, or a proposed rule evaluated in force and out of force (ADR 0002). */
-export type DimensionId = `date:${LineId}` | `product:${LineId}` | `rule:P${number}`;
+/**
+ * An ambiguous date, an unsupported entry's content, a proposed rule evaluated in force and out of force (ADR 0002), or
+ * a conflict pair read as separate doses or one dose (spec 008).
+ */
+export type DimensionId = `date:${LineId}` | `product:${LineId}` | `rule:P${number}` | `link:${LineId}~${LineId}`;
 
 /** The child's synthetic date of birth and the visit, which is the as-of date (invariant 9). */
 export type Child = { readonly dob: IsoDate; readonly visit: IsoDate };

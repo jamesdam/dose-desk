@@ -4,7 +4,7 @@ import { decide } from '../../src/decide/inputs.ts';
 import { possibleSameDose } from '../../src/decide/links.ts';
 import { mayRecordDose, readEntry } from '../../src/decide/verify.ts';
 import { ALIASES } from '../../src/knowledge/products.ts';
-import type { Answer, ApprovalRecord, Assessment, LineId } from '../../src/types.ts';
+import type { Answer, ApprovalRecord, Assessment, LineId, Plan } from '../../src/types.ts';
 
 // Spec 008 decision 2: a conflict pair found by code (proposed policy possible-same-dose) holds both lines; nothing merges.
 const CHILD = { dob: '2024-01-01', visit: '2026-12-01' };
@@ -32,4 +32,73 @@ test('matching stamps across an approved alias are one recorder, so R2 judges th
   const same = assessed(['MMR M-M-R II 11 Feb 2025 (South Clinic)', 'MMR MMR-II 26 Feb 2025 (South Clinic)'], { approvals: [MMR_II] });
   expect(possibleSameDose(same.entries).conflicts).toEqual([]);
   expect(verdictOn(same, 'S1-L4')).toMatchObject({ status: 'does_not_count', because: { rules: [{ id: 'R2', version: 1 }] } });
+});
+
+const POLICY = { id: 'possible-same-dose', version: 1 };
+const LINK = 'link:S1-L3~S1-L4';
+const PAIR = ['MMR Priorix 13 Oct 2025', 'MMR Priorix 27 Oct 2025 (South Clinic)'];
+const dimensionsOf = (assessment: Assessment & { kind: 'assessed' }) => [
+  ...assessment.verdicts.flatMap((verdict) => verdict.because.dimensions),
+  ...assessment.plan.flatMap((plan) => plan.because.dimensions),
+];
+
+test('a two-recorder pair 14 days apart holds both lines and the MMR plan, citing possible-same-dose', () => {
+  const pair = assessed(PAIR);
+  for (const line of ['S1-L3', 'S1-L4'] as const) {
+    const verdict = verdictOn(pair, line);
+    expect(verdict.status).toBe('needs_review');
+    expect('splitBy' in verdict && verdict.splitBy).toContain(LINK);
+    expect(verdict.because.rules).toContainEqual(POLICY);
+    expect(verdict.because.lines).toEqual(['S1-L3', 'S1-L4']);
+  }
+  const measles = pair.plan.find((plan) => plan.antigen === 'measles')!;
+  expect(measles).toMatchObject({ status: 'needs_review', splitBy: [LINK] });
+  expect(measles.because.rules).toContainEqual(POLICY);
+  expect(measles.because.lines).toEqual(['S1-L3', 'S1-L4']);
+  // The varicella plan keeps its dose, date and trace as with no stamp. MMRV is no longer offered: it gives a measles
+  // dose, and R5 offers it only when every antigen is due, which a held MMR plan isn't.
+  const unstamped = assessed([PAIR[0]!, 'MMR Priorix 27 Oct 2025']);
+  const varicella = (assessment: Assessment & { kind: 'assessed' }) => assessment.plan.find((plan) => plan.antigen === 'varicella')!;
+  const { vaccines, flags, ...rest } = varicella(unstamped) as Extract<Plan, { status: 'due' }>;
+  expect(varicella(pair)).toMatchObject({ ...rest, vaccines: ['VAR'] });
+  expect(vaccines).toEqual(['VAR', 'MMRV']);
+  expect(flags.map((flag) => flag.id)).toEqual(['R6']);
+  // Nothing merges: one entry per line (invariant 5).
+  expect(pair.entries.map((entry) => entry.line)).toEqual(['S1-L3', 'S1-L4']);
+});
+
+test('a later dose that counts in both one-dose states counts, citing R2 only', () => {
+  const later = assessed([...PAIR, 'MMR Priorix 15 Dec 2025']);
+  expect(verdictOn(later, 'S1-L5')).toMatchObject({ status: 'counts', because: { rules: [{ id: 'R2', version: 1 }] } });
+});
+
+test('a later dose that counts from one line of the pair but not the other is held by the link, never by P4', () => {
+  // 18 November is 36 days after 13 October and 22 after 27 October; the same clinic stamp keeps it out of a second pair.
+  const later = assessed([...PAIR, 'MMR Priorix 18 Nov 2025 (South Clinic)']);
+  const verdict = verdictOn(later, 'S1-L5');
+  expect(verdict.status).toBe('needs_review');
+  expect('splitBy' in verdict && verdict.splitBy).toContain(LINK);
+  expect(verdict.because.rules).toContainEqual(POLICY);
+  expect(verdict.because.rules.map((rule) => rule.id)).not.toContain('P4');
+  expect(dimensionsOf(later)).not.toContain('rule:P4');
+  expect(later.plan.flatMap((plan) => plan.because.lines).filter((line) => line.includes('~'))).toEqual([]);
+});
+
+// Decision 1a keeps R2 for one recorder (spec review C1).
+test('a same-brand second dose 15 days later with no stamp is judged by R2, with no link', () => {
+  const early = assessed(['MMR Priorix 13 Oct 2025', 'MMR Priorix 28 Oct 2025']);
+  expect(verdictOn(early, 'S1-L4')).toMatchObject({ status: 'does_not_count', because: { rules: [{ id: 'R2', version: 1 }] } });
+  expect(dimensionsOf(early).filter((id) => id.startsWith('link:'))).toEqual([]);
+});
+
+test('hard-01 answered 4 March keeps line 4 does_not_count under R2, with no link', () => {
+  const answered = assessed(['MMR Priorix 11 Feb 2025', 'MMR Priorix 03/04/2025'], { answers: [{ line: 'S1-L4', reading: '2025-03-04' }] });
+  expect(verdictOn(answered, 'S1-L4')).toMatchObject({ status: 'does_not_count', because: { rules: [{ id: 'R2', version: 1 }] } });
+  expect(dimensionsOf(answered).filter((id) => id.startsWith('link:'))).toEqual([]);
+});
+
+test('a same-date duplicate keeps its verdicts and adds no dimension', () => {
+  const duplicate = assessed(['MMR Priorix 13 Oct 2025', 'MMR M-M-R II 13/10/2025 (South Clinic)']);
+  expect(verdictOn(duplicate, 'S1-L4')).toMatchObject({ status: 'does_not_count', because: { lines: ['S1-L3', 'S1-L4'] } });
+  expect(dimensionsOf(duplicate).filter((id) => id.startsWith('link:'))).toEqual([]);
 });
