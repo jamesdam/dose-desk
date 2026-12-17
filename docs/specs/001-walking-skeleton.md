@@ -103,7 +103,7 @@ Groups run in order (0 → D); tasks within a group touch disjoint files. Every 
 | 5 | `src/agent/replay.ts`: request hash → recording file; a miss throws, naming the hash | A | Cannot find module `src/agent/replay.ts` | [x] |
 | 6 | `src/agent/request.ts` (owns the request builder): exact masking in place, ordered request; test plants both identity values and asserts none remain and the line count is unchanged | B | Cannot find module `src/agent/request.ts` | [x] |
 | 7 | `src/decide/verify.ts`: guard, de-duplicate and sort, whole masked-line equality, entry readability, coverage (an unpointed ISO date fails); one test per escalation reason | B | Cannot find module `src/decide/verify.ts` | [x] |
-| 8 | `src/decide/assess.ts`: baseline, R2 per antigen and reading (27 days `does_not_count`, 28 and 51 `counts`, citing NCIS Q5), settling with all readings, `needs_review` outcome per reading, `too_many_ambiguous`; `test/invariants/ambiguity-escalates.test.ts` (check 2) | C | | [ ] |
+| 8 | `src/decide/assess.ts`: baseline, R2 per antigen and reading (27 days `does_not_count`, 28 and 51 `counts`, citing NCIS Q5), settling with all readings, `needs_review` outcome per reading, `too_many_ambiguous`; `test/invariants/ambiguity-escalates.test.ts` (check 2) | C | Cannot find module `src/decide/assess.ts` | [x] |
 | 9 | `test/invariants/` `verdict-ignores-model-claims`, `deterministic`, `replay-no-key` (checks 3–5 via the CLI on temporary case copies) as `test.fails` | C | | [ ] |
 | 10 | `src/run.ts`, `src/cli.ts`: load → request → replay → verify → assess → print; flip every `test.fails`; all green | D | | [ ] |
 
