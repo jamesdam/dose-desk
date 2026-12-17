@@ -7,7 +7,7 @@ import { afterEach, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
 import { answerFrom } from '../src/decide/inputs.ts';
 import { casePayload } from '../src/server/api.ts';
-import type { CasePayload } from '../src/types.ts';
+import type { Because, CasePayload, KnowledgeRef, PlanBecause, ReadEntry } from '../src/types.ts';
 import { shown } from './format.ts';
 import { Screen } from './screen.tsx';
 
@@ -116,6 +116,9 @@ function expectedTables({ assessment, knowledge }: CasePayload) {
   };
 }
 
+/** A cell as its row reads: a trace's summary, not the trace it opens to. */
+const summarized = (element: Element) => element.querySelector('summary')?.textContent ?? element.textContent;
+
 /** Each table's cells as shown; a status cell lists its labels one per line. */
 const shownTables = (container: HTMLElement) => {
   const table = (name: string) =>
@@ -124,18 +127,77 @@ const shownTables = (container: HTMLElement) => {
       .flatMap((element) => [...element.querySelectorAll('tbody tr')])
       .map((row) =>
         [...row.querySelectorAll('th, td')].map((cell) =>
-          cell.querySelector('li') ? [...cell.querySelectorAll('li')].map((item) => item.textContent).join('|') : cell.textContent,
+          cell.querySelector(':scope > ul') ? [...cell.querySelectorAll(':scope > ul > li')].map(summarized).join('|') : summarized(cell),
         ),
       );
   return { entries: table('Doses on the record'), plan: table('Catch-up plan') };
 };
 
+// Check 6: each row's trace, as the payload says it reads, in screen order: the verdicts by entry, then the plan.
+const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
+const CHILD = { dob: "Child's date of birth", visit: 'Visit date' };
+
+function expectedTraces({ assessment, knowledge }: CasePayload) {
+  const { entries, verdicts, plan } = assessment as Assessed;
+  const item = (key: KnowledgeRef) => knowledge.find((cited) => cited.key.id === key.id && cited.key.version === key.version)!;
+  const rules = (because: Because | PlanBecause) => [
+    'From the rules',
+    ...because.rules.map((rule) => {
+      const cited = item(rule);
+      return `${ref(rule)} ${'status' in cited ? cited.status : 'policy'}`;
+    }),
+    ...(because.answers ?? []).map((answer) => `Answer: ${answer.line} is ${day(answer.reading)}`),
+    ...(because.approvals ?? []).map((approved) => {
+      const { approval } = item(approved) as Extract<CasePayload['knowledge'][number], { status: 'approved' }>;
+      return `${ref(approved)}: ${approval.role}, ${day(approval.date)}. Simulated approval`;
+    }),
+  ];
+  return [
+    ...entries.flatMap((entry) =>
+      verdicts
+        .filter((verdict) => verdict.line === entry.line)
+        .map(({ because, ...verdict }) => [
+          'From the record',
+          ...because.lines,
+          ...(because.travel ?? []).map((line) => `Travel: ${line}`),
+          ...(verdict.status === 'needs_review' ? verdict.alternatives : []).map(
+            ({ reading, outcomes, intervals }) =>
+              `${expected(reading)}: ${outcomes.map((outcome) => LABEL[outcome]).join(', ')}` +
+              `${intervals.map(({ days, from }) => `, ${days} days from ${from}`).join('')}. Rules: ${because.rules.map(ref).join(', ')}`,
+          ),
+          `${ref(because.alias)} → ${ref(because.product)} → ${(entry as ReadEntry).antigens.join(', ')}`,
+          ...(because.child ?? []).map((field) => CHILD[field]),
+          ...rules(because),
+        ]),
+    ),
+    ...plan.map(({ because }) => ['From the record', ...because.lines, ...because.child.map((field) => CHILD[field]), ...rules(because)]),
+  ];
+}
+
+const shownTraces = (container: HTMLElement) =>
+  [...container.querySelectorAll('details')].map((trace) => [...trace.querySelectorAll('h4, .chips > li')].map((chip) => chip.textContent));
+
 const outside = (container: HTMLElement) => ['Evidence', 'Steps'].map((name) => within(container).getByRole('region', { name }).textContent);
 
-/** Every date and status the tables show, with the cell it belongs to, so each can be changed alone. */
+/** Every date and status the tables and traces show, with the cell or trace it belongs to, so each can be changed alone. */
 function targets(payload: CasePayload) {
   const { entries, verdicts, plan } = assessed(payload);
+  const traceOf = entries.flatMap((entry) => verdicts.flatMap((verdict, at) => (verdict.line === entry.line ? [at] : [])));
+  const answers = (path: string, because: Because | PlanBecause, trace: number) =>
+    (because.answers ?? []).map((_, at) => ({ path: `${path}.because.answers.${at}.reading`, trace }));
   return [
+    ...verdicts.flatMap((verdict, at) => {
+      const trace = traceOf.indexOf(at);
+      const path = `assessment.verdicts.${at}`;
+      return [
+        ...(verdict.status === 'needs_review' ? verdict.alternatives : []).flatMap((alternative, a) => [
+          { path: `${path}.alternatives.${a}.reading`, trace },
+          ...alternative.outcomes.map((_, o) => ({ path: `${path}.alternatives.${a}.outcomes.${o}`, trace })),
+        ]),
+        ...answers(path, verdict.because, trace),
+      ];
+    }),
+    ...plan.flatMap((row, at) => answers(`assessment.plan.${at}`, row.because, verdicts.length + at)),
     ...entries.flatMap((entry, row) =>
       entry.readings.map((_, at) => ({ path: `assessment.entries.${row}.readings.${at}`, table: 'entries' as const, row, column: 2 })),
     ),
@@ -152,15 +214,18 @@ function targets(payload: CasePayload) {
   ];
 }
 
-// Check 4: the tables read as the payload says, by line and antigen; changing any one date or status changes that cell,
-// as the test expects it, and nothing else.
-test.each(SCREENS)('%s %j: each table cell reads from the payload, and changing one date or status changes only its cell', async (caseId, answers) => {
+// Check 4: the tables and traces read as the payload says, by line and antigen; changing any one date or status changes
+// that cell or trace, as the test expects it, and nothing else.
+test.each(SCREENS)('%s %j: each cell and trace reads from the payload, and changing one date or status changes only its own', async (caseId, answers) => {
   const payload = await payloadOf(caseId, answers);
   const { container, rerender } = render(<Screen caseId={caseId} payload={payload} />);
   const before = shownTables(container);
   expect(before).toEqual(expectedTables(payload));
+  const traces = shownTraces(container);
+  expect(traces).toEqual(expectedTraces(payload));
   const around = outside(container);
-  for (const { path, table, row, column } of targets(payload)) {
+  for (const target of targets(payload)) {
+    const { path } = target;
     const value = valueAt(payload, path) as string;
     const changed = isDate(value)
       ? '1999-12-31'
@@ -177,13 +242,24 @@ test.each(SCREENS)('%s %j: each table cell reads from the payload, and changing 
     rerender(<Screen caseId={caseId} payload={mutated} />);
     const after = shownTables(container);
     expect(after, path).toEqual(expectedTables(mutated));
+    expect(shownTraces(container), path).toEqual(expectedTraces(mutated));
+    expect(outside(container), path).toEqual(around);
+    if ('trace' in target) {
+      expect(after, path).toEqual(before);
+      expect(shownTraces(container)[target.trace], path).not.toEqual(traces[target.trace]);
+      expect(
+        shownTraces(container).filter((_, at) => at !== target.trace),
+        path,
+      ).toEqual(traces.filter((_, at) => at !== target.trace));
+      continue;
+    }
+    const { table, row, column } = target;
     expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
     const others = (tables: typeof before) => ({
       ...tables,
       [table]: tables[table].map((cells, at) => (at === row ? cells.filter((_, c) => c !== column) : cells)),
     });
     expect(others(after), path).toEqual(others(before));
-    expect(outside(container), path).toEqual(around);
   }
   rerender(<Screen caseId={caseId} payload={payload} />);
 });
@@ -203,11 +279,11 @@ test('hard-01 shows Evidence, Steps and Assessment, the limits strip, its entrie
 test('a row is one entry line with its product, readings and each antigen status as held, and no dose number', async () => {
   const payload = await payloadOf('hard-01');
   const screen = render(<Screen caseId="hard-01" payload={payload} />);
-  const row = screen.getByRole('row', { name: /S1-L4/ });
+  const row = within(screen.getByRole('table', { name: 'Doses on the record' })).getByRole('row', { name: /S1-L4/ });
   expect(row.textContent).toContain('Priorix');
   expect(row.textContent).toContain('4 Mar 2025');
   expect(row.textContent).toContain('3 Apr 2025');
-  expect(row.querySelectorAll('[data-path$=".status"]')).toHaveLength(3);
+  expect(row.querySelectorAll('summary [data-path$=".status"]')).toHaveLength(3);
   expect(row.textContent).not.toMatch(/dose \d/i);
 });
 
