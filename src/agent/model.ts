@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
+import { z } from 'zod';
 import type { Identity } from '../types.ts';
 import type { Failure, RunLog } from './log.ts';
 import { IdentityLeak, leaks, maskingMiddleware } from './mask.ts';
@@ -52,7 +53,8 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
         log({ event: 'failed', reason, mode, model, hash, latencyMs: performance.now() - started });
         throw error;
       };
-      const response = mode === 'replay' ? replayed(file, hash, fail) : replyOf(await sent(doGenerate, identity, fail));
+      const response = mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, fail)).data;
+      if (!response) return fail('endpoint_error', new Error('The model endpoint replied in a shape this project does not read'));
       if (leaks(response, identity)) fail('identity_leak', new IdentityLeak('response'));
       if (mode === 'record') {
         const written = `${JSON.stringify(response, null, 2)}\n`;
@@ -74,7 +76,7 @@ type Fail = (reason: Failure, error: Error) => never;
 function replayed(file: string, hash: string, fail: Fail): GenerateResult {
   if (!existsSync(file)) return fail('missing_recording', new Error(`No recording for request ${hash}`));
   return attempt(
-    () => replyOf(JSON.parse(readFileSync(file, 'utf8')) as GenerateResult),
+    () => Reply.parse(JSON.parse(readFileSync(file, 'utf8'))),
     () => fail('bad_recording', new Error(`Recording ${hash} is not a valid model response`)),
   );
 }
@@ -101,24 +103,45 @@ const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity,
     );
   });
 
-const count = (tokens: unknown) => (typeof tokens === 'number' ? tokens : undefined);
+// JSON drops an undefined key, so a recording may omit it; the pass-through transform keeps the key required in the
+// parsed type, as the SDK's types want.
+const tokens = z
+  .number()
+  .optional()
+  .transform((count) => count);
+const text = <T extends string>(type: T) => z.object({ type: z.literal(type), text: z.string() });
 
 /**
- * Only what the SDK needs back, and the token counts as numbers: a provider's extra usage fields or response metadata
- * could carry anything, so they are never saved, logged or returned.
+ * The response shape this project consumes, and nothing more: unknown keys are stripped, so a provider's extra usage
+ * fields or metadata are never saved, logged or returned, and a recording of any other shape fails at the boundary.
  */
-function replyOf({ content, finishReason, usage, warnings }: GenerateResult): GenerateResult {
-  const { inputTokens: input, outputTokens: output } = usage;
-  return {
-    content,
-    finishReason,
-    usage: {
-      inputTokens: { total: count(input.total), noCache: count(input.noCache), cacheRead: count(input.cacheRead), cacheWrite: count(input.cacheWrite) },
-      outputTokens: { total: count(output.total), text: count(output.text), reasoning: count(output.reasoning) },
-    },
-    warnings,
-  };
-}
+const Reply = z.object({
+  content: z.array(
+    z.discriminatedUnion('type', [
+      text('text'),
+      text('reasoning'),
+      z.object({ type: z.literal('tool-call'), toolCallId: z.string(), toolName: z.string(), input: z.string() }),
+    ]),
+  ),
+  finishReason: z.object({
+    unified: z.enum(['stop', 'length', 'content-filter', 'tool-calls', 'error', 'interrupted', 'other']),
+    raw: z
+      .string()
+      .optional()
+      .transform((raw) => raw),
+  }),
+  usage: z.object({
+    inputTokens: z.object({ total: tokens, noCache: tokens, cacheRead: tokens, cacheWrite: tokens }),
+    outputTokens: z.object({ total: tokens, text: tokens, reasoning: tokens }),
+  }),
+  warnings: z.array(
+    z.discriminatedUnion('type', [
+      z.object({ type: z.enum(['unsupported', 'compatibility']), feature: z.string(), details: z.string().optional() }),
+      z.object({ type: z.literal('deprecated'), setting: z.string(), message: z.string() }),
+      z.object({ type: z.literal('other'), message: z.string() }),
+    ]),
+  ),
+});
 
 /** In replay nothing may reach a network, so the adapter is never built and the base model refuses every call. */
 function baseModel(settings: Settings, fetch: typeof globalThis.fetch | undefined): BaseModel {

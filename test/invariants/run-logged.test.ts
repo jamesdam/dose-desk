@@ -102,3 +102,20 @@ test.each(Object.entries(failures))('a fresh run failing with %s logs exactly on
     { event: 'failed', reason, mode, model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
   ]);
 });
+
+// Re-review finding 2: a recording that parses but has the wrong shape is a bad recording, never a logged success.
+test('a recording with null content logs exactly one bad_recording line and a safe error', async () => {
+  const valid = { content: [], finishReason: { unified: 'stop' }, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] };
+  const recordings = await recordedAs(JSON.stringify({ ...valid, content: null }));
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const model = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'replay' }), {
+    recordings,
+    identity: IDENTITY,
+    log: runLog(runs, 'hard-01'),
+    fetch: undefined,
+  });
+  await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow(/^Recording [0-9a-f]{64} is not a valid model response$/);
+  expect(await logLines(runs)).toEqual([
+    { event: 'failed', reason: 'bad_recording', mode: 'replay', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
+  ]);
+});
