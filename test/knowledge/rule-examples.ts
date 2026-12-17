@@ -38,6 +38,7 @@ type PairKinds = {
   readonly P2: ProposedPair;
   readonly P3: ProposedPair;
   readonly P4: ProposedPair;
+  readonly P5: ProposedPair;
 };
 
 export type RuleExamples = { readonly [K in RuleId]: PairKinds[K] };
@@ -221,6 +222,30 @@ export const RULE_EXAMPLES = {
         doses: [
           { vaccine: 'VAR', date: '2025-02-11' },
           { vaccine: 'VAR', date: '2025-03-11' },
+        ],
+        ifInForce: 'counts',
+      },
+    ],
+  },
+  P5: {
+    kind: 'past dose',
+    cites: 'F6',
+    cases: [
+      {
+        dob: '2023-06-15',
+        doses: [
+          { vaccine: 'MMR', date: '2025-03-01' },
+          { vaccine: 'MMR', date: '2025-03-22' },
+          { vaccine: 'MMR', date: '2025-04-18' },
+        ],
+        ifInForce: 'does_not_count',
+      },
+      {
+        dob: '2023-06-15',
+        doses: [
+          { vaccine: 'MMR', date: '2025-03-01' },
+          { vaccine: 'MMR', date: '2025-03-22' },
+          { vaccine: 'MMR', date: '2025-04-19' },
         ],
         ifInForce: 'counts',
       },

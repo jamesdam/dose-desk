@@ -21,5 +21,5 @@ export async function runCase(caseDir: string): Promise<Assessment> {
   const lines = bookletLines(await readFile(join(caseDir, 'booklet.txt'), 'utf8'));
   const { request, maskedLines } = buildRequest(lines, await readIdentity(join(caseDir, 'identity.json')));
   const verified = verify(await replay(request, join(caseDir, 'recordings')), lines, maskedLines);
-  return verified.kind === 'verified' ? assess(verified.entries, child) : verified;
+  return verified.kind === 'verified' ? assess(verified.entries, child, []) : verified;
 }

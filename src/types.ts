@@ -14,7 +14,8 @@ export type KnowledgeRef = { readonly id: string; readonly version: number };
 
 export type RuleRef = KnowledgeRef;
 
-export type DimensionId = `date:${LineId}`;
+/** An ambiguous date, or a proposed rule evaluated in force and out of force (ADR 0002). */
+export type DimensionId = `date:${LineId}` | `rule:P${number}`;
 
 /** The child's synthetic date of birth and the visit, which is the as-of date (invariant 9). */
 export type Child = { readonly dob: IsoDate; readonly visit: IsoDate };
@@ -34,35 +35,55 @@ export type ModelRequest = {
 export type Entry = {
   readonly line: LineId;
   readonly product: KnowledgeRef;
+  /** The approved alias verification read the product from, so the trace links alias → product → antigens. */
+  readonly alias: KnowledgeRef;
   readonly antigens: readonly Antigen[];
   readonly readings: readonly [IsoDate, ...IsoDate[]];
 };
 
-export type Outcome = 'counts' | 'does_not_count';
+/** A dose's outcome in one world. `extraneous` is a dose after the series is complete (ADR 0003). */
+export type Outcome = 'counts' | 'does_not_count' | 'extraneous';
+
+/** For one reading of a dimension that splits a verdict, the outcomes the dose has in the worlds with that reading. */
+/** The days from an earlier dose that a dose's interval was measured over. */
+export type Interval = { readonly from: LineId; readonly days: number };
+
+export type Alternative = {
+  readonly dimension: DimensionId;
+  readonly reading: string;
+  readonly outcomes: readonly Outcome[];
+  /** The intervals measured in this reading's worlds, so a reviewer sees why each outcome follows. */
+  readonly intervals: readonly Interval[];
+};
 
 /**
- * One item per reading of the pair's ambiguous entry, with `line` naming that entry; or a single item for the
- * later dose when neither entry is ambiguous. Settled and needs_review verdicts carry the same list.
+ * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world; the lines it
+ * used (the dose, its baselines, and the doses that completed the series); the dose's product and the alias it was read
+ * from; the lines whose travel input decided it, when R7 did; and the dimensions that split it or could have decided it.
  */
-export type IntervalReading = { readonly line: LineId; readonly date: IsoDate; readonly intervalDays: number; readonly outcome: Outcome };
+export type Because = {
+  readonly rules: readonly RuleRef[];
+  readonly lines: readonly LineId[];
+  readonly product: KnowledgeRef;
+  readonly alias: KnowledgeRef;
+  readonly travel?: readonly LineId[];
+  readonly dimensions: readonly DimensionId[];
+};
 
-export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly previous: LineId; readonly rule: RuleRef } & (
-  | { readonly status: Outcome; readonly readings: readonly IntervalReading[] }
-  | { readonly status: 'needs_review'; readonly splitBy: readonly DimensionId[]; readonly readings: readonly IntervalReading[] }
+export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly because: Because } & (
+  | { readonly status: Outcome }
+  | { readonly status: 'needs_review'; readonly splitBy: readonly [DimensionId, ...DimensionId[]]; readonly alternatives: readonly Alternative[] }
 );
 
-export type EscalationReason =
-  | 'pointer_rejected'
-  | 'coverage_gap'
-  | 'entry_unreadable'
-  | 'too_many_ambiguous'
-  | 'too_many_worlds'
-  | 'outside_child_dates'
-  | 'outside_ncis_ages'
-  | 'series_unsupported'
-  | 'order_ambiguous';
+/** Escalations by pointer verification, before any entry is accepted. */
+export type VerificationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_unreadable';
 
-export type Escalated = { readonly kind: 'escalated'; readonly reason: EscalationReason; readonly lines: readonly LineId[] };
+/** Escalations by the engine, after verification: they keep the verified entries as evidence (ADR 0011). */
+export type EngineReason = 'too_many_worlds' | 'outside_child_dates' | 'outside_ncis_ages';
+
+export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly LineId[] } & (
+  { readonly reason: VerificationReason } | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
+);
 
 export type Assessment =
   | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
@@ -78,7 +99,7 @@ export type Citation = { readonly ref: Ref; readonly quote: string };
 export type Approval = { readonly role: 'medical lead'; readonly basis: string; readonly date: IsoDate; readonly simulated: true };
 
 /** A row of the extract's foreign-precedent section: never Singapore policy (ADR 0006). */
-export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4' | 'F5';
+export type PrecedentRef = 'F1' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7';
 
 type Approved = { readonly status: 'approved'; readonly sources: readonly [Citation, ...Citation[]]; readonly approval: Approval };
 

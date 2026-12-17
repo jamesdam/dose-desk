@@ -1,12 +1,11 @@
 import { expect, test } from 'vitest';
 import { assess } from '../../src/decide/assess.ts';
-import { PRODUCTS } from '../../src/knowledge/products.ts';
+import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES, type RuleId } from '../../src/knowledge/rules.ts';
-import type { Entry, LineId, Rule } from '../../src/types.ts';
+import type { DimensionId, Entry, LineId, Outcome, Rule } from '../../src/types.ts';
 import { RULE_EXAMPLES, type BoundaryPair } from './rule-examples.ts';
 
 const DAY_MS = 86_400_000;
-const R2KEY = { id: 'R2', version: 1 };
 
 test('each rule has the status and scope SPEC.md gives it', () => {
   expect(Object.values(RULES).map(({ key, status, appliesTo }) => `${key.id} ${status} ${appliesTo}`)).toEqual([
@@ -21,6 +20,7 @@ test('each rule has the status and scope SPEC.md gives it', () => {
     'P2 proposed past dose',
     'P3 proposed past dose',
     'P4 proposed past dose',
+    'P5 proposed past dose',
   ]);
 });
 
@@ -44,12 +44,17 @@ test('P3 names a precedent for each vaccine it covers', () => {
   expect(RULES.P3.precedents).toEqual(['F3', 'F5']);
 });
 
-test('R2 never judges a varicella pair', () => {
-  const varicella = (line: LineId, date: string): Entry => ({ line, product: PRODUCTS.Priorix.key, antigens: ['varicella'], readings: [date] });
-  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')], { dob: '2023-06-15', visit: '2025-03-13' })).toEqual({
+// Spec 003 decision 4: no dose is judged before every rule that can change its verdict is wired; varicella's come later.
+test('no varicella dose is judged yet', () => {
+  const varicella = (line: LineId, date: string): Entry => ({
+    line,
+    product: PRODUCTS.VARIVAX.key,
+    alias: ALIASES['alias:Varivax'].key,
+    antigens: ['varicella'],
+    readings: [date],
+  });
+  expect(assess([varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')], { dob: '2023-06-15', visit: '2025-03-13' }, [])).toMatchObject({
     kind: 'assessed',
-    rulesEvaluated: [R2KEY],
-    entries: [varicella('S1-L1', '2025-02-11'), varicella('S1-L2', '2025-03-13')],
     verdicts: [],
   });
 });
@@ -85,17 +90,82 @@ test.each(Object.entries(RULE_EXAMPLES) as [RuleId, BoundaryPair][])(
   },
 );
 
-// R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart"; the engine judges its pair today.
-// The pair states R2 judged alone. Once S2b wires P2, a 24-27 day gap is needs_review (QUESTIONS.md): a new test, not an edit to this one.
-test("R2's boundary pair gives its expected status through the engine", () => {
-  for (const example of RULE_EXAMPLES.R2.cases) {
+// Each MMR rule's boundary pair through the engine: the exact verdict on all three antigens of the last dose.
+type Alternatives = readonly (readonly [DimensionId, string, readonly Outcome[]])[];
+type Through =
+  | { readonly status: Outcome }
+  | { readonly splitBy: readonly DimensionId[]; readonly alternatives: Alternatives; readonly carries?: readonly [DimensionId, string] };
+const split = (splitBy: readonly DimensionId[], alternatives: Alternatives, carries?: readonly [DimensionId, string]): Through => ({
+  splitBy,
+  alternatives,
+  carries,
+});
+const P2_SPLIT: Alternatives = [
+  ['rule:P2', 'in force', ['counts']],
+  ['rule:P2', 'out of force', ['does_not_count']],
+];
+const THROUGH_ENGINE: Record<'R2' | 'R7' | 'P2' | 'P3' | 'P5', readonly [Through, Through]> = {
+  // An approved pair states its rule judged alone: R2's 27 days falls in P2's grace, so R2's outcome is P2 out of force.
+  R2: [split(['rule:P2'], P2_SPLIT, ['rule:P2', 'out of force']), { status: 'counts' }],
+  R7: [{ status: 'does_not_count' }, { status: 'counts' }],
+  // A proposed pair's in-force outcome is needs_review naming the rule, never settled by it alone (ADR 0006).
+  P2: [{ status: 'does_not_count' }, split(['rule:P2'], P2_SPLIT, ['rule:P2', 'in force'])],
+  P3: [
+    split(
+      ['rule:P3'],
+      [
+        ['rule:P3', 'in force', ['does_not_count']],
+        ['rule:P3', 'out of force', ['counts']],
+      ],
+      ['rule:P3', 'in force'],
+    ),
+    { status: 'counts' },
+  ],
+  // P5's pair stays one day apart, as every pair does, so its lower case is 27 days after the invalid dose, inside P2's
+  // grace: P5 in force gives both outcomes, depending on P2, and its pair's outcome is the world with P2 out of force.
+  P5: [
+    split(
+      ['rule:P2', 'rule:P5'],
+      [
+        ['rule:P2', 'in force', ['counts']],
+        ['rule:P2', 'out of force', ['counts', 'does_not_count']],
+        ['rule:P5', 'in force', ['counts', 'does_not_count']],
+        ['rule:P5', 'out of force', ['counts']],
+      ],
+    ),
+    { status: 'counts' },
+  ],
+};
+
+test.each(Object.keys(THROUGH_ENGINE) as (keyof typeof THROUGH_ENGINE)[])("%s's boundary pair gives its exact verdict through the engine", (id) => {
+  RULE_EXAMPLES[id].cases.forEach((example, index) => {
+    const expected = THROUGH_ENGINE[id][index]!;
     const entries = example.doses.map((dose, index): Entry => ({
       line: `S1-L${index + 1}` as LineId,
       product: PRODUCTS.Priorix.key,
+      alias: ALIASES['alias:Priorix'].key,
       antigens: PRODUCTS.Priorix.antigens,
       readings: [dose.date],
     }));
-    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date });
-    expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => verdict.status)).toEqual(Array(3).fill(example.status));
-  }
+    const travel = example.doses.flatMap((dose, index) => ('givenForTravel' in dose ? [`S1-L${index + 1}` as LineId] : []));
+    const assessment = assess(entries, { dob: example.dob, visit: example.doses.at(-1)!.date }, travel);
+    const last = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === entries.at(-1)!.line) : [];
+    const projected = last.map((verdict): Through =>
+      verdict.status === 'needs_review'
+        ? split(
+            verdict.splitBy,
+            verdict.alternatives.map(({ dimension, reading, outcomes }) => [dimension, reading, outcomes] as const),
+            'carries' in expected ? expected.carries : undefined,
+          )
+        : { status: verdict.status },
+    );
+    expect(projected).toEqual(Array(3).fill(expected));
+    // The table agrees with the pair: a settled verdict is the pair's outcome, and so is the one alternative that carries it.
+    const pairOutcome = 'status' in example ? example.status : example.ifInForce;
+    if ('status' in expected) expect(expected.status).toBe(pairOutcome);
+    else if (expected.carries)
+      expect(expected.alternatives.find(([dimension, reading]) => dimension === expected.carries![0] && reading === expected.carries![1])![2]).toEqual([
+        pairOutcome,
+      ]);
+  });
 });

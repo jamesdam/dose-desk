@@ -1,10 +1,39 @@
 {
   "case": "hard-01",
   "kind": "assessed",
-  "baselines": ["S1-L3"],
   "verdicts": [
-    { "line": "S1-L4", "antigen": "measles", "status": "needs_review", "splitBy": ["date:S1-L4"] },
-    { "line": "S1-L4", "antigen": "mumps", "status": "needs_review", "splitBy": ["date:S1-L4"] },
-    { "line": "S1-L4", "antigen": "rubella", "status": "needs_review", "splitBy": ["date:S1-L4"] }
+    { "line": "S1-L3", "antigen": "measles", "status": "counts" },
+    { "line": "S1-L3", "antigen": "mumps", "status": "counts" },
+    { "line": "S1-L3", "antigen": "rubella", "status": "counts" },
+    {
+      "line": "S1-L4",
+      "antigen": "measles",
+      "status": "needs_review",
+      "splitBy": ["date:S1-L4"],
+      "alternatives": [
+        { "dimension": "date:S1-L4", "reading": "2025-03-04", "outcomes": ["does_not_count"], "intervals": [{ "from": "S1-L3", "days": 21 }] },
+        { "dimension": "date:S1-L4", "reading": "2025-04-03", "outcomes": ["counts"], "intervals": [{ "from": "S1-L3", "days": 51 }] }
+      ]
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "mumps",
+      "status": "needs_review",
+      "splitBy": ["date:S1-L4"],
+      "alternatives": [
+        { "dimension": "date:S1-L4", "reading": "2025-03-04", "outcomes": ["does_not_count"], "intervals": [{ "from": "S1-L3", "days": 21 }] },
+        { "dimension": "date:S1-L4", "reading": "2025-04-03", "outcomes": ["counts"], "intervals": [{ "from": "S1-L3", "days": 51 }] }
+      ]
+    },
+    {
+      "line": "S1-L4",
+      "antigen": "rubella",
+      "status": "needs_review",
+      "splitBy": ["date:S1-L4"],
+      "alternatives": [
+        { "dimension": "date:S1-L4", "reading": "2025-03-04", "outcomes": ["does_not_count"], "intervals": [{ "from": "S1-L3", "days": 21 }] },
+        { "dimension": "date:S1-L4", "reading": "2025-04-03", "outcomes": ["counts"], "intervals": [{ "from": "S1-L3", "days": 51 }] }
+      ]
+    }
   ]
 }

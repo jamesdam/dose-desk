@@ -5,134 +5,148 @@ import type { Child, Entry, IsoDate, LineId } from '../../src/types.ts';
 const mmr = (line: LineId, ...readings: [IsoDate, ...IsoDate[]]): Entry => ({
   line,
   product: { id: 'Priorix', version: 1 },
+  alias: { id: 'alias:Priorix', version: 1 },
   antigens: ['measles', 'mumps', 'rubella'],
   readings,
 });
 const R2 = { id: 'R2', version: 1 };
 const CHILD: Child = { dob: '2023-06-15', visit: '2025-12-31' };
-const statusesOf = (entries: Entry[]) => {
-  const assessment = assess(entries, CHILD);
+const statusesOf = (entries: Entry[], child = CHILD, travel: LineId[] = []) => {
+  const assessment = assess(entries, child, travel);
   return assessment.kind === 'assessed' ? assessment.verdicts.map((verdict) => verdict.status) : assessment;
 };
 
-// R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart".
-test('R2: a second MMR dose 27 days after the first does not count; 28 and 51 days count', () => {
-  expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-03-10')])).toEqual(Array(3).fill('does_not_count'));
-  expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-03-11')])).toEqual(Array(3).fill('counts'));
-  expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-04-03')])).toEqual(Array(3).fill('counts'));
+// R2, NCIS p3 Q5: catch-up MMR is a "2-dose series at least 4 weeks apart". 23 days is outside P2's grace.
+test('R2: a second dose 23 days after the first does not count; 28 and 51 days count', () => {
+  expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-03-06')])).toEqual([...Array(3).fill('counts'), ...Array(3).fill('does_not_count')]);
+  expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-03-11')])).toEqual(Array(6).fill('counts'));
+  expect(statusesOf([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-04-03')])).toEqual(Array(6).fill('counts'));
 });
 
-test('the earliest dose is a dated baseline with no verdict; each antigen is judged on its own', () => {
-  expect(assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-04-03')], CHILD)).toEqual({
-    kind: 'assessed',
-    rulesEvaluated: [R2],
-    entries: [mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-04-03')],
-    verdicts: ['measles', 'mumps', 'rubella'].map((antigen) => ({
-      line: 'S1-L4',
-      antigen,
-      previous: 'S1-L3',
-      rule: R2,
-      status: 'counts',
-      readings: [{ line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' }],
-    })),
-  });
+// Spec 003 check 2: a repeat gap of 24-27 days meets R2 only with P2's proposed 4-day grace, so it is needs_review naming P2.
+test.each(['2025-03-07', '2025-03-10'])('a second dose on %s, 24 or 27 days after the first, is needs_review split by P2', (date) => {
+  const assessment = assess([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', date)], CHILD, []);
+  const second = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === 'S1-L2') : [];
+  expect(second.map((verdict) => verdict.status === 'needs_review' && [verdict.antigen, verdict.splitBy])).toEqual(
+    ['measles', 'mumps', 'rubella'].map((antigen) => [antigen, ['rule:P2']]),
+  );
 });
 
-test('readings that disagree give needs_review, with each reading and its R2 outcome', () => {
-  const assessment = assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-03-04', '2025-04-03')], CHILD);
+// Spec 003 check 2: a first dose has no approved minimum age; it counts under R2's series. P3 is evaluated, but at 12
+// months or older it can't change the dose, so the trace names no dimension (check 3).
+test('a first dose at 12 months or older counts, citing R2 and its alias, with no dimension in its trace', () => {
+  const assessment = assess([mmr('S1-L3', '2025-02-11')], CHILD, []);
+  expect(assessment.kind === 'assessed' && assessment.rulesEvaluated.map((rule) => rule.id)).toContain('P3');
   expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toEqual({
-    line: 'S1-L4',
+    line: 'S1-L3',
     antigen: 'measles',
-    previous: 'S1-L3',
-    rule: R2,
-    status: 'needs_review',
-    splitBy: ['date:S1-L4'],
-    readings: [
-      { line: 'S1-L4', date: '2025-03-04', intervalDays: 21, outcome: 'does_not_count' },
-      { line: 'S1-L4', date: '2025-04-03', intervalDays: 51, outcome: 'counts' },
-    ],
-  });
-});
-
-// Which earlier dose a later interval is measured from, and what same-day entries mean, are open (QUESTIONS.md; S2b).
-test('an antigen with more than two entries settles no verdict', () => {
-  expect(assess([mmr('S1-L1', '2025-02-11'), mmr('S1-L2', '2025-02-20'), mmr('S1-L3', '2025-03-12')], CHILD)).toEqual({
-    kind: 'escalated',
-    reason: 'series_unsupported',
-    lines: ['S1-L1', 'S1-L2', 'S1-L3'],
-  });
-});
-
-test('two entries on the same date, in any reading, settle no verdict', () => {
-  expect(assess([mmr('S1-L1', '2025-03-04'), mmr('S1-L2', '2025-03-04')], CHILD)).toEqual({
-    kind: 'escalated',
-    reason: 'series_unsupported',
-    lines: ['S1-L1', 'S1-L2'],
-  });
-  expect(assess([mmr('S1-L1', '2025-03-04'), mmr('S1-L2', '2025-03-04', '2025-04-03')], CHILD)).toEqual({
-    kind: 'escalated',
-    reason: 'series_unsupported',
-    lines: ['S1-L1', 'S1-L2'],
-  });
-});
-
-test('a dose order that depends on how a date is read escalates instead of picking one', () => {
-  // 03/04/2025 is 4 March (before 20 Mar 2025) or 3 April (after it).
-  expect(assess([mmr('S1-L1', '2025-03-04', '2025-04-03'), mmr('S1-L2', '2025-03-20')], CHILD)).toEqual({
-    kind: 'escalated',
-    reason: 'order_ambiguous',
-    lines: ['S1-L1', 'S1-L2'],
-  });
-});
-
-test("a settled verdict over an ambiguous earlier dose lists that dose's readings and their intervals", () => {
-  const assessment = assess([mmr('S1-L1', '2025-03-04', '2025-04-03'), mmr('S1-L2', '2025-06-20')], CHILD);
-  expect(assessment.kind === 'assessed' && assessment.verdicts[0]).toMatchObject({
-    line: 'S1-L2',
-    previous: 'S1-L1',
+    because: { rules: [R2], lines: ['S1-L3'], product: { id: 'Priorix', version: 1 }, alias: { id: 'alias:Priorix', version: 1 }, dimensions: [] },
     status: 'counts',
-    readings: [
-      { line: 'S1-L1', date: '2025-03-04', intervalDays: 108, outcome: 'counts' },
-      { line: 'S1-L1', date: '2025-04-03', intervalDays: 78, outcome: 'counts' },
-    ],
   });
+});
+
+// P3 is proposed (F3, F5): a dose before the first birthday is needs_review naming it, unless R7's travel input decides.
+test('a first dose under 12 months is needs_review naming P3; given for travel at 6-11 months, R7 settles it', () => {
+  const child: Child = { dob: '2024-06-15', visit: '2025-12-31' };
+  const early = [mmr('S1-L3', '2025-03-01')];
+  expect(statusesOf(early, child)).toEqual(Array(3).fill('needs_review'));
+  const assessment = assess(early, child, []);
+  expect(assessment.kind === 'assessed' && 'splitBy' in assessment.verdicts[0]! && assessment.verdicts[0].splitBy).toEqual(['rule:P3']);
+  expect(statusesOf(early, child, ['S1-L3'])).toEqual(Array(3).fill('does_not_count'));
+  const travelled = assess(early, child, ['S1-L3']);
+  expect(travelled.kind === 'assessed' && travelled.verdicts[0]!.because).toMatchObject({
+    rules: [{ id: 'R7', version: 1 }],
+    travel: ['S1-L3'],
+    dimensions: [],
+  });
+});
+
+// P5 (F6, F7): CDSi measures from the previous dose, counted or not; out of force, from the last dose that counted.
+test('a third dose 28 days or more after the last counted dose but under 28 after an invalid one is needs_review naming P5', () => {
+  const doses = [mmr('S1-L1', '2025-02-01'), mmr('S1-L2', '2025-02-22'), mmr('S1-L3', '2025-03-13')];
+  const assessment = assess(doses, CHILD, []);
+  const third = assessment.kind === 'assessed' ? assessment.verdicts.find((verdict) => verdict.line === 'S1-L3') : undefined;
+  expect(third).toMatchObject({ status: 'needs_review', splitBy: ['rule:P5'], because: { lines: ['S1-L1', 'S1-L2', 'S1-L3'], dimensions: ['rule:P5'] } });
+});
+
+// Spec 003 decision 1: a same-day entry is a previous dose (F7), so it is 0 days from its baseline under either reading of P5.
+test('a same-day duplicate settles does_not_count and names the other line', () => {
+  const assessment = assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-02-11')], CHILD, []);
+  expect(assessment.kind === 'assessed' && assessment.verdicts.find((verdict) => verdict.line === 'S1-L4')).toMatchObject({
+    status: 'does_not_count',
+    because: { rules: [R2], lines: ['S1-L3', 'S1-L4'] },
+  });
+});
+
+// Spec 003 decision 1 holds for a duplicate of any counting dose, judged before the series count, in every world.
+test.each([
+  { name: 'of a counting second dose', dates: ['2025-01-02', '2025-03-03', '2025-03-03'], lines: ['S1-L2', 'S1-L3'] },
+  { name: 'of a 26-day second dose that P2 splits', dates: ['2025-01-02', '2025-01-28', '2025-01-28'], lines: ['S1-L1', 'S1-L2', 'S1-L3'] },
+  { name: 'of a third dose that P5 splits', dates: ['2025-03-01', '2025-03-22', '2025-03-29', '2025-03-29'], lines: ['S1-L3', 'S1-L4'] },
+])('a same-day duplicate $name settles does_not_count, naming the other line', ({ dates, lines }) => {
+  const entries = dates.map((date, index) => mmr(`S1-L${index + 1}`, date));
+  const duplicate = entries.at(-1)!.line;
+  const assessment = assess(entries, CHILD, []);
+  const verdicts = assessment.kind === 'assessed' ? assessment.verdicts.filter((verdict) => verdict.line === duplicate) : [];
+  expect(verdicts.map(({ status, because }) => [status, because.lines])).toEqual(Array(3).fill(['does_not_count', lines]));
+});
+
+// ADR 0003: a dose after the series is complete is extraneous, not counted and not repeated.
+test('a dose after two that count is extraneous, naming the doses that counted', () => {
+  const assessment = assess([mmr('S1-L1', '2025-01-02'), mmr('S1-L2', '2025-03-03'), mmr('S1-L3', '2025-05-02')], CHILD, []);
+  const verdicts = assessment.kind === 'assessed' ? assessment.verdicts : [];
+  expect(verdicts.map((verdict) => verdict.status)).toEqual([...Array(6).fill('counts'), ...Array(3).fill('extraneous')]);
+  expect(verdicts.at(-1)!.because).toMatchObject({ rules: [R2], lines: ['S1-L1', 'S1-L2', 'S1-L3'] });
+});
+
+// ADR 0002: each world orders its own doses, so an order that depends on a reading is judged in both orders.
+test('a dose order that depends on how a date is read is judged in each order', () => {
+  // 03/04/2025 is 4 March (before 20 March) or 3 April (after it); the later dose is under 24 days either way.
+  const assessment = assess([mmr('S1-L1', '2025-03-04', '2025-04-03'), mmr('S1-L2', '2025-03-20')], CHILD, []);
+  expect(assessment.kind === 'assessed' && assessment.verdicts.map((verdict) => 'splitBy' in verdict && verdict.splitBy)).toEqual(
+    Array(6).fill(['date:S1-L1']),
+  );
 });
 
 // ADR 0002: above 4,096 worlds the whole case escalates, naming the line of every ambiguous fact.
 test('thirteen ambiguous dates are too many worlds', () => {
   const entries = Array.from({ length: 13 }, (_, index) => mmr(`S1-L${index + 1}`, '2025-03-04', '2025-04-03'));
-  expect(assess(entries, CHILD)).toEqual({ kind: 'escalated', reason: 'too_many_worlds', lines: entries.map((entry) => entry.line) });
+  expect(assess(entries, CHILD, [])).toMatchObject({ kind: 'escalated', reason: 'too_many_worlds', lines: entries.map((entry) => entry.line) });
 });
 
 // Spec 003 decision 3: a reading the child's dates rule out escalates, so an ambiguity is never resolved by dropping a reading.
 test('a reading before the birth or after the visit escalates the case with its line', () => {
   const child: Child = { dob: '2024-03-10', visit: '2025-03-31' };
-  expect(assess([mmr('S1-L3', '2024-03-09'), mmr('S1-L4', '2025-03-04')], child)).toEqual({
+  expect(assess([mmr('S1-L3', '2024-03-09'), mmr('S1-L4', '2025-03-04')], child, [])).toMatchObject({
     kind: 'escalated',
     reason: 'outside_child_dates',
     lines: ['S1-L3'],
   });
-  expect(assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-03-04', '2025-04-03')], child)).toEqual({
+  expect(assess([mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-03-04', '2025-04-03')], child, [])).toMatchObject({
     kind: 'escalated',
     reason: 'outside_child_dates',
     lines: ['S1-L4'],
   });
-  expect(assess([mmr('S1-L3', '2024-03-10'), mmr('S1-L4', '2025-03-31')], child).kind).toBe('assessed');
+  expect(assess([mmr('S1-L3', '2024-03-10'), mmr('S1-L4', '2025-03-31')], child, []).kind).toBe('assessed');
 });
 
 // The NCIS covers birth to age 17 (QUESTIONS.md, ages over 17); the 18th birthday uses the CDSi calendar.
 test('a visit on or after the 18th birthday escalates the case', () => {
   const entries = [mmr('S1-L3', '2025-02-11'), mmr('S1-L4', '2025-04-03')];
-  expect(assess(entries, { dob: '2007-04-03', visit: '2025-04-03' })).toEqual({ kind: 'escalated', reason: 'outside_ncis_ages', lines: ['S1-L3', 'S1-L4'] });
-  expect(assess(entries, { dob: '2007-04-04', visit: '2025-04-03' }).kind).toBe('assessed');
+  expect(assess(entries, { dob: '2007-04-03', visit: '2025-04-03' }, [])).toMatchObject({
+    kind: 'escalated',
+    reason: 'outside_ncis_ages',
+    lines: ['S1-L3', 'S1-L4'],
+  });
+  expect(assess(entries, { dob: '2007-04-04', visit: '2025-04-03' }, []).kind).toBe('assessed');
 });
 
 // Regressions at both ends of the accepted date range (PR 1 review finding 2).
 test('the 18th birthday is exact at both ends of the accepted date range', () => {
   const early = [mmr('S1-L3', '1901-02-11'), mmr('S1-L4', '1901-04-03')];
-  expect(assess(early, { dob: '1900-01-01', visit: '1918-01-01' }).kind).toBe('escalated');
-  expect(assess(early, { dob: '1900-01-01', visit: '1917-12-31' }).kind).toBe('assessed');
+  expect(assess(early, { dob: '1900-01-01', visit: '1918-01-01' }, []).kind).toBe('escalated');
+  expect(assess(early, { dob: '1900-01-01', visit: '1917-12-31' }, []).kind).toBe('assessed');
   const late = [mmr('S1-L3', '2099-02-11'), mmr('S1-L4', '2099-04-03')];
-  expect(assess(late, { dob: '2081-12-31', visit: '2099-12-31' }).kind).toBe('escalated');
-  expect(assess(late, { dob: '2081-12-31', visit: '2099-12-30' }).kind).toBe('assessed');
+  expect(assess(late, { dob: '2081-12-31', visit: '2099-12-31' }, []).kind).toBe('escalated');
+  expect(assess(late, { dob: '2081-12-31', visit: '2099-12-30' }, []).kind).toBe('assessed');
 });
