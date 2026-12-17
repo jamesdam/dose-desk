@@ -28,10 +28,10 @@ test(
   () => {
     fc.assert(
       fc.property(fc.oneof(history, withUnsupported), fc.subarray([...APPROVALS]), variant, ({ entries, travel }, approvals, { rules, changed }) => {
-        const before = assess(entries, CHILD, travel, CURRENT);
+        const before = assess(entries, CHILD, travel, [], CURRENT);
         if (before.kind !== 'assessed') return;
-        const approved = verdictsOf(assess(entries, CHILD, travel, { ...CURRENT, approvals }));
-        const varied = verdictsOf(assess(entries, CHILD, travel, { ...CURRENT, rules }));
+        const approved = verdictsOf(assess(entries, CHILD, travel, [], { ...CURRENT, approvals }));
+        const varied = verdictsOf(assess(entries, CHILD, travel, [], { ...CURRENT, rules }));
         for (const { line, antigen, status } of before.verdicts) {
           if (status === 'needs_review') continue;
           const key = `${line} ${antigen}`;

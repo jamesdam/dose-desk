@@ -5,10 +5,9 @@ import { replay } from './agent/replay.ts';
 import { bookletLines } from './data/booklet.ts';
 import { readChild } from './data/child.ts';
 import { approvalsFrom } from './decide/approvals.ts';
-import { assess } from './decide/assess.ts';
-import { verify } from './decide/verify.ts';
-import { RULES } from './knowledge/rules.ts';
-import type { ApprovalRecord, Assessment, Identity } from './types.ts';
+import { decide, type Inputs } from './decide/inputs.ts';
+import { verify, type Verified } from './decide/verify.ts';
+import type { ApprovalRecord, Assessment, Escalated, Identity } from './types.ts';
 
 async function readIdentity(path: string): Promise<Identity> {
   const identity: unknown = JSON.parse(await readFile(path, 'utf8'));
@@ -29,11 +28,16 @@ export async function readApprovals(path: string): Promise<ApprovalRecord[]> {
   return approvalsFrom(records);
 }
 
-/** Booklet text → masked request (the child's dates stay with code)  → replayed pointers → verified entries → assessment. */
-export async function runCase(caseDir: string, approvals: readonly ApprovalRecord[]): Promise<Assessment> {
-  const child = await readChild(join(caseDir, 'child.json'));
+/** The model step: booklet text → masked request (the child's dates stay with code) → replayed pointers → verified entries. */
+async function investigate(caseDir: string): Promise<Verified | Escalated> {
   const lines = bookletLines(await readFile(join(caseDir, 'booklet.txt'), 'utf8'));
   const { request, maskedLines } = buildRequest(lines, await readIdentity(join(caseDir, 'identity.json')));
-  const verified = verify(await replay(request, join(caseDir, 'recordings')), lines, maskedLines);
-  return verified.kind === 'verified' ? assess(verified.entries, child, [], { rules: RULES, approvals }) : verified;
+  return verify(await replay(request, join(caseDir, 'recordings')), lines, maskedLines);
+}
+
+/** Investigates the case, then decides it under the inputs given after the model step. */
+export async function runCase(caseDir: string, inputs: Inputs): Promise<Assessment> {
+  const child = await readChild(join(caseDir, 'child.json'));
+  const evidence = await investigate(caseDir);
+  return evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
 }

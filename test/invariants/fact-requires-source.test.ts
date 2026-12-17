@@ -4,7 +4,7 @@ import { assess } from '../../src/decide/assess.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
 import { RULES } from '../../src/knowledge/rules.ts';
-import type { ApprovalRecord, Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
+import type { Answer, ApprovalRecord, Assessment, Entry, IsoDate, KnowledgeRef, LineId, UnsupportedEntry } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { APPROVALS, CHILD, history, PROPERTY_TIMEOUT_MS, withUnsupported } from './histories.ts';
 import { CURRENT } from '../knowledge/current.ts';
@@ -20,7 +20,7 @@ const aliasLinks = (alias: KnowledgeRef, product: KnowledgeRef) =>
   Object.values(ALIASES).some((known) => resolves(alias, [known.key]) && resolves(product, [known.product]));
 
 /** Every reference in an assessment that doesn't resolve to the knowledge base, the case's own entries or the approvals submitted. */
-function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] = []): string[] {
+function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] = [], given: readonly Answer[] = []): string[] {
   const entries: readonly Entry[] = assessment.kind === 'assessed' ? assessment.entries : 'entries' in assessment ? assessment.entries : [];
   const lines = new Set(entries.map((entry) => entry.line));
   const proposed = new Set(Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [`rule:${rule.key.id}`] : [])));
@@ -42,6 +42,11 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
     ...(assessment.kind === 'escalated' ? assessment.lines.filter((line) => !lines.has(line)).map((line) => `escalation line ${line}`) : []),
   ];
   if (assessment.kind !== 'assessed') return missing;
+  const { question, awaitingApproval } = assessment;
+  if (question && !resolves(question.policy, policies)) missing.push(`question policy ${question.policy.id}`);
+  if (question && !dimensionResolves(question.dimension)) missing.push(`question dimension ${question.dimension}`);
+  const proposedItems = [...Object.values(RULES).flatMap((rule) => (rule.status === 'proposed' ? [rule.key] : [])), ...proposedAliases];
+  missing.push(...(awaitingApproval ?? []).filter((item) => !resolves(item, proposedItems)).map((item) => `awaiting ${item.id}`));
   for (const { line, because, ...verdict } of assessment.verdicts) {
     missing.push(...because.rules.filter((rule) => !resolves(rule, rules)).map((rule) => `${line} rule ${rule.id} v${rule.version}`));
     missing.push(...because.lines.filter((used) => !lines.has(used)).map((used) => `${line} line ${used}`));
@@ -60,12 +65,30 @@ function dangling(assessment: Assessment, submitted: readonly ApprovalRecord[] =
         )
         .map((item) => `${line} approval ${item.id}`),
     );
+    // An answer resolves when the nurse gave it and it names one of the entry's verified readings.
+    missing.push(
+      ...(because.answers ?? [])
+        .filter(
+          (answer) =>
+            !given.some((other) => other.line === answer.line && other.reading === answer.reading) ||
+            !entries.some((entry) => entry.line === answer.line && entry.readings.includes(answer.reading)),
+        )
+        .map((answer) => `${line} answer ${answer.line}=${answer.reading}`),
+    );
     if ('splitBy' in verdict) missing.push(...verdict.splitBy.filter((id) => !because.dimensions.includes(id)).map((id) => `${line} split ${id} untraced`));
   }
   return missing;
 }
 
 // Invariant 2 and ADR 0011: every reference in the why-trace resolves to a knowledge item or to the case's evidence.
+// Code review of PR 5, finding 1: an answer a verdict cites names an answer given and one of its entry's readings.
+test('hard-01 answered cites an answer that resolves, and an answer not given is reported', () => {
+  const given: Answer[] = [{ line: 'S1-L4', reading: '2025-04-03' }];
+  const assessment: Assessment = JSON.parse(assessCase('hard-01', 'data/cases', ['--answer', 'S1-L4=2025-04-03']).stdout);
+  expect(dangling(assessment, [], given)).toEqual([]);
+  expect(new Set(dangling(assessment))).toEqual(new Set(['S1-L4 answer S1-L4=2025-04-03']));
+});
+
 test("every reference in hard-01's assessment resolves", () => {
   const assessment: Assessment = JSON.parse(assessCase('hard-01').stdout);
   expect(assessment.kind).toBe('assessed');
@@ -80,7 +103,7 @@ test('an escalation after verification keeps the verified entries, and its refer
     antigens: PRODUCTS.Priorix.antigens,
     readings: ['2019-02-11'],
   };
-  const assessment = assess([entry], CHILD, [], CURRENT);
+  const assessment = assess([entry], CHILD, [], [], CURRENT);
   expect(assessment).toEqual({ kind: 'escalated', reason: 'outside_child_dates', lines: ['S1-L3'], entries: [entry] });
   expect(dangling(assessment)).toEqual([]);
 });
@@ -102,13 +125,13 @@ test("an unsupported entry's references resolve, and broken ones are reported", 
     read('S1-L3', '2021-03-05'),
     unsupported('S1-L4', '2021-06-01'),
   ];
-  const assessment = assess(entries, CHILD, [], CURRENT);
+  const assessment = assess(entries, CHILD, [], [], CURRENT);
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   expect(assessment.verdicts.some((verdict) => 'splitBy' in verdict && verdict.splitBy.includes('product:S1-L2'))).toBe(true);
   expect(dangling(assessment)).toEqual([]);
   // Approved, the alias reads S1-L2 as M-M-R II, and the verdicts that relied on it name the approval.
   const approval = { item: ALIASES['alias:MMR-II'].key, role: 'medical lead', basis: 'Synthetic', date: '2026-12-17', simulated: true } as const;
-  const approved = assess(entries, CHILD, [], { ...CURRENT, approvals: [approval] });
+  const approved = assess(entries, CHILD, [], [], { ...CURRENT, approvals: [approval] });
   expect(approved.kind === 'assessed' && approved.verdicts.some((verdict) => verdict.because.approvals !== undefined)).toBe(true);
   expect(dangling(approved, [approval])).toEqual([]);
   expect(new Set(dangling(approved))).toEqual(new Set(['S1-L2 approval alias:MMR-II', 'S1-L3 approval alias:MMR-II']));
@@ -136,7 +159,7 @@ test(
   () => {
     fc.assert(
       fc.property(fc.oneof(history, withUnsupported), fc.subarray([...APPROVALS]), ({ entries, travel }, approvals) => {
-        expect(dangling(assess(entries, CHILD, travel, { ...CURRENT, approvals }), approvals)).toEqual([]);
+        expect(dangling(assess(entries, CHILD, travel, [], { ...CURRENT, approvals }), approvals)).toEqual([]);
       }),
     );
   },

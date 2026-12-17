@@ -2,6 +2,7 @@ import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import type { Rules } from '../knowledge/rules.ts';
 import type {
   Alternative,
+  Answer,
   Antigen,
   ApprovalRecord,
   Assessment,
@@ -74,10 +75,22 @@ const escalate = (reason: EngineReason, entries: readonly Entry[], atFault: read
 
 /**
  * One dimension per entry with more than one reading, one per unsupported entry, and one per proposed rule evaluated
- * (ADR 0002); an approved rule's dimension keeps only its in-force reading.
+ * (ADR 0002).
  */
-const dimensionsOf = (entries: readonly Entry[], evaluated: readonly RuleRef[], rules: Rules, approved: ReadonlySet<string>): Dimension[] => [
-  ...entries.filter((entry) => entry.readings.length > 1).map((entry): Dimension => ({ id: `date:${entry.line}`, readings: entry.readings })),
+const dimensionsOf = (
+  entries: readonly Entry[],
+  evaluated: readonly RuleRef[],
+  rules: Rules,
+  approved: ReadonlySet<string>,
+  answered: ReadonlyMap<LineId, IsoDate>,
+): Dimension[] => [
+  // An answered date keeps only the reading the nurse gave, as an approved rule keeps only its in-force reading.
+  ...entries
+    .filter((entry) => entry.readings.length > 1)
+    .map((entry): Dimension => {
+      const answer = answered.get(entry.line);
+      return { id: `date:${entry.line}`, readings: answer === undefined ? entry.readings : [answer] };
+    }),
   ...entries.flatMap((entry): Dimension[] => ('antigens' in entry ? [] : [{ id: `product:${entry.line}`, readings: [...CONTENTS.keys()] }])),
   ...proposedOf(rules)
     .filter((rule) => evaluated.includes(rule.key))
@@ -252,13 +265,25 @@ const readWith =
     return { line: entry.line, product: product.key, alias: entry.awaitingApproval, antigens: product.antigens, readings: entry.readings };
   };
 
-export function assess(verified: readonly Entry[], child: Child, travel: readonly LineId[], { rules, approvals }: Knowledge): Assessment {
+/** Whether an entry is the dose, or comes before it in some world's walk order (date, then line), so it can change its verdict. */
+const mayPrecede = (entry: Entry, dose: Entry) =>
+  entry.line === dose.line ||
+  entry.readings.some((reading) => dose.readings.some((date) => reading < date || (reading === date && byLine(entry.line, dose.line) < 0)));
+
+export function assess(
+  verified: readonly Entry[],
+  child: Child,
+  travel: readonly LineId[],
+  answers: readonly Answer[],
+  { rules, approvals }: Knowledge,
+): Assessment {
   const { R3, R7, P3 } = rules;
   // A record pins its item only at the item's current version, so a stale one passed in memory pins nothing (ADR 0011).
   const current = [...proposedOf(rules), ...Object.values(ALIASES)].map(({ key }) => key);
   const pinning = approvals.filter(({ item }) => current.some(({ id, version }) => id === item.id && version === item.version));
   const approved = new Set(pinning.map(({ item }) => item.id));
   const entries = verified.map(readWith(approved));
+  const answered = new Map(answers.flatMap(({ line, reading }) => (reading === "I don't know" ? [] : [[line, reading] as const])));
   // The entries an approved alias read: another content could change the verdict of the entry itself, or of a dose it
   // comes before in some world's walk order (date, then line).
   const aliasRead = verified.filter(
@@ -271,7 +296,7 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
   if (impossible.length > 0) return escalate('outside_child_dates', entries, impossible);
 
   const rulesEvaluated = rulesFor(entries, rules);
-  const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved);
+  const dimensions = dimensionsOf(entries, rulesEvaluated, rules, approved, answered);
   const worlds = worldsOf(dimensions);
   if (worlds === 'too many')
     return escalate(
@@ -302,22 +327,23 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
         }),
       };
       const verdict = verdictOf(dose.line, antigen, worlds, judgedIn, because);
-      // A verdict relies on a rule approval its walk consulted, and on an alias approval that read the dose itself or an
-      // entry ahead of it in walk order, since that entry's other contents could have changed it.
+      // A verdict relies on a rule approval its walk consulted, and on an alias approval or an answer that pinned the dose
+      // itself or an entry ahead of it in walk order, since that entry's other contents or dates could have changed it.
       const used = pinning
         .filter(
           ({ item }) =>
             judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||
-            aliasRead.some(
-              (entry) =>
-                entry.awaitingApproval!.id === item.id &&
-                (entry.line === dose.line ||
-                  entry.readings.some((reading) => dose.readings.some((date) => reading < date || (reading === date && byLine(entry.line, dose.line) < 0)))),
-            ),
+            aliasRead.some((entry) => entry.awaitingApproval!.id === item.id && mayPrecede(entry, dose)),
         )
         .map(({ item }) => item)
         .sort((a, b) => a.id.localeCompare(b.id));
-      return used.length > 0 ? { ...verdict, because: { ...verdict.because, approvals: used } } : verdict;
+      const pinned = entries
+        .filter((entry) => answered.has(entry.line) && entry.readings.length > 1 && mayPrecede(entry, dose))
+        .map((entry) => ({ line: entry.line, reading: answered.get(entry.line)! }));
+      return {
+        ...verdict,
+        because: { ...verdict.because, ...(used.length > 0 && { approvals: used }), ...(pinned.length > 0 && { answers: pinned }) },
+      };
     });
   });
   verdicts.sort((a, b) => byLine(a.line, b.line));

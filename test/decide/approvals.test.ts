@@ -52,7 +52,7 @@ const L2: Entry = { line: 'S1-L2', readings: ['2021-02-14'], ...unsupported, awa
 const L3: Entry = { line: 'S1-L3', readings: ['2023-06-01'], ...unsupported };
 
 const assessedWith = (approvals: readonly ApprovalRecord[]) => {
-  const assessment: Assessment = assess([L1, L2, L3], CHILD, [], { ...CURRENT, approvals });
+  const assessment: Assessment = assess([L1, L2, L3], CHILD, [], [], { ...CURRENT, approvals });
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   return assessment;
 };
@@ -101,7 +101,7 @@ const priorix = (line: Entry['line'], date: IsoDate): Entry => ({
   readings: [date],
 });
 const lastVerdicts = (entries: readonly Entry[], approvals: readonly ApprovalRecord[]) => {
-  const assessment = assess(entries, CHILD, [], { ...CURRENT, approvals });
+  const assessment = assess(entries, CHILD, [], [], { ...CURRENT, approvals });
   if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
   return on(entries.at(-1)!.line, assessment.verdicts).map((verdict) => [verdict.antigen, verdict.status, verdict.because.approvals]);
 };
@@ -151,7 +151,7 @@ test('approving a later same-day alias leaves the earlier sibling untouched', ()
     { line: 'S1-L2', readings: ['2022-01-01'], ...unsupported, awaitingApproval: ALIASES['alias:MMR-II'].key },
   ];
   const first = (approvals: readonly ApprovalRecord[]) => {
-    const assessment = assess(entries, CHILD, [], { ...CURRENT, approvals });
+    const assessment = assess(entries, CHILD, [], [], { ...CURRENT, approvals });
     if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
     return on('S1-L1', assessment.verdicts);
   };

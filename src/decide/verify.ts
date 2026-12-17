@@ -3,7 +3,8 @@ import { POLICIES } from '../knowledge/policies.ts';
 import { aliasesIn, PRODUCTS } from '../knowledge/products.ts';
 import type { Entry, Escalated, Line, LineId, Pointer, VerificationReason } from '../types.ts';
 
-export type Verified = { readonly kind: 'verified'; readonly entries: readonly Entry[] };
+/** The verified entries, with each entry's date as the booklet writes it, which a question quotes. */
+export type Verified = { readonly kind: 'verified'; readonly entries: readonly Entry[]; readonly written: ReadonlyMap<LineId, string> };
 
 function isPointer(value: unknown): value is Pointer {
   if (typeof value !== 'object' || value === null) return false;
@@ -69,5 +70,10 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
       uncovered.map((line) => line.id),
     );
 
-  return { kind: 'verified', entries: read.map(({ entry }) => entry).filter((entry) => entry !== undefined) };
+  return {
+    kind: 'verified',
+    entries: read.map(({ entry }) => entry).filter((entry) => entry !== undefined),
+    // A read entry has exactly one written date.
+    written: new Map(read.map(({ line }) => [line.id, writtenDates(line.text)[0]!.written])),
+  };
 }

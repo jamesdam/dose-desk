@@ -74,11 +74,14 @@ export type Alternative = {
   readonly intervals: readonly Interval[];
 };
 
+/** The nurse's answer to a date question: one of the entry's readings, or "I don't know", which pins nothing (ADR 0002). */
+export type Answer = { readonly line: LineId; readonly reading: IsoDate | "I don't know" };
+
 /**
  * The why-trace of a verdict (ADR 0011): references, not copies. The rules that decided it in any world; the lines it
  * used (the dose, its baselines, and the doses that completed the series); the dose's product and the alias it was read
  * from; the lines whose travel input decided it, when R7 did; the child's birth date, when an age did; the dimensions that
- * split it or could have decided it; and the approvals it relied on.
+ * split it or could have decided it; and the approvals and answers it relied on.
  */
 export type Because = {
   readonly rules: readonly RuleRef[];
@@ -91,6 +94,8 @@ export type Because = {
   readonly dimensions: readonly DimensionId[];
   /** The approvals that pinned one of its dimensions or read one of its lines' products, when any did. */
   readonly approvals?: readonly KnowledgeRef[];
+  /** The nurse's answers that pinned a date it relied on, when any did. */
+  readonly answers?: readonly (Answer & { readonly reading: IsoDate })[];
 };
 
 export type Verdict = { readonly line: LineId; readonly antigen: Antigen; readonly because: Because } & (
@@ -108,8 +113,24 @@ export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly L
   { readonly reason: VerificationReason } | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
 );
 
+/** The one question a case asks (SPEC.md invariant 3): its policy, the date it is about, its wording and the answers it takes. */
+export type Question = {
+  readonly policy: KnowledgeRef;
+  readonly dimension: `date:${LineId}`;
+  readonly text: string;
+  readonly answers: readonly (IsoDate | "I don't know")[];
+};
+
+/** An assessment, with the question to ask, and the proposed items a split turns on, when there are any. */
 export type Assessment =
-  | { readonly kind: 'assessed'; readonly rulesEvaluated: readonly RuleRef[]; readonly entries: readonly Entry[]; readonly verdicts: readonly Verdict[] }
+  | {
+      readonly kind: 'assessed';
+      readonly rulesEvaluated: readonly RuleRef[];
+      readonly entries: readonly Entry[];
+      readonly verdicts: readonly Verdict[];
+      readonly question?: Question;
+      readonly awaitingApproval?: readonly KnowledgeRef[];
+    }
   | Escalated;
 
 /** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
