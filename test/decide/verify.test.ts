@@ -68,6 +68,15 @@ test('a date-like line that no accepted pointer covers is a coverage gap', () =>
   });
 });
 
+test('an unpointed line naming an approved product or a month is a coverage gap, even with no date-like number', () => {
+  const doses = booklet('MMR Priorix 11 Feb 2025\nMMR Priorix 5 Mar 25\nMMR Priorix 3rd April\nVAR given 2nd June\nPriorix given\n');
+  expect(check([{ source: 'S1', line: 1, text: 'MMR Priorix 11 Feb 2025' }], doses)).toEqual({
+    kind: 'escalated',
+    reason: 'coverage_gap',
+    lines: ['S1-L2', 'S1-L3', 'S1-L4', 'S1-L5'],
+  });
+});
+
 test('a response that is not a list of pointers fails loudly', () => {
   expect(() => verify({ entries: [{ line: '4' }] }, hard01.lines, hard01.maskedLines)).toThrow(/not a list of pointers/);
 });

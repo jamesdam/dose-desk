@@ -6,6 +6,8 @@ const NUMERIC = /\b(\d{2})\/(\d{2})\/(\d{4})\b/g;
 const MONTH_NAME = new RegExp(`\\b(\\d{1,2}) (${MONTHS.join('|')}) (\\d{4})\\b`, 'g');
 // Deliberately broader than the two parsed formats, so coverage notices dates the parser can't read.
 const DATE_LIKE = /\d+(?:[/.-]\d+)+|\b\d{4}\b/g;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTH_MENTION = new RegExp(`\\b(?:${[...MONTH_NAMES, ...MONTHS].join('|')})\\b`, 'i');
 
 export type WrittenDate = { readonly written: string; readonly readings: readonly IsoDate[] };
 
@@ -34,4 +36,9 @@ export function writtenDates(text: string): WrittenDate[] {
 
 export function dateLikeMatches(text: string): string[] {
   return text.match(DATE_LIKE) ?? [];
+}
+
+/** A full or three-letter English month name: a line can record a date the parser can't read and the number matcher misses. */
+export function mentionsMonth(text: string): boolean {
+  return MONTH_MENTION.test(text);
 }

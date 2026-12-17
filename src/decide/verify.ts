@@ -1,4 +1,4 @@
-import { dateLikeMatches, writtenDates } from '../data/dates.ts';
+import { dateLikeMatches, mentionsMonth, writtenDates } from '../data/dates.ts';
 import { productsIn } from '../knowledge/products.ts';
 import type { Entry, Escalated, Line, LineId, Pointer } from '../types.ts';
 
@@ -52,7 +52,9 @@ export function verify(response: unknown, lines: readonly Line[], maskedLines: r
       unreadable.map(({ line }) => line.id),
     );
 
-  const uncovered = lines.filter((line) => !accepted.includes(line) && dateLikeMatches(line.text).length > 0);
+  // Any sign of a dose counts as uncovered, so a dose the model skipped can't vanish because its date is in an unparsed format.
+  const mayRecordDose = (text: string) => dateLikeMatches(text).length > 0 || productsIn(text).length > 0 || mentionsMonth(text);
+  const uncovered = lines.filter((line) => !accepted.includes(line) && mayRecordDose(line.text));
   if (uncovered.length > 0)
     return escalate(
       'coverage_gap',
