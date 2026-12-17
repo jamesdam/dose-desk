@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Answer, ApprovalRecord, Child, KnowledgeRef, LineId } from '../types.ts';
 
 type Mode = 'replay' | 'record' | 'live';
 
@@ -19,7 +20,18 @@ export type LogEvent =
       readonly request: unknown;
     }
   | { readonly event: 'blocked'; readonly reason: 'identity_leak' }
+  | {
+      readonly event: 'run_started';
+      readonly case: string;
+      /** The booklet's sha256: the log refers to the evidence, it doesn't copy it. */
+      readonly booklet: string;
+      readonly child: Child;
+      readonly answers: readonly Answer[];
+      readonly travel: readonly LineId[];
+      readonly approvals: readonly ApprovalRecord[];
+    }
   | { readonly event: 'tool_call'; readonly tool: string; readonly input: unknown; readonly output?: unknown }
+  | { readonly event: 'run_finished'; readonly knowledge: readonly KnowledgeRef[]; readonly assessment: unknown; readonly narrative?: string }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
 
 export type RunLog = (event: LogEvent) => void;

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -139,5 +140,78 @@ test('a booklet holding a name variant escalates identity_leak, logged by reason
   const run = assessCase('hard-01', copy.casesDir, ['--runs', runs]);
   expect(JSON.parse(run.stdout)).toEqual({ kind: 'escalated', reason: 'identity_leak', lines: [] });
   expect(leaks(run.stdout + run.stderr, IDENTITY)).toBe(false);
-  expect(await logLines(runs)).toEqual([{ event: 'blocked', reason: 'identity_leak' }]);
+  const lines = await logLines(runs);
+  expect(lines.map((line) => line.event)).toEqual(['run_started', 'blocked', 'run_finished']);
+  expect(lines[1]).toEqual({ event: 'blocked', reason: 'identity_leak' });
+  expect(leaks(lines, IDENTITY)).toBe(false);
+});
+
+const reply = (content: unknown[]) =>
+  JSON.stringify({ content, finishReason: { unified: 'stop' }, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] });
+const toolCall = (toolName: string, input: unknown) => ({ type: 'tool-call', toolCallId: `c-${toolName}`, toolName, input: JSON.stringify(input) });
+const eventsOf = (lines: Record<string, unknown>[], event: string) => lines.filter((line) => line.event === event);
+
+// Spec 005 check 7 (invariant 11): the run log holds the inputs, each tool call and result, the knowledge versions,
+// and the assessment's kind and verdict statuses, and the identity scan covers all of it.
+test('a run logs its inputs, knowledge versions and the assessment it gave', async () => {
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  assessCase('hard-01', 'data/cases', ['--runs', runs, '--answer', 'S1-L4=2025-04-03', '--travel', 'S1-L3']);
+  const lines = await logLines(runs);
+  expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
+  const booklet = createHash('sha256')
+    .update(await readFile('data/cases/hard-01/booklet.txt'))
+    .digest('hex');
+  expect(lines[0]).toEqual({
+    event: 'run_started',
+    case: 'hard-01',
+    booklet,
+    child: JSON.parse(await readFile('data/cases/hard-01/child.json', 'utf8')),
+    answers: [{ line: 'S1-L4', reading: '2025-04-03' }],
+    travel: ['S1-L3'],
+    approvals: [],
+  });
+  const [finished] = eventsOf(lines, 'run_finished');
+  expect(finished!.knowledge).toContainEqual({ id: 'R2', version: 1 });
+  expect(finished!.knowledge).toContainEqual({ id: 'alias:Priorix', version: 1 });
+  expect(finished!.assessment).toMatchObject({ kind: 'assessed', verdicts: expect.arrayContaining([{ line: 'S1-L3', antigen: 'measles', status: 'counts' }]) });
+  expect(finished!.narrative).toEqual(expect.any(String));
+  expect(leaks(lines, IDENTITY)).toBe(false);
+});
+
+/** Replays hard-01 with the first reply given, recording the follow-up the loop asks for, and returns the second run. */
+async function twoStepRun(first: unknown[], second: unknown[]) {
+  const copy = await hard01Copy();
+  await writeFile(copy.recordingPath, reply(first));
+  const miss = assessCase('hard-01', copy.casesDir);
+  const hash = miss.stderr.match(/No recording for request ([0-9a-f]{64})/)?.[1];
+  if (hash) await writeFile(join(copy.recordings, `${hash}.json`), reply(second));
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const run = assessCase('hard-01', copy.casesDir, ['--runs', runs]);
+  return { run, lines: await logLines(runs) };
+}
+
+test('tool calls and their results are logged, masked, and leave the assessment unchanged', async () => {
+  const final = (
+    JSON.parse(await readFile(join('data/cases/hard-01/recordings', (await readdir('data/cases/hard-01/recordings'))[0]!), 'utf8')) as { content: unknown[] }
+  ).content;
+  const { run, lines } = await twoStepRun(
+    [toolCall('readBooklet', { source: 'S1' }), toolCall('requestClarification', { line: 'S1-L4', reason: 'day or month first' })],
+    final,
+  );
+  expect(run.stdout).toBe(assessCase('hard-01').stdout);
+  const calls = eventsOf(lines, 'tool_call');
+  expect(calls.map((call) => call.tool)).toEqual(['readBooklet', 'requestClarification']);
+  expect(calls[0]!.output).toContainEqual({ line: 'S1-L1', text: 'Name: [REDACTED]  ID: [REDACTED]' });
+  expect(calls[1]).toMatchObject({ input: { line: 'S1-L4', reason: 'day or month first' }, output: { acknowledged: true } });
+  expect(leaks(lines, IDENTITY)).toBe(false);
+});
+
+test('an escalate call ends the run escalated with its reason, logged and scanned like every call', async () => {
+  const { run, lines } = await twoStepRun([toolCall('escalate', { reason: 'the second date is unreadable', lines: ['S1-L4'] })], []);
+  expect(JSON.parse(run.stdout)).toEqual({ kind: 'escalated', reason: 'agent_escalated', commentary: 'the second date is unreadable', lines: ['S1-L4'] });
+  expect(eventsOf(lines, 'tool_call')).toEqual([
+    { event: 'tool_call', tool: 'escalate', input: { reason: 'the second date is unreadable', lines: ['S1-L4'] } },
+  ]);
+  expect(eventsOf(lines, 'run_finished')[0]!.assessment).toEqual({ kind: 'escalated', reason: 'agent_escalated' });
+  expect(leaks([run.stdout, lines], IDENTITY)).toBe(false);
 });

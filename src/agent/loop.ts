@@ -42,7 +42,7 @@ export async function investigate(model: Model, lines: readonly Line[], log: Run
     prompt: lines.map((line) => `${line.id}\t${line.text}`).join('\n'),
     tools: toolsFor(lines),
     stopWhen: [stepCountIs(BUDGET + 1), () => requested > BUDGET],
-    // Every call that ran is logged with its result; escalate has none.
+    // Every call that ran is logged with its result; escalate has none, and requestClarification is seen only here.
     onStepFinish: ({ toolCalls, toolResults }) => {
       for (const call of toolCalls) {
         const result = toolResults.find((candidate) => candidate.toolCallId === call.toolCallId);
