@@ -1,7 +1,7 @@
 # 001. Walking skeleton: `hard-01` from booklet text to assessment
 
 - **Issue:** #2 · **Critical:** yes · **Invariants:** 1, 3, 9, 12 · **ADRs:** 0001, 0002, 0005, 0006, 0007, 0008, 0011
-- **Approved:** (human, date). Nothing is built until this line is filled in.
+- **Approved:** project owner, 2026-12-17. Decisions: 1 (a) whole line, 2 (c) baseline only, 3 (a) escalate.
 
 ## Decisions for the human
 
