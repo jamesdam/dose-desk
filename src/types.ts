@@ -25,13 +25,6 @@ export type Identity = { readonly name: string; readonly id: string };
 /** The model's claim that a whole line of a source is a dose entry. */
 export type Pointer = { readonly source: 'S1'; readonly line: number; readonly text: string };
 
-export type ModelRequest = {
-  readonly model: string;
-  readonly system: string;
-  readonly tools: readonly [];
-  readonly messages: readonly { readonly role: 'user'; readonly content: string }[];
-};
-
 /** An entry read with an approved alias: its product and the antigens the product holds. */
 export type ReadEntry = {
   readonly line: LineId;
@@ -109,8 +102,13 @@ export type VerificationReason = 'pointer_rejected' | 'coverage_gap' | 'entry_un
 /** Escalations by the engine, after verification: they keep the verified entries as evidence (ADR 0011). */
 export type EngineReason = 'too_many_worlds' | 'outside_child_dates' | 'outside_ncis_ages';
 
+/** Escalations by the agent boundary: a blocked identity value, the step budget, or the agent's own escalate call. */
+export type AgentReason = 'identity_leak' | 'step_budget';
+
 export type Escalated = { readonly kind: 'escalated'; readonly lines: readonly LineId[] } & (
-  { readonly reason: VerificationReason } | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
+  | { readonly reason: VerificationReason | AgentReason }
+  | { readonly reason: 'agent_escalated'; readonly commentary: string }
+  | { readonly reason: EngineReason; readonly entries: readonly Entry[] }
 );
 
 /**

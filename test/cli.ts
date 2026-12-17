@@ -1,15 +1,20 @@
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
 import { cp, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/** Runs the CLI as a separate process with only the environment given: no inherited API keys. */
+/** Runs the CLI as a separate process with only the environment given (no inherited API keys), logging to a temporary directory. */
 export function assessCase(caseId: string, casesDir = 'data/cases', options: readonly string[] = []) {
-  const run = spawnSync(process.execPath, ['src/cli.ts', 'assess', caseId, '--cases', casesDir, ...options], { encoding: 'utf8', env: {} });
+  const runs = mkdtempSync(join(tmpdir(), 'runs-'));
+  const args = ['src/cli.ts', 'assess', caseId, '--cases', casesDir, '--runs', runs, ...options];
+  const run = spawnSync(process.execPath, args, { encoding: 'utf8', env: {} });
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
+/** The final JSON a recording's reply carries as its text. */
 type Recording = { entries: Record<string, unknown>[]; narrative: string };
+type Reply = { content: [{ type: 'text'; text: string }] };
 
 /** Copies hard-01 to a temporary cases directory, keeping the recording under its original hash. */
 export async function hard01Copy() {
@@ -21,9 +26,11 @@ export async function hard01Copy() {
   return {
     casesDir,
     async editRecording(edit: (recording: Recording) => void) {
-      const recording = JSON.parse(await readFile(recordingPath, 'utf8')) as Recording;
+      const reply = JSON.parse(await readFile(recordingPath, 'utf8')) as Reply;
+      const recording = JSON.parse(reply.content[0].text) as Recording;
       edit(recording);
-      await writeFile(recordingPath, JSON.stringify(recording));
+      reply.content[0].text = JSON.stringify(recording);
+      await writeFile(recordingPath, JSON.stringify(reply));
     },
     async editBooklet(edit: (text: string) => string) {
       const path = join(casesDir, 'hard-01', 'booklet.txt');

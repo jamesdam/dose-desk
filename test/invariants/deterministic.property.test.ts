@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { readdir, readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
-import { buildRequest } from '../../src/agent/request.ts';
+import { mask } from '../../src/agent/mask.ts';
 import { bookletLines } from '../../src/data/booklet.ts';
 import { readChild } from '../../src/data/child.ts';
 import { assess } from '../../src/decide/assess.ts';
@@ -55,9 +55,11 @@ test(
 test('shuffled and repeated pointers, with shuffled approvals, give byte-identical JSON', async () => {
   const dir = 'data/cases/hard-01';
   const lines = bookletLines(await readFile(`${dir}/booklet.txt`, 'utf8'));
-  const { maskedLines } = buildRequest(lines, JSON.parse(await readFile(`${dir}/identity.json`, 'utf8')));
+  const identity = JSON.parse(await readFile(`${dir}/identity.json`, 'utf8'));
+  const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
   const [file] = await readdir(`${dir}/recordings`);
-  const { entries: pointers } = JSON.parse(await readFile(`${dir}/recordings/${file}`, 'utf8')) as { entries: Pointer[] };
+  const reply = JSON.parse(await readFile(`${dir}/recordings/${file}`, 'utf8')) as { content: [{ text: string }] };
+  const { entries: pointers } = JSON.parse(reply.content[0].text) as { entries: Pointer[] };
   const child = await readChild(`${dir}/child.json`);
   const assessed = (given: readonly Pointer[], approvals: typeof APPROVALS) => {
     const verified = verify({ entries: given }, lines, maskedLines);
