@@ -155,6 +155,19 @@ Contrast, text on tint: Counts and Complete 6.49:1, Doesn't count 7.57:1, Needs 
 
 Defects: two (fixed). After the fixes, at `9947502`: `pnpm check` exits 0 (371 tests); every mutant above, and the reviewer's, fails the check; CLI stdout unchanged.
 
+**PR C**, run at `63f8dde` by an independent verifier against `main` at `7b8afab`, in a real browser on `pnpm ui`.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 45 files, 376 tests. | Pass |
+| 2 | hard-01 by keyboard | Click into the page, Tab four times, Enter | S1-L4 measles opens with a visible focus ring; S1-L3 and S1-L4 marked; the readings read "4 Mar 2025: Doesn't count, 21 days from S1-L3. Rules: R2 v1" and "3 Apr 2025: Counts, 51 days from S1-L3. Rules: R2 v1". | Pass |
+| 3 | Chips against the payload | Open every row on the three cases; compare with `curl` of the API | 28 rows, no mismatch; closing a row clears its marks. | Pass |
+| 4 | Reading descriptions | `aria-describedby` targets and the accessibility tree | Both resolve to the visible description. | Pass |
+| 5 | Invariant 2 proof | In scratch, show a reading's outcome wrong | `pnpm check` fails (five tests). | Pass |
+| 6 | Console, loopback, parity, red | Browser console and network; `lsof`; `cmp` against `main`; task C1 | No warnings; 85 requests, all to `127.0.0.1`; CLI stdout identical; red reproduced. | Pass |
+
+Defects: none. After the review fixes, at `0482a81`: `pnpm check` exits 0 (379 tests); CLI stdout unchanged.
+
 ## Code review
 
 **PR A**, reviewing `6b6c30f..62a8f5b`. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; one important.
@@ -173,3 +186,10 @@ Accepted: each UI package arrives in the PR that first uses it (only `vite` here
 - Verifier, invisible focus: a `:focus-visible` ring from the tokens (B-F4).
 
 Accepted: payload types in `src/types.ts` and `casePayload` exported for in-process tests; plan fields shown by presence; reason codes shown plainly until PR D; 800 lines, mostly CSS and the strengthened test.
+
+**PR C**, reviewing `main...63f8dde` with 17 mutants. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; two important.
+
+- The approval chip read the knowledge item's own sign-off and threw on every approval the engine can name (reproduced with a P5 record on hard-01 answered 4 March): the payload carries the submitted approval records (empty through the API for now) and each chip is built from its record, tested through a real engine run (C-F1).
+- The travel chip and "all of the row's rules" on a reading chip had no test that could fail: a typed fixture citing R2 and R7 with a travel line makes both mutants fail (C-F2).
+
+Accepted: the trace sits inside the status cell; reading chips only on rows in review (a decided verdict shows its date through line and answer chips); plan rows show lines, child and rules; a cited rule missing from the knowledge items throws. Carried to PR D: marks must follow the current payload after a rerun.
