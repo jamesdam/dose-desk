@@ -17,10 +17,10 @@ R1–R7, P1–P4, the demo products and aliases, and two policy records exist as
 
 | # | PR | Acceptance check |
 | --- | --- | --- |
-| 1 | 1 | `test/knowledge/types.check.ts` (compiled by `tsc`, ignored by the runner) has one fixture that compiles and a `@ts-expect-error` for each of these: an approved item without `approval`, basis, role or date; a proposed item without `silence`, or with `approval`; a proposed rule without `precedent`; a table entry whose key isn't its item id; assigning to a rule field. |
+| 1 | 1 | `test/knowledge/types.check.ts` (compiled by `tsc`, ignored by the runner) has one fixture that compiles and a `@ts-expect-error` for each of these: an approved item without `approval`, basis, role or date; a proposed item without `silence`, or with `approval`; a proposed rule without `precedents`; R1's pair with flag outcomes; a table entry whose key isn't its item id; assigning to a rule field. |
 | 2 | 1 | `sources.test.ts`: each id has exactly one current version across all tables. Every `{ ref, quote }` lies inside the quoted text of its row in `docs/ncis-extract.md`. Every approved rule's `thresholdText` ("4 weeks", "12-47 months", "six to eleven months" …) lies inside one of its own quotes. |
-| 3 | 1 | R1–R7 are `approved`, P1–P4 `proposed`. Each has an `appliesTo: 'plan' \| 'past dose' \| 'both'` taken from SPEC.md, with R5 and R6 `plan`. Each P rule has a `silence: "NCIS silent: …"` note and a `precedent` ref. |
-| 4 | 1 | `rule-examples.ts` `satisfies Record<RuleId, BoundaryPair>`, so a missing rule doesn't compile. The pair type is a union: a dose status for past-dose rules, an earliest due date for R1 and R3, and a flag for R5 and R6. P1–P4 outcomes are labelled `ifInForce`: as proposed, the differing side is `needs_review`. The test asserts each pair is one day apart, away from month-ends, cites one of the rule's refs and has different outcomes. R2's pair (27 vs 28 days) runs through `assess` now. |
+| 3 | 1 | R1–R7 are `approved`, P1–P4 `proposed`. Each has an `appliesTo: 'plan' \| 'past dose' \| 'both'` taken from SPEC.md, with R5 and R6 `plan`. Each P rule has a `silence: "NCIS silent: …"` note and `precedents` refs (P3: F3 and F5). R2, R3, R4, R7, P3 and P4 name the `antigens` they judge. |
+| 4 | 1 | `rule-examples.ts` `satisfies Record<RuleId, BoundaryPair>`, so a missing rule doesn't compile. The pair type is a union: a dose status for past-dose rules, an earliest due date for R1 and R3, `mmrvAllowed` for R5 and `consentFlag` for R6 (both with a planned vaccine and dose). An approved pair states its rule judged alone. P1–P4 outcomes are labelled `ifInForce`: as proposed, the differing side is `needs_review`. The test asserts each pair is one day apart, away from month-ends, cites one of the rule's refs and has different outcomes. R2's pair (27 vs 28 days) runs through `assess` now. |
 | 5 | 2 | The matcher returns aliases `{ key, status, product }` and matches an alias as a run of whole tokens. `MMR M-M-R II 11 Feb 2025` gives M-M-R II; `M-M-R`, `M-M-R IIb` and `Priorix-Tetra` give nothing; `MMR-II` gives the proposed alias. |
 | 6 | 2 | **No silent omission.** `verify` accepts an entry only if its alias is approved and its product's antigens are all measles, mumps or rubella. A pointed `MMR MMR-II 03/04/2025` and a pointed `VAR Varivax 11 Feb 2025` each give `escalated/entry_unreadable`. An unpointed `MMR-II` line gives `coverage_gap`. |
 | 7 | 2 | `products.test.ts`: label quotes L2 and L3 pass check 2. Each approved alias is a word, ignoring case, of its product's quote. An empty antigen list doesn't compile. |
@@ -30,11 +30,11 @@ R1–R7, P1–P4, the demo products and aliases, and two policy records exist as
 ## Plan
 
 - **Types** (`src/types.ts`, extending S1):
-  - `KnowledgeItem` is a union on `status`. `approved` needs `sources` and `approval`. `proposed` needs `silence: \`${'NCIS' | 'Label'} silent: ${string}\``, has `approval?: never`, and needs `precedent` on rules.
+  - `KnowledgeItem` is a union on `status`. `approved` needs `sources` and `approval`. `proposed` needs `silence: \`${'NCIS' | 'Label'} silent: ${string}\``, has `approval?: never`, and needs `precedents` on rules.
   - `sources` replaces S1's `source`, as `readonly [{ ref, quote }, ...]`. The extract is the one home for each ref's document, section, URL and date.
   - `Antigen` adds `'varicella'`. Antigens are a non-empty readonly tuple; products carry `manufacturer` from the label.
 - **Tables:** each one is `as const satisfies { readonly [K in Id]: Item & { key: { id: K } } }`, so link types are literal. An alias's `product` is a `ProductKey`.
-- **Extract (PR 1):** fix the intro. Make Q10 and Q11 verbatim (checked 2026-12-17: NCIS p3 "…in children age 12-47 months is associated with higher risk of febrile seizures…", MOH "…infants aged six to eleven months travelling to countries with measles outbreaks or high measles incidence…"). Add a "Product labels" section (L1–L3) and a "Foreign precedent, not Singapore policy" section (F1–F4). R1 cites Q1 and Q4; R6 cites Q8 and Q10.
+- **Extract (PR 1):** fix the intro. Make Q10 and Q11 verbatim (checked 2026-12-17: NCIS p3 "…in children age 12-47 months is associated with higher risk of febrile seizures…", MOH "…infants aged six to eleven months travelling to countries with measles outbreaks or high measles incidence…"). Add a "Product labels" section (L1–L3) and a "Foreign precedent, not Singapore policy" section (F1–F5). R1 cites Q1 and Q4; R6 cites Q8 and Q10.
 - **R4:** Q7's quote stays "2-dose series 4-8 weeks apart". "A longer gap is still valid" is a separate `interpretation` field, citing SPEC.md, for the human to confirm.
 - **Sources** (all checked 2026-12-17 unless marked):
 
@@ -46,7 +46,8 @@ R1–R7, P1–P4, the demo products and aliases, and two policy records exist as
   | F1 | CDC, *Timing and Spacing of Immunobiologics* (24 Jul 2024): live vaccines "should be separated by at least 4 weeks"; the 4-day grace "should not be applied to this 4-week interval" | P1 |
   | F2 | Same page: "vaccine doses administered ≤4 days before the minimum interval or age are considered valid" | P2 |
   | F3 | UK Green Book, ch. 21 Measles (updated 14 Apr 2026): doses "given before their first birthday … should be discounted" | P3 |
-  | F4 | ACIP varicella recommendation accepting a ≥4-week dose 2 under 13: **not verified** (the CDC pages fetched don't say it) | P4 |
+  | F4 | ACIP, *Prevention of Varicella*, MMWR 2007 ([rr5604a1](https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5604a1.htm)), and Pink Book ch. 22 Varicella: a dose 2 at least 28 days after dose 1 under 13 "is considered valid" (verified after PR 1 review) | P4 |
+  | F5 | Pink Book ch. 22 Varicella, Vaccination Schedule and Use: "Minimum age for dose 1 is 12 months" | P3 (varicella) |
 
   SNOMED CT "contains only" codes: `871831003` for Priorix and M-M-R II, and `871919004` for VARIVAX (International Edition 2026-07-01, public FHIR terminology server).
 - **Matcher and verify (PR 2):** the matcher replaces `productsIn` in `products.ts`. `verify` keeps S1's readable-entry rule and adds the filter in check 6. Proposed aliases and varicella stay unreadable until S2b gives them worlds and an engine.
@@ -68,6 +69,10 @@ Serial, test-first, one commit at green per task; each commit passes `pnpm check
 | 2 | 1 | Status union, key-to-id tie, `appliesTo`, `precedent`; `types.check.ts` (check 1) | `tsc`: `Module '"../../src/types.ts"' has no exported member 'Rule'` and `'Table'`, and `Unused '@ts-expect-error' directive` on all eight invalid cases | [x] |
 | 3 | 1 | R1, R3–R7 with verbatim Q10 and Q11 rows and `thresholdText`; `rule-examples.ts`, `rules.test.ts` (checks 3, 4) | `expected [ 'R2 approved both' ] to deeply equal [ 'R1 approved plan', …(6) ]`; each of R1, R3–R7's pair tests failing on a missing rule; threshold test `TypeError: Cannot read properties of undefined (reading 'filter')` (no `thresholdText`) | [x] |
 | 4 | 1 | P1–P4 with F1–F4 rows and `ifInForce` pairs (checks 3, 4) | `expected [ 'R1 approved plan', …(6) ] to deeply equal [ 'R1 approved plan', …(10) ]`; `tsc`: `Property 'precedent' does not exist` in the precedent-row test (no proposed rule yet) | [x] |
+| F1 | 1 | Review fix 1: an approved pair states its rule judged alone; R2-under-P2 case recorded for S2b | none: documentation and QUESTIONS.md only, no behaviour change | [x] |
+| F2 | 1 | Review fix 2: pairs typed by what each rule decides; R5 `mmrvAllowed` and R6 `consentFlag` with a planned vaccine and dose | `tsc`: `Unused '@ts-expect-error' directive` on R1 with flag outcomes | [x] |
+| F3 | 1 | Review fix 3: `antigens` on R2, R3, R4, R7, P3, P4; the engine takes R2's antigens from the rule | `expected { R2: undefined, R3: undefined, …(4) } to deeply equal { …(6) }` | [x] |
+| F4 | 1 | Review fix 4: `precedents` list; verbatim F4; new F5 (Pink Book varicella) for P3 | `TypeError` on `rule.precedents` (undefined) in the precedent-row test and the P3 test | [x] |
 | 5 | 2 | M-M-R II, VARIVAX, aliases, SNOMED codes, rows L2 and L3; the token-run matcher; `verify.ts` and `verify.test.ts` (checks 5–7) | | [ ] |
 | 6 | 2 | `policies.ts`, `policies.test.ts`; policies join the id check (check 8) | | [ ] |
 
@@ -91,4 +96,29 @@ Two reviews (A, F), both "approve with changes". Every critical and important po
 
 ## Verification
 
+**PR 1**, run at `fcf842b` by an independent verifier. Rows marked **fixed** failed there and were fixed afterwards.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Positive and negative type fixtures | `pnpm typecheck`; remove each expected-error directive in a scratch copy | Baseline exit 0. Exposing the nine invalid cases gave nine errors (missing approval, basis, role or date; missing silence or precedent; proposed approval; wrong id under the table key; readonly assignment). | Pass |
+| 2 | Verbatim extract quote | `vitest run test/knowledge/sources.test.ts`; change R2's quote | Exit 1, Q5 quote mismatch. | Pass |
+| 2 | Threshold inside a cited quote | Same; shorten R2's quote to end at "at least" | Exit 1, `['R2: 4 weeks']`. | Pass |
+| 2 | Unique ids | Same; set the product id to `R2` | Exit 1, 11 unique ids for 12 records. | Pass |
+| 3 | Status, scope, silence and precedent links | `vitest run` rules and sources tests; change R1's scope, expose the proposed-approval fixture | Seven approved and four proposed rules with the specified scope; wrong scope and proposed approval both fail. Source review found a P3 citation gap and no evidence in F4. | Pass for structure; sources **fixed** (F4) |
+| 4 | Pair coverage, shape and assertions | `pnpm typecheck`; `vitest run test/knowledge/rules.test.ts`; mutate one condition at a time | Removing R1 failed TS1360; two-day delta, month-end, wrong citation and equal outcomes each failed. Giving R1 flag outcomes still compiled and passed. | Fail → **fixed** (F2): R1 with flag outcomes is now a compile error in `types.check.ts` |
+| 9 | Clean install and checks | `pnpm install --frozen-lockfile && pnpm check` | Exit 0; 14 files, 52 tests. | Pass |
+| 9 | Byte-identical assessment | `pnpm cli assess hard-01` on `main` and `fcf842b`, `cmp` and SHA-256 | Both 2,303 bytes, SHA-256 `b736bba2…c10`; a scratch control with a 52-day minimum differed. | Pass |
+| History | Red assertions and commit order | `git log --reverse --name-only c64f40c..fcf842b`; the Tasks table | Each task records its red and lands with its implementation. | Pass |
+
+Source defects: 1 (outcome kind) and 2 (R6 has no planned product) **fixed** in F2; 3 (F4 has no evidence) and 4 (P3's varicella half has no citation) **fixed** in F4. The verifier compared every R and P rule with its source and found no wrong number.
+
 ## Code review
+
+**PR 1**, reviewing `main...fcf842b`. Verdict: **APPROVE WITH CHANGES → fixed.** There were four important findings and no critical ones; all were fixed in this PR.
+
+- 1, R2's 27-day pair contradicts P2 under invariant 6: an approved pair states its rule judged alone, and QUESTIONS.md records that S2b adds the 24–27 day `needs_review` case as a new test (F1).
+- 2, R5 and R6 flags can't be computed and mean two things: pairs are typed per rule kind, R5 decides `mmrvAllowed`, R6 raises `consentFlag`, and both name the planned vaccine and dose (F2).
+- 3, rules don't say which vaccine they judge: `antigens` on R2, R3, R4, R7, P3 and P4, and the engine reads R2's scope, so R2 never judges varicella (F3).
+- 4, P3's precedent doesn't cover varicella: P3 cites F3 (MMR) and F5 (Pink Book varicella); F4 now quotes the ACIP recommendation and the Pink Book (F4).
+
+Accepted deviations: the pair type is mapped per rule; each rule has its own parameter shape; precedent rows are checked for verbatim text, not for content; the F1 quote is split into fragments.
