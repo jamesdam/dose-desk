@@ -41,16 +41,17 @@ function walk(doses: readonly Entry[], world: World, child: Child, travel: reado
   let previous: Entry | undefined;
   let lastCounted: Entry | undefined;
   let counted = 0;
+  const age = (months: number) => addPeriod(child.dob, months, 'months');
   for (const dose of ordered) {
     const date = dateIn(world, dose);
     // P5 in force measures from the previous dose, counted or not (CDSi); out of force, from the last dose that counted.
     const baseline = inForce(world, P5) ? previous : lastCounted;
     const judge = (): Judged => {
       if (counted >= 2) return { outcome: 'extraneous', rule: R2.key };
-      if (date < addPeriod(child.dob, P3.minAgeMonths, 'months')) {
-        if (travel.includes(dose.line) && date >= addPeriod(child.dob, R7.fromAgeMonths, 'months')) return { outcome: 'does_not_count', rule: R7.key };
-        if (inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
-      }
+      // R7's band is its own source's "6 to 11 months", up to the day before 12 months; P3 never moves it.
+      const travelDose = travel.includes(dose.line) && date >= age(R7.fromAgeMonths) && date < age(R7.toAgeMonths + 1);
+      if (travelDose) return { outcome: 'does_not_count', rule: R7.key };
+      if (date < age(P3.minAgeMonths) && inForce(world, P3)) return { outcome: 'does_not_count', rule: P3.key };
       if (baseline === undefined) return { outcome: 'counts', rule: R2.key };
       const minimum = R2.minIntervalDays - (inForce(world, P2) ? P2.graceDays : 0);
       const outcome = daysBetween(dateIn(world, baseline), date) >= minimum ? 'counts' : 'does_not_count';
