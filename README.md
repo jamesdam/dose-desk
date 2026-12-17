@@ -7,6 +7,8 @@ Dose Desk is an MVP built as a forward-deployed engineering exercise: a fictiona
 - **Project brief:** [docs/brief.md](docs/brief.md)
 - **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users:** [docs/USERS.md](docs/USERS.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
 - **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Decisions:** [docs/adr/](docs/adr/README.md) · **How features are built:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
-- **Status:** work in progress. Setup: Node 22 and pnpm, then `pnpm install` and `pnpm test`. Demo instructions will be added here.
+- **Status:** work in progress. Setup: Node 22 and pnpm, then `pnpm install` and `pnpm test`. Demo instructions will be added here. Work proceeds in vertical slices ([TASKS.md](TASKS.md)).
 
 > All patient data in this repository is synthetic. Dose Desk is not medical advice and makes no clinical decisions.
+
+Licensed under the [MIT License](LICENSE).

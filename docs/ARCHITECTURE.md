@@ -25,7 +25,7 @@ flowchart LR
 
   subgraph KNOW["Knowledge (typed modules,<br/>source · version · status · approver)"]
     PR["Products and aliases<br/>CVX · SNOMED CT · ATC · WHO PQ"]
-    RU["NCIS rules<br/>R1–R7 approved, P1–P3 proposed"]
+    RU["NCIS rules<br/>R1–R7 approved, P1–P4 proposed"]
     PO["Investigation policies"]
   end
 
@@ -33,7 +33,7 @@ flowchart LR
     M1["1 exact identity removal"] --> M2["2 ID patterns + checksum"] --> M3["3 leak scan (blocks)"]
   end
 
-  subgraph AGENT["Agent box: model + fixed tools, step budget N"]
+  subgraph AGENT["Agent box: model + fixed tools, step budget 8"]
     LLM["Model<br/>(provider configurable,<br/>replay by default)"]
     T["Tools: getPatientRecords · readBooklet · resolveAlias ·<br/>findPossibleDuplicates · compareEvidence ·<br/>evaluateSchedule · requestClarification · escalate"]
     LLM <--> T

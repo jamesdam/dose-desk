@@ -17,17 +17,20 @@ Dose Desk: an agent investigates the evidence, deterministic and versioned rules
 | ID | Rule | Source | Status |
 | --- | --- | --- | --- |
 | R1 | Routine: dose 1 separate MMR and VAR at 12 months; dose 2 combined MMRV at 15 months. Used for planning, not for validity. | NCIS p1 table; p3 (Q1, Q4) | approved |
-| R2 | Catch-up MMR: 2 doses at least 4 weeks apart. | NCIS p3 (Q5) | approved |
-| R3 | Catch-up varicella, under 13 years: 2 doses 3 months apart. | NCIS p3 (Q6) | approved |
-| R4 | Catch-up varicella, 13–17 years: 2 doses 4–8 weeks apart. | NCIS p3 (Q7) | approved |
+| R2 | Catch-up MMR: 2 doses at least 4 weeks apart. Applied to planning and to past doses (the NCIS states a minimum). | NCIS p3 (Q5) | approved |
+| R3 | Catch-up varicella, under 13 years: 2 doses 3 months apart. Used for **planning** the next dose. | NCIS p3 (Q6) | approved |
+| R4 | Catch-up varicella, 13–17 years: 2 doses 4–8 weeks apart; 4 weeks is the minimum, and a longer gap is still valid. | NCIS p3 (Q7) | approved |
 | R5 | MMRV maximum age 12 years; separate MMR and/or VAR at 13–17. | NCIS p3 (Q9) | approved |
 | R6 | Separate MMR and VAR recommended for dose 1. MMRV as dose 1 at 12–47 months carries a higher febrile seizure risk; clinical advice and consent are needed. Raised as a plan flag. | NCIS p3 (Q10) | approved |
-| R7 | An MMR dose given at 6–11 months (e.g. before travel) does not replace the two-dose series. | MOH parliamentary answer, 25 Feb 2026 (link to be added) | approved |
+| R7 | An early MMR dose given at 6–11 months before travel to a country with a measles outbreak or high incidence does not replace the two-dose series: the two NCIS doses are still needed. Other doses before 12 months fall under P3. | [MOH parliamentary answer, 25 Feb 2026](https://www.moh.gov.sg/newsroom/recommendation-for-one-dose-of-mmr-vaccine-before-travel-for-infants-aged-six-to-11-months/) (Q11) | approved |
 | P1 | Two different live vaccines not given on the same day must be spaced apart. | NCIS silent | proposed |
 | P2 | A grace period on minimum ages or intervals. | NCIS silent | proposed |
 | P3 | A minimum age for a dose to count (beyond R7: varicella, MMR before 6 months, the exact boundary). | NCIS silent | proposed |
+| P4 | Whether a **past** varicella dose 2 given under 13, at least 4 weeks but less than 3 months after dose 1, still counts. | NCIS silent on past doses (R3 is a schedule) | proposed |
 
-Interpretations made in R3 and R4 (that "apart" means "at least", and that catch-up intervals apply to all overseas doses) are open questions in QUESTIONS.md.
+Catch-up rules are applied to every overseas history. Precedent for the proposed rules (US CDC, UK) is recorded with each one, but it is not Singapore policy: only the medical lead's approval makes a proposed rule count.
+
+**Products:** an entry whose product can't be mapped is `unsupported`, with a visible reason; it never silently becomes zero doses. If an unsupported entry could change a plan, that plan is `needs_review`.
 
 **Out of scope:**
 - Diphtheria, which is next.
@@ -39,10 +42,19 @@ Interpretations made in R3 and R4 (that "apart" means "at least", and that catch
 
 ## Invariants
 
-Each invariant has an automated test under `test/invariants/`, named in brackets.
+Each invariant gets an automated test, delivered by the task shown. A test name in brackets is a target until its task lands.
 
-1. **Code decides the verdict.** Assessment status (`counts`, `does_not_count`, `needs_review`, `unsupported`) and all dates come only from deterministic code. The model points at evidence: it says which source text is a dose entry and which entries may be the same dose. Code reads that text itself. Dates are parsed from the source span, never taken from the model, and a span that isn't verbatim in the source is rejected. Brand-to-vaccine mapping comes only from the knowledge base. *Test:* replacing the model's narrative, claimed dates and claimed verdicts with other values cannot change the verdict. `[verdict-ignores-model-claims]`
-2. **Every displayed fact cites a source record id** and a text span. Facts without one are not shown. `[fact-requires-source]`
+| Invariant | Delivered by | Status |
+| --- | --- | --- |
+| 1, 3, 9, 12 | S1 | planned |
+| 6 (and 3, 9 as properties) | S2 | planned |
+| 4, 5, 7, 10, 11 | S3 | planned |
+| 8 | S3 (CI and lint guard it today) | partial |
+| 2 | S4 | planned |
+
+
+1. **Code decides the verdict.** Assessment status (`counts`, `does_not_count`, `needs_review`, `unsupported`) and all dates come only from deterministic code. The model points at evidence: it says which source text is a dose entry and which entries may be the same dose. Code reads that text itself. Dates are parsed from the source span, never taken from the model, and a span that isn't verbatim in the source, or that doesn't cover a whole entry, is rejected (so `Priorix` cut out of `Priorix-Tetra` can't change the antigens). Brand-to-vaccine mapping comes only from the knowledge base. *Test:* replacing the model's narrative, claimed dates and claimed verdicts with other values cannot change the verdict. `[verdict-ignores-model-claims]`
+2. **Every displayed fact cites its source.** Evidence facts cite a record id and text span; rule-derived values cite the rule id and version and the inputs they came from. Facts without one are not shown. The model's explanation is shown as labelled commentary, never as a fact. `[fact-requires-source]`
 3. **Never guess.** If an ambiguous fact would change the verdict, the result is `needs_review` plus a targeted question. *Mechanism:* code evaluates every reading of every ambiguous fact. If the verdicts differ, the dose needs review, and the question targets the fact that splits the most verdicts. `[ambiguity-escalates]`
 4. **A parent's recollection is a lead,** never recorded as a dose. `[recollection-not-dose]`
 5. **No automatic patient merge.** Possible matches require a person's confirmation. `[no-auto-merge]`
@@ -54,8 +66,8 @@ Each invariant has an automated test under `test/invariants/`, named in brackets
 
    *Test:* scan every logged prompt. `[prompts-masked]`
 8. **The agent can never read ground truth.** It is kept in `data/expected/`, which runtime code never loads. `[no-ground-truth-access]`
-9. **Same evidence + same rule version → same verdict,** byte for byte. `[deterministic]`
-10. **The agent has a step budget** (max N tool calls), then escalates. `[step-budget]`
+9. **Same inputs → same assessment, byte for byte.** "Inputs" are the verified evidence, the confirmed links, the nurse's answers, the enabled sources, the as-of date and the knowledge versions. Prose, cost and latency are excluded. `[deterministic]`
+10. **The agent has a step budget** of 8 tool calls per case, then escalates. Each call in a batch counts separately. `[step-budget]`
 11. **Every run is logged:** inputs, tool calls and results, rule version, model, verdict, latency and cost. `[run-logged]`
 12. **The demo runs with no API key,** using recorded model responses (replay mode). A missing recording is an error, never a silent live call. Everything a viewer can change live (answers, approvals, switching a source on or off) happens after the model step. `[replay-no-key]`
 
@@ -79,19 +91,11 @@ Each invariant has an automated test under `test/invariants/`, named in brackets
 
 ## Architecture
 
-- **Data layer (code only).** One adapter per source type (booklet text, earlier-clinic record, parent statement, NIR extract) maps it to a common evidence format. Normalisation covers:
-  - **Dates:** every valid reading is kept, never one picked. Two-digit years are rejected.
-  - **Brand → vaccine components:** whole-word alias matching.
-  - **Language terms.**
-
-  Duplicate detection proposes, never merges. Conflicts are preserved, not overwritten.
-- **Knowledge.** Typed TypeScript modules. Every item has source, version and status. There are three kinds:
-  - **Structural:** vaccines, antigens, products, brands and aliases. Products carry standard codes where they exist (CDC CVX, SNOMED CT, WHO ATC, WHO prequalification ID). A test checks each product's antigens against its codes.
-  - **Decision rules:** the NCIS rules above. They use the vocabulary of the US CDC Clinical Decision Support for Immunization (CDSi) model: absolute minimum age, minimum age, minimum interval, live-virus conflict, and grace set per rule. This lets them be compared against its public test cases.
-  - **Investigation policies:** for example, "conflicting administration date": symptoms, possible causes, permitted actions, and what it blocks.
-- **Agent.** Chooses among a fixed set of tools: `getPatientRecords`, `readBooklet`, `resolveAlias`, `findPossibleDuplicates`, `compareEvidence`, `evaluateSchedule`, `requestClarification`, `escalate`. The tool-call budget is bounded. Code enforces mandatory checks: span verification, a coverage check that every date in a source is accounted for, and evaluation by code before any result is shown. The model provider is configurable.
-- **Assessment.** A typed union produced by code. The UI renders dates and status from it; the model only writes the explanation.
-- **Run log.** JSON lines, one file per run.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the components, the trust boundaries and the hard case step by step. In short:
+- code normalises the evidence;
+- the agent, with a fixed set of 8 tools, only points at evidence;
+- code verifies those pointers, enumerates every reading and applies the approved rules;
+- the UI renders the typed assessment.
 
 ## Data
 
@@ -130,7 +134,7 @@ Each invariant has an automated test under `test/invariants/`, named in brackets
 ## Demo scenarios
 
 1. **Routine.** A two-year-old has just arrived with an overseas booklet. Dose Desk maps the brands, says which doses count and what is due, and cites every fact.
-2. **Hard case.** The booklet, the parent and an earlier clinic disagree. One date reads as day/month or month/day, and the two readings flip whether the second measles dose counts (under vs over 4 weeks apart). Dose Desk asks one question. The user can answer it, including "I don't know", and inputs can be changed live.
+2. **Hard case** (`hard-01`). The booklet, the parent and an earlier clinic disagree. MMR dose 1 is on 11 Feb 2025, and dose 2 is written `03/04/2025`. Read as 4 March, that's 21 days later, so it doesn't count (R2). Read as 3 April, it's 51 days later, so it counts. Dose Desk asks one question. The user can answer it, including "I don't know", and inputs can be changed live.
 3. **Operations view.** Across 20 clinics last month it shows:
    - the number of overseas-record cases;
    - time spent, with labelled assumptions;

@@ -1,45 +1,82 @@
 # Tasks
 
-In order. Each task has an acceptance check. `[overnight-ok]` tasks can run unattended; `[needs-human]` tasks need a review before moving on. `critical` / `standard` sets the review depth ([WORKFLOW.md](docs/WORKFLOW.md#criticality)). From T2 on, each task is built as a feature under `docs/specs/`.
+Built as vertical slices: each one runs end to end and is demoable, so if time runs out we cut from the bottom, not the middle.
 
-> **Status note.** Draft code already exists for parts of T2 and T5. It was written before this spec: `rules/*.json`, `src/domain/`, `src/rules/`, `test/`. It includes the date parser that keeps every reading, the ambiguity mechanism, and tests for invariants 3, 6 and 9. It is kept as a starting point. T2 and T5 rework it to match SPEC.md (typed knowledge modules, rule IDs R1–R7/P1–P3, `unsupported` status, approver field). Known fixes are listed under each task.
+- Each slice is one feature spec (`docs/specs/NNN-name.md`, see [WORKFLOW.md](docs/WORKFLOW.md)), test-first from the outside in.
+- **Critical** slices get a second, independent review.
+- `[overnight-ok]` slices can run unattended between the human gates; `[needs-human]` slices need the human before moving on.
+- The original task numbers (T2–T10) are shown in brackets.
 
-- [x] **T1 Scaffold.** `standard` TypeScript, Node 22, pnpm, vitest, eslint/prettier. *Check:* `pnpm test`, `pnpm typecheck` and `pnpm lint` pass. `[overnight-ok]`
+| Slice | Budget | Critical |
+| --- | --- | --- |
+| S1 Walking skeleton | 4 h | yes |
+| S2 Answers and routine case | 4 h | yes |
+| S3 Agent boundary | 3 h | yes |
+| S4 Case UI | 3 h | no |
+| **Cut line:** the demo of scenes 1 and 2 is complete here. | | |
+| S5 Scale, operations view and evaluation | 5 h | no |
+| S6 Recordings and README | 1 h | no |
 
-- [ ] **T2 Knowledge.** `critical` Covers:
-  - vaccines and antigens;
-  - products and aliases: Priorix, M-M-R II, ProQuad, Priorix-Tetra, Varivax, Varilrix, plus a few regional or local names marked as aliases needing approval;
-  - NCIS rules with citations;
-  - two investigation policies.
+- [x] **S0 Scaffold** (T1). TypeScript, Node 22, pnpm, vitest, eslint, prettier, CI. *Check:* `pnpm check` passes.
 
-  Rule unit tests are written from the NCIS text. *Check:* every rule and product has source, version, status and approver, and loading fails otherwise. Each rule has at least one test quoting its source. `[needs-human: every rule is reviewed]`
-  - Move `rules/*.json` into typed modules under `src/knowledge/`.
-  - Add R7 (MOH, 6–11-month MMR dose) once its source link is confirmed.
-  - Make grace per rule, not one global switch (CDSi model).
-  - Add an approval basis beyond the NCIS ("MOH statement", "clinic policy") with approver and date, so an approved rule that isn't quoted from the NCIS can still load.
-  - Products get optional standard codes (CVX, SNOMED CT, ATC, WHO prequalification ID). A consistency test checks antigens against the codes.
-  - Whole-word alias matching, so "MR" doesn't match "Mr".
+- [ ] **S1 Walking skeleton: `hard-01` end to end** (parts of T2, T4, T5, T6). `critical` `[needs-human]`
+  - **First failing test:** `pnpm cli assess hard-01` reports MMR dose 2 as `needs_review`, caused by the date `03/04/2025`.
+  - **Minimum to pass it:**
+    - the `hard-01` fixture (booklet text, separate identity, expected result in `data/expected/`);
+    - a booklet adapter;
+    - date readings;
+    - pointer verification (verbatim, whole entry);
+    - worlds and the engine for R2 only;
+    - a replay model client with one recorded response;
+    - exact-value masking.
+  - *Check:* invariants 3, 9 and 12 tested. Invariant 1 is tested by mutating the recorded response (dates, verdict, narrative) and getting a byte-identical assessment.
 
-- [ ] **T3 Synthetic data and seeded corruption.** `standard` Covers:
-  - about 300 overseas-record cases across 20 clinics over one month;
-  - booklet text in mixed languages and date formats;
-  - injected problems: ambiguous dates, unknown aliases, duplicate entries, conflicting clinic records, missing lot numbers, parent recollections;
-  - ground truth in `data/expected/`, never loaded at runtime.
+- [ ] **S2 Answers, knowledge and the routine case** (T2, T5). `critical` `[needs-human: every rule is reviewed]`
+  - **Answers:** the nurse's answer or "I don't know" reruns code only. Code-only reruns also cover `routine-01`, mapping brands to say what counts and what's due.
+  - **Knowledge as typed modules:** R1–R7, P1–P4, the demo products with aliases (each alias with its own status), a SNOMED CT "contains only" code where one exists, and two investigation policies (conflicting date, unknown product).
+    - The types make it a compile error for an approved item to lack a basis, an approver role and a date, or for a proposed item to lack a "source silent" note.
+    - One test covers unique ids, and that every quote appears in `docs/ncis-extract.md`.
+  - **Engine to CDSi vocabulary:**
+    - grace set per rule;
+    - extra doses outside the credited count;
+    - the R5 age scope and R1/R5/R6 planning;
+    - `unsupported` for unmapped entries;
+    - escalation when there are too many worlds;
+    - proposed mappings keyed by mapping id;
+    - the CDSi month-end convention;
+    - the plan's earliest date rechecked in every world.
+  - *Check:*
+    - each rule has a boundary-pair test citing its source (for example, 27 vs 28 days);
+    - invariants 3, 6 and 9 hold as properties (fast-check);
+    - about ten hand-picked CDSi MMR/VAR cases pass, or are labelled as Singapore deviations.
 
-  *Check:* the same seed gives byte-identical files (test). Every injected problem is recorded in ground truth. Includes the named demo cases `routine-01`, `hard-01`, `hard-01-unknown` and `ops-approve-01`. `[overnight-ok]`
+- [ ] **S3 Agent boundary** (T6). `critical` `[needs-human]`
+  - The full tool set, in one bounded loop (ADR 0011).
+  - The model is configurable via `.env`; `.env.example` is provided.
+  - Three-step masking on every outbound message.
+  - Step budget of 8, then escalate.
+  - A run log; record and live modes.
+  - Parent recollections become leads; possible duplicates become proposals, never merges.
+  - *Check:* invariants 4, 5, 7, 8, 10 and 11 tested. A missing recording fails loudly.
 
-- [ ] **T4 Data layer.** `standard` Adapters, normalisation, duplicate proposals, conflict detection, a data-quality report. *Check:* one test per injected problem type. No code path merges records. `[overnight-ok]`
+- [ ] **S4 Case UI** (T8, part). `standard` `[overnight-ok after S3]`
+  - A split screen (evidence | investigation steps | assessment) for `routine-01` and `hard-01`.
+  - The question can be answered live, including "I don't know".
+  - Limits are visible in the UI. Minimal styling.
+  - *Check:* invariant 2 tested. Every date and status on screen comes from the assessment object.
 
-- [ ] **T5 Assessment engine.** `critical` A typed result from evidence plus approved rules. *Check:* invariants 1, 3, 6 and 9 tested; the adapted CDSi MMR/VAR cases pass or are labelled as Singapore deviations. `[needs-human review]`
-  - Mark doses beyond the series as extra, not "dose 3 of 2".
-  - Choose the month-end date convention (QUESTIONS.md).
+- [ ] **S5 Scale, operations view and evaluation** (T3, T4, T7, T8 part). `standard` `[overnight-ok]`
+  - A seeded generator and corruption script ([SPEC.md](docs/SPEC.md#data)).
+  - Duplicate and conflict detection, plus a data-quality report.
+  - An operations view across 20 clinics, where approving one brand mapping reruns the affected cases (`ops-approve-01`).
+  - An eval harness: three variants, and a metrics table in `evals/results.md` with failures listed.
+  - *Check:*
+    - the same seed gives byte-identical files;
+    - every injected problem is in ground truth, with one test per problem type;
+    - the table reports critical errors (n), abstention, questions asked, latency and cost per variant.
+  - *If short of time:* about 50 cases, and only the baseline vs full-system variants.
 
-- [ ] **T6 Agent and tools.** `critical` Step budget, masking, run log, replay mode. Framework: try Mastra for at most one hour. If the agent and tools aren't working by then, use plain TypeScript with the Vercel AI SDK tool calling. The model is configurable via `.env`; `.env.example` is provided. *Check:* invariants 2, 4, 5, 7, 8, 10, 11 and 12 tested. `[needs-human]`
-
-- [ ] **T7 Eval harness.** `standard` Three variants; a metrics table in `evals/results.md`; failures listed. *Check:* the table reports critical errors (n), abstention, questions asked, latency and cost per variant. `[overnight-ok]`
-
-- [ ] **T8 Demo UI.** `standard` Split screen (evidence | investigation steps | assessment), plus the operations view; minimal styling. *Check:* every date and status on screen comes from the assessment object; limits are visible in the UI. `[overnight-ok after T6]`
-
-- [ ] **T9 Recorded responses** `standard` for the three demo scenarios. *Check:* `pnpm demo` works with no API key, and a missing recording fails loudly. `[overnight-ok]`
-
-- [ ] **T10 README.** `standard` A one-command run (replay and live), an architecture sketch, and what is designed but not built. `[needs-human final pass]`
+- [ ] **S6 Recordings and README** (T9, T10). `standard` `[needs-human final pass]`
+  - Recorded responses for the three demo scenarios: `pnpm demo` works with no API key.
+  - The README has a two-minute tour, a one-command run (replay and live), the architecture sketch, and what is designed but not built.
+  - *Check:* the README commands work from a clean checkout.

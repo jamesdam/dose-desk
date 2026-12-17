@@ -20,9 +20,9 @@ A curated product table (typed module) is the source of truth for mapping produc
 - name, aliases and manufacturer;
 - antigens;
 - status (approved or proposed), source and approver;
-- optional standard codes: CVX, SNOMED CT, ATC and the WHO prequalification ID.
+- a SNOMED CT "contains only" code where one exists. Mapping CVX, ATC and WHO prequalification codes is designed, not built.
 
-A test checks each product's antigens against its SNOMED "contains only" concept where one is given. Alias matching uses whole words, so "MR" never matches "Mr". Short aliases only count inside a span the model pointed at as a dose entry. New regional products start as `proposed`.
+Each alias has its own status, so a regional or abbreviated alias doesn't inherit its product's approval. Alias matching uses whole words, so "MR" never matches "Mr". Short aliases only count inside a span the model pointed at as a dose entry. New regional products start as `proposed`.
 
 ## Alternatives considered
 

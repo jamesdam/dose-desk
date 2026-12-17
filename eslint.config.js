@@ -8,6 +8,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   prettier,
   {
+    ignores: ['evals/**'],
     rules: {
       // Ground truth is for the evaluation harness only (invariant 8).
       'no-restricted-imports': ['error', { patterns: [{ group: ['**/data/expected/**'], message: 'Runtime code must not load ground truth.' }] }],

@@ -24,17 +24,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Typecheck
-        run: pnpm typecheck
-      - name: Lint
-        run: pnpm lint
-      - name: Format
-        run: pnpm format:check
-      - name: Test
-        run: pnpm test
+      - name: Check (typecheck, lint, format, test)
+        run: pnpm check
       # Invariant 8: runtime code must never reference ground truth.
       - name: Ground truth isolation
         run: |
-          if grep -rn "data/expected" src web 2>/dev/null; then
-            echo "Runtime code references data/expected/ (invariant 8)"; exit 1
-          fi
+          roots=$(ls -d src web 2>/dev/null || true)
+          [ -z "$roots" ] && exit 0
+          set +e; grep -rnE "data/expected|expected/" $roots; code=$?; set -e
+          [ $code -eq 1 ] && exit 0
+          [ $code -eq 0 ] && echo "Runtime code references ground truth (invariant 8)"
+          exit 1

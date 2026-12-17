@@ -31,6 +31,6 @@ The question asked is the ambiguous fact that splits the most verdicts. An answe
 ## Consequences
 
 - One mechanism covers ambiguous dates, proposed rules and proposed mappings.
-- The number of worlds grows exponentially. It is capped (4096 today); above the cap the whole case escalates. Real cases have few ambiguous facts.
+- The number of worlds grows exponentially. It is capped at 4096; above the cap the whole case escalates. Real cases have few ambiguous facts.
 - Property tests: any settled verdict must hold when each ambiguous fact is pinned to any of its readings, and when proposed rules are dropped or approved.
 - Research found no published immunisation engine that handles ambiguous input like this. It's the part of the design to demonstrate.

@@ -33,7 +33,7 @@
 
 ## Walkthrough: Monday 9:40, the hard case
 
-A family arrives with a two-year-old. They have a booklet from overseas, the parent remembers "a measles shot at the airport clinic", and an earlier clinic in Singapore recorded one MMR dose. One booklet date reads `03/04/2025`.
+A family arrives with a two-year-old. They have a booklet from overseas, the parent remembers "a measles shot at the airport clinic", and an earlier clinic in Singapore recorded one MMR dose. The booklet shows MMR dose 1 on 11 Feb 2025 and dose 2 on `03/04/2025`: either 4 March (21 days later, too soon) or 3 April (51 days later, valid).
 
 **Today**
 1. The newer nurse at the counter can't read the brand name, and isn't sure whether the date is 3 April or 4 March.
@@ -51,4 +51,4 @@ A family arrives with a two-year-old. They have a booklet from overseas, the par
 | 9:42 (a) | The nurse finds a date like `25/03/2025` on the same page, confirms day/month, and answers. The plan updates: the second dose counts, nothing due today. | Scene 2 (answer) | `hard-01` |
 | 9:42 (b) | Or she answers "I don't know". The case stays `needs_review` and is routed to the senior nurse, with the evidence laid out and the two readings' consequences side by side. | Scene 2 ("I don't know") | `hard-01-unknown` |
 | 10:15 | The senior nurse decides in two minutes, between patients. Her decision is logged against the case. | Scene 2 (decision log) | `hard-01-unknown` |
-| Friday | She noticed a gap: the NCIS is silent on the case's spacing question. Dose Desk records it as a *proposed* rule for the medical lead's weekly review. Once approved, the affected cases rerun. | Scene 3 (approve and rerun) | `ops-approve-01` |
+| Friday | Across the week, several cases were held at `needs_review` by the same unapproved product name. The medical lead approves that mapping in their weekly review, and the affected cases rerun. | Scene 3 (approve and rerun) | `ops-approve-01` |

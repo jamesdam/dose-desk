@@ -1,6 +1,6 @@
 # 0006. Evaluate per antigen, display per vaccine
 
-- **Status:** Proposed (awaiting confirmation, see QUESTIONS.md)
+- **Status:** Accepted
 - **Date:** 2026-12-17
 - **Invariants touched:** 1
 
