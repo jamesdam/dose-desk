@@ -175,6 +175,20 @@ Defects: two (fixed). After the fixes, at `9947502`: `pnpm check` exits 0 (371 t
 
 Defects: none. After the review fixes, at `0482a81`: `pnpm check` exits 0 (379 tests); CLI stdout unchanged.
 
+**PR D**, run at `d7da89e` by an independent verifier against `main` at `31cc96b`, in a real browser on `pnpm ui`, keyboard only for the answers.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 47 files, 390 tests. | Pass |
+| 8 | Keyboard | Tab into the question, arrow keys, Tab to Confirm, Enter | The question is the legend; Tab enters the group, arrows move and select and wrap to "I don't know"; Confirm takes focus with the 2 px ring. | Pass |
+| 8, 10 | Each answer | Answer 3 April, 4 March, "I don't know" (reloading between); compare with `curl` of the same answer | 20, 27 and 31 visible fields agree with the payload; open rows keep and update their marks. | Pass |
+| 8, 9 | Contrast | Computed colours | Legend and labels 17.49:1, Confirm 7.32:1, focus ring 7.32:1, limits 7.63:1; statuses 6.32–9.42:1. | Pass |
+| 9 | Limits | lead-01; scratch cases with a coverage gap, an agent escalation, an unsupported line awaiting an alias, a proposed pair | "Lead, not a dose"; "Not assessed: a booklet line that may hold a dose was not read. Lines: S1-L4."; commentary shown apart; "Not covered" with its policy and "alias:MMR-II v1: Proposed, not yet approved"; "Possible same dose. A person confirms." | Pass |
+| 8 | Replay, logs, failure | Request capture and run logs; a rerun with the recording removed | 19 requests, 19 logs, all replay; the failure shows "The answer could not be assessed. Ask for the run log." with no value or path. | Pass |
+| 4 | Invariant 2 proof | In scratch, show the 3 April option as 4 April | `pnpm check` fails (six tests). | Pass |
+
+Defects: none. After the review fixes, at `b9517a3`: `pnpm check` exits 0 (398 tests); the answer screenshots recaptured by keyboard; CLI stdout unchanged.
+
 ## Code review
 
 **PR A**, reviewing `6b6c30f..62a8f5b`. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; one important.
@@ -200,3 +214,14 @@ Accepted: payload types in `src/types.ts` and `casePayload` exported for in-proc
 - The travel chip and "all of the row's rules" on a reading chip had no test that could fail: a typed fixture citing R2 and R7 with a travel line makes both mutants fail (C-F2).
 
 Accepted: the trace sits inside the status cell; reading chips only on rows in review (a decided verdict shows its date through line and answer chips); plan rows show lines, child and rules; a cited rule missing from the knowledge items throws. Carried to PR D: marks must follow the current payload after a rerun.
+
+**PR D**, reviewing `main...d7da89e`. Verdict: **REQUEST CHANGES → fixed**, then approve with changes on re-review, fixed. One critical and four important findings, then one important.
+
+- Critical, an older response reversed a confirmed verdict (March held, April confirmed, March released): one rerun at a time, the form disabled while pending, repeat submissions ignored, the last good payload kept on failure (D-F1).
+- Answers could cross questions: confirmed answers are kept by line, every rerun sends the full set, the form is keyed by its dimension (D-F2).
+- A settled row left the deciding date ambiguous: "Confirmed <date>" beside its readings, from the verdict's own `because.answers` (D-F3).
+- The age escalation blamed a dose: it now says the child's age at the visit is outside the schedule's range (D-F4).
+- The invariant check missed a fact added after a rerun: the whole-screen path check runs after each real confirmation against the returned payload (D-F5).
+- Re-review, a slow response could fail its own test and leak a log into the next: one 3 s allowance for request-dependent waits, and every in-flight handler finishes before the next test (D-F6; proved with a 1.1 s delay).
+
+Accepted: the "Updated" marker in DESIGN.md is not built (not required by this spec); a date answer settles the question, so the form goes.
