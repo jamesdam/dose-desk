@@ -6,7 +6,7 @@ import { approvalsFrom } from '../../src/decide/approvals.ts';
 import { assess } from '../../src/decide/assess.ts';
 import { POLICIES } from '../../src/knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../../src/knowledge/products.ts';
-import type { ApprovalRecord, Assessment, Child, Entry, Verdict } from '../../src/types.ts';
+import type { ApprovalRecord, Assessment, Child, Entry, IsoDate, Verdict } from '../../src/types.ts';
 import { assessCase } from '../cli.ts';
 import { CURRENT } from '../knowledge/current.ts';
 
@@ -89,4 +89,38 @@ test('--approvals reads the file at the boundary, and a stale record exits non-z
   const rejected = assessCase('hard-01', 'data/cases', ['--approvals', stale]);
   expect(rejected.status).not.toBe(0);
   expect(rejected.stderr).toMatch(/P2 v1/);
+});
+
+// Code review of PR 4, finding 1: an approval that decided an earlier dose, or ruled out an earlier dose's content, is
+// one a later verdict relies on, even when that verdict never consults it directly.
+const priorix = (line: Entry['line'], date: IsoDate): Entry => ({
+  line,
+  product: PRODUCTS.Priorix.key,
+  alias: ALIASES['alias:Priorix'].key,
+  antigens: PRODUCTS.Priorix.antigens,
+  readings: [date],
+});
+const lastVerdicts = (entries: readonly Entry[], approvals: readonly ApprovalRecord[]) => {
+  const assessment = assess(entries, CHILD, [], { ...CURRENT, approvals });
+  if (assessment.kind !== 'assessed') throw new Error(`expected an assessment, got ${assessment.reason}`);
+  return on(entries.at(-1)!.line, assessment.verdicts).map((verdict) => [verdict.antigen, verdict.status, verdict.because.approvals]);
+};
+
+test('a dose after a series that P2 completed names the P2 approval', () => {
+  const entries = [priorix('S1-L1', '2022-01-01'), priorix('S1-L2', '2022-01-26'), priorix('S1-L3', '2022-03-02')];
+  expect(lastVerdicts(entries, [P2])).toEqual(['measles', 'mumps', 'rubella'].map((antigen) => [antigen, 'extraneous', [P2.item]]));
+});
+
+test('a varicella dose after an MMR-II entry names the alias approval that ruled out a varicella content', () => {
+  const entries: Entry[] = [
+    { line: 'S1-L1', readings: ['2022-01-01'], ...unsupported, awaitingApproval: ALIASES['alias:MMR-II'].key },
+    {
+      line: 'S1-L2',
+      product: PRODUCTS.VARIVAX.key,
+      alias: ALIASES['alias:Varivax'].key,
+      antigens: PRODUCTS.VARIVAX.antigens,
+      readings: ['2022-02-05'],
+    },
+  ];
+  expect(lastVerdicts(entries, [MMR_II])).toEqual([['varicella', 'counts', [MMR_II.item]]]);
 });

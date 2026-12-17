@@ -16,6 +16,7 @@ import type {
   LineId,
   Outcome,
   ReadEntry,
+  UnsupportedEntry,
   RuleRef,
   Verdict,
 } from '../types.ts';
@@ -101,6 +102,8 @@ type Judged = {
   readonly interval?: Interval;
   readonly lines?: readonly LineId[];
   readonly consulted: readonly DimensionId[];
+  /** What it consulted, and what every earlier dose in its walk consulted: the series state it was judged in rests on those. */
+  readonly relied: readonly DimensionId[];
 };
 
 /** One possible state of the series in a world: the doses counted so far, and the outcome the previous dose took. */
@@ -116,6 +119,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
   // An undecided dose may yet count or not, so each one forks the series and later doses are judged in both states.
   let states: readonly Series[] = [{ counted: [] }];
   const undecided: LineId[] = [];
+  const relied = new Set<DimensionId>();
   const age = (months: number) => addPeriod(child.dob, months, 'months');
   const varicella = R3.antigens.some((covered) => covered === antigen);
   const minimum = varicella ? R4 : R2;
@@ -126,7 +130,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
     const varicellaUnder13 = varicella && date < addPeriod(child.dob, R3.belowAgeYears, 'years');
     const series = varicellaUnder13 ? R3 : minimum;
     /** The dose measured from an earlier one, under its series rule's minimum interval. */
-    const measured = (baseline: Entry, days: number): Omit<Judged, 'consulted'> => {
+    const measured = (baseline: Entry, days: number): Omit<Judged, 'consulted' | 'relied'> => {
       const interval = { from: baseline.line, days };
       if (varicellaUnder13) {
         if (addPeriod(dateIn(world, baseline), R3.intervalMonths, 'months') <= date) return { outcome: 'counts', rules: [R3.key], interval };
@@ -140,7 +144,7 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
       const required = minimum.minIntervalDays - (inForce(world, P2) ? grace : 0);
       return { outcome: days >= required ? 'counts' : 'does_not_count', rules: [minimum.key], interval };
     };
-    const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted'> => {
+    const judge = ({ counted, previousOutcome }: Series): Omit<Judged, 'consulted' | 'relied'> => {
       const lastCounted = counted.at(-1);
       // Decision 1: a same-day duplicate of a dose that was not rejected is 0 days from it, judged before the series count.
       if (previous !== undefined && dateIn(world, previous) === date && previousOutcome !== 'does_not_count') return measured(previous, 0);
@@ -175,10 +179,13 @@ function walk(antigen: Antigen, entries: readonly Entry[], world: World, child: 
     const outcomes = states.map(judge);
     const [first] = outcomes;
     // If the series states disagree, the dose turns on how an undecided one is settled, which only P4 can do.
-    const result: Judged = outcomes.every(({ outcome }) => outcome === first!.outcome)
-      ? { ...first!, consulted }
-      : { outcome: 'undecided', rules: [P4.key], lines: [...undecided], consulted: [...consulted, dimensionOf(P4)] };
-    judged.set(dose.line, result);
+    const agreed = outcomes.every(({ outcome }) => outcome === first!.outcome);
+    if (!agreed) consulted.push(dimensionOf(P4));
+    for (const id of consulted) relied.add(id);
+    judged.set(
+      dose.line,
+      agreed ? { ...first!, consulted, relied: [...relied] } : { outcome: 'undecided', rules: [P4.key], lines: [...undecided], consulted, relied: [...relied] },
+    );
     previous = dose;
     const next = states.flatMap(({ counted }, index): Series[] => {
       const { outcome } = outcomes[index]!;
@@ -249,6 +256,10 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
   const { R3, R7, P3 } = rules;
   const approved = new Set(approvals.map(({ item }) => item.id));
   const entries = verified.map(readWith(approved));
+  // The entries an approved alias read: as long as they are dated on or before a dose, another content could change its verdict.
+  const aliasRead = verified.filter(
+    (entry): entry is UnsupportedEntry => !('antigens' in entry) && entry.awaitingApproval !== undefined && approved.has(entry.awaitingApproval.id),
+  );
   // The NCIS covers birth to age 17 (QUESTIONS.md).
   if (child.visit >= addPeriod(child.dob, 18, 'years')) return escalate('outside_ncis_ages', entries, entries);
   // A reading the child's dates rule out is a data error, never dropped, so it can't resolve an ambiguity silently.
@@ -287,12 +298,15 @@ export function assess(verified: readonly Entry[], child: Child, travel: readonl
         }),
       };
       const verdict = verdictOf(dose.line, antigen, worlds, judgedIn, because);
-      // An approval is used when it pinned a dimension the verdict names, or read the product of a line it used.
+      // A verdict relies on a rule approval its walk consulted, and on an alias approval that read an entry dated on or
+      // before the dose, since that entry's other contents could have changed it.
       const used = approvals
         .filter(
           ({ item }) =>
-            verdict.because.dimensions.some((id) => id === `rule:${item.id}`) ||
-            verdict.because.lines.some((line) => entries.some((entry) => entry.line === line && 'alias' in entry && entry.alias.id === item.id)),
+            judged.some(({ relied }) => relied.some((id) => id === `rule:${item.id}`)) ||
+            aliasRead.some(
+              (entry) => entry.awaitingApproval!.id === item.id && entry.readings.some((reading) => dose.readings.some((date) => reading <= date)),
+            ),
         )
         .map(({ item }) => item)
         .sort((a, b) => a.id.localeCompare(b.id));
