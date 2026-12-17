@@ -248,3 +248,33 @@ export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo }
 
 /** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */
 export type Table<Id extends string, Item> = { readonly [K in Id]: Item & { readonly key: { readonly id: K } } };
+
+/** How the operations view counts a case (spec 009): held for review includes an unconfirmed possible same dose (invariant 5). */
+export type CaseStatus = 'settled' | 'needs_review' | 'escalated';
+
+/** Case ids with their count, so a screen never counts (invariant 2). */
+export type CaseList = { readonly count: number; readonly cases: readonly string[] };
+
+/** Why a held case is held, read from its assessment only, so a record problem such as a missing lot is never a reason. */
+export type HeldReason =
+  | { readonly reason: Escalated['reason'] }
+  | { readonly reason: 'possible_same_dose' | 'unknown_product' | 'date_question' }
+  | { readonly reason: 'awaiting_approval'; readonly item: KnowledgeRef; readonly kind: 'mapping' | 'rule' };
+
+/** What the operations view serves (spec 009 check 2), computed on request from the S5a cases read by code. */
+export type OpsPayload = {
+  readonly reader: 'code';
+  readonly period: { readonly from: IsoDate; readonly to: IsoDate };
+  readonly clinics: number;
+  readonly approvals: readonly ApprovalRecord[];
+  readonly byClinic: readonly ({ readonly clinic: string } & Readonly<Record<CaseStatus, CaseList>>)[];
+  readonly totals: Readonly<Record<CaseStatus, CaseList>>;
+  /** Ranked by count. */
+  readonly held: readonly (HeldReason & CaseList)[];
+  readonly awaiting: readonly (Extract<HeldReason, { reason: 'awaiting_approval' }> & CaseList)[];
+  readonly recordProblems: readonly ({ readonly field: Exclude<keyof Quality, 'case'> } & CaseList)[];
+  readonly time: {
+    readonly assumptions: readonly { readonly status: CaseStatus; readonly minutes: number; readonly source: 'assumption' }[];
+    readonly total: { readonly minutes: number; readonly terms: readonly { readonly status: CaseStatus; readonly count: number; readonly minutes: number }[] };
+  };
+};

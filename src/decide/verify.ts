@@ -52,6 +52,9 @@ function proposedLinks(response: unknown, entries: readonly LineId[]): ProposedL
 // Any sign of a dose counts, so a dose the model skipped can't vanish because its date is in an unparsed format.
 export const mayRecordDose = (text: string) => dateLikeMatches(text).length > 0 || aliasesIn(text).length > 0 || mentionsMonth(text);
 
+/** The booklet lines code points at with no model: every line after the first (the identity line) that may record a dose. */
+export const dosePointers = (lines: readonly Line[]) => lines.flatMap((line, index) => (index > 0 && mayRecordDose(line.text) ? [{ id: line.id, index }] : []));
+
 /** A clinic stamp: text in parentheses at the end of a line. */
 const STAMP = /\(([^()]+)\)\s*$/;
 
