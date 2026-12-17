@@ -116,4 +116,30 @@ Review of `7450859`: REQUEST CHANGES, 1 critical and 9 important. All three deci
 
 ## Verification
 
+**PR A**, run at `62a8f5b` by an independent verifier against `main` at `b7bad3a`, with a real `pnpm ui` on loopback and `curl`; no key, no other network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 0 | Install and full check | `pnpm install --frozen-lockfile`, `pnpm check` | Passed; 41 files, 341 tests. | Pass |
+| 1 | Loopback only | `pnpm ui`; `lsof -nP -iTCP:5173 -sTCP:LISTEN` | Only `127.0.0.1`; no listener after shutdown. | Pass |
+| 1 | Files not served | `curl --path-as-is` for `identity.json`, `booklet.txt`, `/@fs/…/identity.json`, `/src/run.ts`, `/.env` | No file's contents returned. | Pass |
+| 1 | Foreign host | `curl -H 'Host: foreign.invalid'` on `/`, an identity path and the API | 403 for all. | Pass |
+| 1 | Refusal body | Inspect the `/@fs` 403 body | Showed absolute filesystem paths. | Fail (fixed in A-F2) |
+| 2 | Parity and rerun | POST each demo case; hard-01 with `S1-L4=2025-04-03` | Assessments equal CLI stdout; the answer reruns L4 to `counts`. | Pass |
+| 2 | Errors | Unknown and `..%2f` ids, no content type, bad JSON and answers, a replay miss | 404, 415, 400, 500 with fixed JSON bodies. | Pass |
+| 2 | Replay only | A `.env` selecting live in the root, then the three demo POSTs | Same output; no network. | Pass |
+| 3 | Evidence withheld | A case-variant name in a scratch booklet | 200, `sources: {"withheld": true}`, assessment escalated `identity_leak`. | Pass |
+| 3 | Identity scan | Leak check over responses, headers, CLI stdout and logs | No identity value. | Pass |
+| - | CLI parity | `cmp` against `main` | Byte-identical for hard-01, routine-01, lead-01. | Pass |
+
+Defects: the refusal body (fixed). After the fixes, at `07ddbfe`: `pnpm check` exits 0 (345 tests); rechecked on a real `pnpm ui`: refusals return `Not served.`, the three cases equal CLI stdout, and an answer reruns.
+
 ## Code review
+
+**PR A**, reviewing `6b6c30f..62a8f5b`. Verdict: **APPROVE WITH CHANGES → fixed.** No critical finding; one important.
+
+- Important, `server.fs.allow: ['web']` resolved to `web/web`, so every module in `web/` would be refused (PR B's screen blank, inviting someone to drop the allow list): now `['.']`, with a test on the resolved list (A-F1).
+- Verifier, Vite's refusal page showed absolute paths: every error-status response from the dev server carries the fixed body `Not served.` (A-F2).
+- Notes taken: a foreign-host test on the API path; a 64 KiB request body limit, refused with 413 (A-F3).
+
+Accepted: each UI package arrives in the PR that first uses it (only `vite` here); the spec 005 network-block test now probes non-loopback addresses, since loopback is allowed; withheld evidence is `{ withheld: true }`; a policy is cited by its source text.
