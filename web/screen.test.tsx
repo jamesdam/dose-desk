@@ -10,6 +10,7 @@ import { casePayload } from '../src/server/api.ts';
 import type { ApprovalRecord, Because, CasePayload, KnowledgeRef, PlanBecause, ReadEntry } from '../src/types.ts';
 import { shown } from './format.ts';
 import { Screen } from './screen.tsx';
+import { day, expected, expectEveryFactAtItsPath, isDate, LABEL, valueAt } from '../test/screen-paths.ts';
 
 afterEach(cleanup);
 
@@ -37,40 +38,6 @@ const SCREENS: readonly (readonly [string, readonly string[], readonly ApprovalR
   ['lead-01', [], []],
 ];
 
-const valueAt = (payload: CasePayload, path: string): unknown =>
-  path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], payload);
-
-/** Dates as the screen formats them, as booklets write them, and as a question words them. */
-const DATE_SHAPED =
-  /\b\d{1,2} [A-Z][a-z]{2,3} \d{4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December)\b/g;
-const STATUS_WORDS = /\b(Counts|Doesn't count|Needs review|Not covered|Extra dose|Due|Complete|No rule decides)\b/g;
-
-const textNodes = (root: Node): Text[] => {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-  return nodes;
-};
-
-// The test's own expectations, written out apart from the screen's formatter, so a wrong label or date can't pass.
-const LABEL: Record<string, string> = {
-  counts: '✓ Counts',
-  does_not_count: "⊘ Doesn't count",
-  needs_review: '? Needs review',
-  unsupported: '▭ Not covered',
-  extraneous: '+ Extra dose',
-  due: '→ Due',
-  complete: '✓ Complete',
-  undecided: '· No rule decides',
-};
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const isDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-const day = (iso: string) => {
-  const [year, month, date] = iso.split('-').map(Number) as [number, number, number];
-  return `${date} ${MONTHS[month - 1]} ${year}`;
-};
-const expected = (value: string) => (isDate(value) ? day(value) : (LABEL[value] ?? value));
-
 // Review B-F2: the eight labels are exactly DESIGN.md's icon and word.
 test('each status shows its DESIGN.md icon and word', () => {
   for (const [status, label] of Object.entries(LABEL)) expect(shown(status), status).toBe(label);
@@ -81,17 +48,7 @@ test('each status shows its DESIGN.md icon and word', () => {
 test.each(SCREENS)('%s %j %j: every date and status on screen is a payload value at a named path', async (caseId, answers, approvals) => {
   const payload = await payloadOf(caseId, answers, approvals);
   const { container } = render(<Screen caseId={caseId} payload={payload} />);
-  const facts = textNodes(container).flatMap((node) =>
-    [...(node.textContent ?? '').matchAll(DATE_SHAPED), ...(node.textContent ?? '').matchAll(STATUS_WORDS)].map(() =>
-      node.parentElement?.closest('[data-path]'),
-    ),
-  );
-  expect(facts.length).toBeGreaterThan(0);
-  for (const element of facts) {
-    expect(element).not.toBeNull();
-    const path = element!.getAttribute('data-path')!;
-    expect(element!.textContent, path).toBe(expected(valueAt(payload, path) as string));
-  }
+  expectEveryFactAtItsPath(container, payload);
 });
 
 type Assessed = Extract<CasePayload['assessment'], { kind: 'assessed' }>;

@@ -10,6 +10,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
 import { casePayload, caseApi } from '../src/server/api.ts';
 import type { CasePayload } from '../src/types.ts';
+import { expectEveryFactAtItsPath } from '../test/screen-paths.ts';
 import { Screen } from './screen.tsx';
 
 // The screen reruns through the real API on a loopback server, in replay: no model call, one run log per request. The
@@ -73,11 +74,14 @@ test('hard-01 asks its question as one radio group in a form confirmed with Conf
   expect(within(form).getByRole('button', { name: 'Confirm' }).getAttribute('type')).toBe('submit');
 });
 
+/** Review D-F5: what a rerun served is checked as the first screen is, every date and status at its payload path. */
+const expectServedOnScreen = (container: HTMLElement) => expectEveryFactAtItsPath(container, JSON.parse(traffic.served.at(-1)!) as CasePayload);
+
 test.each([
-  ['3 Apr 2025', ['measles ✓ Counts', 'mumps ✓ Counts', 'rubella ✓ Counts']],
-  ['4 Mar 2025', ["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]],
-  ["I don't know", ['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']],
-] as const)('answering %s reruns through the API and shows the new assessment', async (answer, statuses) => {
+  ['3 Apr 2025', 'S1-L4=2025-04-03', ['measles ✓ Counts', 'mumps ✓ Counts', 'rubella ✓ Counts']],
+  ['4 Mar 2025', 'S1-L4=2025-03-04', ["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]],
+  ["I don't know", "S1-L4=I don't know", ['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']],
+] as const)('answering %s reruns through the API and shows the new assessment', async (answer, sent, statuses) => {
   const logged = (await readdir(runs)).length;
   const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
   fireEvent.click(screen.getByRole('radio', { name: answer }));
@@ -87,6 +91,8 @@ test.each([
   else await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull());
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(statuses);
   expect((await readdir(runs)).length).toBe(logged + 1);
+  expect(traffic.sent).toEqual([JSON.stringify({ answers: [sent] })]);
+  expectServedOnScreen(screen.container);
 });
 
 // PR C review: an open row's marks come from the payload on screen now, not the one it was opened under.
@@ -119,6 +125,7 @@ test('a pending rerun disables the question, ignores a second confirmation and l
   await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull());
   expect(traffic.sent).toEqual([JSON.stringify({ answers: ['S1-L4=2025-03-04'] })]);
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]);
+  expectServedOnScreen(screen.container);
 });
 
 test('a failed rerun keeps the last assessment and the answer it confirmed, and lets the nurse try again', async () => {
@@ -126,6 +133,7 @@ test('a failed rerun keeps the last assessment and the answer it confirmed, and 
   fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
   await screen.findByText("Your answer: I don't know");
+  expectServedOnScreen(screen.container);
   traffic.refuse = true;
   fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
@@ -190,11 +198,13 @@ test('a second question keeps the first answer, starts unanswered and sends the 
     fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await screen.findByText(/Booklet line 5/);
+    expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'));
     expect(screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toEqual([]);
     expect(screen.queryByText(/Your answer/)).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await screen.findByText("Your answer: I don't know");
+    expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'));
     expect(sent).toEqual(['["S1-L4=2025-04-03"]', '["S1-L4=2025-04-03","S1-L5=I don\'t know"]']);
   } finally {
     setURL(home);
