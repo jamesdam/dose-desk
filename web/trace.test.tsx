@@ -115,3 +115,79 @@ test('hard-01 answered 4 March with P5 approved: each MMR plan row shows the app
     expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toContain('P5 v1: medical lead, 16 Dec 2026. Simulated approval');
   }
 });
+
+// Review C-F2: no demo state has a split verdict with more than one rule or a travel line, so this fixture does. Every
+// reading chip names all of the row's rules, and a travel line has its own chip, in trace order.
+const SIGNED = { role: 'medical lead', basis: 'Synthetic sign-off for the test', date: '2026-12-17', simulated: true } as const;
+const TRAVELLED: CasePayload = {
+  sources: {
+    S1: [
+      { id: 'S1-L3', text: 'MMR Priorix 11 Feb 2025' },
+      { id: 'S1-L4', text: 'MMR Priorix 03/04/2025' },
+      { id: 'S1-L5', text: 'Travel 2025' },
+    ],
+  },
+  assessment: {
+    kind: 'assessed',
+    rulesEvaluated: [
+      { id: 'R2', version: 1 },
+      { id: 'R7', version: 1 },
+    ],
+    entries: [
+      {
+        line: 'S1-L4',
+        product: { id: 'Priorix', version: 1 },
+        alias: { id: 'alias:Priorix', version: 1 },
+        antigens: ['measles'],
+        readings: ['2025-03-04', '2025-04-03'],
+      },
+    ],
+    verdicts: [
+      {
+        line: 'S1-L4',
+        antigen: 'measles',
+        because: {
+          rules: [
+            { id: 'R2', version: 1 },
+            { id: 'R7', version: 1 },
+          ],
+          lines: ['S1-L3', 'S1-L4'],
+          product: { id: 'Priorix', version: 1 },
+          alias: { id: 'alias:Priorix', version: 1 },
+          travel: ['S1-L5'],
+          dimensions: ['date:S1-L4'],
+        },
+        status: 'needs_review',
+        splitBy: ['date:S1-L4'],
+        alternatives: [
+          { dimension: 'date:S1-L4', reading: '2025-03-04', outcomes: ['does_not_count'], intervals: [{ from: 'S1-L3', days: 21 }] },
+          { dimension: 'date:S1-L4', reading: '2025-04-03', outcomes: ['counts'], intervals: [{ from: 'S1-L3', days: 51 }] },
+        ],
+      },
+    ],
+    plan: [],
+  },
+  knowledge: [
+    { key: { id: 'R2', version: 1 }, status: 'approved', sources: [], approval: SIGNED },
+    { key: { id: 'R7', version: 1 }, status: 'approved', sources: [], approval: SIGNED },
+  ],
+  approvals: [],
+};
+
+test('a split verdict with two rules and a travel line: the travel chip, and both rules on every reading chip', () => {
+  const { container } = render(<Screen caseId="fixture" payload={TRAVELLED} />);
+  const { details } = traceOf(container, 'Doses on the record', 'S1-L4', 'measles');
+  expect([...chips(details, 'From the record')].map((chip) => chip.textContent)).toEqual([
+    'S1-L3',
+    'S1-L4',
+    'Travel: S1-L5',
+    "4 Mar 2025: ⊘ Doesn't count, 21 days from S1-L3. Rules: R2 v1, R7 v1",
+    '3 Apr 2025: ✓ Counts, 51 days from S1-L3. Rules: R2 v1, R7 v1',
+    'alias:Priorix v1 → Priorix v1 → measles',
+  ]);
+  for (const date of ['4 Mar 2025', '3 Apr 2025']) {
+    const reading = within(details).getByText(date).closest('[aria-describedby]')!;
+    expect(document.getElementById(reading.getAttribute('aria-describedby')!)!.textContent).toMatch(/Rules: R2 v1, R7 v1$/);
+  }
+  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual(['R2 v1 approved', 'R7 v1 approved']);
+});
