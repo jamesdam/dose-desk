@@ -96,3 +96,9 @@ test("a settled verdict over an ambiguous earlier dose lists that dose's reading
     ],
   });
 });
+
+// ADR 0002: above 4,096 worlds the whole case escalates, naming the line of every ambiguous fact.
+test('thirteen ambiguous dates are too many worlds', () => {
+  const entries = Array.from({ length: 13 }, (_, index) => mmr(`S1-L${index + 1}`, '2025-03-04', '2025-04-03'));
+  expect(assess(entries)).toEqual({ kind: 'escalated', reason: 'too_many_worlds', lines: entries.map((entry) => entry.line) });
+});

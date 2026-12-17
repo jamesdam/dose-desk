@@ -1,5 +1,6 @@
 import { R2 } from '../knowledge/rules.ts';
-import type { Antigen, Assessment, Entry, Escalated, IntervalReading, IsoDate, LineId, Verdict } from '../types.ts';
+import type { Antigen, Assessment, Entry, Escalated, IntervalReading, IsoDate, LineId, Outcome, Verdict } from '../types.ts';
+import { splitBy, worldsOf, type Dimension, type World } from './worlds.ts';
 
 const DAY_MS = 86_400_000;
 
@@ -10,40 +11,40 @@ const escalate = (reason: Escalated['reason'], entries: readonly Entry[]): Escal
   lines: [...new Set(entries.map((entry) => entry.line))].sort((a, b) => lineNumber(a) - lineNumber(b)),
 });
 
-/** One world per reading of the pair's ambiguous entry (ADR 0002); with no ambiguous entry there is one world. */
-type World = { readonly reading: { readonly line: LineId; readonly date: IsoDate } | undefined; readonly dateOf: (entry: Entry) => IsoDate };
+/** One dimension per entry with more than one reading (ADR 0002). */
+const dimensionsOf = (entries: readonly Entry[]): Dimension[] =>
+  entries.filter((entry) => entry.readings.length > 1).map((entry) => ({ id: `date:${entry.line}`, readings: entry.readings }));
 
-function worldsFor(pair: readonly Entry[]): World[] {
-  const ambiguous = pair.find((entry) => entry.readings.length > 1);
-  if (!ambiguous) return [{ reading: undefined, dateOf: (entry) => entry.readings[0] }];
-  return ambiguous.readings.map((date) => ({
-    reading: { line: ambiguous.line, date },
-    dateOf: (entry) => (entry === ambiguous ? date : entry.readings[0]),
-  }));
-}
+/** An entry's date in a world: the reading pinned there, or its only reading. */
+const dateIn = (world: World, entry: Entry): IsoDate => world.get(`date:${entry.line}`) ?? entry.readings[0];
 
 /** In a world, the pair in date order: the first is a baseline (decision 2), the second is judged by R2. */
 function inOrder([a, b]: readonly [Entry, Entry], world: World): [earlier: Entry, later: Entry] {
-  return world.dateOf(a) <= world.dateOf(b) ? [a, b] : [b, a];
+  return dateIn(world, a) <= dateIn(world, b) ? [a, b] : [b, a];
 }
 
-function judge(antigen: Antigen, pair: readonly [Entry, Entry]): Verdict {
-  const worlds = worldsFor(pair);
+function judge(antigen: Antigen, pair: readonly [Entry, Entry], worlds: readonly World[]): Verdict {
   const [earlier, later] = inOrder(pair, worlds[0]!);
-  const readings = worlds.map((world): IntervalReading => {
-    const intervalDays = (Date.parse(world.dateOf(later)) - Date.parse(world.dateOf(earlier))) / DAY_MS;
-    const outcome = intervalDays >= R2.minIntervalDays ? 'counts' : 'does_not_count';
-    return { ...(world.reading ?? { line: later.line, date: world.dateOf(later) }), intervalDays, outcome };
-  });
+  const intervalIn = (world: World) => (Date.parse(dateIn(world, later)) - Date.parse(dateIn(world, earlier))) / DAY_MS;
+  const outcomeIn = (world: World): Outcome => (intervalIn(world) >= R2.minIntervalDays ? 'counts' : 'does_not_count');
+  // Each reading item names the pair's ambiguous entry, or the later dose when neither is ambiguous.
+  const shown = pair.find((entry) => entry.readings.length > 1) ?? later;
+  const readings = worlds.map((world): IntervalReading => ({
+    line: shown.line,
+    date: dateIn(world, shown),
+    intervalDays: intervalIn(world),
+    outcome: outcomeIn(world),
+  }));
   const base = { line: later.line, antigen, previous: earlier.line, rule: R2.key };
-  const first = readings[0]!;
-  if (readings.every((reading) => reading.outcome === first.outcome)) return { ...base, status: first.outcome, readings };
-  // Outcomes can differ only across readings of the ambiguous entry, which each item names.
-  return { ...base, status: 'needs_review', splitBy: [`date:${first.line}`], readings };
+  const split = splitBy(worlds, outcomeIn);
+  if (split.length === 0) return { ...base, status: readings[0]!.outcome, readings };
+  return { ...base, status: 'needs_review', splitBy: split, readings };
 }
 
 export function assess(entries: readonly Entry[]): Assessment {
   const ambiguous = entries.filter((entry) => entry.readings.length > 1);
+  const worlds = worldsOf(dimensionsOf(entries));
+  if (worlds === 'too many') return escalate('too_many_worlds', ambiguous);
   if (ambiguous.length > 1) return escalate('too_many_ambiguous', ambiguous);
 
   // R2 is the only rule wired so far, so only the antigens it judges (MMR) are evaluated.
@@ -51,7 +52,7 @@ export function assess(entries: readonly Entry[]): Assessment {
   // S1 judges only a single pair per antigen: which earlier dose a later interval is measured from,
   // and what two entries on one date mean, are open questions (QUESTIONS.md).
   const unsupported = series.filter(
-    ({ doses }) => doses.length > 2 || (doses.length === 2 && worldsFor(doses).some((world) => world.dateOf(doses[0]!) === world.dateOf(doses[1]!))),
+    ({ doses }) => doses.length > 2 || (doses.length === 2 && worlds.some((world) => dateIn(world, doses[0]!) === dateIn(world, doses[1]!))),
   );
   if (unsupported.length > 0)
     return escalate(
@@ -63,13 +64,13 @@ export function assess(entries: readonly Entry[]): Assessment {
     const [first, second] = doses;
     return first && second ? [{ antigen, pair: [first, second] as const }] : [];
   });
-  const reordered = pairs.filter(({ pair }) => new Set(worldsFor(pair).map((world) => inOrder(pair, world)[0])).size > 1);
+  const reordered = pairs.filter(({ pair }) => new Set(worlds.map((world) => inOrder(pair, world)[0])).size > 1);
   if (reordered.length > 0)
     return escalate(
       'order_ambiguous',
       reordered.flatMap(({ pair }) => pair),
     );
 
-  const verdicts = pairs.map(({ antigen, pair }) => judge(antigen, pair)).sort((a, b) => lineNumber(a.line) - lineNumber(b.line));
+  const verdicts = pairs.map(({ antigen, pair }) => judge(antigen, pair, worlds)).sort((a, b) => lineNumber(a.line) - lineNumber(b.line));
   return { kind: 'assessed', rulesEvaluated: [R2.key], entries, verdicts };
 }

@@ -68,7 +68,7 @@ Test-first, with one commit at green per task; every commit passes `pnpm check`.
 | # | PR | Task (files) | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
 | 1 | 1 | CDSi calendar; F8 row (`src/decide/calendar.ts`, `test/decide/calendar.test.ts`, `docs/ncis-extract.md`) | `Error: Cannot find module '../../src/decide/calendar.ts'` (all eight CALCDT cases) | [x] |
-| 2 | 1 | Worlds, cap and `splitBy`; S1's `assess` uses them, with byte-identical output (`src/decide/worlds.ts`, `src/decide/assess.ts`, `src/types.ts`, `test/decide/worlds.test.ts`) | | [ ] |
+| 2 | 1 | Worlds, cap and `splitBy`; S1's `assess` uses them, with byte-identical output (`src/decide/worlds.ts`, `src/decide/assess.ts`, `src/types.ts`, `test/decide/worlds.test.ts`, `test/decide/assess.test.ts`) | `Error: Cannot find module '../../src/decide/worlds.ts'`; thirteen ambiguous dates gave `expected { kind: 'escalated', …(2) } to deeply equal { kind: 'escalated', …(2) }` (`too_many_ambiguous`, not `too_many_worlds`) | [x] |
 | 3 | 1 | `child.json` boundary and escalations; `hard-01`'s child (`src/data/child.ts`, `src/run.ts`, `src/decide/assess.ts`, `src/types.ts`, `data/cases/hard-01/child.json`, `test/data/child.test.ts`, `test/decide/assess.test.ts`) | | [ ] |
 | 4 | 2 | Trace type `because`, before the walk (`src/types.ts`, `test/knowledge/types.check.ts`) | | [ ] |
 | 5 | 2 | fast-check; the invariant 3 property, red against S1's single-pair engine (`package.json`, `test/invariants/ambiguity-escalates.property.test.ts`) | | [ ] |
