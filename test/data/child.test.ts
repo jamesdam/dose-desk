@@ -24,6 +24,8 @@ test('dates from 1900-01-01 to 2099-12-31 are accepted', async () => {
 test.each([
   ['not JSON', '{'],
   ['a missing visit', '{ "dob": "2023-06-15" }'],
+  ['a month that does not exist', '{ "dob": "2023-13-01", "visit": "2025-05-20" }'],
+  ['day zero', '{ "dob": "2023-06-00", "visit": "2025-05-20" }'],
   ['a day the month lacks', '{ "dob": "2023-02-30", "visit": "2025-05-20" }'],
   ['a date with a time', '{ "dob": "2023-06-15T00:00", "visit": "2025-05-20" }'],
   ['a birth after the visit', '{ "dob": "2025-05-21", "visit": "2025-05-20" }'],
