@@ -27,6 +27,13 @@ test('duplicated or reordered pointers give the same entries', () => {
   expect(check([L4, L3, L4])).toEqual(check([L3, L4]));
 });
 
+test('a bad pointer is rejected even when a good pointer to the same line comes before or after it', () => {
+  const partial = { ...L4, text: 'Priorix' };
+  const rejected = { kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L4'] };
+  expect(check([partial, L3, L4])).toEqual(rejected);
+  expect(check([L4, L3, partial])).toEqual(rejected);
+});
+
 test('a pointer that is not the exact whole masked line is rejected', () => {
   expect(check([L3, { ...L4, text: 'MMR Priorix 03/04/2O25' }])).toEqual({ kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L4'] });
   expect(check([L3, { ...L4, text: 'MMR Priorix' }])).toEqual({ kind: 'escalated', reason: 'pointer_rejected', lines: ['S1-L4'] });

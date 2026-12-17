@@ -106,6 +106,7 @@ Groups run in order (0 → D); tasks within a group touch disjoint files. Every 
 | 8 | `src/decide/assess.ts`: baseline, R2 per antigen and reading (27 days `does_not_count`, 28 and 51 `counts`, citing NCIS Q5), settling with all readings, `needs_review` outcome per reading, `too_many_ambiguous`; `test/invariants/ambiguity-escalates.test.ts` (check 2) | C | Cannot find module `src/decide/assess.ts` | [x] |
 | 9 | `test/invariants/` `verdict-ignores-model-claims`, `deterministic`, `replay-no-key` (checks 3–5 via the CLI on temporary case copies) as `test.fails` | C | no CLI yet: `expected 1 to be +0` (exit status), `Unexpected end of JSON input` (empty stdout), stderr not matching `No recording for request …`; committed as `test.fails` | [x] |
 | 10 | `src/run.ts`, `src/cli.ts`: load → request → replay → verify → assess → print; flip every `test.fails`; all green | D | after wiring, before the recording: `No recording for request 3baf6fb7…` (exit 1); then all 8 `test.fails` flipped to `test` | [x] |
+| F1 | Review fix: check every pointer before de-duplicating (verification C, review 2) | fix | `expected { kind: 'verified', …(1) } to deeply equal { kind: 'escalated', …(2) }` for `[partial L4, L3, L4]` | [x] |
 
 ## Spec review
 

@@ -32,17 +32,18 @@ function readEntry(line: Line): Entry | undefined {
 const escalate = (reason: Escalated['reason'], lines: readonly LineId[]): Escalated => ({ kind: 'escalated', reason, lines });
 
 export function verify(response: unknown, lines: readonly Line[], maskedLines: readonly Line[]): Verified | Escalated {
-  // De-duplicated and sorted by code, so pointer order and repetition can't change the assessment.
-  const pointed = [...new Map(pointersIn(response).map((pointer) => [pointer.line, pointer])).values()].sort((a, b) => a.line - b.line);
-
-  const rejected = pointed.filter((pointer) => maskedLines[pointer.line - 1]?.text !== pointer.text);
-  if (rejected.length > 0)
+  // Every pointer is checked before de-duplication; line numbers are then de-duplicated and sorted by code,
+  // so pointer order and repetition can't change the assessment.
+  const pointers = pointersIn(response);
+  const rejected = new Set(pointers.filter((pointer) => maskedLines[pointer.line - 1]?.text !== pointer.text).map((pointer) => pointer.line));
+  if (rejected.size > 0)
     return escalate(
       'pointer_rejected',
-      rejected.map((pointer): LineId => `S1-L${pointer.line}`),
+      [...rejected].sort((a, b) => a - b).map((line): LineId => `S1-L${line}`),
     );
+  const pointed = [...new Set(pointers.map((pointer) => pointer.line))].sort((a, b) => a - b);
 
-  const accepted = pointed.map((pointer) => lines[pointer.line - 1]).filter((line) => line !== undefined);
+  const accepted = pointed.map((line) => lines[line - 1]).filter((line) => line !== undefined);
   const read = accepted.map((line) => ({ line, entry: readEntry(line) }));
   const unreadable = read.filter(({ entry }) => entry === undefined);
   if (unreadable.length > 0)
