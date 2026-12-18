@@ -97,6 +97,11 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-18: **Critical errors widen spec 007's decision 4.** *Decided (coordinator, delegated by the project owner, spec 010 review):* S5d uses SPEC.md's wording, a wrong confident verdict. A critical error is any confident verdict or confident plan status (any status but `needs_review`, `extraneous` included; spec 010 PR A code review) unlike the expected one, after joint duplicate matching, plus decision 4's overcount test; a confident plan against an expected `needs_review` is critical even on a held case. Decision 4's two tests alone pass a counted 15-day second dose, a rejected valid dose, and one conflict line decided confidently. The headline counts distinct cases, and each violation is listed.
 - 2026-12-18: **Cost per case.** Model calls log token counts, but no price per token has a source here. *Assumption:* cost is reported in tokens where tokens are real (recordings made in `record` mode), and as "not measured" in currency; hand-authored recordings' token counts are not reported as use.
 
+## Demo (spec 011)
+
+- 2026-12-18: **Which recordings the demo replays.** Spec 005 left real-model and tool-calling demo recordings to S6, and recording needs a key and spend. *Assumption (spec 011, decision 2a):* the demo replays the three hand-authored recordings, and the README says so. It shows the masking boundary, the verification and the engine, not a model's quality.
+- 2026-12-18: **A deny-list of names in CI.** The local pre-commit check holds names that must not appear in the repository, so the list itself can't be committed. *Assumption (spec 011, decision 3a):* CI scans only for structural leaks (emails, absolute home paths, NRIC/FIN shapes). A name list in CI needs a repository secret the project owner creates (decision 3b).
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
