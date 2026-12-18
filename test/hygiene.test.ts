@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
 // Spec 011 check 1: tracked text outside data/ holds no email address, home path or NRIC/FIN-shaped id. A name list
@@ -20,15 +22,16 @@ const SHAPES = {
 
 const BINARY = /\.(png|jpe?g|gif|ico|woff2?)$/;
 
-/** Tracked files and new ones not ignored, so a file is scanned before its first commit. */
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
-  .split('\n')
-  .filter((path) => path && !path.startsWith('data/') && !BINARY.test(path) && existsSync(path));
+/** Tracked files and new ones not ignored under a checkout, so a file is scanned before its first commit. */
+const textFiles = (checkout: string) =>
+  execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: checkout, encoding: 'utf8' })
+    .split('\0')
+    .filter((path) => path && !path.startsWith('data/') && !BINARY.test(path) && existsSync(join(checkout, path)));
 
 /** Each file and line where a shape appears, as `path:line: match`. */
-const hits = (holds: (line: string) => boolean) =>
-  files.flatMap((path) =>
-    readFileSync(path, 'utf8')
+const hits = (holds: (line: string) => boolean, checkout = '.') =>
+  textFiles(checkout).flatMap((path) =>
+    readFileSync(join(checkout, path), 'utf8')
       .split('\n')
       .flatMap((text, at) => (holds(text) ? [`${path}:${at + 1}: ${text}`] : [])),
   );
@@ -67,4 +70,14 @@ test.each([
 // The four synthetic ids pass in the forms the masking tests write them; nothing else does.
 test.each(['T0000001A', 'T0000002B', 'T0000009Z', 'S1234567D', 't0000001a', 'T-0000001-A', 'IDT0000001A'])('the synthetic id %s passes', (id) => {
   expect(SHAPES.nric(id)).toBe(false);
+});
+
+// Review finding 2: git quotes a path with non-ASCII characters unless asked for NUL-separated output, and a quoted path
+// would be dropped as missing, unscanned.
+test('a tracked file with a non-ASCII name is scanned', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'hygiene-'));
+  execFileSync('git', ['init', '-q'], { cwd: checkout });
+  writeFileSync(join(checkout, 'café.md'), `Write to ${['someone', 'example.org'].join('@')}\n`);
+  execFileSync('git', ['add', 'café.md'], { cwd: checkout });
+  expect(hits(SHAPES.email, checkout).map((hit) => hit.split(': ')[0])).toEqual(['café.md:1']);
 });
