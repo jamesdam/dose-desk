@@ -23,7 +23,7 @@ S1-L4 Priorix, 4 Mar 2025 or 3 Apr 2025
 Plan
   measles, mumps, rubella: ? Needs review (R2)
   varicella: → Due, dose 1, from 15 Jun 2024 (R1, R5, R6)
-Question: Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?
+Question, worded by code from the conflicting-date policy: Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?
 Answered 4 Mar 2025: S1-L4 measles, mumps, rubella: ⊘ Doesn't count (R2)
 Answered 3 Apr 2025: S1-L4 measles, mumps, rubella: ✓ Counts (R2)
 Answered I don't know: S1-L4 measles, mumps, rubella: ? Needs review (R2)

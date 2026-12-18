@@ -39,7 +39,7 @@ test("scene 2 prints hard-01's question and each reading's interval and outcome,
       '    read as 3 Apr 2025: 51 days after S1-L3, ✓ Counts',
     ].join('\n'),
   );
-  expect(scene(2)).toContain('Question: Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April?');
+  expect(scene(2)).toContain('Question, worded by code from the conflicting-date policy: Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April?');
   expect(scene(2)).toContain(
     [
       "Answered 4 Mar 2025: S1-L4 measles, mumps, rubella: ⊘ Doesn't count (R2)",

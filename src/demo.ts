@@ -129,7 +129,7 @@ export async function renderDemo({ cases, runs }: { readonly cases: string; read
     REPLAYED,
     ...verdicts(hard),
     ...plan(hard),
-    `Question: ${hard.question.text}`,
+    `Question, worded by code from the ${hard.question.policy.id} policy: ${hard.question.text}`,
     ...answered,
     'Each answer is decided again by code, on the same replayed reply.',
     '',
