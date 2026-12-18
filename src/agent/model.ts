@@ -57,7 +57,7 @@ type Transport = { readonly recordings: string; readonly identity: Identity; rea
  */
 export function modelFor(settings: Settings, { recordings, identity, log, fetch }: Transport) {
   const { mode, model } = settings;
-  // One folder, one recording run (spec 012 check 2): a second run would mix two endpoints' replies under one label.
+  // One case folder, one recording run (spec 012 check 2): a retry never mixes its calls with a failed attempt's.
   if (mode === 'record' && existsSync(recordings) && readdirSync(recordings).length > 0) {
     throw new Error('The recordings folder already holds recordings; record into an empty one');
   }
