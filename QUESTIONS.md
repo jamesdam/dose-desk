@@ -90,6 +90,12 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-18: **A case's status in the view.** The engine holds a status per line, antigen and plan, not per case. *Decided (coordinator, delegated by the project owner, spec 009 review):* a case is `settled` only when no verdict and no plan is `needs_review` and it has no unconfirmed possible same dose (`proposedLinks`), since a person must confirm a pair (invariant 5); `escalated` when it isn't assessed; `needs_review` otherwise. The server derives it and the view tags the rule "Assumption".
 - 2026-12-18: **The approval date.** ADR 0011's record holds a date, and the browser computes no date (invariant 2). *Decided (coordinator, delegated by the project owner, spec 009 review):* the server stamps every record it runs with the calendar date in `Asia/Singapore`, from a clock passed in; a record from the browser carries no date. Like the role, the date is recorded, not proven: a record kept on the page is dated afresh on each rerun, and a reload clears it.
 
+## Evaluation (spec 010)
+
+- 2026-12-18: **Variant 2 in this architecture.** SPEC.md's variant 2 is "agent with extraction and reconciliation but no investigation policies". The engine has no switch that turns the investigation policies off: the question policy and `possible-same-dose` both live in `decide`. *Assumption:* variant 2 is not run in spec 010. Defining it, and running it from model recordings, belongs to the follow-up that records the model (decision 1b), which needs the project owner's key and spend.
+- 2026-12-18: **Abstention per case.** SPEC.md names "appropriate abstention vs needless escalation" without a unit. *Assumption (spec 010, decision 3):* a case is scored with spec 009's status rule on both sides; a held case whose truth is held is appropriate, one whose truth is settled is needless, and a settled case whose truth is held is a listed missed abstention.
+- 2026-12-18: **Cost per case.** Model calls log token counts, but no price per token has a source here. *Assumption:* cost is reported in tokens where tokens are real (recordings made in `record` mode), and as "not measured" in currency; hand-authored recordings' token counts are not reported as use.
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
