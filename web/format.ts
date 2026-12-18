@@ -1,4 +1,4 @@
-import type { CaseStatus, Outcome, Plan, Verdict } from '../src/types.ts';
+import type { CaseStatus, HeldReason, Outcome, Plan, Verdict } from '../src/types.ts';
 
 /** Every status a payload can hold: a verdict's, an unsupported entry's, a plan's, an alternative's outcome, or a case's in the operations view. */
 export type Status = Verdict['status'] | Plan['status'] | Outcome | 'unsupported' | CaseStatus;
@@ -28,3 +28,22 @@ export function shown(value: string): string {
   if (isStatus(value)) return `${LABELS[value].icon} ${LABELS[value].word}`;
   return value;
 }
+
+/** Why a case is held, as the operations view and the demo tour word it. */
+export const REASONS: Record<Exclude<HeldReason['reason'], 'awaiting_approval'>, string> = {
+  entry_unreadable: 'Date not read (escalated)',
+  pointer_rejected: 'Entry pointer rejected (escalated)',
+  coverage_gap: 'A line was not covered (escalated)',
+  identity_leak: 'An identity value survived masking (escalated)',
+  step_budget: 'Step budget spent (escalated)',
+  answer_unreadable: 'Answer unreadable (escalated)',
+  agent_escalated: 'Sent to a person (escalated)',
+  too_many_worlds: 'Too many readings to weigh (escalated)',
+  outside_child_dates: "A date outside the child's dates (escalated)",
+  outside_ncis_ages: 'An age outside the schedule (escalated)',
+  possible_same_dose: 'Possible same dose, for a person to confirm',
+  unknown_product: 'Unknown product, nothing to approve',
+  date_question: 'A date question is open',
+};
+
+export const AWAITING = { mapping: 'Product name awaiting approval:', rule: 'Proposed rule awaiting approval:' } as const;

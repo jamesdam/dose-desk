@@ -1,8 +1,9 @@
 import { useId, useRef, useState, type Ref } from 'react';
 import { flushSync } from 'react-dom';
-import type { CaseList, HeldReason, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
+import type { CaseList, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
 import { runOps, type Submitted } from './api.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
+import { AWAITING, REASONS } from './format.ts';
 
 // Spec 009: the operations view renders the payload only. It counts nothing and computes no date, status or rule; each
 // number comes with the case ids it counts (invariant 2).
@@ -13,24 +14,6 @@ const READERS: Record<OpsPayload['reader'], string> = {
 
 const STATUS_RULE =
   'a case is settled when no verdict and no plan needs review and no possible same dose waits for a person to confirm it; escalated when it was not assessed; held for review otherwise.';
-
-const REASONS: Record<Exclude<HeldReason['reason'], 'awaiting_approval'>, string> = {
-  entry_unreadable: 'Date not read (escalated)',
-  pointer_rejected: 'Entry pointer rejected (escalated)',
-  coverage_gap: 'A line was not covered (escalated)',
-  identity_leak: 'An identity value survived masking (escalated)',
-  step_budget: 'Step budget spent (escalated)',
-  answer_unreadable: 'Answer unreadable (escalated)',
-  agent_escalated: 'Sent to a person (escalated)',
-  too_many_worlds: 'Too many readings to weigh (escalated)',
-  outside_child_dates: "A date outside the child's dates (escalated)",
-  outside_ncis_ages: 'An age outside the schedule (escalated)',
-  possible_same_dose: 'Possible same dose, for a person to confirm',
-  unknown_product: 'Unknown product, nothing to approve',
-  date_question: 'A date question is open',
-};
-
-const AWAITING = { mapping: 'Product name awaiting approval:', rule: 'Proposed rule awaiting approval:' } as const;
 
 const PROBLEMS: Record<Exclude<keyof Quality, 'case'>, string> = {
   possibleDuplicates: 'Possible duplicate entry',

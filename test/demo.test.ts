@@ -1,0 +1,78 @@
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeAll, expect, test } from 'vitest';
+import { renderDemo } from '../src/demo.ts';
+
+// Spec 011 check 2: the tour prints the three scenes from the assessments and the ops payload, and says what it replays.
+
+let tour = '';
+beforeAll(async () => {
+  tour = await renderDemo({ cases: 'data/cases', runs: await mkdtemp(join(tmpdir(), 'demo-runs-')) });
+});
+
+const scene = (n: number) => tour.slice(tour.indexOf(`Scene ${n}:`), n < 3 ? tour.indexOf(`Scene ${n + 1}:`) : undefined);
+const REPLAYED = 'The model step is replayed from a hand-written model reply: one call and no tool call, not live model output.';
+
+test('scene 1 prints routine-01: each line with its product and date, its antigens with status and rule, and the plan', () => {
+  expect(scene(1)).toContain(
+    [
+      'S1-L3 Priorix, 14 Mar 2024',
+      '  measles, mumps, rubella: ✓ Counts (R2)',
+      'S1-L4 VARIVAX, 14 Mar 2024',
+      '  varicella: ✓ Counts (R3)',
+      'S1-L5 M-M-R II, 20 Jun 2024',
+      '  measles, mumps, rubella: ✓ Counts (R2)',
+      'Plan',
+      '  measles, mumps, rubella: ✓ Complete (R2)',
+      '  varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)',
+    ].join('\n'),
+  );
+});
+
+test("scene 2 prints hard-01's question and each reading's interval and outcome, then each answer's status and rule", () => {
+  expect(scene(2)).toContain(
+    [
+      'S1-L4 Priorix, 4 Mar 2025 or 3 Apr 2025',
+      '  measles, mumps, rubella: ? Needs review (R2)',
+      "    read as 4 Mar 2025: 21 days after S1-L3, ⊘ Doesn't count",
+      '    read as 3 Apr 2025: 51 days after S1-L3, ✓ Counts',
+    ].join('\n'),
+  );
+  expect(scene(2)).toContain('Question: Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April?');
+  expect(scene(2)).toContain(
+    [
+      "Answered 4 Mar 2025: S1-L4 measles, mumps, rubella: ⊘ Doesn't count (R2)",
+      'Answered 3 Apr 2025: S1-L4 measles, mumps, rubella: ✓ Counts (R2)',
+      "Answered I don't know: S1-L4 measles, mumps, rubella: ? Needs review (R2)",
+    ].join('\n'),
+  );
+});
+
+test('scene 3 prints the counts before and after the simulated approval, the cases moved, why cases are held and the time', () => {
+  const ops = scene(3);
+  expect(ops).toContain('20 clinics, 1 Nov 2026 to 30 Nov 2026');
+  expect(ops).toContain('Before approval: ✓ Settled 81, ? Needs review 159, ↑ Escalated 60');
+  expect(ops).toContain('  Product name awaiting approval: alias:MMR-II: 30');
+  expect(ops).toContain('  Date not read (escalated): 60');
+  expect(ops).toContain('Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 5385 minutes in all');
+  expect(ops).toContain('Simulated approval by the medical lead: alias:MMR-II');
+  expect(ops).toContain('After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all');
+  expect(ops).toContain('30 cases moved, ? Needs review → ✓ Settled:');
+});
+
+test('each scene says how it was read: scenes 1 and 2 replay a hand-written reply, scene 3 is read by code with no model', () => {
+  expect(scene(1)).toContain(REPLAYED);
+  expect(scene(2)).toContain(REPLAYED);
+  expect(scene(3)).toContain('Every case is read by code, with no model: the generated cases have no recordings.');
+  expect(scene(3)).not.toContain('replayed');
+});
+
+test('the tour ends pointing to the screen, where answers and the approval are changed live', () => {
+  expect(tour.trimEnd().split('\n').at(-1)).toBe('Run pnpm ui to see the same scenes on screen, where answers and the approval are changed live.');
+});
+
+test.each(['routine-01', 'hard-01', 'lead-01'])("the tour prints masked text only: no value from %s's identity", async (id) => {
+  const { name, id: number } = JSON.parse(await readFile(join('data/cases', id, 'identity.json'), 'utf8')) as { name: string; id: string };
+  for (const value of [name, number, ...name.split(' ')]) expect(tour).not.toContain(value);
+});

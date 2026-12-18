@@ -84,7 +84,7 @@ Test-first; each task has its own red and its own commit.
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A | Hygiene scan with probes; the synthetic ids pass (check 1; `test/hygiene.test.ts`) | A1 | `no tracked text file outside data/ holds a nric`: received 18 hits, all synthetic ids (`T0000001A` …, `S1234567D`); `the synthetic id … passes` failed for all four. Email and home path passed from the start | [x] |
-| 2 | A | The tour's three scenes, honesty lines and masked text, from the assessments and the ops payload (check 2; `src/demo.ts`, `test/demo.test.ts`) | A2 | | [ ] |
+| 2 | A | The tour's three scenes, honesty lines and masked text, from the assessments and the ops payload (check 2; `src/demo.ts`, `test/demo.test.ts`) | A2 | with a stub returning no tour: `expected '' to contain 'S1-L3 Priorix, 14 Mar 2024…'`, and the same for scene 2's readings, scene 3's counts, the honesty lines and the last line (5 failed; the identity tests passed on empty text) | [x] |
 | 3 | A | Replay forced: same transcript with `DOSE_DESK_MODE=live` and a key set (check 3) | A3 | | [ ] |
 | 4 | A | `pnpm demo` writes `docs/demo.txt`; the committed transcript matches a fresh run (check 4) | A4 | | [ ] |
 | 5 | A | The README's "Run it" block and the clean-checkout CI job (check 5; `README.md`, `.github/workflows/ci.yml`). Red: the extraction step fails on a README without the `<!-- run-it -->` block | A5 | | [ ] |
