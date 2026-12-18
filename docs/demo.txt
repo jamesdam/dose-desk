@@ -1,0 +1,53 @@
+Dose Desk demo: the three scenes of SPEC.md, replayed with no key and no network.
+
+Scene 1: routine-01, a routine booklet
+The model step is replayed from a hand-written model reply: one call and no tool call, not live model output.
+S1-L3 Priorix, 14 Mar 2024
+  measles, mumps, rubella: ✓ Counts (R2)
+S1-L4 VARIVAX, 14 Mar 2024
+  varicella: ✓ Counts (R3)
+S1-L5 M-M-R II, 20 Jun 2024
+  measles, mumps, rubella: ✓ Counts (R2)
+Plan
+  measles, mumps, rubella: ✓ Complete (R2)
+  varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)
+
+Scene 2: hard-01, a booklet date with two readings
+The model step is replayed from a hand-written model reply: one call and no tool call, not live model output.
+S1-L3 Priorix, 11 Feb 2025
+  measles, mumps, rubella: ✓ Counts (R2)
+S1-L4 Priorix, 4 Mar 2025 or 3 Apr 2025
+  measles, mumps, rubella: ? Needs review (R2)
+    read as 4 Mar 2025: 21 days after S1-L3, ⊘ Doesn't count
+    read as 3 Apr 2025: 51 days after S1-L3, ✓ Counts
+Plan
+  measles, mumps, rubella: ? Needs review (R2)
+  varicella: → Due, dose 1, from 15 Jun 2024 (R1, R5, R6)
+Question, worded by code from the conflicting-date policy: Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?
+Answered 4 Mar 2025: S1-L4 measles, mumps, rubella: ⊘ Doesn't count (R2)
+Answered 3 Apr 2025: S1-L4 measles, mumps, rubella: ✓ Counts (R2)
+Answered I don't know: S1-L4 measles, mumps, rubella: ? Needs review (R2)
+Each answer is decided again by code, on the same replayed reply.
+
+Scene 3: the operations view over the generated cases
+20 clinics, 1 Nov 2026 to 30 Nov 2026
+Every case is read by code, with no model: the generated cases have no recordings.
+Before approval: ✓ Settled 81, ? Needs review 159, ↑ Escalated 60
+Why cases are held:
+  Date not read (escalated): 60
+  Possible same dose, for a person to confirm: 60
+  Product name awaiting approval: alias:MMR-II: 30
+  Unknown product, nothing to approve: 30
+  Proposed rule awaiting approval: P4: 27
+  A date question is open: 10
+  Proposed rule awaiting approval: P1: 9
+  Proposed rule awaiting approval: P3: 9
+Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 5385 minutes in all
+Simulated approval by the medical lead: alias:MMR-II, "Same product as M-M-R II; synthetic sign-off"
+After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all, from the same assumption
+30 cases moved, ? Needs review → ✓ Settled:
+  gen-037 gen-040 gen-054 gen-073 gen-081 gen-083 gen-085 gen-089 gen-104 gen-117
+  gen-126 gen-133 gen-137 gen-139 gen-145 gen-157 gen-161 gen-168 gen-171 gen-191
+  gen-205 gen-232 gen-234 gen-259 gen-262 gen-282 gen-287 gen-290 gen-293 gen-294
+
+Run pnpm ui to see the same scenes on screen, where answers and the approval are changed live.

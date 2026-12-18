@@ -35,3 +35,33 @@ jobs:
           [ $code -eq 1 ] && exit 0
           [ $code -eq 0 ] && echo "Runtime code references ground truth (invariant 8)"
           exit 1
+
+  # Spec 011 check 5: the README's "Run it" block works from a clean checkout. The block owns the install, so the
+  # README's own commands are what is tested; no .env and no DOSE_DESK_MODE, so the demo can only replay.
+  clean-checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Run the README's "Run it" block
+        run: |
+          block="$RUNNER_TEMP/run-it.sh"
+          awk 'state == 0 && /<!-- run-it -->/ { state = 1; next }
+               state == 1 && /^```/ { state = 2; next }
+               state == 2 && /^```/ { exit }
+               state == 2 { print }' README.md > "$block"
+          grep -q '^pnpm demo$' "$block" || { echo 'README.md has no <!-- run-it --> block that runs pnpm demo'; exit 1; }
+          # The transcript is removed first, so only a demo that runs can bring it back, byte for byte.
+          committed="$RUNNER_TEMP/demo.txt"
+          cp docs/demo.txt "$committed"
+          rm docs/demo.txt
+          bash -e "$block"
+          [ -s docs/demo.txt ] || { echo 'pnpm demo wrote no docs/demo.txt'; exit 1; }
+          cmp -s docs/demo.txt "$committed" || { echo 'docs/demo.txt differs from the committed transcript'; diff "$committed" docs/demo.txt; exit 1; }
+          # The demo rewrote no other tracked file.
+          changed=$(git status --porcelain)
+          [ -z "$changed" ] || { echo "The run changed the checkout:"; echo "$changed"; exit 1; }
