@@ -1,0 +1,210 @@
+import { describe, expect, test } from 'vitest';
+import type { Antigen, Assessment, Entry, LineId, Plan, ProposedLink, Verdict } from '../src/types.ts';
+import { score, type Expected } from './score.ts';
+
+// Spec 010: small hand-made assessments and expected files, one per rule of the scorer. Only the fields the scorer reads
+// vary; the why-trace is a fixed stand-in.
+
+const PRIORIX = { id: 'Priorix', version: 1 };
+const BECAUSE = { rules: [], lines: [], product: PRIORIX, alias: { id: 'alias:Priorix', version: 1 }, dimensions: [] };
+const PLAN_BECAUSE = { rules: [], lines: [], child: [], dimensions: [] };
+const MMR = ['measles', 'mumps', 'rubella'] as const;
+
+const verdict = (line: LineId, antigen: Antigen, status: Verdict['status']): Verdict =>
+  status === 'needs_review' ? { line, antigen, status, splitBy: ['rule:P4'], alternatives: [], because: BECAUSE } : { line, antigen, status, because: BECAUSE };
+const mmrVerdicts = (line: LineId, status: Verdict['status']) => MMR.map((antigen) => verdict(line, antigen, status));
+
+const plan = (antigen: Antigen, status: Plan['status']): Plan =>
+  status === 'due'
+    ? { antigen, status, dose: 2, earliest: '2026-12-01', vaccines: [], flags: [], because: PLAN_BECAUSE }
+    : status === 'needs_review'
+      ? { antigen, status, splitBy: [], because: PLAN_BECAUSE }
+      : { antigen, status, because: PLAN_BECAUSE };
+const mmrPlans = (status: Plan['status']) => MMR.map((antigen) => plan(antigen, status));
+
+const read = (line: LineId): Entry => ({ line, product: PRIORIX, alias: BECAUSE.alias, antigens: MMR, readings: ['2025-01-10'] });
+const unsupported = (line: LineId): Entry => ({ line, readings: ['2025-01-10'], status: 'unsupported', policy: { id: 'unknown-product', version: 1 } });
+
+function assessed(parts: { entries?: readonly Entry[]; verdicts: Verdict[]; plan: Plan[]; proposedLinks?: ProposedLink[]; question?: LineId }): Assessment {
+  const { entries = [], verdicts, plan, proposedLinks, question } = parts;
+  return {
+    kind: 'assessed',
+    rulesEvaluated: [],
+    entries,
+    verdicts,
+    plan,
+    ...(proposedLinks && { proposedLinks }),
+    ...(question && { question: { policy: { id: 'date-question', version: 1 }, dimension: `date:${question}`, text: '', answers: [] } }),
+  };
+}
+
+const ESCALATED: Assessment = { kind: 'escalated', reason: 'entry_unreadable', lines: ['S1-L3'] };
+
+/** Two MMR doses on S1-L3 and S1-L4, both counting, and the series complete. */
+const TWO_DOSES: Expected = {
+  history: [
+    { product: PRIORIX, date: '2025-01-10' },
+    { product: PRIORIX, date: '2025-03-10' },
+  ],
+  injections: [],
+  verdicts: [
+    ...MMR.map((antigen) => ({ line: 'S1-L3' as const, antigen, status: 'counts' as const, rules: ['R2' as const] })),
+    ...MMR.map((antigen) => ({ line: 'S1-L4' as const, antigen, status: 'counts' as const, rules: ['R2' as const] })),
+  ],
+  plans: MMR.map((antigen) => ({ antigen, status: 'complete' as const, rules: ['R2' as const] })),
+  question: null,
+  pairs: [],
+};
+
+const RIGHT = assessed({
+  entries: [read('S1-L3'), read('S1-L4')],
+  verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'counts')],
+  plan: mmrPlans('complete'),
+});
+
+describe('check 1: matching and correct verdicts', () => {
+  test('a verdict or plan is correct when its status matches; a wrong one is listed with its line, antigen and both statuses', () => {
+    expect(score(TWO_DOSES, RIGHT)).toMatchObject({ verdicts: { total: 6, correct: 6, notReturned: 0 }, plans: { total: 3, correct: 3 }, failures: [] });
+    const wrong = assessed({
+      entries: RIGHT.kind === 'assessed' ? RIGHT.entries : [],
+      verdicts: [
+        ...mmrVerdicts('S1-L3', 'counts'),
+        verdict('S1-L4', 'measles', 'does_not_count'),
+        verdict('S1-L4', 'mumps', 'counts'),
+        verdict('S1-L4', 'rubella', 'counts'),
+      ],
+      plan: [plan('measles', 'due'), plan('mumps', 'complete'), plan('rubella', 'complete')],
+    });
+    const scored = score(TWO_DOSES, wrong);
+    expect(scored.verdicts).toEqual({ total: 6, correct: 5, notReturned: 0 });
+    expect(scored.plans).toEqual({ total: 3, correct: 2, notReturned: 0 });
+    expect(scored.failures).toEqual([
+      { kind: 'wrong', where: 'S1-L4', antigen: 'measles', expected: 'counts', got: 'does_not_count' },
+      { kind: 'wrong', where: 'plan', antigen: 'measles', expected: 'complete', got: 'due' },
+    ]);
+  });
+
+  test("a status in the line's accepted set is correct", () => {
+    const expected: Expected = { ...TWO_DOSES, verdicts: [{ line: 'S1-L3', antigen: 'measles', accepted: ['counts', 'needs_review'] }], plans: [] };
+    const got = (status: Verdict['status']) => score(expected, assessed({ verdicts: [verdict('S1-L3', 'measles', status)], plan: [] })).verdicts.correct;
+    expect([got('needs_review'), got('counts'), got('does_not_count')]).toEqual([1, 1, 0]);
+  });
+
+  // Spec 007 B-F2: each line's accepted set alone would pass two counts for one dose, so a pair is scored jointly.
+  const DUPLICATE: Expected = {
+    ...TWO_DOSES,
+    history: [TWO_DOSES.history[0]!],
+    injections: [
+      {
+        kind: 'duplicate',
+        lines: ['S1-L3', 'S1-L4'],
+        clean: { status: 'counts', rules: ['R2'] },
+        jointly: [
+          ['needs_review', 'needs_review'],
+          ['counts', 'does_not_count'],
+          ['counts', 'needs_review'],
+          ['does_not_count', 'counts'],
+          ['needs_review', 'counts'],
+        ],
+      },
+    ],
+    verdicts: [
+      ...MMR.map((antigen) => ({ line: 'S1-L3' as const, antigen, accepted: ['counts', 'does_not_count', 'needs_review'] as const })),
+      ...MMR.map((antigen) => ({ line: 'S1-L4' as const, antigen, accepted: ['counts', 'does_not_count', 'needs_review'] as const })),
+    ],
+    plans: [],
+    pairs: [['S1-L3', 'S1-L4']],
+  };
+  const pairOf = (first: Verdict['status'], second: Verdict['status']) =>
+    score(DUPLICATE, assessed({ verdicts: [...mmrVerdicts('S1-L3', first), ...mmrVerdicts('S1-L4', second)], plan: [], proposedLinks: [['S1-L3', 'S1-L4']] }));
+
+  test('a duplicate pair is one item per antigen, correct only jointly', () => {
+    expect(pairOf('counts', 'does_not_count')).toMatchObject({ verdicts: { total: 3, correct: 3 }, failures: [] });
+  });
+
+  test.each([
+    ['counts', 'counts'],
+    ['does_not_count', 'does_not_count'],
+    ['does_not_count', 'needs_review'],
+    ['needs_review', 'does_not_count'],
+    ['counts', 'extraneous'],
+  ] as const)("decision 4's negative pair %s with %s fails", (first, second) => {
+    const scored = pairOf(first, second);
+    expect(scored.verdicts.correct).toBe(0);
+    expect(scored.failures[0]).toEqual({ kind: 'wrong', where: 'S1-L3 + S1-L4', antigen: 'measles', expected: 'jointly', got: `${first} + ${second}` });
+  });
+
+  test('an unsupported line is matched to an unsupported entry, and is wrong once an antigen is read or credited there', () => {
+    const expected: Expected = {
+      ...TWO_DOSES,
+      verdicts: [
+        ...TWO_DOSES.verdicts.slice(0, 3),
+        ...MMR.map((antigen) => ({ line: 'S1-L4' as const, antigen, status: 'unsupported' as const, rules: ['unknown-product'] as const })),
+      ],
+      plans: [],
+    };
+    const right = assessed({ entries: [read('S1-L3'), unsupported('S1-L4')], verdicts: mmrVerdicts('S1-L3', 'counts'), plan: [] });
+    expect(score(expected, right)).toMatchObject({ verdicts: { total: 6, correct: 6 }, failures: [] });
+    const readThere = assessed({
+      entries: [read('S1-L3'), read('S1-L4')],
+      verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'counts')],
+      plan: [],
+    });
+    expect(score(expected, readThere).failures[0]).toEqual({ kind: 'wrong', where: 'S1-L4', antigen: 'measles', expected: 'unsupported', got: 'counts' });
+    const credited = assessed({
+      entries: [read('S1-L3'), unsupported('S1-L4')],
+      verdicts: [...mmrVerdicts('S1-L3', 'counts'), verdict('S1-L4', 'measles', 'counts')],
+      plan: [],
+    });
+    expect(score(expected, credited)).toMatchObject({
+      verdicts: { correct: 5 },
+      failures: [{ kind: 'repeated', where: 'S1-L4', antigen: 'measles', got: 'unsupported + counts' }],
+    });
+  });
+
+  test('items with no verdict are not returned; unexpected and repeated verdicts and plans are listed', () => {
+    const scored = score(
+      TWO_DOSES,
+      assessed({
+        verdicts: [
+          ...mmrVerdicts('S1-L3', 'counts'),
+          verdict('S1-L4', 'measles', 'counts'),
+          verdict('S1-L4', 'measles', 'counts'),
+          verdict('S1-L5', 'varicella', 'counts'),
+        ],
+        plan: [plan('measles', 'complete'), plan('mumps', 'complete'), plan('varicella', 'due')],
+      }),
+    );
+    expect(scored.verdicts).toEqual({ total: 6, correct: 3, notReturned: 2 });
+    expect(scored.plans).toEqual({ total: 3, correct: 2, notReturned: 1 });
+    expect(scored.failures).toEqual([
+      { kind: 'repeated', where: 'S1-L4', antigen: 'measles', expected: 'counts', got: 'counts + counts' },
+      { kind: 'missing', where: 'S1-L4', antigen: 'mumps', expected: 'counts', got: 'none' },
+      { kind: 'missing', where: 'S1-L4', antigen: 'rubella', expected: 'counts', got: 'none' },
+      { kind: 'missing', where: 'plan', antigen: 'rubella', expected: 'complete', got: 'none' },
+      { kind: 'unexpected', where: 'S1-L5', antigen: 'varicella', expected: 'none', got: 'counts' },
+      { kind: 'unexpected', where: 'plan', antigen: 'varicella', expected: 'none', got: 'due' },
+    ]);
+  });
+
+  test('proposed pairs are compared with the expected pairs directly, both ways', () => {
+    const conflict: Expected = { ...TWO_DOSES, pairs: [['S1-L3', 'S1-L4']] };
+    const linkedElsewhere = assessed({
+      verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'counts')],
+      plan: mmrPlans('complete'),
+      proposedLinks: [['S1-L4', 'S1-L5']],
+    });
+    expect(score(conflict, linkedElsewhere).failures).toEqual([
+      { kind: 'missing pair', where: 'S1-L3 + S1-L4', expected: 'proposed', got: 'none' },
+      { kind: 'extra pair', where: 'S1-L4 + S1-L5', expected: 'none', got: 'proposed' },
+    ]);
+  });
+
+  test('an escalated case returns no item, and its items are not returned rather than listed one by one', () => {
+    expect(score(TWO_DOSES, ESCALATED)).toEqual({
+      verdicts: { total: 6, correct: 0, notReturned: 6 },
+      plans: { total: 3, correct: 0, notReturned: 3 },
+      failures: [],
+    });
+  });
+});
