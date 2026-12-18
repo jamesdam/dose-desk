@@ -125,11 +125,13 @@ The Marchetti family arrives with Leo. They have a booklet from overseas, Elena 
 
 **With Dose Desk**
 
+The table is the design. `hard-01` holds the booklet, its question and the answers; the earlier clinic's record and the parent's recollection are designed but not built ([README](../README.md#designed-but-not-built)).
+
 | Time | What happens | Demo step | Eval case |
 | --- | --- | --- | --- |
-| Sunday night | The prep list runs on Monday's bookings, which Aisyah entered. Dose Desk has already mapped the brand and laid out the booklet, earlier-clinic and parent evidence side by side, with every fact citing its source. Rosalind sees it in her morning huddle. | Scene 2 (opening state) | `hard-01` |
+| Sunday night | The prep list runs on Monday's bookings, which Aisyah entered. Dose Desk has already mapped the brand and laid out the booklet, earlier-clinic and parent evidence side by side, with every fact citing its source. Rosalind sees it in her morning huddle. | Scene 2 (opening state) | `hard-01` for the booklet; the earlier-clinic and parent evidence are designed, not built |
 | 9:40 | Daniel sees one question: "Booklet line 4 reads 03/04/2025. Is it 3 April or 4 March? Is there another date on that page that shows the format?" | Scene 2 (the question) | `hard-01` |
-| 9:41 | Elena's recollection is shown as a lead, not a dose. Possibly the same visit as the earlier clinic's MMR record; not merged. | Scene 2 (evidence panel) | `hard-01`, `dup-*` |
+| 9:41 | Elena's recollection is shown as a lead, not a dose. Possibly the same visit as the earlier clinic's MMR record; not merged. | Designed, not built | none |
 | 9:42 (a) | Daniel finds a date like `25/03/2025` on the same page, confirms day/month, and answers. The plan updates: the second dose counts, nothing due today. | Scene 2 (answer) | `hard-01` |
 | 9:42 (b) | Or he answers "I don't know". The case stays `needs_review` and is routed to Farah, with the evidence laid out and the two readings' consequences side by side. | Scene 2 ("I don't know") | `hard-01-unknown` |
 | 10:15 | Farah decides in two minutes, between patients. Her decision is logged against the case. | Scene 2 (decision log) | `hard-01-unknown` |
