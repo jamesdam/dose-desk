@@ -319,3 +319,8 @@ td .chips {
 .ops form button {
   justify-self: start;
 }
+
+/* The live region stays in the page so the approval is announced, but takes no grid gap while empty. */
+.ops > [role='status']:empty {
+  margin-top: -1rem;
+}

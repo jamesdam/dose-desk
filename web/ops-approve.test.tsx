@@ -25,6 +25,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => close());
 
+const ANNOUNCED = 'Approval recorded, simulated. It is listed under Approvals with the cases it changed.';
 const RECORD_NOTE = 'Simulated approval. Kept on this page only: a reload clears it. No rule or product file changes.';
 
 function formOf(container: HTMLElement) {
@@ -71,6 +72,9 @@ test('approving reruns the cases, shows the record the server dated, and lists e
   expect(record.querySelector('[data-path="approvals.0.role"]')!.textContent).toBe('medical lead');
   expect(record.querySelector('[data-path="approvals.0.date"]')!.textContent).toBe('18 Dec 2026');
   expect(record.querySelector('[data-path="approvals.0.basis"]')!.textContent).toBe('Same product as M-M-R II; synthetic sign-off');
+  // Spec 009 check 8, keyboard: the form leaves with the approved mapping, so focus moves to the record and the result is announced.
+  expect(document.activeElement).toBe(within(container).getByRole('heading', { name: 'Approvals' }));
+  expect(within(container).getByRole('status').textContent).toBe(ANNOUNCED);
   const changes = within(container).getByRole('table', { name: 'Cases the approval changed' });
   const rows = within(changes).getAllByRole('row').slice(1);
   expect(rows).toHaveLength(30);
@@ -89,5 +93,6 @@ test('a refused approval changes nothing and says so', async () => {
   fireEvent.submit(form);
   expect(await findByText('The approval was refused, and nothing changed. Check the role and the basis.', {}, { timeout: 20_000 })).toBeTruthy();
   expect(within(container).queryByText(RECORD_NOTE)).toBeNull();
+  expect(within(container).getByRole('status').textContent).toBe('');
   expect(container.querySelector('[data-path="totals.settled.count"]')!.textContent).toBe('81');
 }, 40_000);

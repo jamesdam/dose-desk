@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState, type Ref } from 'react';
+import { flushSync } from 'react-dom';
 import type { CaseList, HeldReason, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
 import { runOps, type Submitted } from './api.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
@@ -199,10 +200,12 @@ function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending
 }
 
 /** The records the server ran with, as it dated them, and the cases they moved. */
-function Approved({ payload }: { payload: OpsPayload }) {
+function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTMLHeadingElement> }) {
   return (
     <section aria-labelledby="approved">
-      <h2 id="approved">Approvals</h2>
+      <h2 id="approved" ref={heading} tabIndex={-1}>
+        Approvals
+      </h2>
       <ul>
         {payload.approvals.map((approval, at) => (
           <li key={approval.item.id}>
@@ -300,12 +303,20 @@ export function Ops({ initial }: { initial: OpsPayload }) {
   const [submitted, setSubmitted] = useState<readonly Submitted[]>([]);
   const [pending, setPending] = useState(false);
   const [refused, setRefused] = useState(false);
+  const [announced, setAnnounced] = useState('');
+  // The approved mapping's form, and the focus with it, leaves the page; focus goes to the record that replaces it.
+  const approvalsHeading = useRef<HTMLHeadingElement>(null);
   const approve = async (approval: Submitted) => {
     setPending(true);
     try {
-      setPayload(await runOps([...submitted, approval]));
-      setSubmitted([...submitted, approval]);
-      setRefused(false);
+      const rerun = await runOps([...submitted, approval]);
+      flushSync(() => {
+        setPayload(rerun);
+        setSubmitted([...submitted, approval]);
+        setRefused(false);
+        setAnnounced('Approval recorded, simulated. It is listed under Approvals with the cases it changed.');
+      });
+      approvalsHeading.current?.focus();
     } catch {
       setRefused(true);
     } finally {
@@ -319,8 +330,9 @@ export function Ops({ initial }: { initial: OpsPayload }) {
         <ByClinic payload={payload} />
         <Held payload={payload} />
         <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)} />
+        <p role="status">{announced}</p>
         {refused && <p role="alert">The approval was refused, and nothing changed. Check the role and the basis.</p>}
-        {payload.approvals[0] !== undefined && <Approved payload={payload} />}
+        {payload.approvals[0] !== undefined && <Approved payload={payload} heading={approvalsHeading} />}
         <Problems payload={payload} />
         <Time payload={payload} />
       </main>
