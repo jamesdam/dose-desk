@@ -31,8 +31,9 @@ const EXPECTED_FILE = z.object({
   ),
   verdicts: z.array(
     z.union([
-      z.object({ line, antigen, status: z.enum([...doseStatus.options, 'unsupported']), rules: z.array(z.string()) }),
-      z.object({ line, antigen, accepted: z.array(doseStatus) }),
+      // Strict, so a verdict can't carry both a fixed status and an accepted set (PR B code review, finding 1).
+      z.strictObject({ line, antigen, status: z.enum([...doseStatus.options, 'unsupported']), rules: z.array(z.string()) }),
+      z.strictObject({ line, antigen, accepted: z.array(doseStatus) }),
     ]),
   ),
   plans: z.array(z.object({ antigen, status: z.enum(['due', 'complete', 'needs_review']), rules: z.array(z.string()) })),
@@ -46,8 +47,9 @@ export async function readExpected(id: string, dir = EXPECTED): Promise<Expected
   const json: unknown = JSON.parse(await readFile(path, 'utf8'));
   const checked = EXPECTED_FILE.safeParse(json);
   if (!checked.success) throw new Error(`${path} is not an expected file: ${z.prettifyError(checked.error)}`);
-  // The schema checks every field the scorer reads; the label's rule ids, which it doesn't read, keep their generated types.
-  return json as Expected & { readonly template: string };
+  // Only the checked projection goes on. The generator's label types are narrower than this check (rule ids, one-line
+  // tuples) in fields the scorer doesn't read, so the projection is typed as the scorer's input here.
+  return checked.data as unknown as Expected & { readonly template: string };
 }
 
 /** The clean labels of a case's template: the true history's outcome, with no injected problem (spec 010, decision 1). */

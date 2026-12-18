@@ -51,6 +51,16 @@ test('an expected file that is not the shape the scorer reads is refused, naming
   await expect(readExpected('gen-999', dir)).rejects.toThrow(/gen-999\.json/);
 });
 
+// PR B code review, finding 1: a verdict with both a fixed status and an accepted set could let the scorer read the set
+// and hide a critical error, so the boundary refuses it and returns only what it checked.
+test('an expected verdict carrying both a status and an accepted set is refused, naming its file', async () => {
+  const file = JSON.parse(await readFile('data/expected/generated/gen-001.json', 'utf8')) as { verdicts: Record<string, unknown>[] };
+  file.verdicts[0] = { ...file.verdicts[0], accepted: ['does_not_count'] };
+  const dir = await mkdtemp(join(tmpdir(), 'expected-'));
+  await writeFile(join(dir, 'gen-001.json'), JSON.stringify(file));
+  await expect(readExpected('gen-001', dir)).rejects.toThrow(/gen-001\.json/);
+});
+
 // Spec 010 checks 5-7: the committed table is a fresh run's bytes, names its rows as decided, and invents nothing.
 let fresh = '';
 beforeAll(async () => {
