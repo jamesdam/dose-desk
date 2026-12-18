@@ -1,7 +1,7 @@
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { beforeAll, expect, test } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import { renderDemo } from '../src/demo.ts';
 
 // Spec 011 check 2: the tour prints the three scenes from the assessments and the ops payload, and says what it replays.
@@ -75,4 +75,24 @@ test('the tour ends pointing to the screen, where answers and the approval are c
 test.each(['routine-01', 'hard-01', 'lead-01'])("the tour prints masked text only: no value from %s's identity", async (id) => {
   const { name, id: number } = JSON.parse(await readFile(join('data/cases', id, 'identity.json'), 'utf8')) as { name: string; id: string };
   for (const value of [name, number, ...name.split(' ')]) expect(tour).not.toContain(value);
+});
+
+// Spec 011 check 3 (invariant 12): the tour always replays. An environment set for a live model changes nothing, and a
+// missing recording fails instead of reaching for a model.
+test('with a live mode and a key in the environment, the tour is the same', async () => {
+  vi.stubEnv('DOSE_DESK_MODE', 'live');
+  vi.stubEnv('DOSE_DESK_API_KEY', 'probe-key');
+  vi.stubEnv('DOSE_DESK_BASE_URL', 'https://model.invalid/v1');
+  try {
+    expect(await renderDemo({ cases: 'data/cases', runs: await mkdtemp(join(tmpdir(), 'demo-runs-')) })).toBe(tour);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test('a demo case with no recording fails the tour', async () => {
+  const cases = await mkdtemp(join(tmpdir(), 'demo-cases-'));
+  await cp('data/cases', cases, { recursive: true });
+  await rm(join(cases, 'hard-01', 'recordings'), { recursive: true });
+  await expect(renderDemo({ cases, runs: await mkdtemp(join(tmpdir(), 'demo-runs-')) })).rejects.toThrow(/recording/i);
 });
