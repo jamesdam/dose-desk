@@ -6,7 +6,7 @@
 
 ## Context
 
-The agent needs a fixed set of eight tools, a hard step budget, masking on every outbound message, a run log and replay. It doesn't need memory, multi-agent handoff or long-running workflows.
+The agent needs a fixed set of nine tools, the ninth being `answer`, which carries the final JSON (spec 012), a hard step budget of eight calls in all, masking on every outbound message, a run log and replay. It doesn't need memory, multi-agent handoff or long-running workflows.
 
 ## Decision
 

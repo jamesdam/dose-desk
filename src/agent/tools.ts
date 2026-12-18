@@ -8,6 +8,16 @@ import { readEntry } from '../decide/verify.ts';
 import type { Line, LineId, RecollectionLine } from '../types.ts';
 
 const lineId = z.string().regex(/^S1-L[1-9]\d*$/);
+
+const Pointer = z.looseObject({ source: z.enum(['S1', 'S2']), line: z.number().int(), text: z.string() });
+
+/** The final JSON asked for: pointers and a narrative, any other field kept for verify to check or ignore. */
+export const Answer = z.looseObject({
+  entries: z.array(Pointer),
+  leads: z.array(Pointer).optional(),
+  possibleDuplicates: z.array(z.tuple([z.string(), z.string()])).optional(),
+  narrative: z.string().optional(),
+});
 const DAY_MS = 86_400_000;
 
 /**
@@ -82,8 +92,13 @@ export function toolsFor(lines: readonly (Line | RecollectionLine)[]) {
     }),
     // No execute: calling it ends the loop, and the case escalates with the reason.
     escalate: tool({
-      description: 'Stop and hand the case to a person, with the reason and the lines concerned.',
+      description: 'Only when the record cannot be read safely. Never to say the record is fine: to finish, call `answer`.',
       inputSchema: z.object({ reason: z.string(), lines: z.array(lineId) }),
+    }),
+    // No execute: the loop ends on it and reads its input with the strict parse (spec 012, decision 2a).
+    answer: tool({
+      description: 'The final answer, called once and alone, ending the case.',
+      inputSchema: Answer,
     }),
   };
 }

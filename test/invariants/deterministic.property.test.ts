@@ -64,8 +64,8 @@ test('shuffled and repeated pointers, with shuffled approvals, give byte-identic
   const identity = JSON.parse(await readFile(`${dir}/identity.json`, 'utf8'));
   const maskedLines = lines.map((line) => ({ id: line.id, text: mask(line.text, identity) }));
   const [file] = await readdir(`${dir}/recordings`);
-  const reply = JSON.parse(await readFile(`${dir}/recordings/${file}`, 'utf8')) as { content: [{ text: string }] };
-  const { entries: pointers } = JSON.parse(reply.content[0].text) as { entries: Pointer[] };
+  const reply = JSON.parse(await readFile(`${dir}/recordings/${file}`, 'utf8')) as { content: [{ input: string }] };
+  const { entries: pointers } = JSON.parse(reply.content[0].input) as { entries: Pointer[] };
   const child = await readChild(`${dir}/child.json`);
   const assessed = (given: readonly Pointer[], approvals: typeof APPROVALS) => {
     const verified = verify({ entries: given }, lines, maskedLines, { lines: [], masked: [] });

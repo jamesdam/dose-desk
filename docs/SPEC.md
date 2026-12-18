@@ -74,7 +74,7 @@ Each invariant has an automated test, named by the tag in brackets after it.
    *Test:* scan every logged prompt. `[prompts-masked]`
 8. **The agent can never read ground truth.** It is kept in `data/expected/`, which runtime code never loads. `[no-ground-truth-access]`
 9. **Same inputs → same assessment, byte for byte.** "Inputs" are the verified evidence, the confirmed links, the nurse's answers, the enabled sources, the as-of date, the knowledge versions and the approval records. Prose, cost and latency are excluded. `[deterministic]`
-10. **The agent has a step budget** of 8 tool calls per case, then escalates. Each call in a batch counts separately. `[step-budget]`
+10. **The agent has a step budget** of 8 tool calls per case in all, then escalates. Each call in a batch counts separately, and so does `answer`, the ninth tool, whose one call alone ends the case with the final JSON. `[step-budget]`
 11. **Every run is logged:** inputs, tool calls and results, rule version, model, verdict, latency and cost. `[run-logged]`
 12. **The demo runs with no API key,** using recorded model responses (replay mode). A missing recording is an error, never a silent live call. Everything a viewer can change live (answers, approvals, switching a source on or off) happens after the model step. `[replay-no-key]`
 
@@ -101,7 +101,7 @@ Each invariant has an automated test, named by the tag in brackets after it.
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the components, the trust boundaries and the hard case step by step. In short:
 - code normalises the evidence;
 - the typed knowledge layer holds products, rules and policies, each with source and version; products and rules also carry a status, and policies don't, because they can't decide a verdict (ADR 0011);
-- the agent, with a fixed set of 8 tools, only points at evidence;
+- the agent, with a fixed set of 9 tools, only points at evidence;
 - code verifies those pointers, enumerates every reading and applies the approved rules;
 - the UI renders the typed assessment.
 

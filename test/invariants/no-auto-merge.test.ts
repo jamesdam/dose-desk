@@ -76,7 +76,10 @@ test("the query tool's output never reaches the assessment, and the engine's det
     .split('\n')
     .map((line) => JSON.parse(line) as { event: string; tool?: string; output?: unknown })
     .filter((line) => line.event === 'tool_call');
-  expect(calls).toEqual([expect.objectContaining({ tool: 'findPossibleDuplicates', output: [{ lines: ['S1-L3', 'S1-L4'], shared: ['2025-02-11'] }] })]);
+  expect(calls).toEqual([
+    expect.objectContaining({ tool: 'findPossibleDuplicates', output: [{ lines: ['S1-L3', 'S1-L4'], shared: ['2025-02-11'] }] }),
+    expect.objectContaining({ tool: 'answer' }),
+  ]);
   expect(JSON.parse(stdout)).toMatchObject({ kind: 'assessed', proposedLinks: [['S1-L3', 'S1-L4']] });
   expect(stdout).toBe(assessCase('hard-01', direct.casesDir).stdout);
 });

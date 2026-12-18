@@ -6,7 +6,7 @@ Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fic
 
 ## The demo in three scenes
 
-In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one call per case and no tool call. Scene 3 is read by code, with no model. The whole tour is in [docs/demo.txt](docs/demo.txt).
+In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one call per case, whose only tool call is the final answer. Scene 3 is read by code, with no model. The whole tour is in [docs/demo.txt](docs/demo.txt).
 
 1. **Routine** (`routine-01`). A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
 

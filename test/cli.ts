@@ -11,9 +11,9 @@ export function assessCase(caseId: string, casesDir = 'data/cases', options: rea
   return { status: run.status, stdout: run.stdout, stderr: run.stderr };
 }
 
-/** The final JSON a recording's reply carries as its text. */
+/** The final JSON a recording's reply carries as its `answer` call's arguments. */
 type Recording = { entries: Record<string, unknown>[]; narrative: string; [field: string]: unknown };
-type Reply = { content: [{ type: 'text'; text: string }] };
+type Reply = { content: [{ type: 'tool-call'; toolName: 'answer'; input: string }] };
 /** A tool call a recording asks for, its input as the JSON text a reply carries. */
 type ToolCall = { toolName: string; input: string };
 
@@ -30,9 +30,9 @@ export async function caseCopy(caseId: string) {
     recordingPath,
     async editRecording(edit: (recording: Recording) => void) {
       const reply = JSON.parse(await readFile(recordingPath, 'utf8')) as Reply;
-      const recording = JSON.parse(reply.content[0].text) as Recording;
+      const recording = JSON.parse(reply.content[0].input) as Recording;
       edit(recording);
-      reply.content[0].text = JSON.stringify(recording);
+      reply.content[0].input = JSON.stringify(recording);
       await writeFile(recordingPath, JSON.stringify(reply));
     },
     async editBooklet(edit: (text: string) => string) {
@@ -43,10 +43,10 @@ export async function caseCopy(caseId: string) {
     async recordMissing(final: Recording | ToolCall[]) {
       const hash = assessCase(caseId, casesDir).stderr.match(/No recording for request ([0-9a-f]{64})/)?.[1];
       if (!hash) throw new Error(`${caseId} made no unrecorded request`);
-      const reply = Array.isArray(final)
-        ? { content: final.map((call, index) => ({ type: 'tool-call', toolCallId: `c${index}`, ...call })), finishReason: { unified: 'tool-calls' } }
-        : { content: [{ type: 'text', text: JSON.stringify(final) }], finishReason: { unified: 'stop' } };
-      await writeFile(join(recordings, `${hash}.json`), JSON.stringify({ ...reply, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] }));
+      const calls = Array.isArray(final) ? final : [{ toolName: 'answer', input: JSON.stringify(final) }];
+      const content = calls.map((call, index) => ({ type: 'tool-call', toolCallId: `c${index}`, ...call }));
+      const reply = { content, finishReason: { unified: 'tool-calls' }, usage: { inputTokens: {}, outputTokens: {} }, warnings: [] };
+      await writeFile(join(recordings, `${hash}.json`), JSON.stringify(reply));
     },
   };
 }

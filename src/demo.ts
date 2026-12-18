@@ -10,7 +10,7 @@ import type { ApprovalRecord, Assessment, CaseStatus, KnowledgeRef, OpsPayload }
 // Spec 011: the three scenes of SPEC.md as plain text. Every status, rule, date, interval and count printed comes from an
 // assessment or the ops payload; this file only words them, with the screen's labels.
 
-const REPLAYED = 'The model step is replayed from a hand-written model reply: one call and no tool call, not live model output.';
+const REPLAYED = 'The model step is replayed from a hand-written model reply: one call, whose only tool call is the final answer, not live model output.';
 const GENERATED = 'data/generated';
 
 // The demo approval of QUESTIONS.md ("Demo approval"). Its date is fixed so the tour never reads the clock, and never printed.
