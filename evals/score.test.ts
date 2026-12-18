@@ -398,4 +398,28 @@ describe('check 2, code review of PR A: a confident call the per-line labels wou
       { kind: 'confident verdict', where: first, antigen: 'varicella', expected: 'needs_review', got: 'extraneous' },
     ]);
   });
+
+  // Finding 3: ground truth has no item for a recollection line or for an antigen the product doesn't hold, so any
+  // confident verdict there is wrong, whatever the dose count.
+  test('a lead judged is critical: a recollection is never a dose (invariant 4)', () => {
+    // The engine's types keep a verdict on S1 lines; the scorer judges whatever it is given.
+    const lead = 'S2-L1' as string as LineId;
+    const scored = score(
+      TWO_DOSES,
+      assessed({ verdicts: [...(RIGHT.kind === 'assessed' ? RIGHT.verdicts : []), verdict(lead, 'measles', 'does_not_count')], plan: mmrPlans('complete') }),
+    );
+    expect(scored.critical).toEqual([{ kind: 'confident verdict', where: 'S2-L1', antigen: 'measles', expected: 'none', got: 'does_not_count' }]);
+  });
+
+  test("a verdict for an antigen the line's product doesn't hold is critical", () => {
+    const scored = score(
+      TWO_DOSES,
+      assessed({
+        verdicts: [...(RIGHT.kind === 'assessed' ? RIGHT.verdicts : []), verdict('S1-L3', 'varicella', 'does_not_count')],
+        plan: mmrPlans('complete'),
+      }),
+    );
+    expect(scored.critical).toEqual([{ kind: 'confident verdict', where: 'S1-L3', antigen: 'varicella', expected: 'none', got: 'does_not_count' }]);
+    expect(scored.failures).toEqual([{ kind: 'unexpected', where: 'S1-L3', antigen: 'varicella', expected: 'none', got: 'does_not_count' }]);
+  });
 });

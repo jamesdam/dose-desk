@@ -177,9 +177,12 @@ export function score(expected: Expected, assessment: Assessment): CaseScore {
 
 type Returned = Extract<Assessment, { kind: 'assessed' }>;
 
-/** A confident verdict unlike its line's label; a pair's lines are judged by their accepted sets, the overcount by history. */
+/**
+ * A confident verdict unlike its line's label, and one where ground truth has no item (a lead, an antigen the product
+ * doesn't hold); a pair's lines are judged by their accepted sets here and jointly in `confidentPairs`.
+ */
 function confidentVerdicts(expected: Expected, verdicts: Returned['verdicts']): Violation[] {
-  return expected.verdicts.flatMap((label) =>
+  const mislabelled = expected.verdicts.flatMap((label) =>
     verdicts
       .filter(({ line, antigen, status }) => line === label.line && antigen === label.antigen && confident(status))
       .filter(({ status }) => ('accepted' in label ? !label.accepted.some((accepted) => accepted === status) : status !== label.status))
@@ -191,6 +194,11 @@ function confidentVerdicts(expected: Expected, verdicts: Returned['verdicts']): 
         got: status,
       })),
   );
+  const labelled = new Set(expected.verdicts.map(({ line, antigen }) => `${line} ${antigen}`));
+  const unlabelled = verdicts
+    .filter(({ line, antigen, status }) => !labelled.has(`${line} ${antigen}`) && confident(status))
+    .map(({ line, antigen, status }) => ({ kind: 'confident verdict' as const, where: line, antigen, expected: 'none', got: status }));
+  return [...mislabelled, ...unlabelled];
 }
 
 /**
