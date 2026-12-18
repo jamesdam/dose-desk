@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
+import { assessByCode } from '../src/run.ts';
 import type { Antigen, Assessment, Entry, LineId, Plan, ProposedLink, Verdict } from '../src/types.ts';
 import { criticalCases, score, type Expected } from './score.ts';
 
@@ -380,5 +382,20 @@ describe('check 2, code review of PR A: a confident call the per-line labels wou
     const scored = pairOf('does_not_count', 'needs_review');
     expect(scored.critical).toEqual([]);
     expect(scored.failures[0]).toMatchObject({ kind: 'wrong', got: 'does_not_count + needs_review' });
+  });
+
+  // Finding 2: every status but needs_review states a decision, extraneous included.
+  test('the gen-017 conflict line returned as extraneous, its plan still open, is critical', async () => {
+    const expected = JSON.parse(await readFile('data/expected/generated/gen-017.json', 'utf8')) as Expected;
+    const assessment = await assessByCode('data/generated/gen-017', { answers: [], travel: [], approvals: [] });
+    if (assessment.kind !== 'assessed') throw new Error('gen-017 is assessed by code');
+    const [first] = expected.pairs[0]!;
+    const surplus = assessment.verdicts.map((held): Verdict =>
+      held.line === first ? { line: held.line, antigen: held.antigen, status: 'extraneous', because: held.because } : held,
+    );
+    expect(score(expected, assessment).critical).toEqual([]);
+    expect(score(expected, { ...assessment, verdicts: surplus }).critical).toEqual([
+      { kind: 'confident verdict', where: first, antigen: 'varicella', expected: 'needs_review', got: 'extraneous' },
+    ]);
   });
 });

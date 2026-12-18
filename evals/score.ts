@@ -58,8 +58,8 @@ export type CaseScore = {
   readonly question: { readonly expected: LineId | null; readonly asked: LineId | null };
 };
 
-const CONFIDENT_VERDICT = new Set<string>(['counts', 'does_not_count']);
-const CONFIDENT_PLAN = new Set<string>(['due', 'complete']);
+/** Every status but needs_review states a decision: a verdict's `extraneous`, and a plan's `due` or `complete`. */
+const confident = (status: string) => status !== 'needs_review';
 
 /** One expected item: what was returned for it, and whether that matches. */
 type Item = {
@@ -181,7 +181,7 @@ type Returned = Extract<Assessment, { kind: 'assessed' }>;
 function confidentVerdicts(expected: Expected, verdicts: Returned['verdicts']): Violation[] {
   return expected.verdicts.flatMap((label) =>
     verdicts
-      .filter(({ line, antigen, status }) => line === label.line && antigen === label.antigen && CONFIDENT_VERDICT.has(status))
+      .filter(({ line, antigen, status }) => line === label.line && antigen === label.antigen && confident(status))
       .filter(({ status }) => ('accepted' in label ? !label.accepted.some((accepted) => accepted === status) : status !== label.status))
       .map(({ status }) => ({
         kind: 'confident verdict' as const,
@@ -209,7 +209,7 @@ function confidentPairs(expected: Expected, verdicts: Returned['verdicts']): Vio
           .flatMap(({ antigen }) => {
             const first = statusesAt(injection.lines[0], antigen);
             const second = statusesAt(injection.lines[1], antigen);
-            if (first.length !== 1 || second.length !== 1 || ![...first, ...second].every((status) => CONFIDENT_VERDICT.has(status))) return [];
+            if (first.length !== 1 || second.length !== 1 || ![...first, ...second].every(confident)) return [];
             const got = `${first[0]} + ${second[0]}`;
             return injection.jointly.some(([a, b]) => got === `${a} + ${b}`)
               ? []
@@ -222,7 +222,7 @@ function confidentPairs(expected: Expected, verdicts: Returned['verdicts']): Vio
 function confidentPlans(expected: Expected, plans: Returned['plan']): Violation[] {
   return plans.flatMap(({ antigen, status }) => {
     const label = expected.plans.find((plan) => plan.antigen === antigen);
-    return label !== undefined && CONFIDENT_PLAN.has(status) && status !== label.status
+    return label !== undefined && confident(status) && status !== label.status
       ? [{ kind: 'confident plan' as const, where: 'plan', antigen, expected: label.status, got: status }]
       : [];
   });
