@@ -132,6 +132,9 @@ Test-first; tasks in the same group touch disjoint files.
 | 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | `web/ops.test.tsx`: `Failed to resolve import "./ops.tsx"`; `web-guard.test.ts`: the three probes on `web/ops.tsx` reported no `no-restricted-properties` or `no-restricted-syntax` | [x] |
 | 6 | B | The approve form: disabled with its message, rerun, the record and before/after table (check 8) | B1 | `web/ops-approve.test.tsx`: `Expected container to be an Element … but got null` in all three tests; the mapping had no form | [x] |
 | 7 | B | Screenshots from a real browser (check 9) | B2 | No red test: screenshots, not behaviour. `docs/screenshots/ops-before-approval.png`, `ops-approve-disabled.png` and `ops-after-approval.png`, from a real browser at 1280 px wide, synthetic cases only, text chunks and colour profile stripped; linked from the PR | [x] |
+| 8 | B | Code review F1: one test renders a payload whose numbers are all distinct, with one approval and unusual before/after statuses, and finds each at its path; it replaces the seven-path test (check 6) | B3 | It passed on the view, so the red is the review's four mutations to `web/ops.tsx`, each run against it: `changes.count: expected '2' to be '1102'` (count of `changes`), `time.total.terms.0.count: expected '81' to be '1096'` (a term counted from `totals`), `changes.cases.0.after: expected '✓ Settled' to be '↑ Escalated'` (a status rule), `time.assumptions.0.minutes: expected '1097' to be '1092'` (minutes read from a term) | [x] |
+| 9 | B | Code review F2: after an approval, focus moves to the Approvals heading and a polite live region announces the result (check 8) | B3 | | [ ] |
+| 10 | B | Code review F3: the global 30 s test timeout is removed; slow tests keep their own limits | B3 | | [ ] |
 
 ## Spec review
 

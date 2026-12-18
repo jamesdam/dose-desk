@@ -4,7 +4,7 @@ import { afterEach, beforeAll, expect, test } from 'vitest';
 import { opsPayload } from '../src/server/ops.ts';
 import type { OpsPayload } from '../src/types.ts';
 import { Ops } from './ops.tsx';
-import { expectEveryFactAtItsPath, valueAt } from '../test/ops-paths.ts';
+import { expectEveryFactAtItsPath } from '../test/ops-paths.ts';
 
 afterEach(cleanup);
 
@@ -19,27 +19,34 @@ test('every number, date and case status on the view is the payload value at a n
   expectEveryFactAtItsPath(container, payload);
 });
 
-test('changing any one count in the payload changes the screen', () => {
-  for (const path of [
-    'byClinic.0.settled.count',
-    'totals.escalated.count',
-    'held.0.count',
-    'awaiting.1.count',
-    'recordProblems.2.count',
-    'time.total.minutes',
-    'clinics',
-  ]) {
-    const changed = structuredClone(payload);
-    const keys = path.split('.');
-    const parent = valueAt(changed, keys.slice(0, -1).join('.')) ?? changed;
-    (parent as Record<string, number>)[keys.at(-1)!] = 9999;
-    const { container } = render(<Ops initial={changed} />);
-    expect(
-      [...container.querySelectorAll(`[data-path="${path}"]`)].map((element) => element.textContent),
-      path,
-    ).toContain('9999');
-    cleanup();
-  }
+/** Every number in the payload made distinct, so a count, total or term the view derived would differ from the one served. */
+function distinctNumbers(served: OpsPayload): OpsPayload {
+  let next = 1000;
+  const renumber = (value: unknown): unknown =>
+    typeof value === 'number'
+      ? next++
+      : Array.isArray(value)
+        ? value.map(renumber)
+        : typeof value === 'object' && value !== null
+          ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, renumber(inner)]))
+          : value;
+  return renumber({
+    ...served,
+    approvals: [{ item: { id: 'alias:MMR-II', version: 1 }, role: 'medical lead', basis: 'Synthetic sign-off', date: '2026-12-18', simulated: true }],
+    // Statuses no approval of a mapping would give, so a status rule in the view would show.
+    changes: {
+      count: 1,
+      cases: [
+        { case: 'gen-001', clinic: 'C01', before: 'needs_review', after: 'escalated' },
+        { case: 'gen-002', clinic: 'C02', before: 'settled', after: 'needs_review' },
+      ],
+    },
+  }) as OpsPayload;
+}
+
+test('changing any count, term or status in the payload changes the screen: every one is shown as served', () => {
+  const { container } = render(<Ops initial={distinctNumbers(payload)} />);
+  expectEveryFactAtItsPath(container, distinctNumbers(payload));
 });
 
 // Spec 009 check 7: what the view shows, with each assumption tagged.
