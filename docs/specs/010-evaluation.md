@@ -1,7 +1,7 @@
 # 010. Evaluation harness and results table
 
 - **Issue:** #11 · **Critical:** no · **Invariants:** 8, 9, 12 (and 1, 2, 7 kept) · **ADRs:** 0008, 0011
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1a (no recordings; code-read row labelled, model rows not run), 2 (SPEC.md's wider critical error), 3 as revised, and the review decisions as recorded.
 
 ## Where things stand
 
