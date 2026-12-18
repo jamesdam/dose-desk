@@ -66,7 +66,7 @@ test('scene 3 prints the counts before and after the simulated approval, the cas
 test('each scene says how it was read: scenes 1 and 2 replay a hand-written reply, scene 3 is read by code with no model', () => {
   expect(scene(1)).toContain(REPLAYED);
   expect(scene(2)).toContain(REPLAYED);
-  expect(scene(3)).toContain('Every case is read by code, with no model: the generated cases have no recordings.');
+  expect(scene(3)).toContain('Every case is read by code, with no model. Model recordings are for the evaluation only.');
   expect(scene(3)).not.toContain('replayed');
 });
 

@@ -79,7 +79,7 @@ function operations(before: OpsPayload, after: OpsPayload) {
   const { assumptions } = before.time;
   return [
     `${before.clinics} clinics, ${shown(before.period.from)} to ${shown(before.period.to)}`,
-    'Every case is read by code, with no model: the generated cases have no recordings.',
+    'Every case is read by code, with no model. Model recordings are for the evaluation only.',
     `Before approval: ${totals(before)}`,
     'Why cases are held:',
     ...before.held.map((held) => `  ${held.reason === 'awaiting_approval' ? `${AWAITING[held.kind]} ${held.item.id}` : REASONS[held.reason]}: ${held.count}`),

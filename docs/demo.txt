@@ -31,7 +31,7 @@ Each answer is decided again by code, on the same replayed reply.
 
 Scene 3: the operations view over the generated cases
 20 clinics, 1 Nov 2026 to 30 Nov 2026
-Every case is read by code, with no model: the generated cases have no recordings.
+Every case is read by code, with no model. Model recordings are for the evaluation only.
 Before approval: ✓ Settled 81, ? Needs review 159, ↑ Escalated 60
 Why cases are held:
   Date not read (escalated): 60
