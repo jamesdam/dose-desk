@@ -31,7 +31,7 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
   const recorder = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' }), { recordings, identity: IDENTITY, log, fetch: endpoint().fetch });
   await generateText({ model: recorder, prompt: PROMPT });
 
-  const replayer = modelFor(settingsFrom({ DOSE_DESK_MODEL: 'stub' }), { recordings, identity: IDENTITY, log });
+  const replayer = modelFor(settingsFrom({ DOSE_DESK_MODEL: 'small' }), { recordings, identity: IDENTITY, log });
   await expect(generateText({ model: replayer, prompt: 'Marchetti, Leo' })).rejects.toThrow(IdentityLeak);
   await expect(generateText({ model: replayer, prompt: 'nothing recorded' })).rejects.toThrow(/No recording/);
 
@@ -39,7 +39,7 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
   expect(leaks(lines, IDENTITY)).toBe(false);
   expect(lines.map((line) => line.event)).toEqual(['model_call', 'blocked', 'failed']);
   const [call, blocked, missing] = lines;
-  expect(call).toMatchObject({ mode: 'record', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), usage: expect.anything() });
+  expect(call).toMatchObject({ mode: 'record', model: 'small', hash: expect.stringMatching(/^[0-9a-f]{64}$/), usage: expect.anything() });
   expect(call!.latencyMs).toBeTypeOf('number');
   expect(JSON.stringify(call!.request)).toContain('[REDACTED]');
   expect(blocked).toEqual({ event: 'blocked', reason: 'identity_leak' });
@@ -111,7 +111,7 @@ test.each(Object.entries(failures))('a fresh run failing with %s logs exactly on
   });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow();
   expect(await logLines(runs)).toEqual([
-    { event: 'failed', reason, mode, model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
+    { event: 'failed', reason, mode, model: 'small', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
   ]);
 });
 
@@ -128,7 +128,7 @@ test('a recording with null content logs exactly one bad_recording line and a sa
   });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow(/^Recording [0-9a-f]{64} is not a valid model response$/);
   expect(await logLines(runs)).toEqual([
-    { event: 'failed', reason: 'bad_recording', mode: 'replay', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
+    { event: 'failed', reason: 'bad_recording', mode: 'replay', model: 'small', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
   ]);
 });
 

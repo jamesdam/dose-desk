@@ -91,7 +91,7 @@ Test-first; each task has its own red and its own commit, and each commit passes
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A1 | Closed labels, replay-only `hand-authored`, the endpoint id from `.env` (check 1; `src/agent/model.ts`, `test/agent/model.test.ts`) | A1 | | [ ] |
+| 1 | A1 | Closed labels, replay-only `hand-authored`, the endpoint id from `.env` (check 1; `src/agent/model.ts`, `test/agent/model.test.ts`) | A1 | `expected [Function] to throw an error` for each refused label, for `hand-authored` in record and live, and for a missing endpoint id; `expected 'small' to be 'endpoint-model-id'` (the endpoint was sent the label) | [x] |
 | 2 | A1 | `recordingsOf` on `Agent`; record mode creates the folder and refuses a non-empty set; the write-failure test kept (check 2; `src/run.ts`, its callers, `test/agent/model.test.ts`) | A1 | | [ ] |
 | 3 | A1 | The run-log scan over both recording roots, with a planted leak (check 3; `test/invariants/run-logged.test.ts`) | A1 | | [ ] |
 | 4 | A2 | The `answer` tool and its rules, the descriptions in the hash, the prompt and `escalate` wording; the demo recordings, mutation helpers and property fixture migrated; SPEC.md and ADR 0009 amended (checks 4, 5; `src/agent/loop.ts`, `src/agent/tools.ts`, `src/agent/model.ts`, `test/invariants/step-budget.test.ts`) | A2 | | [ ] |

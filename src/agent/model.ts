@@ -8,26 +8,45 @@ import type { Identity } from '../types.ts';
 import type { Failure, RunLog } from './log.ts';
 import { IdentityLeak, leaks, maskingMiddleware } from './mask.ts';
 
-/** ADR 0008. Replay needs no endpoint, so only record and live carry one. */
+/**
+ * The neutral labels a recording set is filed and hashed under (spec 012, decision 1a): committed files never name a
+ * model. `hand-authored` is the demo's hand-written replies, so only replay may use it.
+ */
+const LABELS = ['hand-authored', 'small', 'mid', 'large'] as const;
+export type Label = (typeof LABELS)[number];
+
+/** ADR 0008. Replay needs no endpoint, so only record and live carry one, with the endpoint's own model id. */
 export type Settings =
-  | { readonly mode: 'replay'; readonly model: string }
-  | { readonly mode: 'record' | 'live'; readonly model: string; readonly baseURL: string; readonly apiKey: string };
+  | { readonly mode: 'replay'; readonly model: Label }
+  | {
+      readonly mode: 'record' | 'live';
+      readonly model: Exclude<Label, 'hand-authored'>;
+      readonly endpointModel: string;
+      readonly baseURL: string;
+      readonly apiKey: string;
+    };
 
 type Env = Readonly<Record<string, string | undefined>>;
 type BaseModel = Parameters<typeof wrapLanguageModel>[0]['model'];
 type GenerateResult = Awaited<ReturnType<NonNullable<LanguageModelMiddleware['wrapGenerate']>>>;
 
-/** Unset, the model id is the one the committed hand-authored recordings are keyed by (QUESTIONS.md, model ids). */
+/** Unset, the label is the one the committed hand-authored recordings are keyed by (QUESTIONS.md, model ids). */
 export function settingsFrom(env: Env): Settings {
   const mode = env.DOSE_DESK_MODE ?? 'replay';
   const model = env.DOSE_DESK_MODEL ?? 'hand-authored';
+  // Checked before anything is read or written, so a label can never name a path or a model.
+  if (!isLabel(model)) throw new Error(`DOSE_DESK_MODEL must be one of ${LABELS.join(', ')}`);
   if (mode === 'replay') return { mode, model };
   if (mode !== 'record' && mode !== 'live') throw new Error(`DOSE_DESK_MODE must be replay, record or live, not ${mode}`);
-  const { DOSE_DESK_BASE_URL: baseURL, DOSE_DESK_API_KEY: apiKey } = env;
+  if (model === 'hand-authored') throw new Error(`DOSE_DESK_MODE=${mode} can't use the hand-authored label: it is for replay only`);
+  const { DOSE_DESK_BASE_URL: baseURL, DOSE_DESK_API_KEY: apiKey, DOSE_DESK_ENDPOINT_MODEL: endpointModel } = env;
   if (!apiKey) throw new Error(`DOSE_DESK_MODE=${mode} needs DOSE_DESK_API_KEY`);
   if (!baseURL) throw new Error(`DOSE_DESK_MODE=${mode} needs DOSE_DESK_BASE_URL`);
-  return { mode, model, baseURL, apiKey };
+  if (!endpointModel) throw new Error(`DOSE_DESK_MODE=${mode} needs DOSE_DESK_ENDPOINT_MODEL`);
+  return { mode, model, endpointModel, baseURL, apiKey };
 }
+
+const isLabel = (value: string): value is Label => (LABELS as readonly string[]).includes(value);
 
 type Transport = { readonly recordings: string; readonly identity: Identity; readonly log: RunLog; readonly fetch?: typeof fetch };
 
@@ -158,7 +177,7 @@ function asRead({ content, ...reply }: z.infer<typeof Reply>): GenerateResult {
 /** In replay nothing may reach a network, so the adapter is never built and the base model refuses every call. */
 function baseModel(settings: Settings, fetch: typeof globalThis.fetch | undefined): BaseModel {
   if (settings.mode !== 'replay') {
-    return createOpenAICompatible({ name: 'endpoint', baseURL: settings.baseURL, apiKey: settings.apiKey, fetch })(settings.model);
+    return createOpenAICompatible({ name: 'endpoint', baseURL: settings.baseURL, apiKey: settings.apiKey, fetch })(settings.endpointModel);
   }
   const refuse = () => {
     throw new Error('Replay never calls a model');

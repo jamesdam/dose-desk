@@ -29,7 +29,8 @@ export const COMPLETION = {
   id: 'stub-1',
   object: 'chat.completion',
   created: 0,
-  model: 'stub',
+  // The endpoint echoes its own id, as real ones do; the reply schema must drop it.
+  model: 'endpoint-model-id',
   choices: [{ index: 0, message: { role: 'assistant', content: '{"entries": []}' }, finish_reason: 'stop' }],
   usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 },
 };
@@ -44,4 +45,12 @@ export function endpoint(reply: unknown = COMPLETION, status = 200) {
   return { bodies, fetch };
 }
 
-export const ENDPOINT_ENV = { DOSE_DESK_BASE_URL: 'http://endpoint.invalid/v1', DOSE_DESK_API_KEY: 'test-key', DOSE_DESK_MODEL: 'stub' };
+/** The endpoint's own id: sent to the endpoint, never hashed, logged or written (spec 012, decision 1a). */
+export const ENDPOINT_MODEL = 'endpoint-model-id';
+
+export const ENDPOINT_ENV = {
+  DOSE_DESK_BASE_URL: 'http://endpoint.invalid/v1',
+  DOSE_DESK_API_KEY: 'test-key',
+  DOSE_DESK_MODEL: 'small',
+  DOSE_DESK_ENDPOINT_MODEL: ENDPOINT_MODEL,
+};
