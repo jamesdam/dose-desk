@@ -43,15 +43,22 @@ Catch-up rules are applied to every overseas history. Precedent for the proposed
 
 ## Invariants
 
-Each invariant gets an automated test, delivered by the task shown. A test name in brackets is a target until its task lands.
+Each invariant has an automated test, named by the tag in brackets after it.
 
-| Invariant | Delivered by | Status |
+| Invariant | Tests | Status |
 | --- | --- | --- |
-| 1, 3, 9, 12 | S1 | planned |
-| 6 (and 3, 9 as properties) | S2a, S2b | planned |
-| 4, 5, 7, 10, 11 | S3 | planned |
-| 8 | S3 (CI and lint guard it today) | partial |
-| 2 | S2b (trace), S4 (screen) | planned |
+| 1 | [`verdict-ignores-model-claims`](../test/invariants/verdict-ignores-model-claims.test.ts) | tested |
+| 2 | [`fact-requires-source`](../test/invariants/fact-requires-source.test.ts), [`screen`](../web/screen.test.tsx), [`ops`](../web/ops.test.tsx) | tested |
+| 3 | [`ambiguity-escalates`](../test/invariants/ambiguity-escalates.test.ts), [`property`](../test/invariants/ambiguity-escalates.property.test.ts) | tested |
+| 4 | [`recollection-not-dose`](../test/invariants/recollection-not-dose.test.ts) | tested |
+| 5 | [`no-auto-merge`](../test/invariants/no-auto-merge.test.ts) | tested |
+| 6 | [`proposed-only-flags`](../test/invariants/proposed-only-flags.test.ts), [`property`](../test/invariants/proposed-only-flags.property.test.ts) | tested |
+| 7 | [`prompts-masked`](../test/invariants/prompts-masked.test.ts), [`responses-scanned`](../test/invariants/responses-scanned.test.ts), [`source-scanned`](../test/invariants/source-scanned.test.ts) | tested |
+| 8 | [`no-ground-truth-access`](../test/invariants/no-ground-truth-access.test.ts), [`evals-guard`](../test/evals-guard.test.ts), [`web-guard`](../test/web-guard.test.ts); CI greps `src` and `web` too | tested |
+| 9 | [`deterministic`](../test/invariants/deterministic.test.ts), [`property`](../test/invariants/deterministic.property.test.ts) | tested |
+| 10 | [`step-budget`](../test/invariants/step-budget.test.ts) | tested |
+| 11 | [`run-logged`](../test/invariants/run-logged.test.ts) | tested |
+| 12 | [`replay-no-key`](../test/invariants/replay-no-key.test.ts), [`demo`](../test/demo.test.ts) | tested; switching a source on or off is designed but not built ([README](../README.md#designed-but-not-built)) |
 
 1. **Code decides the verdict.** Assessment status (`counts`, `does_not_count`, `extraneous`, `needs_review`, `unsupported`) and all dates come only from deterministic code. The model points at evidence: it says which source text is a dose entry and which entries may be the same dose. Code reads that text itself. Dates are parsed from the source span, never taken from the model, and a span that isn't verbatim in the source, or that doesn't cover a whole entry, is rejected (so `Priorix` cut out of `Priorix-Tetra` can't change the antigens). Brand-to-vaccine mapping comes only from the knowledge base. *Test:* replacing the model's narrative, claimed dates and claimed verdicts with other values cannot change the verdict. `[verdict-ignores-model-claims]`
 2. **Every displayed fact cites its source.** Evidence facts cite a record id and text span; rule-derived values cite the rule id and version and the inputs they came from. The assessment carries these as a why-trace of references (ADR 0011). Facts without one are not shown. The model's explanation is shown as labelled commentary, never as a fact. `[fact-requires-source]`
@@ -135,7 +142,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the components, the trust boundaries 
 ## Demo scenarios
 
 1. **Routine.** A two-year-old has just arrived with an overseas booklet. Dose Desk maps the brands, says which doses count and what is due, and cites every fact.
-2. **Hard case** (`hard-01`). The booklet, the parent and an earlier clinic disagree. MMR dose 1 is on 11 Feb 2025, and dose 2 is written `03/04/2025`. Read as 4 March, that's 21 days later, so it doesn't count (R2). Read as 3 April, it's 51 days later, so it counts. Dose Desk asks one question. The user can answer it, including "I don't know", and inputs can be changed live.
+2. **Hard case** (`hard-01`). The booklet's MMR dose 1 is on 11 Feb 2025, and dose 2 is written `03/04/2025`. Read as 4 March, that's 21 days later, so it doesn't count (R2). Read as 3 April, it's 51 days later, so it counts. Dose Desk asks one question. The user can answer it on screen, including "I don't know", and code decides the case again with the answer. A parent's recollection and an earlier clinic's record disagreeing with the booklet are designed but not built ([README](../README.md#designed-but-not-built)).
 3. **Operations view.** Across 20 clinics last month it shows:
    - the number of overseas-record cases;
    - time spent, with labelled assumptions;
