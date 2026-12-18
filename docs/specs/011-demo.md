@@ -107,4 +107,24 @@ Sizes: PR A about 320 lines (was 250, with the hygiene test moved in), PR B abou
 
 ## Verification
 
+**PR A**, run at `c959152` by an independent verifier from a fresh clone with no `.env`; no key.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 5 | README from a clean checkout | The README's run-it block, as a newcomer | Frozen install, `pnpm demo` equal to `docs/demo.txt` byte for byte, `git status --porcelain` empty. | Pass |
+| 3 | Forced replay | `pnpm demo` with live mode and a dummy key exported, network denied at the process | Same output; no network call. | Pass |
+| 2 | On screen | `pnpm ui` from the clone, hard-01 and the operations view in a real browser | Answers and the approval change the view live; the 30 cases move as the transcript says. | Pass |
+| 1 | Hygiene probes | An email, a home path and an ID-shaped value planted in a scratch copy | The scan fails on each; passes on the real tree. | Pass |
+| 2 | Newcomer reading | Read `docs/demo.txt` | No line claims live model output or a measured model result. The after-approval minutes lacked their assumption label, and the question's wording had no stated source. | Pass (both worded in `153910e`, `e5dacfb`) |
+
+After the review fixes, at `e5dacfb`: `pnpm check` exits 0 (661 tests). The CI step, run from a fresh clone, fails when the demo is made a no-op and passes with the real one.
+
 ## Code review
+
+**PR A**, reviewed at `c959152`: request changes. The transcript reproduces with live settings and the network blocked.
+
+- A-F1: ID variants (case, separators, other prefixes) escaped the scan. Fixed in `eed6bff` (only the exact synthetic values exempt).
+- A-F2: a tracked file with a non-ASCII name was skipped. Fixed in `ed5b690` (NUL-delimited file list).
+- A-F3: a failure printed the matched value into CI logs. Fixed in `966ae79` (file and line only).
+- A-F4: a silent demo passed CI because the transcript was already committed. Fixed in `bd58f3a` (the transcript is removed, regenerated and compared).
+- A-F5: the after-approval minutes lacked their assumption label. Fixed in `153910e`.
