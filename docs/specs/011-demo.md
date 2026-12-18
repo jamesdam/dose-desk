@@ -1,7 +1,7 @@
 # 011. Demo tour and README
 
 - **Issue:** #12 · **Critical:** no · **Invariants:** 9, 12 (and 2, 7, 8 kept) · **ADRs:** 0008
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1a (terminal tour), 2a (the hand-written replay recordings, labelled, plus screenshots and the transcript), 3a (structural hygiene check in CI), and the review decisions as recorded.
 
 ## Where things stand
 
