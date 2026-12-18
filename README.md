@@ -10,11 +10,11 @@ In scenes 1 and 2, the model step is replayed from hand-written model replies, n
 
 1. **Routine** (`routine-01`). A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
 
-   ![The case screen for routine-01: three doses that count and the plan](docs/screenshots/case-routine-01.png)
+   ![The case screen for routine-01: three doses that count, and the plan with the trace behind varicella's due date open](docs/screenshots/case-routine-01.png)
 
 2. **Hard case** (`hard-01`). The booklet writes MMR dose 2 as `03/04/2025`. Read as 4 March it is 21 days after dose 1 and doesn't count; read as 3 April it is 51 days after and counts. Dose Desk asks one question, and code decides the case again with each answer, "I don't know" included.<br>`read as 4 Mar 2025: 21 days after S1-L3, ⊘ Doesn't count`
 
-   ![The case screen for hard-01: dose 2 needs review, with the question](docs/screenshots/case-hard-01.png)
+   ![The case screen for hard-01: dose 2 needs review, with the trace of both readings open and the question waiting for an answer](docs/screenshots/case-hard-01.png)
 
 3. **Operations view.** A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and a simulated approval of one brand mapping (`alias:MMR-II`) that moves 30 cases to settled.<br>`30 cases moved, ? Needs review → ✓ Settled:`
 
