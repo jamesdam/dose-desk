@@ -1,7 +1,7 @@
-import type { Outcome, Plan, Verdict } from '../src/types.ts';
+import type { CaseStatus, Outcome, Plan, Verdict } from '../src/types.ts';
 
-/** Every status the payload can hold: a verdict's, an unsupported entry's, a plan's, or an alternative's outcome. */
-export type Status = Verdict['status'] | Plan['status'] | Outcome | 'unsupported';
+/** Every status a payload can hold: a verdict's, an unsupported entry's, a plan's, an alternative's outcome, or a case's in the operations view. */
+export type Status = Verdict['status'] | Plan['status'] | Outcome | 'unsupported' | CaseStatus;
 
 /** DESIGN.md's status labels: colour never carries meaning alone, so each has an icon and a word. */
 export const LABELS: Record<Status, { readonly icon: string; readonly word: string }> = {
@@ -13,6 +13,8 @@ export const LABELS: Record<Status, { readonly icon: string; readonly word: stri
   due: { icon: '→', word: 'Due' },
   complete: { icon: '✓', word: 'Complete' },
   undecided: { icon: '·', word: 'No rule decides' },
+  settled: { icon: '✓', word: 'Settled' },
+  escalated: { icon: '↑', word: 'Escalated' },
 };
 
 // The one place the browser touches a date: it formats an ISO date from the payload and never computes one.

@@ -1,9 +1,11 @@
 import { createRoot } from 'react-dom/client';
-import { assess } from './api.ts';
+import { assess, runOps } from './api.ts';
+import { Ops } from './ops.tsx';
 import { Screen } from './screen.tsx';
 
 const DEMO_CASES = ['routine-01', 'hard-01', 'lead-01'];
-const caseId = new URLSearchParams(location.search).get('case');
+const query = new URLSearchParams(location.search);
+const caseId = query.get('case');
 
 const Cases = () => (
   <nav aria-label="Cases">
@@ -17,10 +19,20 @@ const Cases = () => (
         </li>
       ))}
     </ul>
+    <p>
+      <a href="?view=ops">Operations view</a>
+    </p>
   </nav>
 );
 
 async function view() {
+  if (query.get('view') === 'ops') {
+    try {
+      return <Ops initial={await runOps([])} />;
+    } catch {
+      return <p>The operations view could not be computed. Ask for the run log.</p>;
+    }
+  }
   if (caseId === null) return <Cases />;
   try {
     return <Screen caseId={caseId} payload={await assess(caseId, [])} />;

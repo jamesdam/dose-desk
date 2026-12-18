@@ -129,7 +129,7 @@ Test-first; tasks in the same group touch disjoint files.
 | 2 | A1 | `opsPayload`: clinics, statuses, held reasons, awaiting items, record problems and time, each list with its count (checks 2, 3) | A1b | `test/ops/payload.test.ts`: `Cannot find module '../../src/server/ops.ts'`; no payload existed | [x] |
 | 3 | A2 | `POST /api/ops`: server-dated records, mappings only, the boundary errors and the leak-scanned basis (check 4) | A2a | `test/ops/api.test.ts`: `TypeError: opsApi is not a function` in all 14 tests; no endpoint existed | [x] |
 | 4 | A2 | `changes`, the ADR 0011 rerun tests and the one log line (check 5) | A2b | `test/ops/rerun.test.ts`: `expected undefined to deeply equal { count: +0, cases: [] }` (no `changes`), and `expected [] to have a length of 2 but got +0` (no log) | [x] |
-| 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | | [ ] |
+| 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | `web/ops.test.tsx`: `Failed to resolve import "./ops.tsx"`; `web-guard.test.ts`: the three probes on `web/ops.tsx` reported no `no-restricted-properties` or `no-restricted-syntax` | [x] |
 | 6 | B | The approve form: disabled with its message, rerun, the record and before/after table (check 8) | B1 | | [ ] |
 | 7 | B | Screenshots from a real browser (check 9) | B2 | | [ ] |
 
