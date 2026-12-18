@@ -28,12 +28,12 @@ const textFiles = (checkout: string) =>
     .split('\0')
     .filter((path) => path && !path.startsWith('data/') && !BINARY.test(path) && existsSync(join(checkout, path)));
 
-/** Each file and line where a shape appears, as `path:line: match`. */
+/** Each file and line where a shape appears, as `path:line`: never the line's text, which would put the value in CI logs. */
 const hits = (holds: (line: string) => boolean, checkout = '.') =>
   textFiles(checkout).flatMap((path) =>
     readFileSync(join(checkout, path), 'utf8')
       .split('\n')
-      .flatMap((text, at) => (holds(text) ? [`${path}:${at + 1}: ${text}`] : [])),
+      .flatMap((text, at) => (holds(text) ? [`${path}:${at + 1}`] : [])),
   );
 
 test.each(Object.keys(SHAPES) as (keyof typeof SHAPES)[])('no tracked text file outside data/ holds a %s', (shape) => {
@@ -74,10 +74,30 @@ test.each(['T0000001A', 'T0000002B', 'T0000009Z', 'S1234567D', 't0000001a', 'T-0
 
 // Review finding 2: git quotes a path with non-ASCII characters unless asked for NUL-separated output, and a quoted path
 // would be dropped as missing, unscanned.
-test('a tracked file with a non-ASCII name is scanned', () => {
+const PROBE = ['someone', 'example.org'].join('@');
+
+/** A checkout with one tracked file, named with a non-ASCII character, holding an email address. */
+function checkoutWithLeak() {
   const checkout = mkdtempSync(join(tmpdir(), 'hygiene-'));
   execFileSync('git', ['init', '-q'], { cwd: checkout });
-  writeFileSync(join(checkout, 'café.md'), `Write to ${['someone', 'example.org'].join('@')}\n`);
+  writeFileSync(join(checkout, 'café.md'), `Write to ${PROBE}\n`);
   execFileSync('git', ['add', 'café.md'], { cwd: checkout });
-  expect(hits(SHAPES.email, checkout).map((hit) => hit.split(': ')[0])).toEqual(['café.md:1']);
+  return checkout;
+}
+
+test('a tracked file with a non-ASCII name is scanned', () => {
+  expect(hits(SHAPES.email, checkoutWithLeak())).toEqual(['café.md:1']);
+});
+
+// Review finding 3: a failing scan names the file and line only, so CI logs never hold the value it caught.
+test("a failing scan's message names the file and line, not the value", () => {
+  const scanned = hits(SHAPES.email, checkoutWithLeak());
+  let message = '';
+  try {
+    expect(scanned).toEqual([]);
+  } catch (error) {
+    message = (error as Error).message;
+  }
+  expect(message).toContain('café.md:1');
+  expect(message).not.toContain(PROBE);
 });
