@@ -113,3 +113,9 @@ test('each row lists its mismatches among assessed cases, never "failures" over 
 test('variant 1 is described by how its record is built, with no claim about a person keying it', () => {
   expect(fresh).not.toMatch(/keyed|by a person/);
 });
+
+// PR B verification, step 4: byte equality with a fresh run says nothing about how the committed copy was made.
+test('the opening says a test checks the file equals a fresh run, and claims no more', () => {
+  expect(fresh).toContain('A test checks that this file equals a fresh run.');
+  expect(fresh).not.toContain('edited by hand');
+});
