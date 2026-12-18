@@ -57,7 +57,7 @@ test('scene 3 prints the counts before and after the simulated approval, the cas
   expect(ops).toContain('  Date not read (escalated): 60');
   expect(ops).toContain('Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 5385 minutes in all');
   expect(ops).toContain('Simulated approval by the medical lead: alias:MMR-II');
-  expect(ops).toContain('After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all');
+  expect(ops).toContain('After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all, from the same assumption');
   expect(ops).toContain('30 cases moved, ? Needs review → ✓ Settled:');
 });
 

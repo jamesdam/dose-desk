@@ -44,7 +44,7 @@ Why cases are held:
   Proposed rule awaiting approval: P3: 9
 Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 5385 minutes in all
 Simulated approval by the medical lead: alias:MMR-II, "Same product as M-M-R II; synthetic sign-off"
-After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all
+After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all, from the same assumption
 30 cases moved, ? Needs review → ✓ Settled:
   gen-037 gen-040 gen-054 gen-073 gen-081 gen-083 gen-085 gen-089 gen-104 gen-117
   gen-126 gen-133 gen-137 gen-139 gen-145 gen-157 gen-161 gen-168 gen-171 gen-191

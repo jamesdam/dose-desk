@@ -85,7 +85,7 @@ function operations(before: OpsPayload, after: OpsPayload) {
     ...before.held.map((held) => `  ${held.reason === 'awaiting_approval' ? `${AWAITING[held.kind]} ${held.item.id}` : REASONS[held.reason]}: ${held.count}`),
     `Time, an assumption: ${assumptions.map(({ status, minutes }) => `${shown(status)} ${minutes}`).join(', ')} minutes a case; ${before.time.total.minutes} minutes in all`,
     `Simulated approval by the ${APPROVAL.role}: ${APPROVAL.item.id}, "${APPROVAL.basis}"`,
-    `After approval: ${totals(after)}; ${after.time.total.minutes} minutes in all`,
+    `After approval: ${totals(after)}; ${after.time.total.minutes} minutes in all, from the same assumption`,
     `${after.changes.count} cases moved, ${[...new Set(after.changes.cases.map((change) => `${shown(change.before)} → ${shown(change.after)}`))].join(', ')}:`,
     ...Array.from(
       { length: Math.ceil(after.changes.cases.length / 10) },
