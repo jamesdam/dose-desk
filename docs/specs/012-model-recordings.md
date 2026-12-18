@@ -155,3 +155,10 @@ Review of `d2ee0df`: APPROVE WITH CHANGES, three important findings, all resolve
 1. **The CLI read the approvals file before it checked the label.** `settingsFrom` is now the first statement of the `assess` branch. A CLI test with an unknown label and an absent approvals file fails on the label error.
 2. **The refusal is per case folder, but check 2 said per label set.** Coordinator decision: keep it per case folder. Check 2, Tasks row 2, the pinned-digest line and the comment in `src/agent/model.ts` now say per case folder. The paid-run procedure gains step 4: the label's folder is absent before the first case, and the endpoint id is unchanged for the whole run. This also answers the verifier's check 2 FAIL.
 3. **An endpoint error could carry the endpoint id.** `sent` withholds a message that includes the endpoint id, as it does one holding an identity value, with a fixed sentence. One test: a 404 naming the id surfaces as withheld, without the id.
+
+### PR A2
+
+Review of `9b4ad9a`: APPROVE WITH CHANGES, two important findings, both resolved on `feat/012-recordings-a2`.
+
+1. **A text-only reply could report a false budget overrun.** The finish-reason fallback in `src/agent/loop.ts` is removed; the call count alone is the budget check. Regression in `test/invariants/step-budget.test.ts`: a text-only first reply whose finish reason says tool-calls takes one turn and escalates `answer_unreadable` (red: `step_budget` returned).
+2. **The demo described two replay contracts.** The honesty line now reads "one replay per run, whose only call is the final answer" in the tour, the transcript and the README, since hard-01 is replayed once per reading. The README's unbuilt item is narrowed to multi-step investigation in the demo. The evaluation-only statement now names the recordings of the generated cases, on the screen, in the tour, the transcript and the README. The wording tests follow, and the operations screenshot is recaptured. This wording supersedes the lines quoted in check 5.
