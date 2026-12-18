@@ -81,6 +81,9 @@ Dr Nair approves `alias:MMR-II` there, and the 30 affected cases rerun with no m
 | 7 | B | **What the view shows.**<br>• A header with the period, `clinics` and the reader label of decision 1.<br>• A clinic × status table, with the status rule beside it tagged "Assumption".<br>• "Why cases are held", the `held` reasons ranked by count.<br>• "Waiting for approval": each `awaiting` item. A rule shows "Proposed, not yet approved" and no form.<br>• "Record problems", unranked, with "A case can have several; not all hold a case."<br>• Time: each assumption tagged "Assumption, illustrative", and the total tagged "Illustrative: built from the assumptions above".<br>Each count is a `details` whose `summary` is the number and whose body lists the case ids. |
 | A1-F1 | A1 | PR A1 code review, finding 1: `assessByCode` escalates with `identity_leak` when an identity value survives masking, as `runCase` does (`src/run.ts`, `test/ops/code-reader.test.ts`) | A1a | `code-reader.test.ts`: gen-001 with its name upper-cased was `{ kind: 'assessed', … }` where `{ kind: 'escalated', reason: 'identity_leak', lines: [] }` was expected | [x] |
 | A1-F3 | A1 | PR A1 code review, finding 3: `index.json` needs at least one row, each visit a real date (`isCalendarDate`), or the payload fails loudly (`src/server/ops.ts`, `test/ops/payload.test.ts`) | A1b | `payload.test.ts`: a visit `1/11/2026` was accepted, and the run failed later with `ENOENT` instead of an error naming `index.json` | [x] |
+| A2-F1 | A2 | PR A2 code review, finding 1 (critical): `bodyOf` keeps the byte limit, collects the bytes and decodes them once, refusing a body that isn't UTF-8 with the fixed 400; the case screen's test server replays bytes, as a request arrives (`src/server/api.ts`, `test/ops/api.test.ts`, `web/question.test.tsx`) | A2a | `api.test.ts`: a no-break-space basis split inside its character got `{ status: 200 }` where 400 was expected; a basis split inside `ü` came back as `gepr\u…` with replacement characters; a 0xFF byte got 200 | [x] |
+| A2-F2 | A2 | PR A2 code review, finding 2: the body may hold only `approvals`, and each item only `id` and `version`, or the fixed 400 (`src/server/ops.ts`, `test/ops/api.test.ts`) | A2a | `api.test.ts`: a body with a root `date` got `{ status: 200 }` where 400 was expected; so did an item with a `date` | [x] |
+| A2-F3 | A2 | PR A2 code review, finding 3: the Singapore date is built from the formatter's year, month and day parts, Gregorian with Latin digits, whatever a locale's display order; the server's formatter is month/day/year, so the midnight test covers another order (`src/server/ops.ts`, `test/ops/api.test.ts`) | A2a | `api.test.ts`: `TypeError: isoDateOf is not a function`; the date was the `en-CA` display string cast to a date | [x] |
 | 8 | B | **Approve.** A `form` for the mapping holds:<br>• the item `alias:MMR-II v1`, with "Proposed, not yet approved";<br>• a `select` for the approver role (empty first, then "medical lead");<br>• a `textarea` for the basis.<br>"Approve" stays `disabled` until both are filled, with "Give a basis and the approver role to approve." linked by `aria-describedby`. On submit the view reruns with the record. It renders the record from the payload's `approvals` (role, date, basis), with "Simulated approval. Kept on this page only: a reload clears it. No rule or product file changes." A table then lists `changes` with clinic and status before and after. Everything works by keyboard, with native elements only. |
 | 9 | B | **Screenshots** from a real browser, in the PR:<br>• the view before approval;<br>• the form with the button disabled and its message;<br>• the view after approval, with the before/after table. |
 
@@ -124,8 +127,8 @@ Test-first; tasks in the same group touch disjoint files.
 | --- | --- | --- | --- | --- | --- |
 | 1 | A1 | `assessByCode` in `src/run.ts`; `test/generated.ts` uses it; the pinned sha256 holds (check 1) | A1a | `test/ops/code-reader.test.ts`: `TypeError: assessByCode is not a function`; `src/run.ts` had no code reader | [x] |
 | 2 | A1 | `opsPayload`: clinics, statuses, held reasons, awaiting items, record problems and time, each list with its count (checks 2, 3) | A1b | `test/ops/payload.test.ts`: `Cannot find module '../../src/server/ops.ts'`; no payload existed | [x] |
-| 3 | A2 | `POST /api/ops`: server-dated records, mappings only, the boundary errors and the leak-scanned basis (check 4) | A2a | | [ ] |
-| 4 | A2 | `changes`, the ADR 0011 rerun tests and the one log line (check 5) | A2b | | [ ] |
+| 3 | A2 | `POST /api/ops`: server-dated records, mappings only, the boundary errors and the leak-scanned basis (check 4) | A2a | `test/ops/api.test.ts`: `TypeError: opsApi is not a function` in all 14 tests; no endpoint existed | [x] |
+| 4 | A2 | `changes`, the ADR 0011 rerun tests and the one log line (check 5) | A2b | `test/ops/rerun.test.ts`: `expected undefined to deeply equal { count: +0, cases: [] }` (no `changes`), and `expected [] to have a length of 2 but got +0` (no log) | [x] |
 | 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | | [ ] |
 | 6 | B | The approve form: disabled with its message, rerun, the record and before/after table (check 8) | B1 | | [ ] |
 | 7 | B | Screenshots from a real browser (check 9) | B2 | | [ ] |
@@ -159,6 +162,18 @@ APPROVE WITH CHANGES; seven important findings, all applied:
 
 After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinned 300-case hash still holds.
 
+**PR A2**, run at `f620636` by an independent verifier against `main` at `5cef635`, with a real `pnpm ui` on loopback and `curl`; no key, no model.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 5 | Rerun | `POST /api/ops` with no approvals, then with `alias:MMR-II` approved | 81/159/60, then 111/129/60; exactly 30 changes `needs_review` to `settled`, each with its clinic; the record dated by the server in Singapore time and marked simulated. | Pass |
+| 4 | Refusals | Blank basis, wrong role, unknown item, P4, `possible-same-dose`, a record with its own date, an extra field, a basis with a case's name, malformed JSON, wrong content type, oversized body, foreign Host | Each its fixed status and body; no value echoed. | Pass |
+| 5 | Log and isolation | Tree compared before and after; network watched | One identity-free log line per accepted request, none for a refusal (nothing runs); no other file written; loopback only. | Pass |
+| - | Timing | Timed requests | About 0.4 s with no approvals, 0.7 s with the mapping. | Pass |
+| - | Full check and parity | `pnpm check`; `cmp` against `main`; the case API's three answers | 563 tests; byte-identical; answers unchanged. | Pass |
+
+After the review fixes, at `33e3574`: `pnpm check` exits 0 (568 tests); demo stdout byte-identical to `main`.
+
 ## Code review
 
 **PR A1**, reviewed at `f2277d3`: approve with changes. The reviewer reproduced the pinned hash, found no identity in the payload or the 300 assessments, and confirmed the approval moves exactly the alias's 30 cases.
@@ -166,3 +181,9 @@ After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinn
 - A1-F1: `assessByCode` ignored the leak flag, so a leaking case was assessed, not escalated. Fixed in `e8afd42`.
 - A1-F2: check 2's wording didn't match the code's deferrals to A2. Fixed in `14f1e5f` (and A2 asserts a held reason for every held case under approval).
 - A1-F3: `index.json` visits were cast to dates unchecked and an empty index accepted. Fixed in `943fc3e`.
+
+**PR A2**, reviewed at `f620636`: request changes. Exactly 30 cases change, the other 270 are byte-identical, and every held case keeps a reason.
+
+- A2-F1 (critical): the body reader decoded each chunk separately, so a no-break-space basis split across two chunks passed the blank check and approved the mapping; it also garbled multilingual text. Fixed in `cc329cf` (bytes collected, decoded once, non-UTF-8 refused; the case API shares the fix).
+- A2-F2: extra fields at the body root or in the item were accepted. Fixed in `7bcf2ec`.
+- A2-F3: the server's date assumed the locale rendered YYYY-MM-DD. Fixed in `33e3574` (built from year, month and day parts).

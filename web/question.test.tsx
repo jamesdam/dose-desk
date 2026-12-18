@@ -42,9 +42,10 @@ beforeAll(async () => {
   const api = caseApi({ cases: 'data/cases', runs });
   server = createServer((request, response) => void traffic.handling.push(handle(request, response)));
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
-    let body = '';
-    for await (const chunk of request) body += String(chunk);
-    traffic.sent.push(body);
+    const chunks: Buffer[] = [];
+    for await (const chunk of request) chunks.push(chunk as Buffer);
+    const bytes = Buffer.concat(chunks);
+    traffic.sent.push(bytes.toString('utf8'));
     await traffic.hold;
     if (traffic.refuse) {
       response.writeHead(500).end();
@@ -52,7 +53,8 @@ beforeAll(async () => {
     }
     const end = response.end.bind(response);
     response.end = ((chunk: string) => (traffic.served.push(chunk), end(chunk))) as typeof response.end;
-    const replayed = Object.assign(Readable.from([body]), { url: request.url, method: request.method, headers: request.headers });
+    // Replayed as bytes, as a request arrives.
+    const replayed = Object.assign(Readable.from([bytes]), { url: request.url, method: request.method, headers: request.headers });
     await api(replayed as unknown as IncomingMessage, response);
   };
   await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));

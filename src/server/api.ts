@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -47,17 +48,23 @@ function answersIn(body: string): Answer[] {
 /** A body of answers is a few hundred bytes; a larger one is refused without being kept. */
 const MAX_BODY = 64 * 1024;
 
-class TooLarge extends Error {}
+/** A JSON body can't come from a plain cross-origin form, and a script must ask first, which the dev server refuses. */
+export const declaresJson = (request: IncomingMessage) => request.headers['content-type']?.split(';')[0]?.trim() === 'application/json';
 
-async function bodyOf(request: IncomingMessage) {
-  let body = '';
+export class TooLarge extends Error {}
+
+/** The body's bytes, decoded once as strict UTF-8, so a character split across chunks is read whole (PR A2 review, finding 1). */
+export async function bodyOf(request: IncomingMessage) {
+  const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size <= MAX_BODY) body += String(chunk);
+    if (size <= MAX_BODY) chunks.push(chunk);
   }
   if (size > MAX_BODY) throw new TooLarge();
-  return body;
+  const bytes = Buffer.concat(chunks);
+  if (!isUtf8(bytes)) throw new InputError('The body is not UTF-8');
+  return bytes.toString('utf8');
 }
 
 /**
@@ -90,8 +97,7 @@ export function caseApi({ cases, runs }: { readonly cases: string; readonly runs
       const [, caseId] = /^\/api\/cases\/([^/]+)\/assess$/.exec(new URL(request.url ?? '/', 'http://127.0.0.1').pathname) ?? [];
       const known = (await readdir(cases, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
       if (request.method !== 'POST' || caseId === undefined || !known.includes(caseId)) return send(404, { error: 'not_found' });
-      // A JSON body can't come from a plain cross-origin form, and a script must ask first, which the dev server refuses.
-      if (request.headers['content-type']?.split(';')[0]?.trim() !== 'application/json') return send(415, { error: 'unsupported_media_type' });
+      if (!declaresJson(request)) return send(415, { error: 'unsupported_media_type' });
       const answers = answersIn(await bodyOf(request));
       send(200, await casePayload(join(cases, caseId), { answers, approvals: [] }, agent));
     } catch (error) {

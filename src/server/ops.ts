@@ -1,10 +1,17 @@
+import { appendFileSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isCalendarDate } from '../data/child.ts';
+import { logFile, type LogEvent } from '../agent/log.ts';
+import { leaks } from '../agent/mask.ts';
 import { qualityOf } from '../data/quality.ts';
+import { approvalsFrom } from '../decide/approvals.ts';
+import { InputError } from '../decide/inputs.ts';
 import { ALIASES } from '../knowledge/products.ts';
-import { assessByCode } from '../run.ts';
-import type { ApprovalRecord, Assessment, CaseList, CaseStatus, HeldReason, IsoDate, OpsPayload, Quality } from '../types.ts';
+import { assessByCode, readIdentity } from '../run.ts';
+import { bodyOf, declaresJson, TooLarge } from './api.ts';
+import type { ApprovalRecord, Assessment, CaseList, CaseStatus, HeldReason, IsoDate, KnowledgeRef, OpsPayload, Quality } from '../types.ts';
 
 const STATUSES: readonly CaseStatus[] = ['settled', 'needs_review', 'escalated'];
 
@@ -54,23 +61,43 @@ const TIES = ['escalated', 'possible_same_dose', 'mapping', 'unknown_product', '
 const tieOrder = (held: HeldReason) =>
   held.reason === 'awaiting_approval' ? `${TIES.indexOf(held.kind)} ${held.item.id}` : `${Math.max(0, TIES.indexOf(held.reason))} ${held.reason}`;
 
-const listOf = (cases: readonly string[]): CaseList => ({ count: cases.length, cases });
+const listOf = <Item = string>(cases: readonly Item[]) => ({ count: cases.length, cases });
 
-/**
- * The operations view's numbers over the S5a cases, each with the case ids it counts (spec 009). Every case is read by
- * code under the approvals given, with no model, from the case files alone (invariant 8).
- */
-export async function opsPayload(approvals: readonly ApprovalRecord[], { cases }: { readonly cases: string }): Promise<OpsPayload> {
-  const index = await readIndex(cases);
-  const assessed: { row: Row; status: CaseStatus; reasons: HeldReason[]; quality: Quality }[] = [];
-  // One case at a time, so the 300 cases never hold many files open.
+type Assessed = { readonly row: Row; readonly status: CaseStatus; readonly reasons: readonly HeldReason[]; readonly quality: Quality };
+
+/** Every case read by code under the approvals given, one at a time, so the 300 cases never hold many files open. */
+async function assessAll(cases: string, index: readonly Row[], approvals: readonly ApprovalRecord[]) {
+  const assessed: Assessed[] = [];
   for (const row of index) {
     const assessment = await assessByCode(join(cases, row.case), { answers: [], travel: [], approvals });
     const status = statusOf(assessment);
     assessed.push({ row, status, reasons: status === 'settled' ? [] : reasonsOf(assessment), quality: await qualityOf(join(cases, row.case)) });
   }
-  const idsWhere = (keep: (one: (typeof assessed)[number]) => boolean) => listOf(assessed.filter(keep).map((one) => one.row.case));
-  const byStatus = (keep: (one: (typeof assessed)[number]) => boolean) =>
+  return assessed;
+}
+
+const sameItem = (a: KnowledgeRef, b: KnowledgeRef) => a.id === b.id && a.version === b.version;
+
+/**
+ * The operations view's numbers over the S5a cases, each with the case ids it counts (spec 009). Every case is read by
+ * code under the approvals given (mappings awaiting approval only), with no model, from the case files alone (invariant 8).
+ */
+export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }: { readonly cases: string }): Promise<OpsPayload> {
+  const index = await readIndex(cases);
+  // The basis is the one free text a user submits; it goes to the log and the screen, so no case's identity may be in it.
+  for (const row of index) {
+    const identity = await readIdentity(join(cases, row.case, 'identity.json'));
+    if (submitted.some((approval) => leaks(approval.basis, identity))) throw new InputError('A basis holds an identity value');
+  }
+  const before = await assessAll(cases, index, []);
+  // Only a mapping the cases wait on is approved here; rules and policies stay with the medical lead's review (QUESTIONS.md, "Demo approval").
+  const mappings = before.flatMap((one) => one.reasons.flatMap((held) => (held.reason === 'awaiting_approval' && held.kind === 'mapping' ? [held.item] : [])));
+  if (!submitted.every((approval) => mappings.some((item) => sameItem(item, approval.item)))) throw new InputError('Only a mapping awaiting approval');
+  // Sorted, so the same records in any order give the same payload (invariant 9).
+  const approvals = [...submitted].sort((a, b) => (a.item.id < b.item.id ? -1 : 1));
+  const assessed = approvals.length === 0 ? before : await assessAll(cases, index, approvals);
+  const idsWhere = (keep: (one: Assessed) => boolean) => listOf(assessed.filter(keep).map((one) => one.row.case));
+  const byStatus = (keep: (one: Assessed) => boolean) =>
     Object.fromEntries(STATUSES.map((status) => [status, idsWhere((one) => keep(one) && one.status === status)])) as Record<CaseStatus, CaseList>;
 
   const reasons = new Map<string, HeldReason>();
@@ -97,5 +124,85 @@ export async function opsPayload(approvals: readonly ApprovalRecord[], { cases }
         terms: STATUSES.map((status) => ({ status, count: totals[status].count, minutes: MINUTES[status] })),
       },
     },
+    changes: listOf(
+      assessed.flatMap((one, at) => {
+        const { status } = before[at]!;
+        return status === one.status ? [] : [{ case: one.row.case, clinic: one.row.clinic, before: status, after: one.status }];
+      }),
+    ),
+  };
+}
+
+const SINGAPORE = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Singapore',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+});
+
+/** An ISO date from a formatter's named parts, since the order a locale shows them in varies (PR A2 review, finding 3). */
+export function isoDateOf(parts: readonly Intl.DateTimeFormatPart[]): IsoDate {
+  const part = (type: 'year' | 'month' | 'day') => parts.find((one) => one.type === type)!.value;
+  const date = `${part('year')}-${part('month')}-${part('day')}`;
+  if (!isCalendarDate(date)) throw new Error(`Not a calendar date: ${date}`);
+  return date;
+}
+
+/** The calendar date in Singapore, where the clinics are, so an approval made before 08:00 isn't dated the day before. */
+export const singaporeDate = (now: Date) => isoDateOf(SINGAPORE.formatToParts(now));
+
+/**
+ * Boundary check on the body `{ "approvals": [{ item: { id, version }, role, basis }] }`. The server dates each record
+ * and marks it simulated (ADR 0011), so a body, record or item that brings its own date, or any other field, is refused.
+ */
+export function approvalsSubmitted(body: string, today: IsoDate): ApprovalRecord[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    throw new InputError('The body is not JSON');
+  }
+  // Only the fields asked for, at every level: an object with any other key, such as a date of its own, is refused.
+  const only = (value: unknown, keys: readonly string[]) =>
+    typeof value === 'object' && value !== null && !Array.isArray(value) && Object.keys(value).every((key) => keys.includes(key));
+  const shaped = (record: unknown) => only(record, ['item', 'role', 'basis']) && only((record as { item?: unknown }).item, ['id', 'version']);
+  if (!only(parsed, ['approvals'])) throw new InputError('The body must be { approvals }');
+  const { approvals } = parsed as { approvals?: unknown };
+  if (!Array.isArray(approvals) || !approvals.every(shaped)) throw new InputError('approvals must be a list of { item: { id, version }, role, basis }');
+  try {
+    return approvalsFrom(approvals.map((record: object) => ({ ...record, date: today, simulated: true })));
+  } catch (error) {
+    // approvalsFrom's message names the item and the rule broken; here it is the user's input, so a 400.
+    throw new InputError(error instanceof Error ? error.message : 'invalid approval');
+  }
+}
+
+/**
+ * The operations view's API (spec 009): `POST /api/ops` assesses the S5a cases, read by code with no model, under the
+ * mapping approvals sent. Every error has a fixed body, as on the case API.
+ */
+export function opsApi({ cases, runs, clock }: { readonly cases: string; readonly runs: string; readonly clock: () => Date }) {
+  return async (request: IncomingMessage, response: ServerResponse) => {
+    const send = (status: number, body: object) => {
+      response.writeHead(status, { 'content-type': 'application/json' });
+      response.end(JSON.stringify(body));
+    };
+    try {
+      if (request.method !== 'POST' || new URL(request.url ?? '/', 'http://127.0.0.1').pathname !== '/api/ops') return send(404, { error: 'not_found' });
+      if (!declaresJson(request)) return send(415, { error: 'unsupported_media_type' });
+      const approvals = approvalsSubmitted(await bodyOf(request), singaporeDate(clock()));
+      const payload = await opsPayload(approvals, { cases });
+      // One line per request, written once the basis has passed the leak scan against every case (invariant 11).
+      const { settled, needs_review, escalated } = payload.totals;
+      const event: LogEvent = { event: 'ops_run', reader: 'code', approvals: payload.approvals, cases: settled.count + needs_review.count + escalated.count };
+      appendFileSync(logFile(runs, 'ops'), `${JSON.stringify(event)}\n`);
+      send(200, payload);
+    } catch (error) {
+      if (error instanceof TooLarge) send(413, { error: 'too_large' });
+      else if (error instanceof InputError) send(400, { error: 'invalid_input' });
+      else send(500, { error: 'ops_failed' });
+    }
   };
 }

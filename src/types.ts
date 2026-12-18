@@ -277,4 +277,9 @@ export type OpsPayload = {
     readonly assumptions: readonly { readonly status: CaseStatus; readonly minutes: number; readonly source: 'assumption' }[];
     readonly total: { readonly minutes: number; readonly terms: readonly { readonly status: CaseStatus; readonly count: number; readonly minutes: number }[] };
   };
+  /** The cases whose status the approvals moved, against the same cases with no approvals. */
+  readonly changes: {
+    readonly count: number;
+    readonly cases: readonly { readonly case: string; readonly clinic: string; readonly before: CaseStatus; readonly after: CaseStatus }[];
+  };
 };
