@@ -23,7 +23,7 @@ const PROBLEMS = ['possibleDuplicates', 'possibleConflicts', 'missingLot', 'unkn
 type Row = { readonly case: string; readonly clinic: string; readonly visit: IsoDate };
 
 /** Boundary check on `index.json`, the S5a case list: a missing or malformed row fails loudly. */
-async function readIndex(cases: string): Promise<Row[]> {
+export async function readIndex(cases: string): Promise<Row[]> {
   const rows: unknown = JSON.parse(await readFile(join(cases, 'index.json'), 'utf8'));
   const valid = (row: unknown) => {
     const { case: id, clinic, visit } = (row ?? {}) as Record<string, unknown>;

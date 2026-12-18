@@ -1,0 +1,52 @@
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeAll, expect, test } from 'vitest';
+import { readIndex } from '../src/server/ops.ts';
+import type { Verdict } from '../src/types.ts';
+import { readExpected, variantOne } from './results.ts';
+import { score } from './score.ts';
+
+// Spec 010 check 4: variant 1 runs the rules on each case's true history, scored against the clean hand labels.
+
+/** The first seed-7 case of each template, read from its expected file. */
+const firstOf = new Map<string, string>();
+beforeAll(async () => {
+  for (const { case: id } of await readIndex('data/generated')) {
+    const { template } = await readExpected(id);
+    if (!firstOf.has(template)) firstOf.set(template, id);
+  }
+});
+
+test.each(['pinned-mmr-dose-2-reads-two-ways', 'pinned-varicella-dose-2-reads-two-ways'])(
+  '%s gives no question and no pair in variant 1, and matches its clean labels',
+  async (template) => {
+    const { expected, assessment } = await variantOne(firstOf.get(template)!);
+    if (assessment.kind !== 'assessed') throw new Error(`${template} is assessed in variant 1`);
+    expect(assessment.question).toBeUndefined();
+    expect(assessment.proposedLinks).toBeUndefined();
+    expect(score(expected, assessment)).toMatchObject({ failures: [], critical: [] });
+  },
+);
+
+test('variant 1 is matched by history position: swapping the two verdicts of mmr-gap-too-short fails', async () => {
+  const { expected, assessment } = await variantOne(firstOf.get('mmr-gap-too-short')!);
+  if (assessment.kind !== 'assessed') throw new Error('mmr-gap-too-short is assessed in variant 1');
+  const statusOn = (line: string) => assessment.verdicts.find((verdict) => verdict.line === line && verdict.antigen === 'measles')!.status;
+  expect([statusOn('S1-L1'), statusOn('S1-L2')]).toEqual(['counts', 'does_not_count']);
+  const swapped = assessment.verdicts.map((verdict): Verdict => ({
+    line: verdict.line,
+    antigen: verdict.antigen,
+    because: verdict.because,
+    status: verdict.line === 'S1-L1' ? 'does_not_count' : 'counts',
+  }));
+  const scored = score(expected, { ...assessment, verdicts: swapped });
+  expect(scored.verdicts.correct).toBe(0);
+  expect(scored.critical.length).toBeGreaterThan(0);
+});
+
+test('an expected file that is not the shape the scorer reads is refused, naming it', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'expected-'));
+  await writeFile(join(dir, 'gen-999.json'), JSON.stringify({ template: 'mmr-gap-too-short', verdicts: 'none' }));
+  await expect(readExpected('gen-999', dir)).rejects.toThrow(/gen-999\.json/);
+});

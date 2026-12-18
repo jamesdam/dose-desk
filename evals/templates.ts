@@ -200,6 +200,11 @@ export type Pinned = {
     readonly otherWithinChildDates: boolean;
   };
   readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel };
+  /**
+   * The outcome of the true history alone, the ambiguous dose at its true reading: what rules on a record keyed perfectly by
+   * a person should give (spec 010, decision 1). Labelled by hand from the rules table, never by the engine.
+   */
+  readonly clean: { readonly doses: readonly DoseLabel[]; readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel } };
 };
 
 export const PINNED: readonly Pinned[] = [
@@ -220,6 +225,9 @@ export const PINNED: readonly Pinned[] = [
       otherWithinChildDates: true,
     },
     plans: { mmr: { status: 'needs_review', rules: ['R2'] }, varicella: VAR_DUE_1 },
+    // At its true reading, 8 October, dose 2 is 75 days after dose 1: two MMR doses 4 weeks or more apart complete the
+    // series (R2). No varicella dose was given, so dose 1 is due (R1).
+    clean: { doses: [counts('R2'), counts('R2')], plans: { mmr: MMR_COMPLETE, varicella: VAR_DUE_1 } },
   },
   {
     // Varicella dose 2 read as 9 November is 208 days after dose 1, read as 11 September 149 days: both 3 months or more
@@ -235,5 +243,7 @@ export const PINNED: readonly Pinned[] = [
     ],
     ambiguous: { dose: 3, other: '2024-09-11', readings: [counts('R3'), counts('R3')], otherWithinChildDates: true },
     plans: { mmr: MMR_COMPLETE, varicella: VAR_COMPLETE },
+    // Both readings count, so the true reading changes nothing: each dose counts and both series are complete (R2, R3).
+    clean: { doses: [counts('R2'), counts('R3'), counts('R2'), counts('R3')], plans: { mmr: MMR_COMPLETE, varicella: VAR_COMPLETE } },
   },
 ];
