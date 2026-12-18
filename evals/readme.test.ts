@@ -42,6 +42,13 @@ test("the README quotes the full-system row's name and figures as evals/results.
   expect(sentenceWith(readme(), 'Variant 2')).toContain('was not run');
   expect(readme()).toContain('an assessed case can still need review');
   expect(readme()).toContain('The ten cases used to choose the tier are among the 300.');
-  expect(readme()).toContain('`requestClarification`');
+  // PR B review finding 2: the unreadable-answer counts come from the results too, so a rule change can't leave them stale.
+  const [, codeAssessed, unreadable, beside, spent] = notes.match(
+    /assessed (\d+) cases that the model escalated `answer_unreadable`\. Of the model's (\d+) `answer_unreadable` cases, (\d+) called `requestClarification`.*?, and (\d+) spent/,
+  )!;
+  expect(readme()).toContain(
+    `assessed ${codeAssessed} cases that the model escalated as unreadable answers: in ${beside} of the model's ${unreadable} such cases it called \`requestClarification\``,
+  );
+  expect(spent).toBe('1'); // the README says "the other"
   expect(readme()).not.toContain('no model recordings');
 });
