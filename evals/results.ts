@@ -160,7 +160,7 @@ function details(name: string, cases: readonly Scored[]): string {
       each((one) => one.critical).map(([id, { kind, where, antigen, expected, got }]) => [id, kind, where, antigen, expected, got]),
     ),
     listing(
-      'Failures',
+      'Mismatches among assessed cases',
       ['Case', 'Kind', 'Line', 'Antigen', 'Expected', 'Got'],
       each((one) => one.failures).map(([id, { kind, where, antigen, expected, got }]) => [id, kind, where, antigen ?? '', expected, got]),
     ),

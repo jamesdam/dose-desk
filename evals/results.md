@@ -47,7 +47,7 @@ The 300 cases reuse 14 templates, so their verdict items are not independent rul
 
 None.
 
-### Failures (0)
+### Mismatches among assessed cases (0)
 
 None.
 
@@ -69,7 +69,7 @@ None.
 
 None.
 
-### Failures (0)
+### Mismatches among assessed cases (0)
 
 None.
 

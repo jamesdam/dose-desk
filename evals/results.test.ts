@@ -102,3 +102,9 @@ test('beside the totals, the table says how many templates the cases reuse and h
   expect(fresh).toContain('A duplicate pair is one item per antigen, scored jointly, not two line items.');
   expect(fresh).toContain('An entry correctly left unsupported is credited for each antigen its line is labelled with, though it returns no antigen verdict.');
 });
+
+// PR B verification, step 4: an escalated case returns nothing to mismatch, so the list says whose mismatches it holds.
+test('each row lists its mismatches among assessed cases, never "failures" over every case', () => {
+  expect(fresh.match(/^### Mismatches among assessed cases \(\d+\)$/gm)).toHaveLength(2);
+  expect(fresh).not.toMatch(/^### Failures/m);
+});
