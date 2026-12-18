@@ -275,7 +275,7 @@ describe('check 2: critical errors (decision 2)', () => {
   });
 
   test('counting more doses of an antigen than the history holds is critical', () => {
-    expect(pairOf('counts', 'counts').critical).toEqual(
+    expect(pairOf('counts', 'counts').critical.filter(({ kind }) => kind === 'overcount')).toEqual(
       MMR.map((antigen) => ({ kind: 'overcount', where: 'S1-L3 + S1-L4', antigen, expected: '1 dose given', got: '2 counted' })),
     );
   });
@@ -354,5 +354,31 @@ describe('check 3: abstention and questions (decision 3)', () => {
     expect(asks(null, 'S1-L4')[1]).toEqual([{ kind: 'extra question', where: 'S1-L4', expected: 'none', got: 'question' }]);
     expect(asks('S1-L4')[1]).toEqual([{ kind: 'missing question', where: 'S1-L4', expected: 'question', got: 'none' }]);
     expect(asks('S1-L4', 'S1-L3')[1]).toEqual([{ kind: 'wrong question', where: 'S1-L3', expected: 'S1-L4', got: 'S1-L3' }]);
+  });
+});
+
+describe('check 2, code review of PR A: a confident call the per-line labels would let through', () => {
+  // Finding 1: each line's accepted set holds every status, so a pair is judged once per antigen, jointly.
+  test('a duplicate with both lines rejected is critical at the pair: a valid dose confidently lost', () => {
+    expect(pairOf('does_not_count', 'does_not_count').critical).toEqual(
+      MMR.map((antigen) => ({ kind: 'confident verdict', where: 'S1-L3 + S1-L4', antigen, expected: 'jointly', got: 'does_not_count + does_not_count' })),
+    );
+  });
+
+  test('a duplicate with both lines counted is critical at the pair, though the history has doses enough to hide the overcount', () => {
+    const threeDoses: Expected = { ...DUPLICATE, history: [...TWO_DOSES.history, { product: PRIORIX, date: '2026-01-10' }] };
+    const scored = score(
+      threeDoses,
+      assessed({ verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'counts')], plan: [], proposedLinks: [['S1-L3', 'S1-L4']] }),
+    );
+    expect(scored.critical).toEqual(
+      MMR.map((antigen) => ({ kind: 'confident verdict', where: 'S1-L3 + S1-L4', antigen, expected: 'jointly', got: 'counts + counts' })),
+    );
+  });
+
+  test('a duplicate with one line rejected and one held is wrong, not critical: no dose is confidently lost or doubled', () => {
+    const scored = pairOf('does_not_count', 'needs_review');
+    expect(scored.critical).toEqual([]);
+    expect(scored.failures[0]).toMatchObject({ kind: 'wrong', got: 'does_not_count + needs_review' });
   });
 });

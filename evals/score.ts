@@ -160,7 +160,12 @@ export function score(expected: Expected, assessment: Assessment): CaseScore {
     verdicts: verdictTally,
     plans: planTally,
     failures: assessedCase === undefined ? [] : failures,
-    critical: [...confidentVerdicts(expected, verdicts), ...confidentPlans(expected, plans), ...overcounts(expected, verdicts)],
+    critical: [
+      ...confidentVerdicts(expected, verdicts),
+      ...confidentPairs(expected, verdicts),
+      ...confidentPlans(expected, plans),
+      ...overcounts(expected, verdicts),
+    ],
     queue: queueOf(expected, assessment),
     planReviews: plans.flatMap(({ antigen, status }) => {
       const label = expected.plans.find((plan) => plan.antigen === antigen);
@@ -185,6 +190,31 @@ function confidentVerdicts(expected: Expected, verdicts: Returned['verdicts']): 
         expected: 'accepted' in label ? label.accepted.join(' or ') : label.status,
         got: status,
       })),
+  );
+}
+
+/**
+ * A duplicate pair judged once per antigen: both lines confident and outside `jointly` loses or doubles a dose, which
+ * each line's accepted set alone lets through. With one line held, no dose is confidently lost or doubled, so that is
+ * wrong but not critical (spec 010, decision 2).
+ */
+function confidentPairs(expected: Expected, verdicts: Returned['verdicts']): Violation[] {
+  const statusesAt = (line: LineId, antigen: Antigen) =>
+    verdicts.filter((verdict) => verdict.line === line && verdict.antigen === antigen).map(({ status }) => status);
+  return expected.injections.flatMap((injection) =>
+    injection.kind !== 'duplicate'
+      ? []
+      : expected.verdicts
+          .filter(({ line }) => line === injection.lines[0])
+          .flatMap(({ antigen }) => {
+            const first = statusesAt(injection.lines[0], antigen);
+            const second = statusesAt(injection.lines[1], antigen);
+            if (first.length !== 1 || second.length !== 1 || ![...first, ...second].every((status) => CONFIDENT_VERDICT.has(status))) return [];
+            const got = `${first[0]} + ${second[0]}`;
+            return injection.jointly.some(([a, b]) => got === `${a} + ${b}`)
+              ? []
+              : [{ kind: 'confident verdict' as const, where: pairName(injection.lines), antigen, expected: 'jointly', got }];
+          }),
   );
 }
 
