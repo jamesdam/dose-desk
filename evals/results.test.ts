@@ -88,3 +88,10 @@ test('the table names its rows as decided, says they do not compare, and reports
   expect(fresh).toContain('| Cost | not measured | not measured | not run | not run |');
   expect(fresh.endsWith('\n') && !fresh.endsWith('\n\n')).toBe(true);
 });
+
+// PR B code review, finding 3: the verdict totals are not independent rule examples or returned verdicts, and say so.
+test('beside the totals, the table says how many templates the cases reuse and how pairs and unsupported entries are counted', () => {
+  expect(fresh).toContain('The 300 cases reuse 14 templates, so their verdict items are not independent rule examples.');
+  expect(fresh).toContain('A duplicate pair is one item per antigen, scored jointly, not two line items.');
+  expect(fresh).toContain('An entry correctly left unsupported is credited for each antigen its line is labelled with, though it returns no antigen verdict.');
+});
