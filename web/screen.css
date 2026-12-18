@@ -154,6 +154,18 @@ td ul {
   background: #e0f2f1;
 }
 
+.settled {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.escalated {
+  color: #44403c;
+  background: #e7e5e4;
+  border-style: double;
+  border-width: 3px;
+}
+
 .undecided {
   color: #57534e;
   background: #ffffff;
@@ -244,4 +256,71 @@ td .chips {
 .confirmed {
   display: block;
   font-weight: 600;
+}
+
+/* Spec 009: the operations view, a column of plain sections. */
+.ops {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 72rem;
+}
+
+.ops table {
+  border-collapse: collapse;
+}
+
+.ops th,
+.ops td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ops summary {
+  cursor: pointer;
+}
+
+.case-ids {
+  columns: 6 7rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.tag,
+.assumption {
+  color: var(--ink-muted);
+}
+
+.tag {
+  font-size: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 0.3rem;
+}
+
+.ops-header {
+  flex-wrap: wrap;
+}
+
+.ops form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 32rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.ops form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ops form button {
+  justify-self: start;
+}
+
+/* The live region stays in the page so the approval is announced, but takes no grid gap while empty. */
+.ops > [role='status']:empty {
+  margin-top: -1rem;
 }

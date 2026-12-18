@@ -8,6 +8,17 @@ const groundTruth = [
   { group: ['**/evals/**'], message: 'Runtime code must not reach the evaluation harness.' },
 ];
 
+const importOfTruth = {
+  selector: 'ImportExpression[source.value=/(^|\\/)(evals|data\\/expected)\\//]',
+  message: 'Runtime code must not reach ground truth or the harness.',
+};
+
+// The date globals reached through the global object (review B-F3).
+const globalDates = ['globalThis', 'window', 'self'].flatMap((object) => [
+  { object, property: 'Date', message: 'Only web/format.ts formats dates; the screen computes none.' },
+  { object, property: 'Temporal', message: 'The screen computes no date.' },
+]);
+
 export default tseslint.config(
   { ignores: ['node_modules/', 'dist/', 'coverage/', 'runs/'] },
   js.configs.recommended,
@@ -18,10 +29,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', { patterns: groundTruth }],
       // no-restricted-imports doesn't see import(); a path built at run time is left to the invariant 8 scan.
-      'no-restricted-syntax': [
-        'error',
-        { selector: 'ImportExpression[source.value=/(^|\\/)(evals|data\\/expected)\\//]', message: 'Runtime code must not reach ground truth or the harness.' },
-      ],
+      'no-restricted-syntax': ['error', importOfTruth],
     },
   },
   {
@@ -41,13 +49,18 @@ export default tseslint.config(
         { name: 'Date', message: 'Only web/format.ts formats dates; the screen computes none.' },
         { name: 'Temporal', message: 'The screen computes no date.' },
       ],
-      // The same globals reached through the global object (review B-F3).
-      'no-restricted-properties': [
+      'no-restricted-properties': ['error', ...globalDates],
+    },
+  },
+  {
+    // Spec 009 check 6: the operations view counts nothing; every count comes with the payload.
+    files: ['web/ops.tsx'],
+    rules: {
+      'no-restricted-properties': ['error', ...globalDates, { property: 'length', message: 'The payload carries every count: the view counts nothing.' }],
+      'no-restricted-syntax': [
         'error',
-        ...['globalThis', 'window', 'self'].flatMap((object) => [
-          { object, property: 'Date', message: 'Only web/format.ts formats dates; the screen computes none.' },
-          { object, property: 'Temporal', message: 'The screen computes no date.' },
-        ]),
+        importOfTruth,
+        { selector: 'CallExpression[callee.property.name=/^(reduce|filter)$/]', message: 'The payload carries every count and list: the view derives none.' },
       ],
     },
   },

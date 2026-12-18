@@ -117,7 +117,7 @@ Dr Nair approves `alias:MMR-II` there, and the 30 affected cases rerun with no m
 | --- | --- | --- | --- | --- |
 | A1 | `assessByCode` and `opsPayload` | 1–3 | 1, 2 | about 350 lines |
 | A2 | The handler, `changes`, the rerun and the log | 4, 5 | 3, 4 | about 250 lines |
-| B | The view; closes #10 | 6–9 | 5–7 | about 400 lines |
+| B | The view; closes #10 | 6–9 | 5–10 | about 400 lines planned; +705 delivered, unsplit (deviation 1) |
 
 ## Tasks
 
@@ -129,9 +129,24 @@ Test-first; tasks in the same group touch disjoint files.
 | 2 | A1 | `opsPayload`: clinics, statuses, held reasons, awaiting items, record problems and time, each list with its count (checks 2, 3) | A1b | `test/ops/payload.test.ts`: `Cannot find module '../../src/server/ops.ts'`; no payload existed | [x] |
 | 3 | A2 | `POST /api/ops`: server-dated records, mappings only, the boundary errors and the leak-scanned basis (check 4) | A2a | `test/ops/api.test.ts`: `TypeError: opsApi is not a function` in all 14 tests; no endpoint existed | [x] |
 | 4 | A2 | `changes`, the ADR 0011 rerun tests and the one log line (check 5) | A2b | `test/ops/rerun.test.ts`: `expected undefined to deeply equal { count: +0, cases: [] }` (no `changes`), and `expected [] to have a length of 2 but got +0` (no log) | [x] |
-| 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | | [ ] |
-| 6 | B | The approve form: disabled with its message, rerun, the record and before/after table (check 8) | B1 | | [ ] |
-| 7 | B | Screenshots from a real browser (check 9) | B2 | | [ ] |
+| 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | `web/ops.test.tsx`: `Failed to resolve import "./ops.tsx"`; `web-guard.test.ts`: the three probes on `web/ops.tsx` reported no `no-restricted-properties` or `no-restricted-syntax` | [x] |
+| 6 | B | The approve form: disabled with its message, rerun, the record and before/after table (check 8) | B1 | `web/ops-approve.test.tsx`: `Expected container to be an Element … but got null` in all three tests; the mapping had no form | [x] |
+| 7 | B | Screenshots from a real browser (check 9) | B2 | No red test: screenshots, not behaviour. `docs/screenshots/ops-before-approval.png`, `ops-approve-disabled.png` and `ops-after-approval.png`, from a real browser at 1280 px wide, synthetic cases only, text chunks and colour profile stripped; linked from the PR | [x] |
+| 8 | B | Code review F1: one test renders a payload whose numbers are all distinct, with one approval and unusual before/after statuses, and finds each at its path; it replaces the seven-path test (check 6) | B3 | It passed on the view, so the red is the review's four mutations to `web/ops.tsx`, each run against it: `changes.count: expected '2' to be '1102'` (count of `changes`), `time.total.terms.0.count: expected '81' to be '1096'` (a term counted from `totals`), `changes.cases.0.after: expected '✓ Settled' to be '↑ Escalated'` (a status rule), `time.assumptions.0.minutes: expected '1097' to be '1092'` (minutes read from a term) | [x] |
+| 9 | B | Code review F2: after an approval, focus moves to the Approvals heading and a polite live region announces the result (check 8) | B3 | `web/ops-approve.test.tsx`: `expected <body>…</body> to be <h2 id="approved"></h2>` (focus fell to the page), and `Unable to find an accessible element with the role "status"` (no live region). Also checked in a real browser: Tab to Approve, Enter, focus on the Approvals heading and the message in the status region | [x] |
+| 10 | B | Code review F3: the global 30 s test timeout is removed; slow tests keep their own limits | B3 | No red test: configuration. With the default 5 s limit the suite passed 581/581 three times in a row. Slowest: 4.9 s `rerun.test.ts` (own 30 s limit), 3.9 s `ops-approve.test.tsx` (own 40 s), 3.8 s `api.test.ts`'s dated-approval test, which assesses the cases twice per request and now has the 30 s limit its siblings have; everything else under 3.1 s | [x] |
+
+
+### Deviations in PR B
+
+1. **Size.** +705 −20 lines without the screenshots, against about 400 planned, and not split. `web/ops.tsx` is 329 lines of plain rendering, 236 lines are tests, and the commits follow tasks 5 to 7. The code review accepted it unsplit; the cut, if wanted, is task 5 against tasks 6 and 7.
+2. **Test timeout.** PR B raised the suite's limit to 30 s because suites that assess all 300 cases timed out side by side. The code review found it hid slowness; task 10 removed it, and the suite passes at the default limit.
+3. **Column headers.** The clinic table's status headers come from `time.assumptions`, so each status word on screen also sits at a payload path.
+4. **Counts.** Each `summary` shows the number only; one line above the table says "Each number opens the case ids it counts."
+5. **Status labels.** `web/format.ts` gains settled and escalated, each with an icon and a word, and `web/screen.css` their colours.
+6. **Refused approval.** A 400 shows a `role="alert"`: "The approval was refused, and nothing changed. Check the role and the basis." The spec did not ask for it; a test covers it. The Basis field keeps what the person typed, so they can correct it. That is deliberate: the page echoes nothing the server sent back, and nothing leaves the page.
+7. **After-approval screenshot.** It shows the Approvals section in a 1280 × 1500 viewport, not the whole page: the browser's full-height capture repeated the top of the page partway down. The totals after approval (111 / 129 / 60) are in no screenshot; the tests check them.
+8. **Navigation.** The cases screen links to the view, opened with `?view=ops`.
 
 ## Spec review
 
@@ -174,6 +189,19 @@ After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinn
 
 After the review fixes, at `33e3574`: `pnpm check` exits 0 (568 tests); demo stdout byte-identical to `main`.
 
+**PR B**, run at `92a5eb3` by an independent verifier against `main` at `f1fa66f`, with a real `pnpm ui` on loopback in a real browser at 1280 × 920, keyboard throughout; no key, no model.
+
+| # | Check | Action | Observation (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6–7 | Overview and drill-down | Open the view; open three counts by keyboard; compare with `curl` of `POST /api/ops` | 81/159/60, 20 clinic rows, eight held reasons, seven record-problem categories, the code-read label, each time assumption tagged, illustrative total 5,385 minutes; the three case lists match the API in order. | Pass |
+| 8 | Disabled state and keyboard | Role by type-ahead, basis, Tab to Approve, Enter | Disabled until both are given, described by its message; 2 px focus ring; submits with Enter. | Pass |
+| 8 | Approval and reload | Approve `alias:MMR-II`; reload | 111/129/60; "Simulated approval", the reload notice and the server's Singapore date; 30 rows matching the response, all Needs review to Settled. Reload restores 81/159/60. | Pass |
+| 8 | Refused basis | A basis holding a generated case's name | 400 and the fixed alert; totals unchanged; nothing echoed. The Basis field still holds what the person typed. | Pass (the verifier marked it a fail; the coordinator judges keeping the person's own input correct, since the system shows the name nowhere) |
+| - | Contrast (WCAG 2.2 AA) | Computed colours | Chips 6.38–8.18:1, guidance 17.49:1, focus ring 7.32:1 and 6.36:1. | Pass |
+| - | Full check and parity | `pnpm check`; `cmp` against `main`; hard-01 answered on the case screen | 581 tests; byte-identical; the case screen reruns. | Pass |
+
+After the review fixes, at `cd572d6`: `pnpm check` exits 0 (581 tests, three runs at the default timeout).
+
 ## Code review
 
 **PR A1**, reviewed at `f2277d3`: approve with changes. The reviewer reproduced the pinned hash, found no identity in the payload or the 300 assessments, and confirmed the approval moves exactly the alias's 30 cases.
@@ -187,3 +215,10 @@ After the review fixes, at `33e3574`: `pnpm check` exits 0 (568 tests); demo std
 - A2-F1 (critical): the body reader decoded each chunk separately, so a no-break-space basis split across two chunks passed the blank check and approved the mapping; it also garbled multilingual text. Fixed in `cc329cf` (bytes collected, decoded once, non-UTF-8 refused; the case API shares the fix).
 - A2-F2: extra fields at the body root or in the item were accepted. Fixed in `7bcf2ec`.
 - A2-F3: the server's date assumed the locale rendered YYYY-MM-DD. Fixed in `33e3574` (built from year, month and day parts).
+
+**PR B**, reviewed at `92a5eb3` with nine mutations in a scratch copy: approve with changes. Form gating, one request at a time, the honesty labels and the screenshots (synthetic; PNG chunks IHDR, IDAT, IEND only) hold.
+
+- B-F1: four mutations (a view-side count of changes, a time term, a status rule in the before/after table) passed lint and tests. Fixed in `e9e8b95` (a distinct-number payload test that fails on all four).
+- B-F2: a keyboard approval dropped focus and announced nothing. Fixed in `8f395ce` (focus to the Approvals heading; a polite status message).
+- B-F3: a global 30 s test timeout was unneeded. Removed in `feef18b`; the suite passes three times at the default.
+- B-F4: deviations unrecorded. Fixed in `cd572d6` (the PR B deviations list; +705 accepted unsplit).

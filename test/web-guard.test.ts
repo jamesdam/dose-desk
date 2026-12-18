@@ -19,3 +19,18 @@ test.each([
 ])('the screen may not hold %j', async (code, rule) => {
   expect(await reported(code)).toContain(rule);
 });
+
+/** The rules ESLint reports on the operations view holding this code. */
+async function reportedOnOps(code: string) {
+  const [result] = await new ESLint().lintText(code, { filePath: 'web/ops.tsx' });
+  return result!.messages.map((message) => message.ruleId);
+}
+
+// Spec 009 check 6's backstop: the operations view counts nothing; every count comes with the payload.
+test.each([
+  ['export const probe = (cases: string[]) => cases.length;\n', 'no-restricted-properties'],
+  ['export const probe = (cases: number[]) => cases.reduce((sum, one) => sum + one, 0);\n', 'no-restricted-syntax'],
+  ['export const probe = (cases: string[]) => cases.filter(Boolean);\n', 'no-restricted-syntax'],
+])('the operations view may not hold %j', async (code, rule) => {
+  expect(await reportedOnOps(code)).toContain(rule);
+});

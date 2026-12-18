@@ -1,0 +1,103 @@
+// @vitest-environment happy-dom
+import { cleanup, render, within } from '@testing-library/react';
+import { afterEach, beforeAll, expect, test } from 'vitest';
+import { opsPayload } from '../src/server/ops.ts';
+import type { OpsPayload } from '../src/types.ts';
+import { Ops } from './ops.tsx';
+import { expectEveryFactAtItsPath } from '../test/ops-paths.ts';
+
+afterEach(cleanup);
+
+let payload: OpsPayload;
+beforeAll(async () => {
+  payload = await opsPayload([], { cases: 'data/generated' });
+}, 60_000);
+
+// Spec 009 check 6 (invariant 2): the view renders the payload and computes nothing.
+test('every number, date and case status on the view is the payload value at a named path', () => {
+  const { container } = render(<Ops initial={payload} />);
+  expectEveryFactAtItsPath(container, payload);
+});
+
+/** Every number in the payload made distinct, so a count, total or term the view derived would differ from the one served. */
+function distinctNumbers(served: OpsPayload): OpsPayload {
+  let next = 1000;
+  const renumber = (value: unknown): unknown =>
+    typeof value === 'number'
+      ? next++
+      : Array.isArray(value)
+        ? value.map(renumber)
+        : typeof value === 'object' && value !== null
+          ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, renumber(inner)]))
+          : value;
+  return renumber({
+    ...served,
+    approvals: [{ item: { id: 'alias:MMR-II', version: 1 }, role: 'medical lead', basis: 'Synthetic sign-off', date: '2026-12-18', simulated: true }],
+    // Statuses no approval of a mapping would give, so a status rule in the view would show.
+    changes: {
+      count: 1,
+      cases: [
+        { case: 'gen-001', clinic: 'C01', before: 'needs_review', after: 'escalated' },
+        { case: 'gen-002', clinic: 'C02', before: 'settled', after: 'needs_review' },
+      ],
+    },
+  }) as OpsPayload;
+}
+
+test('changing any count, term or status in the payload changes the screen: every one is shown as served', () => {
+  const { container } = render(<Ops initial={distinctNumbers(payload)} />);
+  expectEveryFactAtItsPath(container, distinctNumbers(payload));
+});
+
+// Spec 009 check 7: what the view shows, with each assumption tagged.
+test('the header names the period, the clinics and the code reader', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const header = getByRole('banner');
+  expect(header.textContent).toContain('1 Nov 2026');
+  expect(header.textContent).toContain('30 Nov 2026');
+  expect(header.textContent).toContain('20 clinics');
+  expect(header.textContent).toContain(
+    'Read by code, no model. Generated cases have no recordings: every booklet line that may record a dose is taken as an entry.',
+  );
+});
+
+test('cases by clinic and status, with the status rule tagged as an assumption, and each count opening its case ids', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const region = getByRole('region', { name: 'Cases by clinic' });
+  const table = within(region).getByRole('table');
+  expect(within(table).getAllByRole('row')).toHaveLength(1 + 20 + 1);
+  expect(region.textContent).toContain('Assumption:');
+  const settled = region.querySelector('[data-path="totals.settled.count"]')!.closest('details')!;
+  expect(settled.querySelector('summary')!.textContent).toContain('81');
+  expect(within(settled).getAllByRole('listitem')).toHaveLength(81);
+});
+
+test('why cases are held, ranked as served, and the record problems, unranked, with their caveat', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const held = getByRole('region', { name: 'Why cases are held' });
+  const reasons = within(held)
+    .getAllByRole('listitem')
+    .filter((item) => item.parentElement?.closest('section') === held && !item.closest('details'));
+  expect(reasons.map((item) => item.querySelector('summary [data-path$=".count"]')!.textContent)).toEqual(['60', '60', '30', '30', '27', '10', '9', '9']);
+  expect(reasons[0]!.textContent).toContain('Date not read');
+  const problems = getByRole('region', { name: 'Record problems' });
+  expect(problems.textContent).toContain('A case can have several; not all hold a case.');
+  expect(problems.textContent).toContain('Missing lot number');
+});
+
+test('items waiting for approval: a rule says it is proposed and has no form', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const waiting = getByRole('region', { name: 'Waiting for approval' });
+  const p4 = within(waiting).getByText('P4').closest('li')!;
+  expect(p4.textContent).toContain('Proposed, not yet approved');
+  expect(p4.querySelector('form')).toBeNull();
+  expect(within(waiting).getByText('alias:MMR-II').closest('li')!.textContent).toContain('Proposed, not yet approved');
+});
+
+test('time: each assumption and the total are tagged illustrative', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const time = getByRole('region', { name: 'Estimated nurse time' });
+  expect(within(time).getAllByText('Assumption, illustrative')).toHaveLength(3);
+  expect(time.textContent).toContain('Illustrative: built from the assumptions above');
+  expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(81 * 5 + 159 * 20 + 60 * 30));
+});
