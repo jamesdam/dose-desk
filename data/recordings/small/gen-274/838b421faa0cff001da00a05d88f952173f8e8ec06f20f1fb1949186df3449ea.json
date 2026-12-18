@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2564,
+      "noCache": 2564,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 284,
+      "text": 284,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Jpijof5nVUbRGzcStQXEpH",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015FXbj8pkVwxFACCT4c7cvQ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018ynZ9e71J2WCE2PqQaYCw3",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    }
+  ]
+}

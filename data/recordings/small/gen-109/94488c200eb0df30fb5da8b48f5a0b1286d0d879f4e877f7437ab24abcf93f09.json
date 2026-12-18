@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2392,
+      "noCache": 2392,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 338,
+      "text": 338,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YPSeqZF3iZ6eyKnp4qwrRj",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ssjf4KMECfbrB7cc3CXeVm",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicelle Varivaks 15/09/2026\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3276,
+      "noCache": 3276,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 726,
+      "text": 726,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DCntxHEwTUzUH5rxktNs8A",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 19.12.2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 28.01.2026 Lot EF914A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 17.06.2026 Lot DO028U\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 17.06.2026 Lot RR104D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses, on lines 3 to 6. Aliases resolved as follows: Priorix is an approved product covering measles, mumps and rubella; Varivax is an approved product covering varicella; M-M-R II is an approved product covering measles, mumps and rubella. No S2 (parent recall) lines are present, so there are no leads to follow up. The duplicate check found no pairs that may be the same dose. Lines 5 and 6 share the date 17.06.2026 but are different products (M-M-R II and Varivax) with different antigens, so they are not treated as the same dose. Dates are reported as written; I did not evaluate the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3262,
+      "noCache": 3262,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 631,
+      "text": 631,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Kwt86DUKjfnbJgFcNRbZ3n",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"The alias \\\"MMR-II\\\" is only proposed in the knowledge table, not approved. It maps to M-M-R II with measles, mumps and rubella antigens, so the product identification is provisional and should be confirmed.\"}"
+    }
+  ]
+}

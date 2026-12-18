@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3436,
+      "noCache": 3436,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 636,
+      "text": 636,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017m1NZWx3GF4j1VM16w26FU",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Varivax dose is recorded 14 days after the first (S1-L3). The record has no date of birth, so the minimum interval between varicella doses cannot be checked against the schedule. Please confirm the dates and the interval with the administering clinic (Klinik Melati).\"}"
+    }
+  ]
+}

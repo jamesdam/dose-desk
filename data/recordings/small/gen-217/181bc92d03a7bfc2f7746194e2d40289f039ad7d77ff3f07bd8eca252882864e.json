@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3714,
+      "noCache": 3714,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 996,
+      "text": 996,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XjfmSiHFPGywo7B95FrzMg",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 19/10/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 19 Oct 2025 Lot DO011V\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 19/10/2025 Lot PM699B\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 18/12/2025 Lot MO124W\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Cacar air Varivax 18/12/2025 Lot IP292R\"}], \"leads\": [], \"narrative\": \"The booklet records five vaccine doses: MMR Priorix on 19/10/2025 (S1-L3 and S1-L4), Varivax on 19/10/2025 (S1-L5), M-M-R II on 18/12/2025 (S1-L6), and Varivax on 18/12/2025 (S1-L7). All product aliases resolved as approved. S1-L3 and S1-L4 describe the same MMR Priorix dose on 19 October 2025, with S1-L4 adding the lot number, so they are listed as a possible duplicate. S1-L5 is also on 19/10/2025 but is Varivax (varicella), which does not share an antigen with the MMR products, so it is not paired. S1-L6 (M-M-R II, 18/12/2025) and S1-L7 (Varivax, 18/12/2025) share a date but have no antigen in common, so they are not paired. No recalled (S2) doses are present, so there are no leads. Two MMR doses (19/10/2025 and 18/12/2025) are recorded about eight weeks apart. I did not assess schedule compliance.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

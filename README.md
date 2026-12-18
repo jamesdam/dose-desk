@@ -38,7 +38,9 @@ pnpm demo
 
 > Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.
 
-Variant 1 is rules on a structured record built from the ground truth, with no model. In the code-read assessment, no model, 81 of 300 cases were settled, 60 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). The 300 cases reuse 14 templates, so they are not 300 independent examples. Variants 2 and 3, the only rows with a model in them, were not run: the generated cases have no model recordings, and recording a model once over them needs the project owner's key and spend.
+Variant 1 is rules on a structured record built from the ground truth, with no model. In the code-read assessment, no model, 81 of 300 cases were settled, 60 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). The 300 cases reuse 14 templates, so they are not 300 independent examples.
+
+The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run. It assessed 232 of 300 cases and escalated 68 whole, with 0 critical errors, in 974 model calls costing about $0.49 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300. The code-read assessment assessed 8 cases that the model escalated as unreadable answers: in 10 of the model's 11 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses, and the other spent its eight calls without answering. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
 
 ## Invariants
 
@@ -60,7 +62,7 @@ Each has an automated test; [SPEC.md](docs/SPEC.md#invariants) gives the detail 
 ## Designed but not built
 
 - In scene 2: a parent's recollection and an earlier clinic's record that disagree with the booklet, and switching a source on or off. (`lead-01` shows a recollection as a lead.)
-- Recordings of a real model, and multi-step investigation in the demo: replays that query the record before the final answer ([spec 011](docs/specs/011-demo.md), decision 2).
+- In the demo, recordings of a real model and multi-step investigation: replays that query the record before the final answer ([spec 011](docs/specs/011-demo.md), decision 2).
 - Each spec's out-of-scope list, in [docs/specs/](docs/specs/).
 - What the screens leave out: [Deliberately not designed](docs/DESIGN.md#deliberately-not-designed).
 - Open questions and the assumptions made meanwhile: [QUESTIONS.md](QUESTIONS.md).

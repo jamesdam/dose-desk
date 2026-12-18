@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2878,
+      "noCache": 2878,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 644,
+      "text": 644,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01K4DjqB1QaCgavfe38YCvhX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024 Lot RE250R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 15/04/2024 Lot NZ641P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot AX691S\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 09/11/2024 Lot MM016P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all from approved product aliases. Priorix (L3) and M-M-R II (L5) are both MMR products, dated 15/04/2024 and 25/07/2024. Varivax appears twice (L4 on 15/04/2024 and L6 on 09/11/2024). The dates differ, so no pair is a possible duplicate. There are no parent-recalled (S2) doses, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2946,
+      "noCache": 2946,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 907,
+      "text": 907,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015LWVHCykeZbwPJ4wW9DspK",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 1 Jan 2026 Lot BK042A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 1 Jan 2026 Lot NJ763Z\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 21 May 2026 Lot PE562V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 1 Jan 2026 (S1-L3), Varicella Varivax on 1 Jan 2026 (S1-L4), and MMR MMR-II on 21 May 2026 (S1-L5). Priorix and Varivax resolve to approved products. The MMR-II alias resolves to M-M-R II with measles, mumps and rubella antigens, but its alias status is \\\"proposed\\\", not approved, so that product name should be confirmed before relying on it. S1-L3 and S1-L5 are both MMR but have different dates (1 Jan 2026 and 21 May 2026), so they are not flagged as possible duplicates. No S2 recalled doses were provided, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

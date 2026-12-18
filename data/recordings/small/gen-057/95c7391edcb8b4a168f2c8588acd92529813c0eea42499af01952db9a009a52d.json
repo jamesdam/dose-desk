@@ -1,0 +1,45 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2263,
+      "noCache": 2263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 469,
+      "text": 469,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Vj7cNe7TrVfdFaq2m3QdJS",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SbMihQMC8YzscgJZXH6zs9",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0162LFnbpT6U1rJsYcgudMf9",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016bVVVamQzjyzTwNbpBbN8Y",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR M-M-R II\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3035,
+      "noCache": 3035,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 379,
+      "text": 379,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JNrbVcbDWFweuwuF7k2WLj",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2932,
+      "noCache": 2932,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 656,
+      "text": 656,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018MPPaKnsxMnxRMziaxFrpM",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 29 Jul 2026 Lot KB343I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 13 Aug 2026 Lot CJ904U\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses. S1-L3 is varicella, given as Varivax (alias approved, product VARIVAX, antigen: varicella). S1-L4 is MMR, given as Priorix (alias approved, product Priorix, antigens: measles, mumps, rubella). S1-L1 and S1-L2 are the patient header and the booklet title, not doses. S2 (the parent recall) is empty, so there are no recalled doses to follow up. The two doses share no antigen, so no possible duplicates. Both dates are in 2026; I did not verify them against today's date, so please confirm they are correct as written.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

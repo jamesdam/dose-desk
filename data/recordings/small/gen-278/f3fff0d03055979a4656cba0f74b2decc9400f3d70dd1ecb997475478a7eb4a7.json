@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3499,
+      "noCache": 3499,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 613,
+      "text": 613,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HuKPNAd5cgMyQ5qGDUAoXH",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 16 Sep 2026 Lot IR434N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 30 Sep 2026 Lot YE924T (Praxis am Markt)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two recorded varicella doses, both Varivax: S1-L3 on 16 Sep 2026 (lot IR434N) and S1-L4 on 30 Sep 2026 (lot YE924T, Praxis am Markt). They are 14 days apart with different lot numbers, so they are not treated as the same dose. S2 is empty, so there are no recalled doses to follow up. The schedule rules do not state which vaccines the 4-week threshold (R2) covers, so I could not confirm whether the 14-day interval between the two varicella doses is acceptable. I logged a clarification request on S1-L4 for a nurse to check the minimum varicella interval.\"}"
+    }
+  ]
+}

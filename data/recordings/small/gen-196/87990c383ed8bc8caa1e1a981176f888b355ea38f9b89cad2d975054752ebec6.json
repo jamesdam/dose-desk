@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2260,
+      "noCache": 2260,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 400,
+      "text": 400,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EdYmJqHtm4V9QdD5DUz3gY",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SFcZbsop5qKYUaYfLL9DdB",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013c2T7DtVmVzWGzjJASh2nH",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    }
+  ]
+}

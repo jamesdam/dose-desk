@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3311,
+      "noCache": 3311,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 804,
+      "text": 804,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013eekf6LppQBDECY2Ni647u",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-10-14\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 2025-10-14 Lot RR880K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2025-12-13 Lot RP294J\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 2025-12-13 Lot HA586H\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses, on lines 3 to 6. Each line is a separate dose: two MMR doses (Priorix on 2025-10-14, M-M-R II on 2025-12-13) and two varicella doses (Varivax on 2025-10-14 and 2025-12-13). All product names resolved to approved products. The MMR pair and the varicella pair each have different dates, and the lot numbers differ, so no two lines look like the same dose. There are no recalled doses in S2, so there are no leads to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

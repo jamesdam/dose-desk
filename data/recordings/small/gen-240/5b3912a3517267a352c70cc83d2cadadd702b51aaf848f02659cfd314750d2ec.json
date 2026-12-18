@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2218,
+      "noCache": 2218,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 260,
+      "text": 260,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01S3zFbo18vxLE9tx3nEJBDF",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019ga4hYEWL4s48jRcuJ67hu",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivaks\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3043,
+      "noCache": 3043,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 771,
+      "text": 771,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MjmPb6hYnCxcsFrgKBkssp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 21.10.2025 Lot KY376R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 21.10.2025 Lot GW813L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 20.12.2025 Lot ZN936F\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 20.12.2025 Lot ON225P\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 21.10.2025 and M-M-R II on 20.12.2025) and two varicella doses (Varivax on 21.10.2025 and 20.12.2025). All four product aliases resolved as approved. The MMR and Varivax doses fall on different dates, and the duplicate check found no pairs that could be the same dose, so none are listed as possible duplicates. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so it is recorded as a lead to follow up and not as an entry. I did not evaluate the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

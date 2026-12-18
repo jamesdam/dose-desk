@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3136,
+      "noCache": 3136,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1000,
+      "text": 1000,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BZP43RdJS9omRq3x5EiQek",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 30/09/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 30 Sep 2025 Lot ZK913S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 28/01/2026 Lot QV042F\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"SRP Priorix 16/08/2026 Lot GE360D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four lines that record a vaccine dose: measles, mumps and rubella (SRP) doses, given as Priorix (S1-L3, S1-L4, S1-L6) and M-M-R II (S1-L5). Both products are approved aliases for their products and cover measles, mumps and rubella. S1-L1 and S1-L2 are the header and carry no dose. S1-L3 and S1-L4 are probably the same dose written twice: both are Priorix on 30 September 2025, and S1-L4 adds the lot ZK913S. They are listed as a possible duplicate, not merged, so the nurse should confirm them. S1-L6 is dated 16/08/2026; if that is later than today's date, it is probably a recording error and should be checked. No recalled doses (S2) were provided, so there are no leads.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

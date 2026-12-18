@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3034,
+      "noCache": 3034,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 314,
+      "text": 314,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016eRkQwvLjaNcXvSDWEN8bz",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LHmnsaRqMQCWMPh6TkibBr",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

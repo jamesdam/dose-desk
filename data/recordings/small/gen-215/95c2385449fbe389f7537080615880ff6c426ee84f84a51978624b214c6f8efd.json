@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2615,
+      "noCache": 2615,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 643,
+      "text": 643,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SWGk4Ee2f5jW4sQeYXHfYf",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 19/09/2026 Lot GY475V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, varicella (Varivaks), dated 19/09/2026, lot GY475V. The product lookup returned no alias match, so the product and antigen mapping for Varivaks is unconfirmed. The date is also worth checking against the actual administration date, since it is in 2026. The father's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is listed as a lead to follow up, with no entry. No other booklet lines record doses, so there are no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

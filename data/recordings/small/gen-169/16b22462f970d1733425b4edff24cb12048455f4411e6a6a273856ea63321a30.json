@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2290,
+      "noCache": 2290,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 329,
+      "text": 329,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019f8dxzcLMTCTt7q4WyQLye",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix; SRP M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Gk42TZGz6TDTxzwH7D8XeS",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    }
+  ]
+}

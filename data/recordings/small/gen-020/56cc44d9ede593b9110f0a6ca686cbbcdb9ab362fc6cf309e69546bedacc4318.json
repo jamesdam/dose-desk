@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3399,
+      "noCache": 3399,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 982,
+      "text": 982,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MQHkGoykiAqbocrKh2FzfK",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 21 Dec 2025 Lot BN008C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 30 Jan 2026 Lot SK946E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 19 Jun 2026 Lot HB695Q\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 19 Jun 2026 Lot VL632A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded doses: two MMR doses (Priorix, 21 Dec 2025; M-M-R II, 19 Jun 2026) and two varicella doses (Varivax, 30 Jan 2026; Varivax, 19 Jun 2026). All four product aliases resolved as approved, and each is recorded with its own lot number. Lines 1 and 2 are the patient header and title, not doses. No recalled (S2) doses were supplied, so there are no leads. The duplicate check found no pairs. The two MMR doses and the two Varivax doses are on different dates, so they are not flagged as possible duplicates. The schedule rules were retrieved but not applied to verdicts, since the tool notes verdicts are for code alone.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

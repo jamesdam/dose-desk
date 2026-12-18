@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3163,
+      "noCache": 3163,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 704,
+      "text": 704,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01D2a811Ajf2kBGDzLMQUiCi",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 27.03.2026 Lot PT318S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 27.03.2026 Lot UI535U\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 26.05.2026 Lot AM968H\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three doses. S1-L3 is a measles, mumps and rubella dose (Priorix) dated 27.03.2026. S1-L4 and S1-L5 are two varicella doses (Varivax), dated 27.03.2026 and 26.05.2026. The two Varivax lines have different dates and lot numbers, and the duplicate check found no pairs, so none is flagged as a possible duplicate. The parent's recall (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is listed as a lead to follow up, since it may match a dose not in the booklet. I did not assess the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

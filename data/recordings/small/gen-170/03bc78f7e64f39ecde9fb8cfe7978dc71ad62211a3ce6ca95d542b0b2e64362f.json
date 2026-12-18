@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2954,
+      "noCache": 2954,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 557,
+      "text": 557,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016pVnhGywC23sx5SS6gpV51",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 27/10/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 27/10/2026\\\". \\\"Prioriks\\\" is not a recognised alias. The closest approved alias is \\\"Priorix\\\" (measles, mumps, rubella), so I read it as an MMR dose, but this needs confirming. The date 27/10/2026 should also be checked, since I could not confirm it against today's date. A clarification was logged for S1-L3. S2-L1 is a parent's recollection of another MMR dose given abroad. It is not a recorded dose, so it is a lead to follow up, not an entry. No possible duplicates: only one booklet dose is recorded.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

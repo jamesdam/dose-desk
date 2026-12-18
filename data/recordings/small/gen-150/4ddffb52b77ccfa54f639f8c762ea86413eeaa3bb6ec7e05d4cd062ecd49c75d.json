@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3454,
+      "noCache": 3454,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1334,
+      "text": 1334,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019zETZdZnKxw5rnSy3YRCKn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26/10/2025 Lot MW093X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 26 Oct 2025 Lot MW093X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 26/10/2025 Lot PA193N\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 25/12/2025 Lot SB588Y\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varizellen Varivax 25/12/2025 Lot KW135A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has seven lines: a name line, a header line (Impfpass), and five dose lines. No parent-recalled source (S2) is present, so there are no leads. Aliases resolved as approved: Priorix (measles, mumps, rubella), M-M-R II (measles, mumps, rubella), and Varivax (varicella).\\n\\nDose lines:\\n- S1-L3 and S1-L4 both record a Priorix MMR dose on 26 October 2025 with lot MW093X. They are written with different date formats but share the same product, date and lot, so they most likely record one dose entered twice. Both are kept as entries and flagged as a possible duplicate pair; the nurse should confirm whether one dose or two was given.\\n- S1-L5 is a Varivax dose on 26 October 2025 (lot PA193N). It shares a date with the MMR doses but not an antigen, so it is not a duplicate.\\n- S1-L6 is an M-M-R II dose on 25 December 2025 (lot SB588Y). This is a different product and date from the Priorix dose, so it is recorded separately. Whether two MMR doses about two months apart is acceptable was not assessed; the schedule rules did not give a verdict for this case.\\n- S1-L7 is a Varivax dose on 25 December 2025 (lot KW135A), recorded separately from the October Varivax dose.\\n\\nNo dates or lots were altered. Nothing in the record was unreadable, so no escalation was needed.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

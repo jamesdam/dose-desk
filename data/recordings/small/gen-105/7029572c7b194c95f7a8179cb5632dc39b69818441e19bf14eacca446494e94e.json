@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2261,
+      "noCache": 2261,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 391,
+      "text": 391,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016L7tXtapoCxNZp2e8f9M1e",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix 2026-04-19 Lot GN243K\\nSRP M-M-R II 2026-08-17 Lot NC540L\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012QYzURfhQHXnFQKvXzBZ3c",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011SnXNgGkz63ktBUZYtQJte",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

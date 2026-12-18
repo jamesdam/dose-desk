@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3072,
+      "noCache": 3072,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1012,
+      "text": 1012,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UVHENvscZ9Zed8qYidn6qu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27.09.2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 25.01.2026 Lot LS991Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 13.08.2026 Lot JM167Z\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three MMR doses: Priorix on 27.09.2025 (L3), M-M-R II on 25.01.2026 with lot LS991Q (L4), and Priorix on 13.08.2026 with lot JM167Z (L5). Both products are approved aliases covering measles, mumps and rubella. A duplicate check found no pairs that could be the same dose. The S2 recall (grandmother, a vaccine before a family trip) is not a recorded dose; it is listed as a lead only and does not match any booklet entry. The date on S1-L5 (13.08.2026) is later than the other two and should be checked against today's date, since I could not confirm the current date. I did not run the schedule evaluation.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

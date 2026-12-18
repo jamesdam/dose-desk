@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3618,
+      "noCache": 3618,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1048,
+      "text": 1048,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Mgovfk28zx5f3SUwb1XB3H",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot RO154H\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two MMR dose lines. Both products are approved aliases for measles, mumps and rubella vaccines: Priorix (S1-L3) and M-M-R II (S1-L4). The recall source (S2) is empty, so there are no recalled doses to follow up. The two lines are different products on different dates (16 or 75 days apart), and the duplicate check found no likely duplicates.\\n\\nPlease check S1-L4 with the nurse. The date \\\"08/10/2025\\\" can be read as 8 October 2025 (day first) or 10 August 2025 (month first). The record does not settle which, so the dose date is uncertain. I did not log a clarification request, because the call budget ran out before I could make one. The schedule rules were not applied, because the child's age and the intended schedule are not in the record.\"}"
+    }
+  ]
+}

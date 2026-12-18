@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2896,
+      "noCache": 2896,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 873,
+      "text": 873,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01G2Bcci4nHJgwWtn47ELdf9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 16 Dec 2025 Lot MP798I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 16 Dec 2025 Lot PR255J\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 5 May 2026 Lot ID619B\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: lines 3, 4 and 5. Line 3 is Priorix (measles, mumps, rubella), approved alias, dated 16 Dec 2025. Line 4 is Varivax (varicella), approved alias, dated 16 Dec 2025. Line 5 is MMR-II (measles, mumps, rubella), dated 5 May 2026. The MMR-II alias is listed as \\\"proposed\\\" rather than approved in the knowledge table, so the product match should be confirmed. No pairs were flagged as possible duplicates: lines 3 and 5 share antigens but their dates are about five months apart. Line 3 and line 4 have the same date but no shared antigen. The grandmother's recollection (S2-L1) is not a recorded dose; it is a lead to follow up, since it names no vaccine or date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

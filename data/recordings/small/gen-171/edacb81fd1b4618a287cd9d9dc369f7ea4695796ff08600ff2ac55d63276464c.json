@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2928,
+      "noCache": 2928,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 327,
+      "text": 327,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DrodYS3THBYCScoXjjQJ7C",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"The product alias \\\"MMR-II\\\" is only proposed, not approved, in the knowledge table (it maps to M-M-R II). Please confirm the product given on 21 May 2026.\"}"
+    }
+  ]
+}

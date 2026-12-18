@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2837,
+      "noCache": 2837,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 519,
+      "text": 519,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01T9CBmhjqucN89C1xxowrEA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 19/10/2026 Lot WA225I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 19/10/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two dose lines. \\\"SRP Priorix\\\" resolves to the approved product Priorix (measles, mumps, rubella). Both lines give the same date, 19/10/2026. Line 3 also records lot WA225I, and line 4 does not. Because the product and date match, these may be one dose recorded twice, so I list them as a possible duplicate for the nurse to confirm. No recalled (S2) entries were available, so there are no leads. The name and ID fields are redacted and were not used.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

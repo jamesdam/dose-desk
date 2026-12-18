@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2641,
+      "noCache": 2641,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 815,
+      "text": 815,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YKXutD7ed4U7fMFubA7S8o",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"3\", \"reason\": \"Dose date 2026-10-17 on S1-L3 may be a future date or a typo. Please confirm the date against the vaccine lot and the physical booklet before relying on it.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JjZxSB7aRQ1WWuTWZayjVn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2026-10-17 Lot XL582K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose: S1-L3, \\\"SRP Priorix 2026-10-17 Lot XL582K\\\". \\\"Priorix\\\" resolves to the approved product Priorix, which covers measles, mumps and rubella (MMR). The S2 recall source is empty, so there are no recalled doses to follow up. S1-L1 and S1-L2 are a header and a name/ID line with no dose. The date 2026-10-17 may be a future date or a typo, so I flagged S1-L3 for clarification. I did not check the schedule rules, so this entry is not a verdict on whether the dose is on time. No possible duplicates were found, since there is only one dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

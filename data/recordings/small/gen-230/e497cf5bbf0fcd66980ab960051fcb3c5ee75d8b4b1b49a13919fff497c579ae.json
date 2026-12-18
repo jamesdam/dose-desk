@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2795,
+      "noCache": 2795,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 563,
+      "text": 563,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Kzwpy9zZMDxM17MRsuijnx",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15.10.2026 Lot YP370Z\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, MMR Priorix (approved alias, product Priorix, covering measles, mumps and rubella), dated 15.10.2026, lot YP370Z. The date should be confirmed, since it may be a future date or a typo; I logged a clarification request on S1-L3. S1-L1 and S1-L2 are the header and the document title, not doses. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so it is listed as a lead to follow up (vaccine type and date unknown). No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

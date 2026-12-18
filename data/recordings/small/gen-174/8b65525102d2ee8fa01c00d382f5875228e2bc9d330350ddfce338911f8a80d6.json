@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3020,
+      "noCache": 3020,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 656,
+      "text": 656,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FGekLZLuvyZxQ2hc6oAyW9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 15/04/2024 Lot SR592G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 15/04/2024 Lot QB737T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 25/07/2024 Lot LY885W\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 09/11/2024 Lot PJ868E\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, one per line 3 to 6. Priorix and M-M-R II are approved measles-mumps-rubella products. Varivax is an approved varicella product. The two Varivax doses fall on different dates (15/04/2024 and 09/11/2024), and the Priorix and Varivax doses on 15/04/2024 cover different antigens, so no pairs look like the same dose. No parent-recalled (S2) doses were present to follow up. I did not check the schedule thresholds.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

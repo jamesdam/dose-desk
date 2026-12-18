@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2264,
+      "noCache": 2264,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 305,
+      "text": 305,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016YSQuzfZFkrts24f24iFU2",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SK9yQ836j4HT1etmeaBwz9",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014hmdSEwp1zSR7f7os9MVFT",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    }
+  ]
+}

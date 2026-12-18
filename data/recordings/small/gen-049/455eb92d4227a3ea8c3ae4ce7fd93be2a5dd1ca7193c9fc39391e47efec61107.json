@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2969,
+      "noCache": 2969,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 891,
+      "text": 891,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Psr5FpLgvUR9RHLiEGrAvj",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 17/12/2025 Lot VK988K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 26/01/2026 Lot YZ090J\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 15/06/2026 Lot GT998M\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 15/06/2026 Lot VC587Z\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, one per line L3 to L6. Aliases resolved as approved: \\\"ROR Priorix\\\" to Priorix (measles, mumps, rubella); \\\"Varicelle Varivax\\\" to VARIVAX (varicella); \\\"ROR M-M-R II\\\" to M-M-R II (measles, mumps, rubella). The duplicate check found no pairs that share an antigen and a date reading, so no possible duplicates were flagged. The two MMR-type doses (L3 on 17/12/2025 and L5 on 15/06/2026) have different dates and lot numbers, and the two varicella doses (L4 on 26/01/2026 and L6 on 15/06/2026) also differ in date and lot. No recalled (S2) doses were present, so there are no leads. I did not evaluate the schedule. Each entry is a booklet line copied exactly as written.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

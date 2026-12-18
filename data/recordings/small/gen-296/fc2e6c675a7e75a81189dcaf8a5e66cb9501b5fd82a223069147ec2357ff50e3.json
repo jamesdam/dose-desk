@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2898,
+      "noCache": 2898,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 388,
+      "text": 388,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011iqSQurZREjsuQHS9Z5epy",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L6\", \"reason\": \"Varicela Varivax dose dated 2026-01-27 has no lot number recorded. Check the lot against the vaccine stock or the source record.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3102,
+      "noCache": 3102,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 845,
+      "text": 845,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WXhbb3MZ3UFxXdcvz6T9G6",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27 Dec 2025 Lot BY028E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 27 Dec 2025 Lot XC324X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 16 May 2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 27 Dec 2025 (lot BY028E), Varivax (varicella) on 27 Dec 2025 (lot XC324X), and MMR-II on 16 May 2026. The Priorix and Varivax aliases resolve as approved. The MMR-II alias is only proposed (it resolves to M-M-R II), so the product name on S1-L5 should be confirmed against the approved table. The father's recall (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose; it is a lead to follow up, with the clinic and date sought. No possible duplicates were found: the two MMR entries have different dates (27 Dec 2025 and 16 May 2026), so they are not flagged as the same dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

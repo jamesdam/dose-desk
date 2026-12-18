@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3021,
+      "noCache": 3021,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 562,
+      "text": 562,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014SJXPbTM5LWSdAG57pgTTC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15 Apr 2026 Lot AO395D\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 15 Apr 2026 Lot DP200E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 14 Jun 2026 Lot EL584B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 15 Apr 2026 (S1-L3, measles, mumps, rubella), and two Varivax (varicella) doses, on 15 Apr 2026 (S1-L4) and 14 Jun 2026 (S1-L5). Both aliases resolved as approved. The two varicella doses have different dates and lots, so they are recorded as separate doses. No possible duplicates were found. No recalled (S2) doses were supplied, so there are no leads. Schedule compliance was not evaluated.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

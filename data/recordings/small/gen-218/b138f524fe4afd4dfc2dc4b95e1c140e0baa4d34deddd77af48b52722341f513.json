@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2606,
+      "noCache": 2606,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 125,
+      "text": 125,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SEnnQQFCUd4aiT88kc9CmV",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varizellen Varivaks\"}"
+    }
+  ]
+}

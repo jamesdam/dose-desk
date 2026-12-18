@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2900,
+      "noCache": 2900,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 628,
+      "text": 628,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016ZsftBaFfnny95ik2WECZ6",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 15/04/2024 Lot LE312U\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot EA836J\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 09/11/2024 Lot HL995R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all approved products: two MMR doses (Priorix on 15/04/2024, line 3; M-M-R II on 25/07/2024, line 5) and two Varicella doses (Varivax on 15/04/2024, line 4; Varivax on 09/11/2024, line 6). The two MMR doses are 101 days apart and the two Varicella doses are about seven months apart, so they are separate doses, not duplicates. No recalled (S2) entries were present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

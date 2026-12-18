@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2606,
+      "noCache": 2606,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 128,
+      "text": 128,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UcQ81tS4mFJkkSYZFiAa8m",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicella Varivaks 28/09/2026 Lot ID288D\"}"
+    }
+  ]
+}

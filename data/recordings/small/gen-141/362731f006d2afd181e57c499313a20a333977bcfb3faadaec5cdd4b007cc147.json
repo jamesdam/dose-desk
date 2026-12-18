@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3070,
+      "noCache": 3070,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 863,
+      "text": 863,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014wzWwnT5fdZg39PyM33DW2",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 22.09.2025 Lot RI200W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 20.01.2026 Lot MV263W\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR Priorix 08.08.2026 Lot DF202V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three measles-mumps-rubella (ROR) doses: Priorix on 22.09.2025 (S1-L3), M-M-R II on 20.01.2026 (S1-L4), and Priorix on 08.08.2026 (S1-L5). Both products are approved aliases for measles, mumps and rubella. The three lines have different dates and lot numbers and no shared-dose match was found, so none are flagged as possible duplicates. The S1-L5 date is 08.08.2026; please check it against today's date, since a future date may be a transcription error. The S2 line is a grandmother's recollection of an unnamed vaccine before a family trip. It is not a recorded dose, so it has no entry and is listed only as a lead to follow up, with no product or date to match against the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2697,
+      "noCache": 2697,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 400,
+      "text": 400,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012D8uC8xyCVfYBERHhPoCzD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 16 Jul 2026 Lot QB366W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 31 Jul 2026 Lot UJ164V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses: Varivax (varicella) on 16 Jul 2026, and Priorix (measles, mumps, rubella) on 31 Jul 2026. Both product aliases resolved to approved products. No parent-recalled (S2) entries were present, so there are no leads. The two doses cover different antigens, so no possible duplicates were found. I did not run the schedule check, so this record is not verified against the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

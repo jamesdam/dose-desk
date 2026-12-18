@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2290,
+      "noCache": 2290,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 423,
+      "text": 423,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018eak7bdf6tX7HkC7UN17xo",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B6Qk9XjDFuqY5RuvB5iTv3",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; Varicella Varivax; MMR MMR-II\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3324,
+      "noCache": 3324,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 879,
+      "text": 879,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01M1fEqmum4KJvch3W9iongC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 31 Oct 2026 Lot SR812K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 14 Nov 2026 Lot WR123J (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records two MMR doses, both Priorix (measles, mumps, rubella, approved alias): S1-L3 on 31 Oct 2026 (Lot SR812K) and S1-L4 on 14 Nov 2026 (Lot WR123J, Clinique des Lilas). They are 14 days apart. The schedule's 4-week threshold (rule R2) is longer than this interval, so I raised S1-L4 for clarification; the interval may be intended, or a date may be wrong. The two lines do not share a date reading, so they are not flagged as possible duplicates. S2-L1 is a parent's recollection of another MMR dose abroad. It is not a recorded dose, so it is listed as a lead to follow up, not as an entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

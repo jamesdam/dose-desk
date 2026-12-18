@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3045,
+      "noCache": 3045,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 725,
+      "text": 725,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VUY3RRvMZ4QafSA56xpxpa",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 18 Apr 2026 Lot VD855Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 16 Aug 2026 Lot BJ214C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR doses: Priorix on 18 Apr 2026 (lot VD855Y, S1-L3) and M-M-R II on 16 Aug 2026 (lot BJ214C, S1-L4). Both products are approved and cover measles, mumps and rubella. The dates are 120 days apart, with different products and lots, so they are two separate doses and not a duplicate. S2 (parent recall) is empty, so there are no recalled doses to follow up. The schedule was not evaluated because it was not requested.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

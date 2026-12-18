@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3526,
+      "noCache": 3526,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 741,
+      "text": 741,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SjLdohSjHcDodJS6iNif43",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30 Oct 2026 Lot XH381H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 13 Nov 2026 (Centro de Salud Norte)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR doses, both Priorix: S1-L3 on 30 Oct 2026 and S1-L4 on 13 Nov 2026, 14 days apart. The parent-recall source (S2) has no lines, so there are no recalled doses to follow up. The two doses are different dates and the duplicate check found no possible duplicate. The interval of 14 days is shorter than the 4-week threshold in approved rule R2; I have logged S1-L4 for a clinician to clarify the dates and whether the interval is acceptable. I have not made a verdict on the schedule beyond that flag.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

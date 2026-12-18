@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2909,
+      "noCache": 2909,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 648,
+      "text": 648,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RQH71y5Mxn24hB2cTVu1Za",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 16 Sep 2026 Lot BV795S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 30 Sep 2026 Lot UA957B (Centro de Salud Norte)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): S1-L3 dated 16 Sep 2026, lot BV795S, and S1-L4 dated 30 Sep 2026, lot UA957B, given at Centro de Salud Norte. They have different dates and lot numbers, so they are recorded as two separate doses and were not flagged as possible duplicates. The father's recall (S2-L1) of a chickenpox vaccine at a clinic abroad is not a recorded dose. It is listed as a lead to follow up, not as an entry, and it does not match either booklet dose on the information given.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

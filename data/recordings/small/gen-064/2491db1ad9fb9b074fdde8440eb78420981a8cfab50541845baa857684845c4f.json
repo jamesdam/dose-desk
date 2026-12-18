@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2561,
+      "noCache": 2561,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 246,
+      "text": 246,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017cTCtLZiLzQJCZmHWd56Ai",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicela Varivaks 19/09/2026 Lot ZL962V\"}"
+    }
+  ]
+}

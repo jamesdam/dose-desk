@@ -1,0 +1,43 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2837,
+      "noCache": 2837,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 498,
+      "text": 498,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "Two booklet lines name MMR products, and S2 is empty. I'll check whether the two dates could refer to the same dose."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LhPhnMSfUG8rkQaN9wV9ZG",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0159kmcMh6F7wrYMLVWxBf2G",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015YC5aVFTjPjFwcs6SJ65jo",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

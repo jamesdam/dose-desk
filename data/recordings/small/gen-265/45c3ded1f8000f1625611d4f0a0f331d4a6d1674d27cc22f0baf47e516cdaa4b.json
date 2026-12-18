@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3268,
+      "noCache": 3268,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 998,
+      "text": 998,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RBk3yNyAyjM672c2133hcu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 13/09/2025 Lot UI648P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 13/09/2025 Lot WJ914D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 31/01/2026 Lot OC954T\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 31/01/2026 Lot TT621W\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four vaccine doses, all approved products: Priorix (measles, mumps, rubella) on 13/09/2025 and Varivax (varicella) on 13/09/2025 in lines 3 and 4; M-M-R II (measles, mumps, rubella) and Varivax (varicella) on 31/01/2026 in lines 5 and 6. The duplicate check found no pairs that may be the same dose. Lines 3 and 5 are both MMR-type products on different dates, so they are recorded as separate doses. The mother's recall (S2-L1) of another MMR dose given abroad is not a recorded dose. It is logged as a lead to follow up, to find the clinic record and confirm whether it is a separate dose. No dose was escalated because the record reads safely.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

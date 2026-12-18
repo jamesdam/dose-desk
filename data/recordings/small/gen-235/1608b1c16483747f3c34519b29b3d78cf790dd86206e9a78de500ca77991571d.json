@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2959,
+      "noCache": 2959,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 511,
+      "text": 511,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PSP5HbGM5XkCsd2LKNT32r",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 23 Apr 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 23 Apr 2026 Lot QK112A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 22 Jun 2026 Lot TZ185O\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR (Priorix, measles/mumps/rubella) on 23 Apr 2026, and two Varivax (varicella) doses on 23 Apr 2026 and 22 Jun 2026. Both Varivax doses have different lots and dates about two months apart, so they are two separate doses. No recalled (S2) doses were available to follow up. No possible duplicates were found among these lines.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

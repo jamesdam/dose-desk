@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2663,
+      "noCache": 2663,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 448,
+      "text": 448,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017sZ81WKtjiRwQantFwUQ54",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2026 Lot JD692R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 13/08/2026 Lot CF121L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two MMR dose records. Both aliases resolve to approved products covering measles, mumps and rubella: Priorix (15/04/2026, lot JD692R) and M-M-R II (13/08/2026, lot CF121L). The dates differ, so they are two separate doses and not duplicates. There are no S2 recall lines, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { beforeAll, expect, test } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import { readIndex } from '../src/server/ops.ts';
 import type { Verdict } from '../src/types.ts';
-import { readExpected, renderResults, variantOne } from './results.ts';
+import { fullSystem, readExpected, renderResults, variantOne } from './results.ts';
 import { score } from './score.ts';
 
 // Spec 010 check 4: variant 1 runs the rules on each case's true history, scored against the clean hand labels.
@@ -83,16 +83,19 @@ test('the table names its rows as decided, says they do not compare, and reports
   for (const row of [
     '| Variant 1: rules on a structured record built from the synthetic ground truth |',
     '| Code-read assessment (no model) |',
+    '| Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price |',
     '| Variant 2: extraction and reconciliation, no investigation policies |',
-    '| Full system (variant 3) |',
   ])
     expect(fresh).toContain(row);
   expect(fresh).toContain(
     'Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.',
   );
-  expect(fresh).toContain('| Model calls | 0 | 0 | not run | not run |');
-  expect(fresh).toContain('| Processing time | not measured | not measured | not run | not run |');
-  expect(fresh).toContain('| Cost | not measured | not measured | not run | not run |');
+  expect(fresh).toContain('| Model calls | 0 | 0 | 974 | not run |');
+  expect(fresh).toMatch(/^\| Tokens in \/ out \| 0 \/ 0 \| 0 \/ 0 \| [\d,]+ \/ [\d,]+ \| not run \|$/m);
+  expect(fresh).toContain(
+    '| Processing time | not measured | not measured | median 7.8 s, 90th percentile 11.2 s per case, measured once at recording | not run |',
+  );
+  expect(fresh).toMatch(/^\| Cost \| not measured \| not measured \| \$\d+\.\d{2} in all, list-price estimate \| not run \|$/m);
   expect(fresh.endsWith('\n') && !fresh.endsWith('\n\n')).toBe(true);
 });
 
@@ -105,7 +108,7 @@ test('beside the totals, the table says how many templates the cases reuse and h
 
 // PR B verification, step 4: an escalated case returns nothing to mismatch, so the list says whose mismatches it holds.
 test('each row lists its mismatches among assessed cases, never "failures" over every case', () => {
-  expect(fresh.match(/^### Mismatches among assessed cases \(\d+\)$/gm)).toHaveLength(2);
+  expect(fresh.match(/^### Mismatches among assessed cases \(\d+\)$/gm)).toHaveLength(3);
   expect(fresh).not.toMatch(/^### Failures/m);
 });
 
@@ -118,4 +121,33 @@ test('variant 1 is described by how its record is built, with no claim about a p
 test('the opening says a test checks the file equals a fresh run, and claims no more', () => {
   expect(fresh).toContain('A test checks that this file equals a fresh run.');
   expect(fresh).not.toContain('edited by hand');
+});
+
+// Spec 012 check 7: the full-system row always replays. Live settings in the environment change nothing, and a missing
+// recording fails the row; it is never shown as not run.
+test('with live settings present, a case with no recording fails the full-system row', async () => {
+  vi.stubEnv('DOSE_DESK_MODE', 'live');
+  vi.stubEnv('DOSE_DESK_API_KEY', 'probe-key');
+  vi.stubEnv('DOSE_DESK_BASE_URL', 'https://model.invalid/v1');
+  vi.stubEnv('DOSE_DESK_ENDPOINT_MODEL', 'probe-model');
+  try {
+    await expect(fullSystem('gen-001', await mkdtemp(join(tmpdir(), 'recordings-')))).rejects.toThrow(/No recording/);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test('only variant 2 is listed as not run, with why', () => {
+  const notRun = fresh.split('## Rows not run')[1]!.split('\n## ')[0]!;
+  expect(notRun).toContain('Variant 2: extraction and reconciliation, no investigation policies');
+  expect(notRun).not.toContain('Full system');
+  expect(fresh).not.toContain('no model recordings');
+});
+
+// Spec 012 check 7: what the row shows is said beside it, escalations included.
+test('the table says what the full-system row shows and how to read it', () => {
+  expect(fresh).toContain('An assessed case can still need review');
+  expect(fresh).toContain('The ten cases used to choose the tier are among the 300.');
+  expect(fresh).toMatch(/historical/);
+  expect(fresh).toMatch(/requestClarification/);
 });

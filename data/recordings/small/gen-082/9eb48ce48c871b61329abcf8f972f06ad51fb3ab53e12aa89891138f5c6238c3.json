@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2688,
+      "noCache": 2688,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 402,
+      "text": 402,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01C7rsNxn68WDprvqmp6umjw",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GueX4SdtmxqnBfmHKtjt5S",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

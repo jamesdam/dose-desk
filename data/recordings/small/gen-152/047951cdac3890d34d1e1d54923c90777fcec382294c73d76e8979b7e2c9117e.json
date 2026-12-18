@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2551,
+      "noCache": 2551,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 600,
+      "text": 600,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ERMy2QJxuydJuYQ71pRMLX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 16 Oct 2026 Lot YM573Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 30 Oct 2026 (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records two MMR doses (SRP, the Priorix product, which covers measles, mumps and rubella): one on 16 Oct 2026 with lot YM573Y (S1-L3), and one on 30 Oct 2026 at Clinique des Lilas (S1-L4). The two lines have different dates and the duplicate check found no overlap, so both are kept as separate doses. The mother's recall (S2-L1) of another MMR dose given abroad is not a recorded dose; it is listed as a lead to follow up, with no entry made for it. I did not check the schedule rules against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

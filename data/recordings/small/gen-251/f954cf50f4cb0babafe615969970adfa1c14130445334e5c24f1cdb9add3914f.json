@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2668,
+      "noCache": 2668,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 594,
+      "text": 594,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YKDjbReLwsGzSmMGa23tPL",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 10.10.2026 Lot BK586G\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, MMR Priorix dated 10.10.2026, lot BK586G. The alias \\\"MMR Priorix\\\" resolves to the approved product Priorix, covering measles, mumps and rubella. Lines S1-L1 and S1-L2 are the header and carry no dose. The date is written day.month.year, so it reads as 10 October 2026; I did not check it against today's date, so a nurse should confirm it is not a future date. S2-L1 is a grandmother's recollection of an unnamed vaccine before a trip. It is not a recorded dose, so it is only a lead to follow up and is not an entry. There is only one booklet dose, so no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

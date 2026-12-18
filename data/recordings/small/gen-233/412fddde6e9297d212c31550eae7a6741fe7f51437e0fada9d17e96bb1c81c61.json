@@ -1,0 +1,45 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2291,
+      "noCache": 2291,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 432,
+      "text": 432,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0194CnXRCZjrF2sAnFiXujuu",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B3AGekinj8VRcKWJj14WDL",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Wec6dYKpHpK7Zw34STk2Zb",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Cacar air Varivax 16/07/2026 Lot YH458R\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QoHgJiLazFztg7gJjSSXL8",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix 31/07/2026 Lot SE591L\"}"
+    }
+  ]
+}

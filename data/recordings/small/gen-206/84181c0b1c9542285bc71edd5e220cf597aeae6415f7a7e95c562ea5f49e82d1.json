@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3255,
+      "noCache": 3255,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 921,
+      "text": 921,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01X3znrEs825D3hye2jxufne",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26 Dec 2025 Lot DJ286Z\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 26 Dec 2025 Lot DV753L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 15 May 2026 Lot SP172B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines. S1-L3 is MMR (Priorix, measles/mumps/rubella) given 26 Dec 2025. S1-L4 is varicella (Varivax) given 26 Dec 2025. S1-L5 is MMR (M-M-R II) given 15 May 2026. S1-L1 and S1-L2 are header lines and record no dose. No S2 (parent recall) source is present, so there are no leads. The duplicate check found no pairs. The two MMR lines (S1-L3 and S1-L3 vs S1-L5) have different dates, about 4.5 months apart, so they are recorded as separate doses and not as duplicates. Both products are approved aliases.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

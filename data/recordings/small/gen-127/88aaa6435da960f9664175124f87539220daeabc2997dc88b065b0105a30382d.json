@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3613,
+      "noCache": 3613,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 438,
+      "text": 438,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019KrfGq4L6B2VrLJJtb9gka",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 14 Sep 2026 Lot VL022Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 28 Sep 2026 Lot RG104P (Klinik Melati)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): S1-L3 on 14 Sep 2026 (lot VL022Y) and S1-L4 on 28 Sep 2026 (lot RG104P, Klinik Melati). They are 14 days apart and do not share a date, so they are not flagged as possible duplicates. The record has no date of birth, so the age-based schedule rules cannot be applied and no schedule verdict is given. The 14-day gap between doses was sent to the nurse for clarification (S1-L4). No recalled doses (S2) were provided, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

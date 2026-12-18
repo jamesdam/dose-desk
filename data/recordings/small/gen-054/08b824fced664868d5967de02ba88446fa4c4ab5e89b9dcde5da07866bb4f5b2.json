@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3188,
+      "noCache": 3188,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 960,
+      "text": 960,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BPBAuK2uNyxZFNHmCFqcdr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Dec 2025 Lot WZ571S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 28 Dec 2025 Lot PF067D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 17 May 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses. S1-L3 is MMR given as Priorix on 28 Dec 2025 (Lot WZ571S). S1-L4 is varicella given as Varivax on 28 Dec 2025 (Lot PF067D). S1-L5 is MMR given as MMR-II on 17 May 2026. Priorix and Varivax are approved aliases. The MMR-II alias is only \\\"proposed\\\" in the knowledge table, so the product name for S1-L5 should be confirmed against the approved list. No recalled (S2) doses are present, so there are no leads. The duplicate check found no pairs. S1-L3 and S1-L5 are both MMR but are dated about 4.5 months apart, so they look like separate doses rather than one dose written twice; a nurse should confirm this is the intended second MMR dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

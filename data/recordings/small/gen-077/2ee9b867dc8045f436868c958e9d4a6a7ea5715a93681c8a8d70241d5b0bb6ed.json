@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3412,
+      "noCache": 3412,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 530,
+      "text": 530,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018VtgNESAHama12ijpEnC8E",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 14 Sep 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 28 Sep 2026 Lot TH628V (Clinique des Lilas)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two varicella doses (Varivax): S1-L3 on 14 Sep 2026 and S1-L4 on 28 Sep 2026 (lot TH628V, Clinique des Lilas). They are 14 days apart, so they are recorded as two separate doses, not a duplicate. The interval is shorter than the approved schedule minimums for a second varicella dose: 3 months under 13 years (R3) and 4-8 weeks at 13-17 years (R4). The patient's age is not in the record, so I could not choose between these rules. A clarification was logged for S1-L4. No recalled doses (S2) were provided, and no lines were escalated.\"}"
+    }
+  ]
+}

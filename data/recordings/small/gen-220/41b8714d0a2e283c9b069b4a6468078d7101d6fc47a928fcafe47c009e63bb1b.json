@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2225,
+      "noCache": 2225,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 319,
+      "text": 319,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01L5zWDQCcZUcUVuod3wt9qr",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EPi4aAmru2pAwTbpioc7ag",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LHeTbSwFintvxXP6mc7z8K",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

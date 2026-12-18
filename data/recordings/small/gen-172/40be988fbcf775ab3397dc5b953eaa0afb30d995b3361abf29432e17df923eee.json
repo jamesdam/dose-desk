@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3222,
+      "noCache": 3222,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 804,
+      "text": 804,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BUyyJoKgzprGvrY7zyZrzR",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-10-16 Lot WJ601E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 2025-10-16 Lot SE543G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2025-12-15 Lot XB229G\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 2025-12-15 Lot GL713N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses: MMR on 2025-10-16 (Priorix) and 2025-12-15 (M-M-R II), and Varizellen on 2025-10-16 (Varivax) and 2025-12-15 (Varivax). Each has its own date and lot number. The duplicate check found no pairs that may be the same dose, so I have listed none. The two MMR doses and the two varicella doses are about two months apart, so they read as separate doses. No parent-recalled (S2) lines are present, so there are no leads. I did not run a schedule verdict: the schedule rules are for code, and the rule thresholds are not applied here.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

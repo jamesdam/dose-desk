@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2666,
+      "noCache": 2666,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 773,
+      "text": 773,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TUd65xMcw1fr9LbPygsGYq",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 28.09.2026 Lot NV764M\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, varicella, Varivax (approved alias, product VARIVAX, antigen varicella), dated 28.09.2026, lot NV764M. Please confirm this date against the vaccination date in the booklet, since it is in 2026. S1-L1 and S1-L2 are a name/ID header and a title, so they are not doses. S2-L1 is a parent's recollection of an MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to follow up (obtain the foreign clinic record or proof of the dose). No booklet MMR entry exists, so no possible duplicate pairs were found.\"}"
+    }
+  ]
+}

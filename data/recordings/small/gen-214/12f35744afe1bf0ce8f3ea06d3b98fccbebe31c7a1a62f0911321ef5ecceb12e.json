@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3101,
+      "noCache": 3101,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 778,
+      "text": 778,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FVYUaqupSu4h22hn976Mte",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 30 Sep 2026 Lot EW512M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 14 Oct 2026 Lot JQ811W (Klinik Melati)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (alias approved, product VARIVAX, antigen varicella). S1-L3 is dated 30 Sep 2026 (lot EW512M) and S1-L4 is dated 14 Oct 2026 (lot JQ811W, Klinik Melati). They are 14 days apart with different lots, so they are two separate doses and not a possible duplicate. The recall source S2 contained no lines, so there are no recalled doses to follow up. I did not apply the schedule rules: the approved thresholds do not map directly to these two entries, and I have not judged the interval between doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

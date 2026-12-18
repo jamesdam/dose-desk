@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3148,
+      "noCache": 3148,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 854,
+      "text": 854,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EHWYQ4VANamkGbKhy2Y99A",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 24 Apr 2026 Lot JL159J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 24 Apr 2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 23 Jun 2026 Lot VU420X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded dose lines: S1-L3 (SRP, Priorix, 24 Apr 2026, lot JL159J), S1-L4 (varicella, Varivax, 24 Apr 2026, no lot recorded) and S1-L5 (varicella, Varivax, 23 Jun 2026, lot VU420X). The two varicella lines are different dates, 60 days apart, and the duplicate check found no possible duplicate pairs, so both are kept as separate doses. No S2 recall lines are present, so there are no leads. S1-L4 has no lot number; the nurse may want to confirm it. I did not apply any schedule rule to these doses, because the schedule tool returns threshold wording only and the approved rules were not matched to this record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

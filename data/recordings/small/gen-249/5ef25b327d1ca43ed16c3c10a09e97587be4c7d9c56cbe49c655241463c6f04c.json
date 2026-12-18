@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2816,
+      "noCache": 2816,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 617,
+      "text": 617,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VvqDyp2U7amqTebRdoMAqk",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YG3K6XTiC6LHcP4D47cD3r",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Date \\\"08/10/2025\\\" is ambiguous: 8 October 2025 (French DD/MM) or 10 August 2025 (MM/DD). The record is French, so 8 October is the likely reading, but please confirm against the booklet.\"}"
+    }
+  ]
+}

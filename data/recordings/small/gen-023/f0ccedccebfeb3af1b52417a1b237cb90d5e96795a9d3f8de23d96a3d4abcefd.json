@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2601,
+      "noCache": 2601,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 582,
+      "text": 582,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017URnz5Qtta6zBVKgeFnoVD",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product name \\\"Prioriks\\\" was not resolved by the alias table (possibly a misspelling of Priorix, an MMR vaccine). Date 21/10/2026 should also be checked; it may be a future or mistyped date.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3015,
+      "noCache": 3015,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 778,
+      "text": 778,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Eih4g3YWWq7nNtFosJNVtH",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 27.09.2025 Lot LB578X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 27.09.2025 Lot XP415B\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 26.11.2025 Lot YI812U\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 26.11.2025 Lot GP276N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses, one per line 3 to 6. All four product aliases resolved as approved: Priorix (measles, mumps, rubella), VARIVAX (varicella) and M-M-R II (measles, mumps, rubella). The duplicate check found no pairs that share an antigen and a date reading. Both Varivax doses share the varicella antigen but are dated 27.09.2025 and 26.11.2025, so they are separate doses, not duplicates. No recalled (S2) lines were present, so there are no leads. I did not evaluate the schedule rules, and the record needs no escalation.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

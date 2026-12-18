@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3091,
+      "noCache": 3091,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 222,
+      "text": 222,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0129ayQt8GpVMWRpLSk4Awxt",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product \\\"Prioriks\\\" does not resolve to any entry in the knowledge table, so the vaccine, its antigens, and whether it is a valid SRP dose cannot be confirmed. The date 31/10/2026 should also be checked against the actual administration date.\"}"
+    }
+  ]
+}

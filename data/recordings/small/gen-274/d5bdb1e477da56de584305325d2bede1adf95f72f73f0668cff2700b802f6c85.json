@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2973,
+      "noCache": 2973,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 515,
+      "text": 515,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018rWqMKw3Mp94uXe7DoVeX6",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 29.03.2026 Lot YB104A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 27.07.2026 Lot PF586S\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR-type (measles, mumps, rubella) doses. Both product names resolved to approved aliases: Priorix and M-M-R II. The two lines have different dates (29.03.2026 and 27.07.2026) and different lots (YB104A and PF586S), so they are not flagged as possible duplicates. S1-L1 (patient identifiers, redacted) and S1-L2 (title) record no doses. There are no S2 recall lines, so there are no leads to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2387,
+      "noCache": 2387,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 289,
+      "text": 289,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XcUdL8iAQBvmC2AJpBA7k8",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicella Varivaks 14/09/2026\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ug5hg6983eqAY2BwEVuWdP",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    }
+  ]
+}

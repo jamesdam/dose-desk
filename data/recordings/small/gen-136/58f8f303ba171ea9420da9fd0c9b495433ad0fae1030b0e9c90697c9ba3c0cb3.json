@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2704,
+      "noCache": 2704,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 773,
+      "text": 773,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017iqJPPK4gz2asLnWLDGUKt",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29 Sep 2025 Lot GM740M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 27 Jan 2026 Lot VX036S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP Priorix 15 Aug 2026\"}], \"leads\": [], \"narrative\": \"Three booklet lines record a dose, each an MMR-type vaccine (measles, mumps, rubella): S1-L3 Priorix on 29 Sep 2025, S1-L4 M-M-R II on 27 Jan 2026, and S1-L5 Priorix on 15 Aug 2026. Both product aliases resolved as approved. The duplicate check found no pairs, so these look like three separate doses. S1-L5 is dated 15 Aug 2026 and has no lot number; please confirm that date against today's date, since a future-dated dose would be an error. No recalled doses (S2) were in the record, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

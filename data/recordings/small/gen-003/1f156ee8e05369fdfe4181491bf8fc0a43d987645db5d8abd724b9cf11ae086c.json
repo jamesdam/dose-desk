@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3015,
+      "noCache": 3015,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 958,
+      "text": 958,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01X8WDjnq283MPnKfHYUYC1K",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/12/2025 Lot YR898P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 25 Dec 2025 Lot YR898P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 25/12/2025\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 14/05/2026 Lot NZ258P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Lines 1 and 2 are the patient header and the title, so they record no dose. Four lines record doses. Priorix (MMR, approved alias) is recorded on S1-L3 and S1-L4 with the same date, 25 Dec 2025, and the same lot YR898P, so they are likely one dose written twice. Varivax (varicella, approved alias) is on S1-L5 on 25 Dec 2025. Its antigen differs from the MMR entries, so it is a separate dose. M-M-R II (MMR, approved alias) is on S1-L6 on 14 May 2026 with lot NZ258P. It is a different date and lot from the Priorix entries, so it is a separate dose. No recalled (S2) doses were available, so there are no leads. The record was readable, so no escalation was needed.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

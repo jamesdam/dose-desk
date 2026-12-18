@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2755,
+      "noCache": 2755,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 437,
+      "text": 437,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LxwDNJP3w6B8dxTyo6Fi2R",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 28/10/2026\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 holds the name and ID, which are redacted, and S1-L2 is the heading \\\"Rekod imunisasi\\\". Only S1-L3 records a vaccine dose: \\\"MMR Prioriks 28/10/2026\\\". The product alias \\\"Prioriks\\\" (with and without \\\"MMR\\\") did not resolve in the knowledge table, so the product and its antigens could not be confirmed. The date is also unverified: 28/10/2026 should be checked against the actual administration date. I logged a clarification for S1-L3. No recalled (S2) entries exist, so there are no leads, and no possible duplicate pairs were found.\"}"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2286,
+      "noCache": 2286,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 618,
+      "text": 618,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011eSEnjKew3DKXWjxA6iL18",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix 26 Dec 2025 Lot XA655B; Varicela Varivax 26 Dec 2025 Lot YB243B; SRP MMR-II 15 May 2026\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015GL5TTLcyttajc5YKzGzEd",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YXWoyNuqjkFTGMRwU6gojE",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    }
+  ]
+}

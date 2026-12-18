@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2634,
+      "noCache": 2634,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 494,
+      "text": 494,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013uoMmgA5PX1svjMKinC1ps",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29 Oct 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Priorix 29 Oct 2026\\\". The alias resolves to Priorix (approved, v1), which covers measles, mumps and rubella. S1-L1 and S1-L2 are the patient header and record title, not doses. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. There is only one dose, so no possible duplicates. The date is recorded as 2026; I did not check it against today's date, so the nurse may want to confirm it is correct.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

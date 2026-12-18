@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2655,
+      "noCache": 2655,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 545,
+      "text": 545,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PYcTLm1yXtbm64mEjtJmwn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 16 Sep 2026 Lot NN895Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 30 Sep 2026 Lot QK443A (Riverside Clinic)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two varicella doses, both recorded as Varivax (approved alias, product VARIVAX, antigen varicella): one on 16 Sep 2026 (lot NN895Y) and one on 30 Sep 2026 (lot QK443A, Riverside Clinic). They are 14 days apart and have different lot numbers, so they are not flagged as the same dose. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. The record reads safely; no clarification or escalation was needed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}
