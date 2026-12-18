@@ -16,7 +16,7 @@
 
 1. **Variants on cases with no recordings** (the key decision).
    - (a) **Run what needs no model, and name it for what it is.** Two rows are measured:
-     - "Variant 1: rules on a record keyed perfectly by a person", which runs `assess` on each case's true history inside the harness;
+     - "Variant 1: rules on a structured record built from the synthetic ground truth" (renamed at PR B verification: the record is built from ground truth, so the table claims nothing about data entry by a person), which runs `assess` on each case's true history inside the harness;
      - "Code-read assessment (no model)", which runs `assessByCode`.
 
      Two rows are not run, each naming its blockers:
@@ -66,7 +66,7 @@
 | B-R3 | B | PR B code review, finding 3: beside the totals, the table states how many templates the cases reuse, that a duplicate pair is one item per antigen and that a correctly unsupported entry is credited without antigen verdicts (`evals/results.ts`, `evals/results.md`) | B2 | `evals/results.test.ts`: `expected '# Evaluation results…' to contain 'The 300 cases reuse 14 templates, so …'` | [x] |
 | B-V1 | B | PR B verification, step 3: an expected file with a JSON syntax error fails naming itself (`evals/results.ts`, `evals/results.test.ts`) | B1 | `evals/results.test.ts`: `expected [Function] to throw error matching /gen-998\.json/ but got 'Expected property name or '}' in JS…'` | [x] |
 | B-V2 | B | PR B verification, step 4: the code-read section heads its list "Mismatches among assessed cases", so it can't read as no failures over all the cases (`evals/results.ts`, `evals/results.md`) | B2 | `evals/results.test.ts`: `Target cannot be null or undefined` (no "Mismatches among assessed cases" heading; the lists were headed "Failures") | [x] |
-| B-V3 | B | PR B verification, step 4: variant 1 is "rules on a structured record built from the synthetic ground truth", claiming nothing about human data entry (`evals/results.ts`, `evals/results.md`, the spec) | B2 | | [ ] |
+| B-V3 | B | PR B verification, step 4: variant 1 is "rules on a structured record built from the synthetic ground truth", claiming nothing about human data entry (`evals/results.ts`, `evals/results.md`, the spec) | B2 | `evals/results.test.ts`: `expected '# Evaluation results…' to contain '| Variant 1: rules on a structured re…'`, and the table matched `/keyed|by a person/` | [x] |
 | B-V4 | B | PR B verification, step 4: the opening says only that a test checks the file equals a fresh run (`evals/results.ts`, `evals/results.md`) | B2 | | [ ] |
 | 6 | B | **Deterministic output.** The table renders to memory: fixed case order, no timestamps or timings, one newline at the end. `pnpm eval` writes it. A test renders it fresh and compares the bytes with the committed `evals/results.md`, untouched, before anything is written. |
 | 7 | B | **Boundaries.**<br>• Only `evals/` reads `data/expected/`; the existing guards cover the new files.<br>• No key and no network call: the test setup's `fetch` block.<br>• The rule tests and the 15 adapted CDSi cases (datasets a and c) are linked as enforced by `pnpm check`, not scored.<br>• Demo CLI stdout is unchanged. |

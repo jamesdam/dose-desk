@@ -85,7 +85,7 @@ const lineAt = (at: number): LineId => `S1-L${at + 1}`;
 const aliasOf = (product: keyof typeof PRODUCTS) => Object.values(ALIASES).find((alias) => alias.status === 'approved' && alias.product.id === product)!.key;
 
 /**
- * Variant 1, rules on a record keyed perfectly by a person: `assess` on the true history, one entry per dose in order,
+ * Variant 1, rules on a structured record built from the synthetic ground truth: `assess` on the true history, one entry per dose in order,
  * with no booklet, no model, no answers and no travel. It is scored against the template's clean labels.
  */
 export async function variantOne(id: string): Promise<{ readonly expected: Expected; readonly assessment: Assessment }> {
@@ -110,7 +110,7 @@ type Row = (id: string) => Promise<{ readonly expected: Expected; readonly asses
 type Scored = { readonly id: string; readonly score: CaseScore; readonly escalation?: string };
 
 const MEASURED = [
-  { name: 'Variant 1: rules on a record keyed perfectly by a person', run: variantOne },
+  { name: 'Variant 1: rules on a structured record built from the synthetic ground truth', run: variantOne },
   { name: 'Code-read assessment (no model)', run: codeRead },
 ] as const;
 const NOT_RUN = [

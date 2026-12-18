@@ -81,7 +81,7 @@ test('the committed evals/results.md equals a fresh run, compared before anythin
 
 test('the table names its rows as decided, says they do not compare, and reports no time or cost it did not measure', () => {
   for (const row of [
-    '| Variant 1: rules on a record keyed perfectly by a person |',
+    '| Variant 1: rules on a structured record built from the synthetic ground truth |',
     '| Code-read assessment (no model) |',
     '| Variant 2: extraction and reconciliation, no investigation policies |',
     '| Full system (variant 3) |',
@@ -107,4 +107,9 @@ test('beside the totals, the table says how many templates the cases reuse and h
 test('each row lists its mismatches among assessed cases, never "failures" over every case', () => {
   expect(fresh.match(/^### Mismatches among assessed cases \(\d+\)$/gm)).toHaveLength(2);
   expect(fresh).not.toMatch(/^### Failures/m);
+});
+
+// PR B verification, step 4: variant 1's record is built from ground truth, so the table claims nothing about data entry.
+test('variant 1 is described by how its record is built, with no claim about a person keying it', () => {
+  expect(fresh).not.toMatch(/keyed|by a person/);
 });

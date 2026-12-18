@@ -201,8 +201,8 @@ export type Pinned = {
   };
   readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel };
   /**
-   * The outcome of the true history alone, the ambiguous dose at its true reading: what rules on a record keyed perfectly by
-   * a person should give (spec 010, decision 1). Labelled by hand from the rules table, never by the engine.
+   * The outcome of the true history alone, the ambiguous dose at its true reading: what rules on a structured record built
+   * from it should give (spec 010, decision 1). Labelled by hand from the rules table, never by the engine.
    */
   readonly clean: { readonly doses: readonly DoseLabel[]; readonly plans: { readonly mmr: PlanLabel; readonly varicella: PlanLabel } };
 };
