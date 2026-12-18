@@ -1,3 +1,5 @@
 # Generated synthetic cases are compared byte for byte with what their seed generates (spec 007 check 6).
 data/generated/** -text
 data/expected/generated/** -text
+# The results table is compared byte for byte with a fresh run (spec 010 check 6).
+evals/results.md -text
