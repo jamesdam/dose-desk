@@ -14,7 +14,7 @@ beforeAll(async () => {
 });
 
 const scene = (n: number) => tour.slice(tour.indexOf(`Scene ${n}:`), n < 3 ? tour.indexOf(`Scene ${n + 1}:`) : undefined);
-const REPLAYED = 'The model step is replayed from a hand-written model reply: one call, whose only tool call is the final answer, not live model output.';
+const REPLAYED = 'The model step is replayed from a hand-written model reply, not live model output: one replay per run, whose only call is the final answer.';
 
 test('scene 1 prints routine-01: each line with its product and date, its antigens with status and rule, and the plan', () => {
   expect(scene(1)).toContain(
@@ -66,12 +66,12 @@ test('scene 3 prints the counts before and after the simulated approval, the cas
 test('each scene says how it was read: scenes 1 and 2 replay a hand-written reply, scene 3 is read by code with no model', () => {
   expect(scene(1)).toContain(REPLAYED);
   expect(scene(2)).toContain(REPLAYED);
-  expect(scene(3)).toContain('Every case is read by code, with no model. Model recordings are for the evaluation only.');
+  expect(scene(3)).toContain('Every case is read by code, with no model. Model recordings of the generated cases are for the evaluation only.');
   expect(scene(3)).not.toContain('replayed');
 });
 
 // Spec 012 check 5: what the honesty line says is read from each run's log: one model call, its one tool call the answer.
-test('each demo run made one model call, whose only tool call is the final answer', async () => {
+test('each demo run made one replay, whose only call is the final answer', async () => {
   const files = await readdir(runs);
   expect(files.length).toBeGreaterThan(0);
   for (const file of files) {

@@ -9,7 +9,7 @@ import { AWAITING, REASONS } from './format.ts';
 // number comes with the case ids it counts (invariant 2).
 
 const READERS: Record<OpsPayload['reader'], string> = {
-  code: 'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings are for the evaluation only.',
+  code: 'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings of the generated cases are for the evaluation only.',
 };
 
 const STATUS_RULE =

@@ -1,7 +1,7 @@
 Dose Desk demo: the three scenes of SPEC.md, replayed with no key and no network.
 
 Scene 1: routine-01, a routine booklet
-The model step is replayed from a hand-written model reply: one call, whose only tool call is the final answer, not live model output.
+The model step is replayed from a hand-written model reply, not live model output: one replay per run, whose only call is the final answer.
 S1-L3 Priorix, 14 Mar 2024
   measles, mumps, rubella: ✓ Counts (R2)
 S1-L4 VARIVAX, 14 Mar 2024
@@ -13,7 +13,7 @@ Plan
   varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)
 
 Scene 2: hard-01, a booklet date with two readings
-The model step is replayed from a hand-written model reply: one call, whose only tool call is the final answer, not live model output.
+The model step is replayed from a hand-written model reply, not live model output: one replay per run, whose only call is the final answer.
 S1-L3 Priorix, 11 Feb 2025
   measles, mumps, rubella: ✓ Counts (R2)
 S1-L4 Priorix, 4 Mar 2025 or 3 Apr 2025
@@ -31,7 +31,7 @@ Each answer is decided again by code, on the same replayed reply.
 
 Scene 3: the operations view over the generated cases
 20 clinics, 1 Nov 2026 to 30 Nov 2026
-Every case is read by code, with no model. Model recordings are for the evaluation only.
+Every case is read by code, with no model. Model recordings of the generated cases are for the evaluation only.
 Before approval: ✓ Settled 81, ? Needs review 159, ↑ Escalated 60
 Why cases are held:
   Date not read (escalated): 60
