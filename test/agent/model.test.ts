@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { cp, mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -117,4 +118,13 @@ test('the CLI reads recordings from <root>/<label>/<case> when given --recording
   await cp('data/cases/hard-01', join(empty, 'hard-01'), { recursive: true, filter: (path) => !path.includes('recordings') });
   expect(assessCase('hard-01', empty).status).not.toBe(0);
   expect(assessCase('hard-01', empty, ['--recordings', root]).status).toBe(0);
+});
+
+// PR A1 review finding 1: the label is checked before the CLI reads any file, the approvals included.
+test('the CLI refuses an unknown label before it reads the approvals file', async () => {
+  const absent = join(await mkdtemp(join(tmpdir(), 'approvals-')), 'absent.json');
+  const args = ['src/cli.ts', 'assess', 'hard-01', '--approvals', absent];
+  const run = spawnSync(process.execPath, args, { encoding: 'utf8', env: { DOSE_DESK_MODEL: 'unknown' } });
+  expect(run.status).not.toBe(0);
+  expect(run.stderr).toMatch(/DOSE_DESK_MODEL must be one of/);
 });

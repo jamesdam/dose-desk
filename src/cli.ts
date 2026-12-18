@@ -31,6 +31,8 @@ if (command === 'quality') {
   for (const id of ids) records.push(await qualityOf(join(values.cases, id)));
   process.stdout.write(`${JSON.stringify(caseId === undefined ? records : records[0], null, 2)}\n`);
 } else if (command === 'assess' && caseId !== undefined) {
+  // The label is checked before any file is read (spec 012 check 1).
+  const settings = settingsFrom(process.env);
   // Every assessment, escalations included, goes to stdout with exit 0; errors such as a replay miss or an invalid
   // input exit non-zero.
   const inputs = {
@@ -38,7 +40,6 @@ if (command === 'quality') {
     travel: (values.travel ?? []).map(travelFrom),
     approvals: values.approvals === undefined ? [] : await readApprovals(values.approvals),
   };
-  const settings = settingsFrom(process.env);
   const { recordings } = values;
   // Generated cases' recordings live apart from the generator's output, filed by label and case (spec 012).
   const recordingsOf = recordings === undefined ? inCase : (caseDir: string) => join(recordings, settings.model, basename(caseDir));
