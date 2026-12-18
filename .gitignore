@@ -10,3 +10,4 @@ research_notes/
 reports/
 coverage/
 .local/
+.secrets/
