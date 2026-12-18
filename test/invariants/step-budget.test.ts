@@ -11,6 +11,9 @@ const usage = {
   outputTokens: { total: 1, text: undefined, reasoning: undefined },
 };
 const call = (toolName: string, input = {}) => ({ type: 'tool-call' as const, toolCallId: crypto.randomUUID(), toolName, input: JSON.stringify(input) });
+/** The final answer as the model gives it: an `answer` call whose arguments are the JSON text given. */
+const answer = (input: string) => ({ type: 'tool-call' as const, toolCallId: crypto.randomUUID(), toolName: 'answer', input });
+const EMPTY = answer('{"entries": []}');
 const responding = (content: unknown[]) => ({
   content,
   finishReason: { unified: content.some((part) => (part as { type: string }).type === 'tool-call') ? 'tool-calls' : 'stop', raw: undefined },
@@ -39,12 +42,12 @@ test('nine invalid calls escalate step_budget at the ninth', async () => {
 
 test('a batch that crosses the limit runs the calls up to the eighth and none after', async () => {
   const batch = Array.from({ length: 5 }, () => call('getPatientRecords'));
-  const model = scripted(batch, batch, [{ type: 'text', text: '{"entries": []}' }]);
+  const model = scripted(batch, batch, [EMPTY]);
   const { log, ran } = collecting();
   expect(await investigate(model, lines, log)).toEqual({ kind: 'escalated', reason: 'step_budget' });
   expect(model.doGenerateCalls).toHaveLength(2);
   expect(ran()).toBe(8);
-  const final = await investigate(scripted(batch, batch.slice(0, 3), [{ type: 'text', text: '{"entries": []}' }]), lines, () => {});
+  const final = await investigate(scripted(batch, batch.slice(0, 2), [EMPTY]), lines, () => {});
   expect(final).toEqual({ kind: 'answer', final: { entries: [] } });
 });
 
@@ -56,7 +59,8 @@ test('a model that never stops calling is stopped after eight calls have run', a
   expect(ran()).toBe(8);
 });
 
-test('escalate ends the loop with its reason and lines; a final JSON answer is returned parsed', async () => {
+// Spec 012 check 4, rule 5: escalate ends the loop with its reason and the lines it names.
+test('escalate ends the loop with its reason and lines', async () => {
   const escalating = scripted([call('escalate', { reason: 'two booklets disagree', lines: ['S1-L2'] })]);
   expect(await investigate(escalating, lines, () => {})).toEqual({
     kind: 'escalated',
@@ -64,7 +68,6 @@ test('escalate ends the loop with its reason and lines; a final JSON answer is r
     commentary: 'two booklets disagree',
     lines: ['S1-L2'],
   });
-  expect(await investigate(scripted([{ type: 'text', text: '{"entries": []}' }]), lines, () => {})).toEqual({ kind: 'answer', final: { entries: [] } });
 });
 
 // PR B review B2: escalate's line ids come from the model, so only ids of the case's lines reach the assessment,
@@ -79,7 +82,47 @@ test("escalate keeps only the case's line ids, de-duplicated and sorted", async 
   });
 });
 
-// PR B review B3: a final answer that isn't the JSON asked for escalates with a fixed reason; nothing repairs it.
+// Spec 012 check 4, rule 1: the budget comes first, `answer` counted with every other call.
+test('seven queries then answer is within the budget', async () => {
+  const model = scripted(
+    Array.from({ length: 7 }, () => call('getPatientRecords')),
+    [EMPTY],
+  );
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'answer', final: { entries: [] } });
+});
+
+test('a turn that crosses the budget with answer in it escalates step_budget', async () => {
+  const model = scripted(
+    Array.from({ length: 7 }, () => call('getPatientRecords')),
+    [call('getPatientRecords'), EMPTY],
+  );
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'escalated', reason: 'step_budget' });
+});
+
+// Rule 2: any answer ends the loop, readable or not, with no retry.
+test('an answer call ends the loop, even an unreadable one', async () => {
+  const model = scripted([answer('not JSON')], [EMPTY]);
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+  expect(model.doGenerateCalls).toHaveLength(1);
+});
+
+// Rule 3: exactly one answer, alone among the turn's tool calls, strictly parsed; prose beside it is ignored.
+test('one answer alone is accepted, prose beside it ignored', async () => {
+  const model = scripted([{ type: 'text', text: 'Here is the record.' }, answer('{"entries": [], "narrative": "Nothing recorded."}')]);
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'answer', final: { entries: [], narrative: 'Nothing recorded.' } });
+});
+
+// Rule 4: anything else at the end is answer_unreadable, with no retry or repair.
+test.each([
+  ['two answer calls', [EMPTY, EMPTY]],
+  ['answer beside another tool', [call('getPatientRecords'), EMPTY]],
+  ['answer beside escalate', [call('escalate', { reason: 'unclear', lines: [] }), EMPTY]],
+  ['a final reply with text and no answer', [{ type: 'text', text: '{"entries": []}' }]],
+])('%s escalates answer_unreadable', async (_kind, turn) => {
+  expect(await investigate(scripted(turn), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+});
+
+// PR B review B3: an answer that isn't the JSON asked for escalates with a fixed reason; nothing repairs it.
 test.each([
   ['fenced JSON', '```json\n{"entries": []}\n```'],
   ['prose', 'Two MMR doses are recorded.'],
@@ -89,8 +132,9 @@ test.each([
   ['a possible duplicate that is not a pair', '{"entries": [], "possibleDuplicates": [["S1-L3"]]}'],
   ['a possible duplicate that is not two line ids', '{"entries": [], "possibleDuplicates": [["S1-L3", 4]]}'],
   ['possible duplicates that are not a list', '{"entries": [], "possibleDuplicates": "S1-L3 S1-L4"}'],
-])('%s as the final answer escalates answer_unreadable', async (_kind, text) => {
-  expect(await investigate(scripted([{ type: 'text', text }]), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+  ['a narrative that is not text', '{"entries": [], "narrative": 3}'],
+])('%s as the answer escalates answer_unreadable', async (_kind, input) => {
+  expect(await investigate(scripted([answer(input)]), lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
 });
 
 // PR B verification, defect 2: a reply that escalates and also asks for a ninth call has crossed the budget, and the
@@ -125,7 +169,7 @@ const refusingToolCalls = (event: LogEvent) => {
 };
 
 test('a refused tool_call line stops the loop before the next model call', async () => {
-  const model = scripted([call('getPatientRecords')], [{ type: 'text', text: '{"entries": []}' }]);
+  const model = scripted([call('getPatientRecords')], [EMPTY]);
   await expect(investigate(model, lines, refusingToolCalls)).rejects.toThrow(IdentityLeak);
   expect(model.doGenerateCalls).toHaveLength(1);
 });
@@ -133,4 +177,13 @@ test('a refused tool_call line stops the loop before the next model call', async
 test('a refused tool_call line in the last step still ends the run with no answer', async () => {
   const model = scripted([call('getPatientRecords'), call('escalate', { reason: 'unclear', lines: ['S1-L2'] })]);
   await expect(investigate(model, lines, refusingToolCalls)).rejects.toThrow(IdentityLeak);
+});
+
+// PR A2 review finding 1: the call count alone is the budget, so a text-only reply whose finish reason claims tool
+// calls is one turn with no answer, not an overrun.
+test('a text-only reply whose finish reason says tool-calls escalates answer_unreadable after one turn', async () => {
+  const response = { ...responding([{ type: 'text', text: '{"entries": []}' }]), finishReason: { unified: 'tool-calls', raw: undefined } };
+  const model = new MockLanguageModelV4({ doGenerate: async () => response as never });
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+  expect(model.doGenerateCalls).toHaveLength(1);
 });

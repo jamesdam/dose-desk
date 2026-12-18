@@ -5,8 +5,7 @@ import { assessByCode } from '../../src/run.ts';
 import { assessGenerated, generatedIds } from '../generated.ts';
 
 // Spec 009 check 1. The sha256 of the 300 S5a assessments as the test helper gave them at f47f433, before the code
-// reader moved into src/: each assessment's JSON and a newline, in case order. Generated cases have no recordings, so a
-// model call would stop at a replay miss.
+// reader moved into src/: each assessment's JSON and a newline, in case order. The code reader builds no model.
 const AT_F47F433 = '79118dd2110b54945bd65e0f8d6c3b18261616bf8ceed9fe70c189ab0098dd78';
 
 test('the code reader assesses the 300 S5a cases exactly as the test helper did', async () => {

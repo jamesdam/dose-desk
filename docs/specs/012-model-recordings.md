@@ -95,8 +95,8 @@ Test-first; each task has its own red and its own commit, and each commit passes
 | 1 | A1 | Closed labels, replay-only `hand-authored`, the endpoint id from `.env` (check 1; `src/agent/model.ts`, `test/agent/model.test.ts`) | A1 | `expected [Function] to throw an error` for each refused label, for `hand-authored` in record and live, and for a missing endpoint id; `expected 'small' to be 'endpoint-model-id'` (the endpoint was sent the label) | [x] |
 | 2 | A1 | `recordingsOf` on `Agent`; record mode creates the folder and refuses a non-empty case folder; the write-failure test kept (check 2; `src/run.ts`, its callers, `test/agent/model.test.ts`) | A1 | `Recording ... could not be written to .../small/gen-001` (no folder creation); `expected [Function] to throw an error` (non-empty set accepted); `promise resolved "{ kind: 'assessed', …}" instead of rejecting` (recordingsOf ignored); `expected 1 to be +0` (CLI --recordings unknown) | [x] |
 | 3 | A1 | The run-log scan over both recording roots, with a planted leak (check 3; `test/invariants/run-logged.test.ts`) | A1 | `expected [] to deeply equal [ Array(1) ]` (planted leak under data/recordings/ not reached); `promise resolved "[]" instead of rejecting` (recording of an unknown case passed) | [x] |
-| 4 | A2 | The `answer` tool and its rules, the descriptions in the hash, the prompt and `escalate` wording; the demo recordings, mutation helpers and property fixture migrated; SPEC.md and ADR 0009 amended (checks 4, 5; `src/agent/loop.ts`, `src/agent/tools.ts`, `src/agent/model.ts`, `test/invariants/step-budget.test.ts`) | A2 | | [ ] |
-| 5 | A2 | The operations view, the tour, the transcript and the README say only the evaluation replays the model (check 5; `web/ops.tsx`, `src/demo.ts`) | A2 | | [ ] |
+| 4 | A2 | The `answer` tool and its rules, the descriptions in the hash, the prompt and `escalate` wording; the demo recordings, mutation helpers and property fixture migrated; SPEC.md and ADR 0009 amended (checks 4, 5; `src/agent/loop.ts`, `src/agent/tools.ts`, `src/agent/model.ts`, `test/invariants/step-budget.test.ts`) | A2 | 17 answer-contract tests in `step-budget.test.ts`, e.g. `expected { kind: 'escalated', …(1) } to deeply equal { kind: 'answer', …(1) }` (seven queries then `answer` not accepted) and `expected { kind: 'answer', …(1) } to deeply equal { kind: 'escalated', …(1) }` (text read as the answer); `promise resolved "DefaultGenerateTextResult{ …(5) }" instead of rejecting` (a description change replayed the old recording); the honesty line's new wording not found in the tour and README | [x] |
+| 5 | A2 | The operations view, the tour, the transcript and the README say only the evaluation replays the model (check 5; `web/ops.tsx`, `src/demo.ts`) | A2 | `expected '...Read by code, no model. Generated cases have no recordings: ...' to contain 'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings are for the evaluation only.'` (ops header); the same for scene 3 of the tour and the README line | [x] |
 | 6 | B | `summary.json` read and checked against the replay; nearest-rank latency (check 8; `evals/recording-summary.ts`) | B | | [ ] |
 | 7 | B | The full-system row with the recordings, the summary, `evals/results.md` and the README, in one commit (checks 7–9; `evals/results.ts`, `evals/no-model.test.ts`) | B | | [ ] |
 
@@ -128,6 +128,24 @@ Verified on `feat/012-recordings-a1` at `d2ee0df` with no `.env`. The recording 
 - **Check 3 — PASS.** The CLI runs above exercised both recording layouts. For the scan itself, `pnpm exec vitest run test/demo.test.ts test/invariants/run-logged.test.ts --reporter=default --reporter=verbose` passed 40 tests. The committed recordings scan passed, the planted leak in the generated-case root was found with `summary.json` beside it, and the orphan case was rejected. `test/demo.test.ts` passed 11 tests in 2,651 ms.
 - **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `Test Files 69 passed (69)`, `Tests 687 passed (687)`, `Duration 11.25s` for the test suite.
 
+### PR A2
+
+Verified at `9b4ad9a` against `origin/main` at `189ec2a` with `.env` absent and endpoint settings cleared for replay.
+
+- **Check 4 — PASS.** Recorded the CLI runs against a loopback HTTP stub with dummy credentials and label `small`. Command: `pnpm cli assess gen-001 --cases "$scratch/cases" --runs "$scenario/runs" --recordings "$scenario/recordings"`. The case was copied from the generated fixtures. Each run used its own scratch root. The response and recording counts agreed.
+
+  | Stub response | CLI output | HTTP requests |
+  | --- | --- | --- |
+  | One valid `answer` alone | `assessed` | 1 |
+  | Plain JSON text, fenced JSON text, two answers, answer with a query, invalid schema input, fenced answer input | `answer_unreadable` for each | 1 each |
+  | Eight queries plus `answer` in one response | `step_budget` | 1 |
+  | Seven queries followed by `answer` on the next response | `assessed` | 2 |
+  | `escalate` with out-of-order, duplicate and unknown line IDs | `agent_escalated`, “Verify the written entries.”, `["S1-L3","S1-L4"]` | 1 |
+
+- **Check 5 — PASS.** Ran `pnpm demo` and `pnpm cli assess <case> --runs "$scratch/runs"` on both revisions. `diff -u` was empty for the three assessments (`routine-01`, `hard-01`, `lead-01`). The tour's raw diff had three copy edits, two describing the single final answer call and one saying operations reads every case in code and replay recordings are for evaluation only. All verdicts and totals matched. `diff -u docs/demo.txt "$scratch/head/demo"` was empty.
+- **Screen — PASS.** Ran `pnpm ui --host 127.0.0.1 --port 4312 --strictPort --bypass-lock` and opened `/?view=ops` and `/?case=routine-01` in a browser. The operations header said each possible booklet entry is read by code without an endpoint call and recordings are for evaluation only. The routine case rendered evidence and the assessment. Screenshots: `operations.png` and `routine-01.png` in the review directory `.local/reviews/012-prA2-shots/` outside the worktree.
+- **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `All matched files use Prettier code style!`, `Test Files 69 passed (69)`, `Tests 700 passed (700)`.
+
 ## Code review
 
 ### PR A1
@@ -137,3 +155,10 @@ Review of `d2ee0df`: APPROVE WITH CHANGES, three important findings, all resolve
 1. **The CLI read the approvals file before it checked the label.** `settingsFrom` is now the first statement of the `assess` branch. A CLI test with an unknown label and an absent approvals file fails on the label error.
 2. **The refusal is per case folder, but check 2 said per label set.** Coordinator decision: keep it per case folder. Check 2, Tasks row 2, the pinned-digest line and the comment in `src/agent/model.ts` now say per case folder. The paid-run procedure gains step 4: the label's folder is absent before the first case, and the endpoint id is unchanged for the whole run. This also answers the verifier's check 2 FAIL.
 3. **An endpoint error could carry the endpoint id.** `sent` withholds a message that includes the endpoint id, as it does one holding an identity value, with a fixed sentence. One test: a 404 naming the id surfaces as withheld, without the id.
+
+### PR A2
+
+Review of `9b4ad9a`: APPROVE WITH CHANGES, two important findings, both resolved on `feat/012-recordings-a2`.
+
+1. **A text-only reply could report a false budget overrun.** The finish-reason fallback in `src/agent/loop.ts` is removed; the call count alone is the budget check. Regression in `test/invariants/step-budget.test.ts`: a text-only first reply whose finish reason says tool-calls takes one turn and escalates `answer_unreadable` (red: `step_budget` returned).
+2. **The demo described two replay contracts.** The honesty line now reads "one replay per run, whose only call is the final answer" in the tour, the transcript and the README, since hard-01 is replayed once per reading. The README's unbuilt item is narrowed to multi-step investigation in the demo. The evaluation-only statement now names the recordings of the generated cases, on the screen, in the tour, the transcript and the README. The wording tests follow, and the operations screenshot is recaptured. This wording supersedes the lines quoted in check 5.

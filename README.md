@@ -6,7 +6,7 @@ Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fic
 
 ## The demo in three scenes
 
-In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one call per case and no tool call. Scene 3 is read by code, with no model. The whole tour is in [docs/demo.txt](docs/demo.txt).
+In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one replay per run, whose only call is the final answer. Scene 3 reads every case by code, with no model; model recordings of the generated cases are for the evaluation only. The whole tour is in [docs/demo.txt](docs/demo.txt).
 
 1. **Routine** (`routine-01`). A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
 
@@ -60,7 +60,7 @@ Each has an automated test; [SPEC.md](docs/SPEC.md#invariants) gives the detail 
 ## Designed but not built
 
 - In scene 2: a parent's recollection and an earlier clinic's record that disagree with the booklet, and switching a source on or off. (`lead-01` shows a recollection as a lead.)
-- Recordings of a real model, and replays with tool calls ([spec 011](docs/specs/011-demo.md), decision 2).
+- Recordings of a real model, and multi-step investigation in the demo: replays that query the record before the final answer ([spec 011](docs/specs/011-demo.md), decision 2).
 - Each spec's out-of-scope list, in [docs/specs/](docs/specs/).
 - What the screens leave out: [Deliberately not designed](docs/DESIGN.md#deliberately-not-designed).
 - Open questions and the assumptions made meanwhile: [QUESTIONS.md](QUESTIONS.md).

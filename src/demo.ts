@@ -10,7 +10,7 @@ import type { ApprovalRecord, Assessment, CaseStatus, KnowledgeRef, OpsPayload }
 // Spec 011: the three scenes of SPEC.md as plain text. Every status, rule, date, interval and count printed comes from an
 // assessment or the ops payload; this file only words them, with the screen's labels.
 
-const REPLAYED = 'The model step is replayed from a hand-written model reply: one call and no tool call, not live model output.';
+const REPLAYED = 'The model step is replayed from a hand-written model reply, not live model output: one replay per run, whose only call is the final answer.';
 const GENERATED = 'data/generated';
 
 // The demo approval of QUESTIONS.md ("Demo approval"). Its date is fixed so the tour never reads the clock, and never printed.
@@ -79,7 +79,7 @@ function operations(before: OpsPayload, after: OpsPayload) {
   const { assumptions } = before.time;
   return [
     `${before.clinics} clinics, ${shown(before.period.from)} to ${shown(before.period.to)}`,
-    'Every case is read by code, with no model: the generated cases have no recordings.',
+    'Every case is read by code, with no model. Model recordings of the generated cases are for the evaluation only.',
     `Before approval: ${totals(before)}`,
     'Why cases are held:',
     ...before.held.map((held) => `  ${held.reason === 'awaiting_approval' ? `${AWAITING[held.kind]} ${held.item.id}` : REASONS[held.reason]}: ${held.count}`),

@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, expect, test, vi } from 'vitest';
@@ -7,12 +7,14 @@ import { renderDemo } from '../src/demo.ts';
 // Spec 011 check 2: the tour prints the three scenes from the assessments and the ops payload, and says what it replays.
 
 let tour = '';
+let runs = '';
 beforeAll(async () => {
-  tour = await renderDemo({ cases: 'data/cases', runs: await mkdtemp(join(tmpdir(), 'demo-runs-')) });
+  runs = await mkdtemp(join(tmpdir(), 'demo-runs-'));
+  tour = await renderDemo({ cases: 'data/cases', runs });
 });
 
 const scene = (n: number) => tour.slice(tour.indexOf(`Scene ${n}:`), n < 3 ? tour.indexOf(`Scene ${n + 1}:`) : undefined);
-const REPLAYED = 'The model step is replayed from a hand-written model reply: one call and no tool call, not live model output.';
+const REPLAYED = 'The model step is replayed from a hand-written model reply, not live model output: one replay per run, whose only call is the final answer.';
 
 test('scene 1 prints routine-01: each line with its product and date, its antigens with status and rule, and the plan', () => {
   expect(scene(1)).toContain(
@@ -64,8 +66,28 @@ test('scene 3 prints the counts before and after the simulated approval, the cas
 test('each scene says how it was read: scenes 1 and 2 replay a hand-written reply, scene 3 is read by code with no model', () => {
   expect(scene(1)).toContain(REPLAYED);
   expect(scene(2)).toContain(REPLAYED);
-  expect(scene(3)).toContain('Every case is read by code, with no model: the generated cases have no recordings.');
+  expect(scene(3)).toContain('Every case is read by code, with no model. Model recordings of the generated cases are for the evaluation only.');
   expect(scene(3)).not.toContain('replayed');
+});
+
+// Spec 012 check 5: what the honesty line says is read from each run's log: one model call, its one tool call the answer.
+test('each demo run made one replay, whose only call is the final answer', async () => {
+  const files = await readdir(runs);
+  expect(files.length).toBeGreaterThan(0);
+  for (const file of files) {
+    const events = (await readFile(join(runs, file), 'utf8'))
+      .trimEnd()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { event: string; tool?: string });
+    expect(
+      events.filter((line) => line.event === 'model_call'),
+      file,
+    ).toHaveLength(1);
+    expect(
+      events.filter((line) => line.event === 'tool_call').map((line) => line.tool),
+      file,
+    ).toEqual(['answer']);
+  }
 });
 
 test('the tour ends pointing to the screen, where answers and the approval are changed live', () => {

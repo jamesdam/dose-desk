@@ -2,7 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { cp, mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { generateText } from 'ai';
+import { generateText, tool } from 'ai';
+import { z } from 'zod';
 import { expect, test } from 'vitest';
 import { leaks } from '../../src/agent/mask.ts';
 import { modelFor, settingsFrom } from '../../src/agent/model.ts';
@@ -137,4 +138,18 @@ test('an endpoint error naming the endpoint id surfaces without it', async () =>
   const error: unknown = await generateText({ model, prompt: 'hello', maxRetries: 0 }).catch((caught: unknown) => caught);
   expect((error as Error).message).toMatch(/withheld/);
   expect((error as Error).message).not.toContain(ENDPOINT_MODEL);
+});
+
+// Spec 012 check 4 (ADR 0008): a tool's description is part of the request, so a wording change alone misses replay.
+test('a request whose only change is a tool description has its own hash', async () => {
+  const folder = await recordings();
+  const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' });
+  const withTool = (description: string) => ({ prompt: 'hello', tools: { lookUp: tool({ description, inputSchema: z.object({}) }) } });
+  await generateText({
+    model: modelFor(settings, { recordings: folder, identity: IDENTITY, log: () => {}, fetch: endpoint().fetch }),
+    ...withTool('Old wording.'),
+  });
+  const replayer = modelFor(settingsFrom({ DOSE_DESK_MODEL: 'small' }), { recordings: folder, identity: IDENTITY, log: () => {} });
+  await expect(generateText({ model: replayer, ...withTool('Old wording.') })).resolves.toBeDefined();
+  await expect(generateText({ model: replayer, ...withTool('New wording.') })).rejects.toThrow(/No recording/);
 });

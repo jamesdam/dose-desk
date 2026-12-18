@@ -39,8 +39,9 @@ test('the README tour has its sections in order, keeping the links and licence',
 });
 
 test('the README says the model step is a hand-written replay and the operations scene and evaluation have no model', () => {
-  expect(readme()).toContain('replayed from hand-written model replies, not live model output');
-  expect(readme()).toContain('read by code, with no model');
+  expect(readme()).toContain('replayed from hand-written model replies, not live model output: one replay per run, whose only call is the final answer');
+  expect(readme()).toContain('Scene 3 reads every case by code, with no model; model recordings of the generated cases are for the evaluation only.');
+  expect(readme()).toContain('Recordings of a real model, and multi-step investigation in the demo');
   expect(readme()).not.toContain('a working demo of an agent that investigates');
 });
 

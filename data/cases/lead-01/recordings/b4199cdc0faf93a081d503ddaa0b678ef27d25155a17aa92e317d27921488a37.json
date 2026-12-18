@@ -1,0 +1,18 @@
+{
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "answer-1",
+      "toolName": "answer",
+      "input": "{\"entries\":[{\"source\":\"S1\",\"line\":3,\"text\":\"MMR Priorix 10 Jan 2025\"}],\"leads\":[{\"source\":\"S2\",\"line\":2,\"text\":\"She is not sure about chickenpox\"}],\"narrative\":\"One MMR dose is recorded. The parent recalls a second MMR in March 2025 and is unsure about chickenpox; both need a record before they count.\"}"
+    }
+  ],
+  "finishReason": {
+    "unified": "tool-calls"
+  },
+  "usage": {
+    "inputTokens": {},
+    "outputTokens": {}
+  },
+  "warnings": []
+}

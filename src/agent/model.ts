@@ -64,7 +64,10 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
   const transport: LanguageModelMiddleware = {
     specificationVersion: 'v4',
     wrapGenerate: async ({ doGenerate, params }) => {
-      const tools = params.tools?.map((tool) => ('inputSchema' in tool ? { name: tool.name, inputSchema: tool.inputSchema } : { name: tool.name }));
+      // A tool's wording is part of what the model is asked, so its description is hashed with its schema (ADR 0008).
+      const tools = params.tools?.map((tool) =>
+        'inputSchema' in tool ? { name: tool.name, description: tool.description, inputSchema: tool.inputSchema } : { name: tool.name },
+      );
       const request = { prompt: params.prompt, tools };
       const hash = createHash('sha256')
         .update(JSON.stringify({ model, ...request }))

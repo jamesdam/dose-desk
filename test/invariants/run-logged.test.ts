@@ -222,7 +222,7 @@ test('a run logs its inputs, knowledge versions and the assessment it gave', asy
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
   assessCase('hard-01', 'data/cases', ['--runs', runs, '--answer', 'S1-L4=2025-04-03', '--travel', 'S1-L3']);
   const lines = await logLines(runs);
-  expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
+  expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'tool_call', 'run_finished']);
   const booklet = createHash('sha256')
     .update(await readFile('data/cases/hard-01/booklet.txt'))
     .digest('hex');
@@ -265,7 +265,7 @@ test('tool calls and their results are logged, masked, and leave the assessment 
   );
   expect(run.stdout).toBe(assessCase('hard-01').stdout);
   const calls = eventsOf(lines, 'tool_call');
-  expect(calls.map((call) => call.tool)).toEqual(['readBooklet', 'requestClarification']);
+  expect(calls.map((call) => call.tool)).toEqual(['readBooklet', 'requestClarification', 'answer']);
   expect(calls[0]!.output).toContainEqual({ line: 'S1-L1', text: 'Name: [REDACTED]  ID: [REDACTED]' });
   expect(calls[1]).toMatchObject({ input: { line: 'S1-L4', reason: 'day or month first' }, output: { acknowledged: true } });
   expect(leaks(lines, IDENTITY)).toBe(false);
@@ -294,7 +294,7 @@ test('a run that fails after the model step logs one run_failed line before the 
   const run = assessCase('hard-01', 'data/cases', ['--runs', runs, '--answer', 'S1-L2=2025-04-03']);
   expect(run.status).not.toBe(0);
   const lines = await logLines(runs);
-  expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_failed']);
+  expect(lines.map((line) => line.event)).toEqual(['run_started', 'model_call', 'tool_call', 'run_failed']);
   expect(lines.at(-1)).toEqual({ event: 'run_failed', reason: 'error' });
 });
 
@@ -325,7 +325,7 @@ test('a patient whose name tokens sit inside code-written words assesses and log
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
   const run = assessCase('hard-01', copy.casesDir, ['--runs', runs]);
   expect(run.stdout).toBe(assessCase('hard-01').stdout);
-  expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
+  expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'tool_call', 'run_finished']);
 });
 
 // Run-log PR re-review 2, R3: in run_started only the free text from outside code is scanned, the case name and each
@@ -342,5 +342,5 @@ test('a patient named Sim assesses with an approval and an answer, logged as any
   const run = assessCase('hard-01', copy.casesDir, ['--runs', runs, ...options]);
   expect(run.status).toBe(0);
   expect(run.stdout).toBe(assessCase('hard-01', 'data/cases', options).stdout);
-  expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'run_finished']);
+  expect((await logLines(runs)).map((line) => line.event)).toEqual(['run_started', 'model_call', 'tool_call', 'run_finished']);
 });

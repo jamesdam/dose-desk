@@ -71,7 +71,7 @@ test('the same request gives a byte-identical payload, and each request writes o
   expect(logs).toHaveLength(2);
   for (const log of logs) {
     const lines = (await readFile(join(runs, log), 'utf8')).trim().split('\n');
-    // One line, and no model call: generated cases have no recordings, so one would have stopped at a replay miss.
+    // One line, and no model call: operations reads every case by code.
     expect(lines.map((line) => JSON.parse(line) as unknown)).toEqual([{ event: 'ops_run', reader: 'code', approvals: [RECORD], cases: 300 }]);
   }
 }, 30_000);
