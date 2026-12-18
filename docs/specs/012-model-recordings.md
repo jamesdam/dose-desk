@@ -116,4 +116,14 @@ Sizes: A1 about 250 lines, A2 about 350, B about 300 plus data. PR A is split in
 
 ## Verification
 
+### PR A1
+
+Verified on `feat/012-recordings-a1` at `d2ee0df` with no `.env`. The recording endpoint was a loopback HTTP stub with dummy settings and a fixed JSON answer.
+
+- **Check 1 — FAIL.** `pnpm cli assess routine-01` exited 0 with `assessed`. With `DOSE_DESK_MODE=record` and `--cases "$scratch/missing"`, labels `unknown`, `../small` and `hand-authored` each exited 1 with a label error. Those runs made zero requests and created no output directories. Adding `--approvals "$scratch/absent-approvals.json"` to each returned `ENOENT` for that file before the label error. With `small` and the endpoint id unset, both record and live exited 1 and reported the missing setting.
+- **Check 2 — FAIL.** `pnpm cli assess gen-001 --cases "$scratch/cases" --runs "$scratch/runs" --recordings "$scratch/recordings"` in record mode with `small` wrote one hash-named file under `recordings/small/gen-001/`. The stub received the dummy endpoint id. The label appeared in the recording path and run log, and the recording JSON contained only the reply fields. The dummy endpoint id appeared in neither file. A second record for `gen-001` exited 1 with “The recordings folder already holds recordings” and made no request. Running the same command in replay with only the label set gave byte-identical assessment output and made no request. Recording a second copied case, `gen-002`, under the same root and label exited 0 and made a second request. The refusal applies per case folder, while the check requires refusal for an occupied label set.
+
+- **Check 3 — PASS.** The CLI runs above exercised both recording layouts. For the scan itself, `pnpm exec vitest run test/demo.test.ts test/invariants/run-logged.test.ts --reporter=default --reporter=verbose` passed 40 tests. The committed recordings scan passed, the planted leak in the generated-case root was found with `summary.json` beside it, and the orphan case was rejected. `test/demo.test.ts` passed 11 tests in 2,651 ms.
+- **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `Test Files 69 passed (69)`, `Tests 687 passed (687)`, `Duration 11.25s` for the test suite.
+
 ## Code review
