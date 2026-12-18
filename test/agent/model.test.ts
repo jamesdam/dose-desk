@@ -128,3 +128,13 @@ test('the CLI refuses an unknown label before it reads the approvals file', asyn
   expect(run.status).not.toBe(0);
   expect(run.stderr).toMatch(/DOSE_DESK_MODEL must be one of/);
 });
+
+// PR A1 review finding 3: endpoints name the model in their errors, so an error holding the endpoint id is withheld.
+test('an endpoint error naming the endpoint id surfaces without it', async () => {
+  const rejection = { error: { message: `The model \`${ENDPOINT_MODEL}\` does not exist`, type: 'invalid_request_error' } };
+  const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'live' });
+  const model = modelFor(settings, { recordings: await recordings(), identity: IDENTITY, log: () => {}, fetch: endpoint(rejection, 404).fetch });
+  const error: unknown = await generateText({ model, prompt: 'hello', maxRetries: 0 }).catch((caught: unknown) => caught);
+  expect((error as Error).message).toMatch(/withheld/);
+  expect((error as Error).message).not.toContain(ENDPOINT_MODEL);
+});

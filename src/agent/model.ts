@@ -76,7 +76,8 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
         log({ event: 'failed', reason, mode, model, hash, latencyMs: performance.now() - started });
         throw error;
       };
-      const reply = mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, fail)).data;
+      const reply =
+        settings.mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, settings.endpointModel, fail)).data;
       if (!reply) return fail('endpoint_error', new Error('The model endpoint replied in a shape this project does not read'));
       const response = asRead(reply);
       // The reply as given and the reply as the caller reads it are both scanned: either can hold a value the other splits.
@@ -120,15 +121,16 @@ function attempt<T>(step: () => T, failed: () => never): T {
 
 /**
  * An endpoint error may echo the request or the provider's records, so only its message passes, and only if it holds
- * no identity. The original error is dropped, not kept as a cause: its response body could carry any value.
+ * no identity value and not the endpoint id, which endpoints name in their errors and which stays in the local .env
+ * (spec 012, decision 1a). The original error is dropped, not kept as a cause: its response body could carry any value.
  */
-const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity, fail: Fail): Promise<GenerateResult> =>
+const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity, endpointModel: string, fail: Fail): Promise<GenerateResult> =>
   Promise.resolve(doGenerate()).catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    return fail(
-      'endpoint_error',
-      new Error(leaks(message, identity) ? 'The model endpoint failed; its error held an identity value and was withheld.' : message),
-    );
+    if (leaks(message, identity)) return fail('endpoint_error', new Error('The model endpoint failed; its error held an identity value and was withheld.'));
+    if (message.includes(endpointModel))
+      return fail('endpoint_error', new Error('The model endpoint failed; its error named the endpoint id and was withheld.'));
+    return fail('endpoint_error', new Error(message));
   });
 
 // JSON drops an undefined key, so a recording may omit it; the pass-through transform keeps the key required in the
