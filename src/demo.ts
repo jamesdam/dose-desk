@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AWAITING, REASONS, shown } from '../web/format.ts';
 import { settingsFrom } from './agent/model.ts';
@@ -138,4 +139,10 @@ export async function renderDemo({ cases, runs }: { readonly cases: string; read
     'Run pnpm ui to see the same scenes on screen, where answers and the approval are changed live.',
     '',
   ].join('\n');
+}
+
+if (import.meta.main) {
+  const tour = await renderDemo({ cases: 'data/cases', runs: 'runs' });
+  await writeFile('docs/demo.txt', tour);
+  process.stdout.write(tour);
 }

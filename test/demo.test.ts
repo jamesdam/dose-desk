@@ -96,3 +96,8 @@ test('a demo case with no recording fails the tour', async () => {
   await rm(join(cases, 'hard-01', 'recordings'), { recursive: true });
   await expect(renderDemo({ cases, runs: await mkdtemp(join(tmpdir(), 'demo-runs-')) })).rejects.toThrow(/recording/i);
 });
+
+// Spec 011 check 4 (invariant 9): the committed transcript is a fresh run's bytes, compared before anything is written.
+test('the committed docs/demo.txt equals a fresh run', async () => {
+  expect(await readFile('docs/demo.txt', 'utf8')).toBe(tour);
+});

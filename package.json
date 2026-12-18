@@ -15,6 +15,7 @@
     "ui": "vite",
     "generate": "node evals/generate.ts",
     "eval": "node evals/results.ts",
+    "demo": "node src/demo.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
