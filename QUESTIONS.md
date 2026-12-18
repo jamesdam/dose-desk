@@ -100,6 +100,7 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 ## Demo (spec 011)
 
 - 2026-12-18: **Which recordings the demo replays.** Spec 005 left real-model and tool-calling demo recordings to S6, and recording needs a key and spend. *Assumption (spec 011, decision 2a):* the demo replays the three hand-authored recordings, and the README says so. It shows the masking boundary, the verification and the engine, not a model's quality.
+- 2026-12-18: **Scene 2 and source switching.** SPEC.md's scene 2 has the booklet, the parent and an earlier clinic disagree, and invariant 12 lists switching a source on or off; `hard-01` holds one booklet and no screen switches a source. *Assumption (spec 011, coordinator decision for the owner):* the README describes `hard-01` as built and lists the rest as designed but not built; PR B corrects SPEC.md's scene 2 sentence.
 - 2026-12-18: **A deny-list of names in CI.** The local pre-commit check holds names that must not appear in the repository, so the list itself can't be committed. *Assumption (spec 011, decision 3a):* CI scans only for structural leaks (emails, absolute home paths, NRIC/FIN shapes). A name list in CI needs a repository secret the project owner creates (decision 3b).
 
 ## Resolved
