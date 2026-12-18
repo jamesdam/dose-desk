@@ -146,6 +146,21 @@ Verified at `9b4ad9a` against `origin/main` at `189ec2a` with `.env` absent and 
 - **Screen — PASS.** Ran `pnpm ui --host 127.0.0.1 --port 4312 --strictPort --bypass-lock` and opened `/?view=ops` and `/?case=routine-01` in a browser. The operations header said each possible booklet entry is read by code without an endpoint call and recordings are for evaluation only. The routine case rendered evidence and the assessment. Screenshots: `operations.png` and `routine-01.png` in the review directory `.local/reviews/012-prA2-shots/` outside the worktree.
 - **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `All matched files use Prettier code style!`, `Test Files 69 passed (69)`, `Tests 700 passed (700)`.
 
+### Check 6: the paid slice and the tier choice
+
+Run by the coordinator on 2026-12-18 at `origin/main` `293dff9` (PR A2 merged), in record mode into a scratch root outside the repo. Cases gen-001 to gen-010, at the small and mid tiers. Each assessment was scored with `score` from `evals/score.ts` against its expected file. The pre-fix figures are the pilot's (Where things stand).
+
+| Tier (list price, USD per MTok in / out) | Pre-fix assessed | Assessed | Critical errors | Verdicts correct | Model calls | Tokens in / out | Mean latency per case | Cost per case (list-price estimate) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| small ($0.10 / $0.50) | 3 / 10 | 7 / 10 | 0 | 44 / 67 | 32 | 87,587 / 14,204 | 7.6 s | $0.0016 |
+| mid ($2 / $10) | 2 / 10 | 7 / 10 | 0 | 44 / 67 | 29 | 76,859 / 8,457 | 7.6 s | $0.024 |
+
+- The three cases not assessed at either tier, gen-004, gen-006 and gen-007, escalate `entry_unreadable` on lines the code itself can't read. Code-read escalates the same three. The 23 verdicts not counted correct are those three cases' verdicts.
+- Four of the seven assessed cases are held for review, and each of those is expected to be held: an assessed case can still need a person.
+- The ten slice cases are among the 300 of the full run.
+- **Choice: small.** Both tiers qualify, with no critical error. They tie on cases assessed, so the cheaper one wins. Recorded before the full run.
+- Spend so far: about $1.34, including the pilot ($0.82) and an early slice on the PR A2 branch ($0.27).
+
 ## Code review
 
 ### PR A1
