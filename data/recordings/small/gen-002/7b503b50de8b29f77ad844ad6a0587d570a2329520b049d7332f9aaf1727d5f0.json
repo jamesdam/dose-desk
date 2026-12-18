@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2839,
+      "noCache": 2839,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 521,
+      "text": 521,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R8m8kNcFL3NAayzCEhcaTR",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 18 Jun 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 18 Jun 2026 Lot LH031G\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses, both dated 18 Jun 2026. S1-L3 is MMR, resolved to the approved product Priorix (measles, mumps, rubella). S1-L4 is varicella, resolved to the approved product Varivax (varicella), with lot LH031G. S1-L1 and S1-L2 are the header (name/ID and title) and record no dose. S2 (parent recall) is empty, so there are no recalled doses to follow up. The two doses cover different antigens, so they are not possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

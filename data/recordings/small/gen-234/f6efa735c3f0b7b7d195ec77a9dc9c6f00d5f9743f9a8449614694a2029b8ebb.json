@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2876,
+      "noCache": 2876,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 791,
+      "text": 791,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RAn2HwHCbAtUitL2oi1gZF",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 24 Dec 2025 Lot YE293J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 24 Dec 2025 Lot XC307I\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 13 May 2026 Lot KM501L\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: two MMR doses and one varicella dose. Priorix (S1-L3) and Varivax (S1-L4) are approved aliases. The alias \\\"MMR-II\\\" (S1-L5) resolves to M-M-R II with status \\\"proposed\\\", not approved, so that product identity should be confirmed. S1-L3 and S1-L5 are both MMR but on different dates (24 Dec 2025 and 13 May 2026) with different lots, so they are not treated as the same dose. S1-L4 is the only varicella dose in the booklet. S2-L1 is a parent's recall of a chickenpox vaccine given abroad; it is not a recorded dose and is listed as a lead to follow up, and it may or may not correspond to S1-L4. No possible duplicates were found.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

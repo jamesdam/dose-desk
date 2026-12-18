@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2251,
+      "noCache": 2251,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 361,
+      "text": 361,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018scTQsAi6YLoauR12GSx73",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FAfSoh2BjZkHSkw9zNzrHs",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01735oYyPxWzyXTMACsvmPrD",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR M-M-R II\"}"
+    }
+  ]
+}

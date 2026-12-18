@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2222,
+      "noCache": 2222,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 191,
+      "text": 191,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011u8Te7JquzqQbMmyrVLrND",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017Myb58FC3y6wQ63c4uu9M2",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    }
+  ]
+}

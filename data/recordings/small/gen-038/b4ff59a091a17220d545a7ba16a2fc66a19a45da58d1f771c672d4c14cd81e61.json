@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3255,
+      "noCache": 3255,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 759,
+      "text": 759,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CZUzLofjgne6wiWVPnNDXt",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28/09/2025 Lot HL431D\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 28/09/2025 Lot HL431D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 26/01/2026 Lot OO299L\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR Priorix 14/08/2026 Lot RM834N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four MMR dose lines, S1-L3 to S1-L6. There is no S2 source, so there are no recalled doses to follow up. S1-L3 and S1-L4 are identical (MMR Priorix, 28/09/2025, Lot HL431D) and share a date, so they may be the same dose entered twice. Please confirm with the booklet or clinic records whether this is a true second dose or a duplicate entry. S1-L6 is dated 14/08/2026; please check that this date is not in the future, since I could not verify today's date. I did not apply any schedule rules, because the only approved rules are for other vaccines or age windows and the MMR interval rules were not clearly applicable to this record.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

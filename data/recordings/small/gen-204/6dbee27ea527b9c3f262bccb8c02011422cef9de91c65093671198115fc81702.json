@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2282,
+      "noCache": 2282,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 386,
+      "text": 386,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JxTKKM3BvZ6Wwd6fgEvuMv",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01A8E9eoqkRHi7doD4iS8hGd",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QqnDPrR7Cr7GEJ31exmRLF",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Cacar air Varivax\"}"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2285,
+      "noCache": 2285,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 186,
+      "text": 186,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01V2sGs1r2bSDtb9kdMh9Tyn",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NTU89CfXPfEaGacVUBHCPU",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

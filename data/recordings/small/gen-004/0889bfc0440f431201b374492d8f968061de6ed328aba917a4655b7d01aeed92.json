@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2607,
+      "noCache": 2607,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 375,
+      "text": 375,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Rm3ekBup4JqkbaM4mdSnyv",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TWxYntU18K9kzPvgd28o1K",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01S8wuKrDQtdyTFZJwoPLZpY",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

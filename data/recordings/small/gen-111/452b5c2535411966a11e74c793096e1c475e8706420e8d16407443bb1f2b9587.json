@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2688,
+      "noCache": 2688,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 603,
+      "text": 603,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HwwEi3TvFXZWcHjWHSYFRr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 17/09/2026 Lot XA614A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one line that records a vaccine dose: S1-L3, varicella (Varivaks), dated 17/09/2026, lot XA614A. The alias lookup for \\\"Varivaks\\\" returned no match, so I could not confirm the product and antigen from the knowledge table; the entry is listed as written. S1-L1 (name and ID, redacted) and S1-L2 (heading) are not doses. No S2 lines were found, so there are no recalled doses to follow up. No possible duplicates: only one dose line exists. The record can be read safely, so no escalation was needed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

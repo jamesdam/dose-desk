@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2669,
+      "noCache": 2669,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 477,
+      "text": 477,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WJsq6Nc2gRQokzMRTnVZjH",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 25/07/2025 Lot HX016R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 08/10/2025 Lot ZD030M\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two doses, both measles-mumps-rubella (ROR). Line 3 is Priorix, dated 25/07/2025, lot HX016R. Line 4 is M-M-R II, dated 08/10/2025, lot ZD030M. Both product aliases resolved as approved. The two doses have different dates and lots, and the duplicate check found no pair that may be the same dose. There are no S2 recalled doses, so there are no leads. Line 1 (patient identifiers) and line 2 (booklet title) record no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

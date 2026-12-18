@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2229,
+      "noCache": 2229,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 364,
+      "text": 364,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ljju5fhcqVrMGU7YpepE5M",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019PSdrcbjpiCGVF4imQNZvY",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FR5niNEDUM96iJXfAwp4sw",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Prioriks\"}"
+    }
+  ]
+}

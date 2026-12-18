@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3171,
+      "noCache": 3171,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 502,
+      "text": 502,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XgTUX6nfnU64Mpt3LMTas3",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012MkxEgDPzbGYSYoN5cjXja",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR-type dose (M-M-R II) recorded 15 days after the Priorix dose on S1-L3, which is shorter than the 4-week minimum interval in rule R2. Confirm both doses were given and dates are correct.\"}"
+    }
+  ]
+}

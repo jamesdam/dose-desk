@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2258,
+      "noCache": 2258,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 292,
+      "text": 292,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RDFcKUoLtZgKrZS5arTVVD",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivaks\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017P5W5qgTJ6FGsi3jwno9nB",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3305,
+      "noCache": 3305,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 718,
+      "text": 718,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Tq9oqyeMvWGkjfm91uwmks",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Varivax dose recorded 14 days after the first (S1-L3, 16 Sep 2026). The approved interval rule R2 has a 4-week threshold, but the rule table does not say which vaccines it covers, so I could not confirm whether it applies to varicella. Please check the minimum interval for the varicella series.\"}"
+    }
+  ]
+}

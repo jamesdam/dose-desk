@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2319,
+      "noCache": 2319,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 370,
+      "text": 370,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DgbPT1rzenZ8k5YRcD5zP5",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RrFuZ5h3AsvS8X6npFxzNc",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix; Varicelle Varivax; ROR M-M-R II\"}"
+    }
+  ]
+}

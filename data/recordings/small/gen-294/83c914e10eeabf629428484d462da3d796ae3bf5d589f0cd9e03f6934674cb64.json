@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2951,
+      "noCache": 2951,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1101,
+      "text": 1101,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SJuTmf2Gz1ygmdca7EpUDf",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16 Dec 2025 Lot AH760Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 16 Dec 2025 Lot NR166X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 5 May 2026 Lot SD620E\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses, one per line 3 to 5. No S2 recall was provided, so there are no leads. Line 3 is MMR given as Priorix on 16 Dec 2025 (approved alias, measles, mumps, rubella). Line 4 is varicella given as Varivax on 16 Dec 2025 (approved alias, varicella). Line 5 is MMR given as M-M-R II on 5 May 2026 (measles, mumps, rubella). The \\\"MMR-II\\\" alias is only in proposed status in the knowledge table, so its product mapping should be confirmed. Lines 3 and 5 both contain MMR, but they have different dates (16 Dec 2025 and 5 May 2026) and different lots, so they are recorded as separate doses and not flagged as possible duplicates. Lines 3 and 4 share a date but have no common antigen. Schedule rules were not checked for this answer.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

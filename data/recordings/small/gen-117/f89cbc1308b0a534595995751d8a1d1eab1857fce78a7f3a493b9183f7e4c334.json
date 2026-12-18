@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3240,
+      "noCache": 3240,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1250,
+      "text": 1250,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VukjAYnqgEh4A8aSgUdUa7",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"Alias \\\"MMR-II\\\" resolves only as a proposed mapping (to M-M-R II), not an approved one. Product identity should be confirmed by a person.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W3EKZNDLN8AqQoPWtiU36R",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 27 Dec 2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 27 Dec 2025 Lot HH086T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 16 May 2026 Lot MS950I\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records three doses. S1-L3: Priorix (approved; measles, mumps, rubella), 27 Dec 2025. S1-L4: Varivax (approved; varicella), 27 Dec 2025, lot HH086T. S1-L5: MMR-II, 16 May 2026, lot MS950I. The MMR-II alias only resolves to a proposed mapping (M-M-R II), not an approved one, so that product identity needs confirmation; I logged a clarification request for S1-L5. S1-L3 and S1-L5 are both MMR-type doses but have different dates (about four and a half months apart), and the duplicate check flagged no pairs, so they are kept as separate doses. S2-L1 is a grandmother's recollection of a vaccine before a family trip, not a recorded dose. It has no product, date or lot, so it is only a lead to follow up with the family and the clinic records.\"}"
+    }
+  ]
+}

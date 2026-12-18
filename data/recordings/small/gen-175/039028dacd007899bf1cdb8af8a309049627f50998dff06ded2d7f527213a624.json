@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3044,
+      "noCache": 3044,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 654,
+      "text": 654,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BoD8383o5U1WBuKhN4EJtA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 26/10/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 26/10/2026\\\". The knowledge table did not resolve the product name \\\"MMR Prioriks\\\" (two lookups returned nothing), so its product, antigens and status are unconfirmed. The date 26/10/2026 should also be checked, since it may be a typo or a future date. I logged S1-L3 for clarification. The recollection S2-L1 is not a recorded dose; it is listed as a lead to follow up, since the grandmother's memory of a vaccine before a trip does not identify a product or date. No possible duplicates: there is only one booklet dose line.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

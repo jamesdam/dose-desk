@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3326,
+      "noCache": 3326,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1031,
+      "text": 1031,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B2ujZopY4SuQfNHeJ3LjDX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Dec 2025 Lot IW381Z\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 28 Dec 2025\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 17 May 2026 Lot TQ471V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 28 Dec 2025 (S1-L3), Varivax on 28 Dec 2025 (S1-L4), and MMR-II on 17 May 2026 (S1-L5). Priorix and Varivax resolved to approved products. The MMR-II alias is still proposed, not approved, though it resolves to M-M-R II with measles, mumps and rubella antigens. The two MMR doses (S1-L3 and S1-L5) are about four and a half months apart, and the duplicate check found no likely same-dose pairs. The mother's recall of an MMR dose abroad (S2-L1) is not a recorded dose; it is listed as a lead to verify against the foreign clinic's record. No dates of birth were in the record, so I did not assess the schedule against age thresholds.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

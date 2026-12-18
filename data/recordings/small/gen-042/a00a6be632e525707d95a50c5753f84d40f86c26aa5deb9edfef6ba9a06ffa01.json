@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2577,
+      "noCache": 2577,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 166,
+      "text": 166,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XFE2PaMp8bNuvdzZugAVVt",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3258,
+      "noCache": 3258,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 716,
+      "text": 716,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0189pSUQonKunh4BHwJhp6QC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 18.12.2025 Lot PS755M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 27.01.2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 16.06.2026 Lot GG364O\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 16.06.2026 Lot QB274D\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR (S1-L3 on 18.12.2025, S1-L5 on 16.06.2026) and two Varicella (S1-L4 on 27.01.2026, S1-L6 on 16.06.2026). Each is a separate dose on a different date or of a different product, and the duplicate check found no pairs that may be the same dose. The parent's recollection (S2-L1) is not a recorded dose; it is listed as a lead to follow up, because it names a vaccine but not the product, date or lot. Schedule thresholds were not applied, since the record gives no ages or intervals that need a verdict here.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

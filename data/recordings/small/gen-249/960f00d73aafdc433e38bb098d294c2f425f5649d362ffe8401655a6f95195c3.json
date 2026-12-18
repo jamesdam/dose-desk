@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3110,
+      "noCache": 3110,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 541,
+      "text": 541,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JB31g1CNGVBvhkVxKazAnw",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 08/10/2025 Lot RE262W\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR-type (measles, mumps, rubella) doses: Priorix dated 25/07/2025 (S1-L3) and M-M-R II dated 08/10/2025, lot RE262W (S1-L4). Both products are approved aliases for measles, mumps and rubella vaccines. No S2 recall lines are present, so there are no leads. The two entries are not flagged as possible duplicates: they are different products on different dates. The S1-L4 date is ambiguous. Read as day/month it is 8 October 2025 (used here, consistent with the French booklet and the DD/MM format of the other date). Read as month/day it would be 10 August 2025. A clarification was logged for the nurse to confirm it against the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

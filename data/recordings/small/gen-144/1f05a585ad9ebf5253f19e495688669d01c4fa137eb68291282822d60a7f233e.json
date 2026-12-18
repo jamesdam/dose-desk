@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3536,
+      "noCache": 3536,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 758,
+      "text": 758,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DhaRr39jUsK9wt2K7a4tuy",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0171ct8mVFSsKmBBX2wZHSWG",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR Priorix dose is recorded 14 days after the first (13 Oct 2026 and 27 Oct 2026). Please confirm the interval is valid under the applicable schedule rule, which has a 4-week threshold, and that both doses are genuine.\"}"
+    }
+  ]
+}

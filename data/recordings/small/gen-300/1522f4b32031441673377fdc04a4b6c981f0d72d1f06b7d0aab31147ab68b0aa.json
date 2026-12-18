@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2283,
+      "noCache": 2283,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 509,
+      "text": 509,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Hw7UXCQzqMiQvj7gTpiWKP",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01D8Rvxn581VT8uD1LxsUtxJ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LXvburkrPiFjxDxV1Y1GkQ",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    }
+  ]
+}

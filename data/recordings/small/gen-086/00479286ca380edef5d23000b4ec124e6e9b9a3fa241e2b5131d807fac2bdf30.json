@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3003,
+      "noCache": 3003,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 930,
+      "text": 930,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011JFoEWQ5wEZ4p3vUMT3tvb",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 15 Apr 2026 Lot VJ196E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 15 Apr 2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 14 Jun 2026 Lot TU970D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: S1-L3 is an MMR dose (Priorix, measles, mumps, rubella) given 15 Apr 2026, S1-L4 is a varicella dose (Varivax) given 15 Apr 2026 with no lot number written, and S1-L5 is a second varicella dose (Varivax) given 14 Jun 2026, lot TU970D. Both Priorix and Varivax aliases resolved as approved. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. S1-L4 and S1-L5 share the varicella antigen, but their dates are about two months apart, so they are separate doses and not duplicates. The duplicate check found no possible duplicate pairs. I did not run the schedule rules, so this record makes no verdict on whether the varicella interval is correct.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

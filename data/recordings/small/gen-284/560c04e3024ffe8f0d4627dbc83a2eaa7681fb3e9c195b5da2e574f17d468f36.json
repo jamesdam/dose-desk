@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2286,
+      "noCache": 2286,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 359,
+      "text": 359,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NUGVcY3gXPPQpcNZq3bSX5",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BRgZJv3NoDA5QBkRNThric",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicella Varivax\"}"
+    }
+  ]
+}

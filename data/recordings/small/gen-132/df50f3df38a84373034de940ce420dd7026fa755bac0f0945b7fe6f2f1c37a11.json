@@ -1,0 +1,45 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2315,
+      "noCache": 2315,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 481,
+      "text": 481,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DCVKrsFECeorQyhCueuG7G",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0197NAbXeKXbT5YAq6KNDQ2E",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JhTqmzczdJAQTNZjGbZPfP",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ECKpH2H9XBf63biC3SfWVF",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

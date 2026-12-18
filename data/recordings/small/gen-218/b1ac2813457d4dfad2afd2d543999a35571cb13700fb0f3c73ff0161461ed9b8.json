@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2672,
+      "noCache": 2672,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 733,
+      "text": 733,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018nyLS3bsqc4u1arZ6si8X6",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivaks 23/09/2026 Lot QX751T\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: Varizellen (varicella) Varivaks, dated 23/09/2026, lot QX751T. The alias lookup for \\\"Varivaks\\\" returned no resolution, so the product is identified only from the name as written. The date is in 2026, so please check it against today's date and the schedule. The recalled line S2-L1 is not a recorded dose. It is a lead: the grandmother recalls an unnamed vaccine before a family trip, with no date or product, and it should be followed up with the family and checked against the booklet. No other booklet dose lines exist, so no possible duplicate pairs were found.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

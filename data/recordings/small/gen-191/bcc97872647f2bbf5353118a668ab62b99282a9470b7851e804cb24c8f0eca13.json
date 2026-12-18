@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3262,
+      "noCache": 3262,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 465,
+      "text": 465,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W72z3BGDGKVKv1CAGjUkSt",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"The product alias \\\"MMR-II\\\" resolves only as proposed, not approved (maps to M-M-R II). Confirm the product recorded for this MMR dose on 20 May 2026.\"}"
+    }
+  ]
+}

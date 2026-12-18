@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2286,
+      "noCache": 2286,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 335,
+      "text": 335,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GcC6sWN8HqutQMqLFNAHSE",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016y3LWFzhKn9bvNY3aGGh26",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016bYqTLAd6DrNp38BvNdian",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; Varivax; MMR-II\"}"
+    }
+  ]
+}

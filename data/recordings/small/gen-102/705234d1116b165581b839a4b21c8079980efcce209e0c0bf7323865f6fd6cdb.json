@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2618,
+      "noCache": 2618,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 237,
+      "text": 237,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias lookup resolved only M-M-R II, so I'll check Priorix and Varivax separately."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YRnrk83da7udVaePKvy6hZ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017oyDeSgfbLLfu6vAN97Jj4",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    }
+  ]
+}

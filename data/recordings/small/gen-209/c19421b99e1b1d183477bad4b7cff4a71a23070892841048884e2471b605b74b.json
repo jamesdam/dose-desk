@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3153,
+      "noCache": 3153,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1087,
+      "text": 1087,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KEXS2s8GUrZHnZtTmYAyAm",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR (Priorix) dose recorded 14 days after S1-L3 (15 Oct 2026). The approved R2 threshold is 4 weeks, so the interval is shorter than that. Please confirm the dates and whether the dose was valid.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AQHznTNw48cDtsFTVMtxvz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15 Oct 2026 Lot FB756Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 29 Oct 2026 Lot GN272S (Riverside Clinic)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two MMR doses, both Priorix (measles, mumps, rubella): S1-L3 on 15 Oct 2026 (Lot FB756Q) and S1-L4 on 29 Oct 2026 (Lot GN272S, Riverside Clinic). They have different lots and dates, and the duplicate check found no likely duplicate pair. The interval between them is 14 days. The approved rule R2 threshold is 4 weeks, so this may be too short; I have flagged S1-L4 for clarification. The mother's recollection (S2-L1) of another MMR dose abroad is not a recorded dose. It is listed as a lead to follow up and is not counted as an entry.\"}"
+    }
+  ]
+}

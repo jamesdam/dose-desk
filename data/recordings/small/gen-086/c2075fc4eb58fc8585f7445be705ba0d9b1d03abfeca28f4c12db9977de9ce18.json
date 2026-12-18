@@ -1,0 +1,45 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2289,
+      "noCache": 2289,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 310,
+      "text": 310,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015x7dc1JY4qHWk6M6tmfHjv",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Y37yejpRnWBrmSNyYy6QCh",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TEEyex3FRmugnGcW37sWTg",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KVYjks9tM59DUK7QkrT1xz",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicela Varivax\"}"
+    }
+  ]
+}

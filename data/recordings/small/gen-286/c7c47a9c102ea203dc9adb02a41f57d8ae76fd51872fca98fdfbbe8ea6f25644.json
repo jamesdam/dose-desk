@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2842,
+      "noCache": 2842,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 594,
+      "text": 594,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EYHA6ozrunGfx4arivje4d",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product name \\\"ROR Prioriks\\\" does not match the knowledge table exactly. The closest approved alias is \\\"Priorix\\\" (measles, mumps, rubella). Please confirm the product, and check the date 23/10/2026, which may be a future or mistyped date.\"}"
+    }
+  ]
+}

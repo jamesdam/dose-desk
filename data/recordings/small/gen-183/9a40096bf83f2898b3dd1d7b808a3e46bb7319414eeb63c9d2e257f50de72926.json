@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2858,
+      "noCache": 2858,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 742,
+      "text": 742,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KEUBAf9XH92vENjgmYFpQY",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivaks 28/09/2026 Lot RI144N\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one recorded dose, S1-L3: a chickenpox vaccine recorded as \\\"Varivaks\\\", dated 28/09/2026, lot RI144N. The product alias \\\"Varivaks\\\" did not resolve in the knowledge table, so the product and antigen could not be confirmed from the record. I logged a clarification request on S1-L3 to check the product name, the date and the lot against vaccine stock. Lines S1-L1 (name and ID, redacted) and S1-L2 (heading) are not doses. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so I have listed it as a lead to follow up, with no product, date or antigen attributed. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2993,
+      "noCache": 2993,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 360,
+      "text": 360,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias lookup returned only the MMR-II alias, with status \"proposed\". I'll resolve the other two product names separately."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Nh16J5XLrXDcoYNXbkMQ86",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01H2z3E3DtoZ9nx4r9iKraHW",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    }
+  ]
+}

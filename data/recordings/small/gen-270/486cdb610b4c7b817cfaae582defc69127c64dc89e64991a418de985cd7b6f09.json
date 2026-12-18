@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2754,
+      "noCache": 2754,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 860,
+      "text": 860,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014mpKnh3EPhQjD9sPqtEZfY",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 08/10/2025 Lot EF205Y\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two MMR-type doses (measles, mumps, rubella), both approved products: Priorix on 25/07/2025 (S1-L3) and M-M-R II on 08/10/2025 (S1-L4, lot EF205Y). The dates are written day/month, as the 25/07 entry shows, so S1-L4 reads as 8 October 2025, 75 days after the first dose. The tool also reads it as 10 August 2025 (16 days after), but that reading conflicts with the record's date format. The two lines have no shared date reading, so they are not flagged as possible duplicates. No recalled (S2) doses exist in this record, and no schedule check was run.\"}"
+    }
+  ]
+}

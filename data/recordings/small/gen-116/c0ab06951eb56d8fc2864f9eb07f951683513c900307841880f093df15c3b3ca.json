@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3267,
+      "noCache": 3267,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 842,
+      "text": 842,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011kKbhfcUtXKqvt5t6ihdqG",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 20 Dec 2025 Lot FR474Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 29 Jan 2026 Lot KS744X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 18 Jun 2026 Lot CK416N\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 18 Jun 2026 Lot LI725L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 20 Dec 2025, M-M-R II on 18 Jun 2026) and two Varivax varicella doses (29 Jan 2026 and 18 Jun 2026). All product aliases resolved to approved products with the expected antigens. No possible duplicates were found: the lines have different products, dates and lot numbers. There are no recalled (S2) entries, so no leads. I did not run the schedule evaluation, so this record makes no claim about schedule compliance.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

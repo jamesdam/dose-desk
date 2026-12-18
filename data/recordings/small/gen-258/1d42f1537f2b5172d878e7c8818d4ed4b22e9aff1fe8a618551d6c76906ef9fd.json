@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3134,
+      "noCache": 3134,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 577,
+      "text": 577,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Bus4UXHUpbC2fwd9XwFxi9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 27/12/2025 Lot OG685J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 27/12/2025 Lot IH693X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 16/05/2026 Lot GN345L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses, one per line. S1-L3 is Priorix (measles, mumps, rubella) dated 27/12/2025. S1-L4 is Varivax (varicella) dated 27/12/2025. S1-L5 is M-M-R II (measles, mumps, rubella) dated 16/05/2026. The two MMR-type doses (S1-L3 and S1-L5) have different dates, so they are not flagged as possible duplicates. No recalled (S2) doses were provided, so there are no leads. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

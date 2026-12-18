@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3169,
+      "noCache": 3169,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 887,
+      "text": 887,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Faw7m5rAJ1GnpnNrUQL77y",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 13 May 2026 Lot GP357B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 28 May 2026 Lot WE127Y\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two doses, both approved aliases for measles-mumps-rubella products: Priorix on 13 May 2026 (S1-L3, lot GP357B) and M-M-R II on 28 May 2026 (S1-L4, lot WE127Y). The two doses have different dates, 15 days apart, and different products, so they are not listed as possible duplicates. The 15-day gap is shorter than the 4-week threshold in schedule rule R2 (approved, version 1). I did not check whether R2 applies to this pair of doses, so a nurse should confirm the interval. No recalled doses (S2) were provided, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

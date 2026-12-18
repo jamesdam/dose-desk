@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2906,
+      "noCache": 2906,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 553,
+      "text": 553,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WWJ8Wn7MTNNu6C2w3gfXmi",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 24/10/2026 Lot MD101P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 24/10/2026 Lot MD101P\"}], \"leads\": [], \"narrative\": \"The booklet has two dose lines, S1-L3 and S1-L4. Both read \\\"SRP Priorix 24/10/2026 Lot MD101P\\\". Priorix is an approved alias for a product covering measles, mumps and rubella. Both lines have the same product, the same date (2026-10-24) and the same lot, with 0 days between them. They are probably one dose written twice, so I have listed them as a possible duplicate. Please confirm with the nurse whether two doses were given or one was recorded twice. No parent recall (S2) is present, so there are no leads.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

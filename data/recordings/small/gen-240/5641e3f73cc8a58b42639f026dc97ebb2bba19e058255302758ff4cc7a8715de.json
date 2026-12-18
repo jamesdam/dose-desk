@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2655,
+      "noCache": 2655,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 152,
+      "text": 152,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JKfMGcAecwupAaWJcJcYZk",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicella\"}"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2263,
+      "noCache": 2263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 418,
+      "text": 418,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EHZcEqe9d82xXdwRLy832s",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KbdNYsVUG2qLXnmwLEcvn2",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015GjUDyiQ1um5VaJL1KMqR3",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

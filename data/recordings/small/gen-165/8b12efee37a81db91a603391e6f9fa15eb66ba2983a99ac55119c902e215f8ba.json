@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3263,
+      "noCache": 3263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 684,
+      "text": 684,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XtS9Jzy5AjNx2mEvWe3xtL",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Oct 2026 Lot OL625X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 28 Oct 2026 Lot WU204I (Klinik Melati)\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR (Priorix) doses, each covering measles, mumps and rubella. The alias \\\"MMR Priorix\\\" resolves to the approved product Priorix. The doses are 14 days apart (14 Oct 2026 and 28 Oct 2026) with different lot numbers, so they are recorded as separate doses and not as possible duplicates. The approved schedule rule R2 sets a 4-week threshold, and the 14-day gap falls short of it. I logged a clarification request on S1-L4 to confirm whether the dose was given early or the date is wrong. The schedule rules give thresholds only; I have not judged the record compliant or non-compliant. No S2 (parent recall) lines are present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

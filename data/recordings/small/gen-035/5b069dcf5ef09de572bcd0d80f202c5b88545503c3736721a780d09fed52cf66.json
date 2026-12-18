@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3284,
+      "noCache": 3284,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 609,
+      "text": 609,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GcAX8SMjWPkrK5ppkTVsmj",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Prioriks 31/10/2026 Lot IB098X\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"ROR Prioriks 31/10/2026 Lot IB098X\\\". The product name \\\"Prioriks\\\" did not resolve to any product, antigen or status in the knowledge table, so I could not confirm which vaccine it is or whether it counts as a valid ROR dose. The date 31/10/2026 should be checked against the original booklet, since it may be a future date or a transcription error. A clarification was logged for S1-L3. The S2 recall source is empty, so there are no recalled doses to follow up. No possible duplicates were found, as there is only one dose line. The lot number IB098X is recorded as written. The record was readable, so no escalation was needed.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3034,
+      "noCache": 3034,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 476,
+      "text": 476,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CZwVKs8tcyCSTDCXL4Vxpp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2025-09-09 Lot KF696L\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 2025-09-09 Lot HW806H\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 2026-01-27 Lot KU992G\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 2026-01-27\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses. Priorix (MMR, approved) is on S1-L3 dated 2025-09-09, and M-M-R II (MMR, approved) is on S1-L5 dated 2026-01-27. Varivax (varicella, approved) is on S1-L4 dated 2025-09-09 and S1-L6 dated 2026-01-27. No pair of entries shares both an antigen and a date, so no possible duplicates were found. S1-L6 has no lot number, so I logged a clarification request for it. No parent-recalled (S2) doses were present in this record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

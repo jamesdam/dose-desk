@@ -1,0 +1,45 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2288,
+      "noCache": 2288,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 532,
+      "text": 532,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RuVEpoHQkeNF4zZrDaQwMT",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B6WzUYF4D5ARzCcs3B25RA",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JQDgSSsr9kKVzK17KPUQVq",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix; ROR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014Ct2wWnK7FrZY9vJfoposX",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    }
+  ]
+}

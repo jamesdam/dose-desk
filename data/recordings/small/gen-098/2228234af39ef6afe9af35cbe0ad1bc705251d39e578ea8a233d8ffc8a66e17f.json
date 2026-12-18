@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2256,
+      "noCache": 2256,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 308,
+      "text": 308,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017GgoxdZ83LsmZ5dHB2Ypw4",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Prioriks\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2601,
+      "noCache": 2601,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 350,
+      "text": 350,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012zbphmNJ3jNZjjBEgyQzdd",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 14 Sep 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose: line 3, a varicella (chickenpox) dose given as Varivax on 14 Sep 2026. The alias \\\"Varivax\\\" resolves to an approved product, VARIVAX, covering varicella. Lines 1 and 2 are the patient header and a title, not doses. The recall source (S2) is empty, so there are no recalled doses to follow up. No possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3014,
+      "noCache": 3014,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 948,
+      "text": 948,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KwChFqfBxWgdmgPC3KCosh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29.09.2025 Lot SR797I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 27.01.2026 Lot JH712M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 15.08.2026 Lot WD771O\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three MMR doses: Priorix on 29.09.2025 (S1-L3), M-M-R II on 27.01.2026 (S1-L4) and Priorix on 15.08.2026 (S1-L5). Both products resolve to approved aliases covering measles, mumps and rubella. No recalled doses (S2) were supplied, so there are no leads. The duplicate check found no pairs that may be the same dose. I did not evaluate the schedule against these dates. The last dose, 15.08.2026, is dated later than the other two; I could not check it against today's date, so it may be worth confirming it is not a future-dated entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

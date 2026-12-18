@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3285,
+      "noCache": 3285,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1028,
+      "text": 1028,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017fqZuW3YEeaJ657NoKDzeX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 28/12/2025 Lot PU543G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 28/12/2025 Lot PU543G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 28/12/2025 Lot FM718N\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"ROR M-M-R II 17/05/2026 Lot TF325P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: Priorix (measles, mumps, rubella) on 28/12/2025 at S1-L3, an identical Priorix line on 28/12/2025 at S1-L4, Varivax (varicella) on 28/12/2025 at S1-L5, and M-M-R II (measles, mumps, rubella) on 17/05/2026 at S1-L6. All products resolved as approved. S1-L3 and S1-L4 have the same product, date and lot number, so they may be a double entry of a single dose; this needs confirmation against the physical booklet before either line is removed. S1-L5 is a different antigen and S1-L6 a different date and product, so they are not flagged. No recalled doses (S2) were provided, so there are no leads. I did not evaluate the schedule rules.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

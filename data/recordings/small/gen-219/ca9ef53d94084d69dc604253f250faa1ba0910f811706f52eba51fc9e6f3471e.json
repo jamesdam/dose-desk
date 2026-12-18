@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2616,
+      "noCache": 2616,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 448,
+      "text": 448,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014C8sSjaGJXUV1zrv6rJiAw",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25 Oct 2026 Lot KM039V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. Line 1 is the redacted name and ID, and line 2 is the heading. Line 3 records one vaccine dose: MMR Priorix, dated 25 Oct 2026, lot KM039V. The product alias resolves to Priorix (approved), which covers measles, mumps and rubella. No S2 recall lines are present, so there are no leads. Only one dose is recorded, so there are no possible duplicates. I did not check the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

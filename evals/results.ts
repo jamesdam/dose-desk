@@ -1,20 +1,28 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { settingsFrom } from '../src/agent/model.ts';
 import { readChild } from '../src/data/child.ts';
 import { assess } from '../src/decide/assess.ts';
 import { ALIASES, PRODUCTS } from '../src/knowledge/products.ts';
 import { RULES } from '../src/knowledge/rules.ts';
-import { assessByCode } from '../src/run.ts';
+import { assessByCode, runCase } from '../src/run.ts';
 import { readIndex } from '../src/server/ops.ts';
 import type { Antigen, Assessment, Entry, LineId } from '../src/types.ts';
+import { checkSummary, readSummary } from './recording-summary.ts';
 import { criticalCases, score, type CaseScore, type Expected } from './score.ts';
 import { PINNED, TEMPLATES, type DoseLabel, type PlanLabel } from './templates.ts';
 
-// Spec 010: the rows of the results table, run over the S5a cases with no model and no network.
+// Spec 010: the rows of the results table, run over the S5a cases with no network. Spec 012 adds the full system,
+// replayed from one tier's committed recordings.
 
 const CASES = 'data/generated';
 const EXPECTED = 'data/expected/generated';
+const LABEL = 'small';
+const RECORDINGS = join('data/recordings', LABEL);
+const NONE = { answers: [], travel: [], approvals: [] };
 
 const line = z.templateLiteral(['S1-L', z.number()]);
 const antigen = z.enum(['measles', 'mumps', 'rubella', 'varicella']);
@@ -103,29 +111,46 @@ export async function variantOne(id: string): Promise<{ readonly expected: Expec
 
 /** The code-read assessment: code points at every booklet line that may record a dose, with no model (spec 009). */
 export async function codeRead(id: string): Promise<{ readonly expected: Expected; readonly assessment: Assessment }> {
-  return { expected: await readExpected(id), assessment: await assessByCode(join(CASES, id), { answers: [], travel: [], approvals: [] }) };
+  return { expected: await readExpected(id), assessment: await assessByCode(join(CASES, id), NONE) };
 }
 
-type Row = (id: string) => Promise<{ readonly expected: Expected; readonly assessment: Assessment }>;
-type Scored = { readonly id: string; readonly score: CaseScore; readonly escalation?: string };
+/**
+ * The full system (variant 3): the agent's loop over the masked booklet, replayed from one tier's committed recordings,
+ * then verified and decided by code. Replay is forced whatever the environment says, so a missing recording fails the
+ * row. Each replayed call's usage is read back from the run's own log.
+ */
+export async function fullSystem(id: string, recordings = RECORDINGS) {
+  const runs = await mkdtemp(join(tmpdir(), 'eval-runs-'));
+  const agent = { settings: settingsFrom({ DOSE_DESK_MODEL: LABEL }), runs, recordingsOf: () => join(recordings, id) };
+  const assessment = await runCase(join(CASES, id), NONE, agent);
+  const [log] = await readdir(runs);
+  const events = (await readFile(join(runs, String(log)), 'utf8'))
+    .trimEnd()
+    .split('\n')
+    .map((line) => JSON.parse(line) as { event: string; usage?: unknown });
+  return { expected: await readExpected(id), assessment, usage: events.filter(({ event }) => event === 'model_call').map(({ usage }) => usage) };
+}
 
-const MEASURED = [
+type Row = (id: string) => Promise<{ readonly expected: Expected; readonly assessment: Assessment; readonly usage?: readonly unknown[] }>;
+type Scored = { readonly id: string; readonly score: CaseScore; readonly escalation?: string; readonly usage: readonly unknown[] };
+
+const CODE_ROWS = [
   { name: 'Variant 1: rules on a structured record built from the synthetic ground truth', run: variantOne },
   { name: 'Code-read assessment (no model)', run: codeRead },
 ] as const;
 const NOT_RUN = [
   {
     name: 'Variant 2: extraction and reconciliation, no investigation policies',
-    blockers: 'no switch separates the investigation policies from `decide`, and the generated cases have no model recordings',
+    blockers:
+      'no switch separates the investigation policies from `decide`; adding one touches the decision path for a row no reader needs, and a second recording run (spec 012)',
   },
-  { name: 'Full system (variant 3)', blockers: 'the generated cases have no model recordings' },
 ] as const;
 
 async function scoreRow(run: Row, ids: readonly string[]): Promise<Scored[]> {
   const scored: Scored[] = [];
   for (const id of ids) {
-    const { expected, assessment } = await run(id);
-    scored.push({ id, score: score(expected, assessment), ...(assessment.kind === 'escalated' && { escalation: assessment.reason }) });
+    const { expected, assessment, usage = [] } = await run(id);
+    scored.push({ id, score: score(expected, assessment), usage, ...(assessment.kind === 'escalated' && { escalation: assessment.reason }) });
   }
   return scored;
 }
@@ -134,8 +159,8 @@ const sum = (cases: readonly Scored[], pick: (score: CaseScore) => number) => ca
 const count = (cases: readonly Scored[], test: (score: CaseScore) => boolean) => cases.filter(({ score: one }) => test(one)).length;
 
 /** One line of the summary: a measure, its value on each measured row, and "not run" for the others. */
-const summaryLine = (measure: string, value: (cases: readonly Scored[]) => string | number, rows: readonly (readonly Scored[])[]) =>
-  `| ${measure} | ${rows.map((cases) => String(value(cases))).join(' | ')} | ${NOT_RUN.map(() => 'not run').join(' | ')} |`;
+const summaryLine = (measure: string, value: (cases: readonly Scored[], at: number) => string | number, rows: readonly (readonly Scored[])[]) =>
+  `| ${measure} | ${rows.map((cases, at) => String(value(cases, at))).join(' | ')} | ${NOT_RUN.map(() => 'not run').join(' | ')} |`;
 
 const tally = (cases: readonly Scored[], of: 'verdicts' | 'plans') => {
   const notReturned = sum(cases, (one) => one[of].notReturned);
@@ -182,11 +207,51 @@ function details(name: string, cases: readonly Scored[]): string {
   ].join('\n');
 }
 
+/** What the full-system row shows beside the code-read row, escalations included, read from both rows' cases. */
+function fullSystemNotes(codeRows: readonly Scored[], modelRows: readonly Scored[]): string {
+  const reasons = new Map<string, number>();
+  for (const { escalation } of modelRows) if (escalation !== undefined) reasons.set(escalation, (reasons.get(escalation) ?? 0) + 1);
+  const escalated = [...reasons.values()].reduce((total, n) => total + n, 0);
+  const unreadable = modelRows.filter(({ escalation }) => escalation === 'answer_unreadable');
+  const codeAssessed = unreadable.filter(({ id }) => codeRows.find((code) => code.id === id)?.escalation === undefined);
+  const turns = new Map(unreadable.map(({ id }) => [id, recordedTurns(id)]));
+  const besideClarification = unreadable.filter(({ id }) => turns.get(id)!.some((tools) => tools.includes('answer') && tools.includes('requestClarification')));
+  const spentBudget = unreadable.filter(({ id }) => {
+    const tools = turns.get(id)!.flat();
+    return !tools.includes('answer') && tools.length === 8;
+  });
+  return (
+    [
+      `- **What it shows:** the agent's loop on each corrupted booklet, its pointers verified and its verdicts decided by code. It assessed ${modelRows.length - escalated} of ${modelRows.length} cases and escalated ${escalated} whole: ${[...reasons].map(([reason, n]) => `${n} \`${reason}\``).join(', ')}. Every escalated case is listed below with its reason.`,
+      '- **An assessed case can still need review:** held for review means assessed, with items left for a person.',
+      '- **The ten cases used to choose the tier are among the 300.** The choice is recorded in spec 012 before the full run.',
+      `- **Against the code-read assessment:** the code-read assessment assessed ${codeAssessed.length} cases that the model escalated \`answer_unreadable\`. Of the model's ${unreadable.length} \`answer_unreadable\` cases, ${besideClarification.length} called \`requestClarification\` in the same turn as \`answer\`, which the strict answer rule refuses (spec 012, check 4), and ${spentBudget.length} spent all eight calls on queries, then replied in text with no \`answer\` call. Whether \`requestClarification\` should be allowed beside \`answer\` is an open question in QUESTIONS.md; the rule is unchanged here.`,
+    ].join('\n') + '\n'
+  );
+}
+
+/** The tools each of a case's recorded replies called, one list per turn. */
+function recordedTurns(id: string): string[][] {
+  const dir = join(RECORDINGS, id);
+  return readdirSync(dir).map((file) => {
+    const { content } = JSON.parse(readFileSync(join(dir, file), 'utf8')) as { content: { type: string; toolName?: string }[] };
+    return content.flatMap(({ type, toolName }) => (type === 'tool-call' && toolName !== undefined ? [toolName] : []));
+  });
+}
+
 /** The results table as Markdown: fixed case order, no timestamps or timings, so the same inputs give the same bytes. */
 export async function renderResults(): Promise<string> {
   const ids = (await readIndex(CASES)).map(({ case: id }) => id);
+  const summary = await readSummary(join(RECORDINGS, 'summary.json'));
+  const price = (perMillion: number) => `$${perMillion.toFixed(2)}`;
+  const fullName = `Full system (variant 3), ${summary.label} tier, ${price(summary.price.input)} / ${price(summary.price.output)} per million tokens list price`;
+  const MEASURED = [...CODE_ROWS, { name: fullName, run: fullSystem }];
+  const FULL = MEASURED.length - 1;
   const rows: Scored[][] = [];
   for (const { run } of MEASURED) rows.push(await scoreRow(run, ids));
+  const replay = checkSummary(summary, { label: LABEL, cases: rows[FULL]!.length, usage: rows[FULL]!.flatMap(({ usage }) => usage) });
+  const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+  const thousands = (n: number) => n.toLocaleString('en-US');
   const abstention = (kind: CaseScore['queue']['abstention']) => (cases: readonly Scored[]) => count(cases, (one) => one.queue.abstention === kind);
   const escalated = (truth: CaseScore['queue']['truth']) => (cases: readonly Scored[]) =>
     count(cases, (one) => one.queue.abstention === 'escalated' && one.queue.truth === truth);
@@ -221,9 +286,17 @@ export async function renderResults(): Promise<string> {
           `${count(cases, (one) => one.question.asked !== null)} (${count(cases, (one) => one.question.asked !== null && one.question.asked === one.question.expected)} of ${count(cases, (one) => one.question.expected !== null)})`,
         rows,
       ),
-      summaryLine('Model calls', () => 0, rows),
-      summaryLine('Processing time', () => 'not measured', rows),
-      summaryLine('Cost', () => 'not measured', rows),
+      summaryLine('Model calls', (cases) => cases.reduce((total, { usage }) => total + usage.length, 0), rows),
+      summaryLine('Tokens in / out', (_, at) => (at === FULL ? `${thousands(replay.input)} / ${thousands(replay.output)}` : '0 / 0'), rows),
+      summaryLine(
+        'Processing time',
+        (_, at) =>
+          at === FULL
+            ? `median ${seconds(summary.latencyMsPerCase.median)}, 90th percentile ${seconds(summary.latencyMsPerCase.p90)} per case, measured once at recording`
+            : 'not measured',
+        rows,
+      ),
+      summaryLine('Cost', (_, at) => (at === FULL ? `$${replay.cost.toFixed(2)} in all, list-price estimate` : 'not measured'), rows),
     ].join('\n') + '\n',
     // Beside the totals, so they aren't read as independent rule examples or returned verdicts (PR B code review, finding 3).
     [
@@ -236,13 +309,13 @@ export async function renderResults(): Promise<string> {
       '- **Critical error** (spec 010, decision 2): a confident verdict or plan unlike the expected one, after duplicate pairs are matched jointly; a confident verdict where ground truth has no item; or more doses of an antigen counted than the history gives. The headline counts cases; every violation is listed below.',
       "- **Verdicts and plans** are scored per line and antigen, and per antigen. An escalated case returns none, so its items are not returned. Variant 1 is scored against each template's clean labels, since it never sees the injected problems.",
       "- **The queue** (decision 3) uses the operations view's case status on both sides. A case escalated whole is counted apart from one held for review.",
-      '- **Model calls** are 0: neither measured row has a model in its path, and `evals/no-model.test.ts` fails if either builds one, for replay too. **Processing time** changes from run to run, so it is left out of this file. **Cost** in currency needs a sourced price per token.',
+      '- **Model calls** are 0 in the two code rows: neither has a model in its path, and `evals/no-model.test.ts` fails if either builds one, for replay too. Their **processing time** changes from run to run, so it is left out of this file.',
+      `- **The full-system row** replays each case's model calls from \`${RECORDINGS}/\`; calls and tokens are the recordings' own usage. Replay has no latency, so the time is from \`summary.json\` (${summary.measured}), by ${summary.latencyMsPerCase.method}; its label and counts are checked against this replay. The cost is an estimate at the ${summary.price.kind} read on ${summary.price.readOn}, not billing.`,
     ].join('\n') + '\n',
+    '## The full-system row\n',
+    fullSystemNotes(rows[1]!, rows[FULL]!),
     '## Rows not run\n',
-    NOT_RUN.map(
-      ({ name, blockers }) =>
-        `- **${name}:** ${blockers}. Recording the model once over these cases needs the project owner's key and spend (spec 010, decision 1b).`,
-    ).join('\n') + '\n',
+    NOT_RUN.map(({ name, blockers }) => `- **${name}:** ${blockers}.`).join('\n') + '\n',
     '## Datasets not scored here\n',
     [
       '- **(a) Rule cases:** the examples in `test/knowledge/rule-examples.ts`, each citing its source, run by the rule tests in `pnpm check`.',

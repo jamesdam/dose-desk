@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3040,
+      "noCache": 3040,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 588,
+      "text": 588,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R6hUB1q1mXXeo38fLYM17N",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30/03/2026 Lot ID030X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 30/03/2026 Lot TR315I\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 29/05/2026 Lot AY822K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR (Priorix, measles/mumps/rubella) on 30/03/2026 (S1-L3), and two Varivax (varicella) doses, on 30/03/2026 (S1-L4) and 29/05/2026 (S1-L5). Both aliases resolved as approved. No S2 recall lines are present. The duplicate check found no pairs: the two Varivax doses share an antigen but fall on different dates, so they are recorded as separate doses. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

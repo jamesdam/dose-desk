@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3489,
+      "noCache": 3489,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 518,
+      "text": 518,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01U851c1q8AMHpNGV4ZaMFoG",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"MMR Priorix dose dated 08.08.2026 has no lot number, unlike the two earlier doses, and its date is later than the others. Please confirm the date and lot against the vaccine record.\"}"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2312,
+      "noCache": 2312,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 493,
+      "text": 493,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ETCRfWP3dXLgACkQbssunc",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EDpkMd7BJznEn2AZG9MrVY",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UxjppBPcbYRpPrRiZb6NQw",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix 27 Dec 2025 Lot BY028E; Varizellen Varivax 27 Dec 2025 Lot XC324X; MMR MMR-II 16 May 2026\"}"
+    }
+  ]
+}

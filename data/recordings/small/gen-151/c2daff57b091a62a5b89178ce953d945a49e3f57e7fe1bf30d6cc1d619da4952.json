@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3241,
+      "noCache": 3241,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 661,
+      "text": 661,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Nf8dVMD5rZboR31ntJxC1Z",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 22/10/2025 Lot KE407K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 22/10/2025 Lot KE407K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 22/10/2025 Lot LZ736V\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"SRP M-M-R II 21/12/2025 Lot EX436R\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varicela Varivax 21/12/2025 Lot PY995I\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five dose lines, all recorded with dates and lot numbers: MMR-type doses (Priorix on 22/10/2025 and M-M-R II on 21/12/2025) and varicella (Varivax on 22/10/2025 and 21/12/2025). S1-L3 and S1-L4 are identical (same product, date and lot KE407K), so they may be a double entry of a single dose; the record does not show whether two doses were actually given, so a nurse should confirm this. The other lines are distinct by date or product. No parent-recalled (S2) entries were present, so there are no leads. Schedule rules were not evaluated.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

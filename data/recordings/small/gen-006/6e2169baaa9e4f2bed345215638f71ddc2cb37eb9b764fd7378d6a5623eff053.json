@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2779,
+      "noCache": 2779,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 545,
+      "text": 545,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011XyUQmidaJWFpay4JgLi3c",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-04-21\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 2026-04-21 Lot CZ997G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 2026-06-20 Lot DF073V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines: MMR Priorix on 2026-04-21 (measles, mumps, rubella), and two Varicella Varivax doses, on 2026-04-21 (lot CZ997G) and 2026-06-20 (lot DF073V). Both product aliases resolved to approved products. The two Varivax doses are different dates and lots, so they are recorded as separate doses. No possible duplicates were found among the three lines. There are no parent-recalled (S2) entries, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

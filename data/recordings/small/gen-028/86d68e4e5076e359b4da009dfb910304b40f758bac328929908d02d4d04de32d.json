@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3184,
+      "noCache": 3184,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 661,
+      "text": 661,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017CFekjXieA346WWsBvRxV2",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27/12/2025 Lot QK214B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 27/12/2025 Lot DU282P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 16/05/2026 Lot VS378G\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses, one per line: L3 MMR Priorix on 27/12/2025, L4 Varicella Varivax on 27/12/2025, and L5 MMR M-M-R II on 16/05/2026. All three product aliases resolved as approved: Priorix and M-M-R II to measles, mumps and rubella, and Varivax to varicella. The duplicate check found no pairs. The two MMR doses have different dates and different lots, so they are recorded as separate doses and not flagged as the same dose. No recalled (S2) entries were present, so there are no leads. I did not evaluate the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2706,
+      "noCache": 2706,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 639,
+      "text": 639,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UCxf7D95Wnk57JRLEAvonx",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16.10.2026 Lot YM344S\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient name and ID, which is redacted, and S1-L2 is the booklet title, so neither records a dose. S1-L3 records one MMR dose: Priorix, dated 16.10.2026, lot YM344S. The alias \\\"Priorix\\\" resolves to an approved product, Priorix, covering measles, mumps and rubella. The recall source (S2) is empty, so there are no recalled doses to follow up. Only one dose is recorded, so there are no possible duplicates. I did not check the 2026 date against today's date, so the nurse may want to confirm that the date is correct.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2895,
+      "noCache": 2895,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 844,
+      "text": 844,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Cks1YqpwWoXrNr19NK7XMj",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 17/10/2025 Lot OF023Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 17/10/2025 Lot OF023Y\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 17/10/2025 Lot IL498I\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 16/12/2025 Lot FC329X\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varicella Varivax 16/12/2025 Lot HS946R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has seven lines. S1-L1 is the name and ID line and S1-L2 is the heading; neither records a dose. Five lines record vaccine doses: MMR Priorix on 17/10/2025 (S1-L3 and S1-L4), Varicella Varivax on 17/10/2025 (S1-L5), MMR M-M-R II on 16/12/2025 (S1-L6) and Varicella Varivax on 16/12/2025 (S1-L7). S1-L3 and S1-L4 are identical in product, date and lot, so they may be a double entry of one dose. The record shows only one MMR Priorix dose on 17/10/2025, not two, so I have not merged them; the nurse should confirm whether one dose was given. S1-L6 is a second MMR dose, given about two months after the first, with a different product (M-M-R II); the record does not state whether this is a planned second dose or a repeat. No recalled (S2) doses were reviewed, so there are no leads.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

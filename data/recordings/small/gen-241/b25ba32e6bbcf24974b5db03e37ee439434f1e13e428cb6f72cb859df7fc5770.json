@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2620,
+      "noCache": 2620,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 414,
+      "text": 414,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "Booklet has two MMR Priorix dose lines (S1-L3, S1-L4). The grandmother's recall (S2-L1) is not a recorded dose, so it becomes a lead. I'll check the product aliases and whether the two doses could be duplicates."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WCchUhBSzrXNg1eoQRiRB6",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MPfJwdxDvgCdTSSs9UMYa8",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    }
+  ]
+}

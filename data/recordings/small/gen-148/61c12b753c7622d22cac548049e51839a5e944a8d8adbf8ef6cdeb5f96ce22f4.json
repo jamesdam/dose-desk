@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3779,
+      "noCache": 3779,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 848,
+      "text": 848,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AZALTxHPChGTDpmyYmKh6r",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 15 Sep 2026 Lot SA123O\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 29 Sep 2026 (Clinique des Lilas)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): S1-L3 on 15 Sep 2026 and S1-L4 on 29 Sep 2026. S1-L1 and S1-L2 are header lines, not doses. S2 is empty, so there are no recalled doses to follow up. The two doses are 14 days apart, with different dates, so they are not flagged as possible duplicates. The interval is shorter than the 4-week threshold in rule R2, but I did not confirm that R2 applies to varicella, so the second dose is flagged for a nurse to check against the schedule (S1-L4 clarification logged). No other verdict is given.\"}"
+    }
+  ]
+}

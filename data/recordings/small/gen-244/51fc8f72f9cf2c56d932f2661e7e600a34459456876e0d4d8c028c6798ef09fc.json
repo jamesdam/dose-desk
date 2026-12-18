@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2741,
+      "noCache": 2741,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 772,
+      "text": 772,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RGGdkDzf3nmf5PXVJLqkEg",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 23/04/2026 Lot CO272N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 23/04/2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 22/06/2026 Lot GN186U\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: an ROR (measles, mumps, rubella) dose from Priorix on 23/04/2026 (lot CO272N), and two Varivax (varicella) doses, one on 23/04/2026 with no lot number written and one on 22/06/2026 (lot GN186U). Both Varivax doses are dated two months apart, so they do not share a date reading and are not flagged as possible duplicates. The Priorix and Varivax aliases both resolved to approved products. The S2 recall source is empty, so there are no leads to follow up. The 23/04/2026 Varivax line lacks a lot number, which a nurse may want to check against the record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

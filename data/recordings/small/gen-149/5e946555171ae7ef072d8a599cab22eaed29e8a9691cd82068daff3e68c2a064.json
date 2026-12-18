@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2314,
+      "noCache": 2314,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 448,
+      "text": 448,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UttVot8B3xDJpHVvko8j7x",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01X15ztEkZDb4KtXc3QSz3CH",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix 15/04/2024; Varicela Varivax 15/04/2024 Lot CR430X; SRP M-M-R II 25/07/2024 Lot YF841L; Varicela Varivax 09/11/2024 Lot HP123Z\"}"
+    }
+  ]
+}

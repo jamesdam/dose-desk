@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3583,
+      "noCache": 3583,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 762,
+      "text": 762,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01H4jViympGRBwzYFZpgzAJX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivax 10 Oct 2026 Lot HU925C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 24 Oct 2026 Lot JB227P (Riverside Clinic)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): 10 Oct 2026 (S1-L3) and 24 Oct 2026 (S1-L4). They are 14 days apart, which is shorter than the 4-week threshold in approved schedule rule R2. I logged a clarification request on S1-L4 for a nurse to check whether this dose is valid or needs review. I did not judge validity myself. The two entries are different dates, so they are not flagged as possible duplicates. The parent's recall of an MMR dose abroad (S2-L1) is not a recorded dose, so it is a lead only and has no booklet entry. It should be followed up for any written record from the clinic abroad.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

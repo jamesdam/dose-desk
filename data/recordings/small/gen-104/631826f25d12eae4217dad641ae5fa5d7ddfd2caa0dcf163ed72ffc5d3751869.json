@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2790,
+      "noCache": 2790,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 774,
+      "text": 774,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KrYkX4qcEgwtEbYeiNY7Wd",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Dec 2025 Lot LR164H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 28 Dec 2025 Lot FM567P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 17 May 2026 Lot GC130P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses: MMR Priorix on 28 Dec 2025 (S1-L3), Varicella Varivax on 28 Dec 2025 (S1-L4), and MMR MMR-II on 17 May 2026 (S1-L5). The S2 recall source is empty, so there are no recalled doses to follow up. The duplicate check found no pairs. The two MMR entries have different dates and lot numbers, so they are recorded as separate doses. I did not check the schedule rules against these dates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

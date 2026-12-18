@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2741,
+      "noCache": 2741,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 538,
+      "text": 538,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0165qPZu1VmvZRtwUbMt6Jh2",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14/04/2026 Lot BP269T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 14/04/2026 Lot TN622A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 13/06/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 14/04/2026 (S1-L3), and two Varivax varicella doses, on 14/04/2026 (S1-L4) and 13/06/2026 (S1-L5). Both product aliases resolved as approved: Priorix covers measles, mumps and rubella, and Varivax covers varicella. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. The two varicella doses have different dates, and the duplicate check found no pairs that may be the same dose. Line 1 (name and ID) is not a dose and was not entered.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3619,
+      "noCache": 3619,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1179,
+      "text": 1179,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UDG3tFCU2SVhfs47nkzbvN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30/04/2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 15/05/2026 Lot PG869L\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet records two MMR doses: Priorix on 30/04/2026 (S1-L3) and M-M-R II on 15/05/2026, lot PG869L (S1-L4). Both products are approved and contain measles, mumps and rubella. They have different products and dates, and the duplicate check found no match, so I did not pair them as one dose. The gap between the two doses is 15 days, which is under the 4-week threshold in approved rule R2. Please have a person check this interval against the schedule and clarify S1-L4; I could not log that note because the tool budget was used up. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so I have listed it only as a lead to follow up, with no entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3002,
+      "noCache": 3002,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 908,
+      "text": 908,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019FUa99GzkwqBnwhxeWtMXZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 01/01/2026 Lot ZD104S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 1 Jan 2026 Lot ZD104S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 01/01/2026 Lot QK234I\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 21/05/2026 Lot YF400B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all approved products. S1-L3 and S1-L4 are the same MMR Priorix dose written two ways: same product, same lot ZD104S, and both dates read as 1 January 2026. They are listed as a possible duplicate and should be checked before counting them as two doses. S1-L5 is a Varivax (varicella) dose on 1 January 2026, lot QK234I. S1-L6 is an M-M-R II (MMR) dose on 21 May 2026, lot YF400B, which is a different date and lot from the Priorix dose. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. The schedule rules were not checked, so no verdict is given on whether these doses meet the schedule.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

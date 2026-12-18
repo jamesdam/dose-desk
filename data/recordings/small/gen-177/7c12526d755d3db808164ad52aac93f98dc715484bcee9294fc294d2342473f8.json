@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3253,
+      "noCache": 3253,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 747,
+      "text": 747,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018LbdhtXsERvSHD87pyY4Qp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-09-29 Lot NJ399M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 2026-01-27 Lot KZ944R\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 2026-08-15 Lot RC483O\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records three MMR doses: 2025-09-29 (Priorix, lot NJ399M), 2026-01-27 (M-M-R II, lot KZ944R) and 2026-08-15 (Priorix, lot RC483O). Each has a different date and lot, and no possible duplicates were found. The parent recall source (S2) is empty, so there are no recalled doses to follow up. The record has no date of birth, so I could not check the doses against the schedule's age thresholds. The third dose is dated 2026-08-15; if that date is after today, it should be checked against the booklet.\"}"
+    }
+  ]
+}

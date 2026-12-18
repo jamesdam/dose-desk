@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2660,
+      "noCache": 2660,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 639,
+      "text": 639,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SpxT7Ga69hxf8EjGpcZ4g7",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 23 Jun 2026 Lot JG728U\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 23 Jun 2026\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has four lines. Lines 1 and 2 are the patient header and title. Two lines record doses: S1-L3, ROR Priorix on 23 Jun 2026 (lot JG728U), which resolves to the approved product Priorix covering measles, mumps and rubella; and S1-L4, Varicelle Varivax on 23 Jun 2026, which resolves to the approved product VARIVAX covering varicella. The two doses have different antigens and so are not possible duplicates. There is no parent-recalled source (S2) in this record, so there are no leads to follow up. I did not evaluate the doses against the schedule rules.\"}"
+    }
+  ]
+}

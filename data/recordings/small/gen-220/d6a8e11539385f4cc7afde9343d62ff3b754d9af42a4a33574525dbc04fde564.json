@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2688,
+      "noCache": 2688,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 416,
+      "text": 416,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Td1AdKMzv1kW7XFS5AvBnq",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product name \\\"Prioriks\\\" is not in the alias table (no match for \\\"MMR Prioriks\\\" or \\\"Prioriks\\\"); it is probably a misspelling of Priorix, the MMR brand. Date 31/10/2026 may be a future date or a typo; please confirm the date and product against the physical booklet and the vaccine lot.\"}"
+    }
+  ]
+}

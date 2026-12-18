@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3262,
+      "noCache": 3262,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 978,
+      "text": 978,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019d25AafqSvep8fS34DVi1f",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 28 Dec 2025 Lot JJ995B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 28 Dec 2025 Lot WN017Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 17 May 2026 Lot OH986Y\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet records three vaccine doses. S1-L3 (ROR Priorix, 28 Dec 2025) resolves to Priorix, an approved alias for measles, mumps and rubella. S1-L4 (Varicelle Varivax, 28 Dec 2025) resolves to VARIVAX, an approved alias for varicella. S1-L5 (ROR MMR-II, 17 May 2026) resolves to M-M-R II, but its alias is only proposed, not approved, so the product mapping should be confirmed. S1-L3 and S1-L5 both cover measles, mumps and rubella, but they have different dates (Dec 2025 and May 2026) and different lots, so they are treated as separate doses and not flagged as possible duplicates. S2-L1 is a recalled vaccine from the grandmother, not a recorded dose; it is listed as a lead to follow up, since the product, date and source are unknown. The S1-L1 and S1-L2 header lines record no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

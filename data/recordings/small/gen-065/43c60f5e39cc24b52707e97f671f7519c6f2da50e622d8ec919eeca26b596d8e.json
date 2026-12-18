@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3081,
+      "noCache": 3081,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 701,
+      "text": 701,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PXTExuaYERreAsWLvNkEhn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-04-19 Lot KO597F\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 2026-04-19 Lot AI018N\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 2026-06-18 Lot GT199V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses: MMR (Priorix, measles/mumps/rubella) on 2026-04-19, and two varicella (Varivax) doses on 2026-04-19 and 2026-06-18 with different lot numbers. Both Varivax lines share an antigen, but their dates differ and the duplicate check found no pair, so they are recorded as separate doses. No S2 recall is present, so there are no leads. Schedule compliance was not evaluated.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

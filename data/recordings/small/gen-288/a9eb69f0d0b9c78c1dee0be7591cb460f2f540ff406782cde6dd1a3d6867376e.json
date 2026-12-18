@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3341,
+      "noCache": 3341,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 972,
+      "text": 972,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Y6PzQCr8oDbLcpgK34YxV7",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024 Lot UF608A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 15/04/2024 Lot NO070L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot YW917O\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 09/11/2024 Lot EV225N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded doses, all with approved product aliases: Priorix (measles, mumps, rubella) on 15/04/2024, Varivax (varicella) on 15/04/2024 and 09/11/2024, and M-M-R II (measles, mumps, rubella) on 25/07/2024. No parent recall (S2) was provided, so there are no leads. The two MMR doses (Priorix on 15/04/2024 and M-M-R II on 25/07/2024) share antigens but have different dates, and the duplicate check found no pairs, so both are kept as separate doses. The two Varivax doses are likewise on different dates. The schedule rules were retrieved but I did not give a schedule verdict, since verdicts are for code alone.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

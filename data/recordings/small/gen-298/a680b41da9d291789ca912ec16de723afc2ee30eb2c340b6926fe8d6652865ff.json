@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3636,
+      "noCache": 3636,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1046,
+      "text": 1046,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018CHu1svngbGj8aZxCNA3DX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025 Lot FA237Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot TJ851N\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR doses (measles, mumps, rubella). Both products are approved aliases: Priorix and M-M-R II. S1-L3 is dated 25/07/2025 (25 July 2025). The date on S1-L4, 08/10/2025, is ambiguous: read as DD/MM it is 8 October 2025, and read as MM/DD it is 10 August 2025. The booklet's own format in S1-L3 is DD/MM, which favours 8 October, but the ambiguity is unresolved, and I logged a clarification request on S1-L4. The two doses are 16 days apart under the August reading and 75 days apart under the October reading. Both products share the same antigens, so under the August reading they could be the same dose recorded twice; I have listed them as a possible duplicate for review. No recalled (S2) doses were provided, so there are no leads. The schedule rules were checked, but no verdict is given here. Please confirm the S1-L4 date against the source vaccination register before relying on the dose interval.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

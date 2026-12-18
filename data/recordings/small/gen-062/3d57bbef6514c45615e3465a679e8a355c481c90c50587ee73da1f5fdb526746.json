@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2686,
+      "noCache": 2686,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 675,
+      "text": 675,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019o8zHV8ZMWCcyQqsbUFZ8w",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivaks 28/09/2026 Lot ID288D\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, Varicella, Varivaks, dated 28/09/2026, Lot ID288D. S1-L1 is the name and ID header and S1-L2 is the title, so neither is a dose. The alias lookup for \\\"Varivaks\\\" returned no resolution, so the product and antigen are taken as written on the line and not confirmed against the knowledge table. I did not run the schedule check. The S2 line is a grandmother's recollection of an unspecified vaccine before a trip, with no product or date. It is not a recorded dose, so it appears only as a lead to follow up and not as an entry. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

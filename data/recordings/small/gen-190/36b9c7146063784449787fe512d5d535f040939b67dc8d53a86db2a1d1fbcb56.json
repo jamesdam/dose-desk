@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2796,
+      "noCache": 2796,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 688,
+      "text": 688,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019K3DuERiMHnJbqPR7TiP96",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 16.10.2025 Lot WB063C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 16.10.2025 Lot EY223R\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 15.12.2025 Lot FU632C\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 15.12.2025 Lot CF720X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded doses: two ROR (MMR-type) doses and two varicella doses, on 16.10.2025 and 15.12.2025. Each vaccine appears on two different dates, two months apart, with different lot numbers, so they look like separate doses rather than duplicate entries. No parent-recalled (S2) entries exist, so there are no leads to follow up. The schedule was not evaluated in this review.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

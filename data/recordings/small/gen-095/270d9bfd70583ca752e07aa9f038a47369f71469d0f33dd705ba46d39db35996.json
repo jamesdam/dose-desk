@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3304,
+      "noCache": 3304,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 860,
+      "text": 860,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DtKZtGkg9u23RA1Ssh2zoh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 09/09/2025 Lot LP496G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 09/09/2025 Lot JC110T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 27/01/2026 Lot QD760R\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 27/01/2026 Lot JC510Y\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (S1-L3 on 09/09/2025 and S1-L5 on 27/01/2026) and two varicella doses (S1-L4 on 09/09/2025 and S1-L6 on 27/01/2026). The two MMR doses are about 140 days apart, and the duplicate check found no pairs that may be the same dose. The same applies to the two varicella doses. The record is readable. S2-L1 is a parent's recollection of an extra MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to follow up and is not counted as an entry. Verifying it would need the overseas clinic's record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

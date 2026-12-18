@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2693,
+      "noCache": 2693,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 357,
+      "text": 357,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The first lookup resolved only M-M-R II, so I'll check the other two product names directly."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0156xyXyodEBLbRxr1cj5Raa",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NJTGF1PhU6Api8sqkennM2",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    }
+  ]
+}

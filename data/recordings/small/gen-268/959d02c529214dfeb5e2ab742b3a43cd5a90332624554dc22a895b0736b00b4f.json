@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2664,
+      "noCache": 2664,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 619,
+      "text": 619,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Bbv6hxjinCq1weEgb2MJ1H",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 16 Apr 2026 Lot VV988Z\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 14 Aug 2026 Lot ZV153R\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR doses (measles, mumps, rubella). S1-L3 is Priorix, dated 16 Apr 2026, lot VV988Z. S1-L4 is M-M-R II, dated 14 Aug 2026, lot ZV153R. Both aliases resolved as approved products with the same antigens. The duplicate check found no pair: the products are different and the dates are four months apart, so they are recorded as two separate doses. No parent-recalled (S2) doses were present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

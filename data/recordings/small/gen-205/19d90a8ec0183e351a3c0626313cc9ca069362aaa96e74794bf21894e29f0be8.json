@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3023,
+      "noCache": 3023,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 880,
+      "text": 880,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DPqHmr5PnyU9eqWxyXVQ7e",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 16 Dec 2025 Lot QH032M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 16 Dec 2025 Lot SP618M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 5 May 2026 Lot LV271G\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"Three booklet doses are recorded. S1-L3 (Priorix, measles/mumps/rubella, 16 Dec 2025) and S1-L4 (Varivax, varicella, 16 Dec 2025) are approved products. S1-L5 (MMR-II, 5 May 2026) uses an alias whose status is proposed, not approved; it maps to M-M-R II, so the product name needs confirming, and a clarification was logged for it. No possible duplicates were found among the three booklet lines: the two MMR-type doses fall on different dates (16 Dec 2025 and 5 May 2026). The mother's recall (S2-L1) of another MMR dose abroad is not a recorded dose; it is a lead to follow up for records from that clinic.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

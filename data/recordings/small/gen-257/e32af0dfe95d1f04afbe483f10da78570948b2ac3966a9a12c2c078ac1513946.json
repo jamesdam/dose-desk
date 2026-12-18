@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3327,
+      "noCache": 3327,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 784,
+      "text": 784,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016a1CEUApE2TbzDdyPrSqvs",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16 Oct 2025 Lot NA641X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 16 Oct 2025 Lot WQ633S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 15 Dec 2025\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 15 Dec 2025 Lot QU941P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses on two dates. On 16 Oct 2025: MMR Priorix (S1-L3, lot NA641X) and Varivax varicella (S1-L4, lot WQ633S). On 15 Dec 2025: MMR M-M-R II (S1-L5, no lot number written) and Varivax varicella (S1-L6, lot QU941P). Product aliases resolved as approved: Priorix and M-M-R II cover measles, mumps and rubella; Varivax covers varicella. No S2 recall was provided, so there are no leads. No possible duplicates were flagged, and the two dose dates differ. The S1-L5 lot number is missing from the booklet and may need checking with the clinic.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

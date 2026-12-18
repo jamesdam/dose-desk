@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3463,
+      "noCache": 3463,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 610,
+      "text": 610,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014qHbLjRiZNLoCBY7FEwUSz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15 Apr 2026 Lot CM705J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 15 Apr 2026 Lot VR318X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 14 Jun 2026 Lot RS674A\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR (Priorix, measles/mumps/rubella) on 15 Apr 2026, and two Varivax (varicella) doses on 15 Apr 2026 and 14 Jun 2026 with different lot numbers. The two varicella doses are about two months apart and have different lots, so they are separate doses rather than duplicates; the duplicate check returned no pairs. No S2 recall lines are present, so there are no leads. Schedule rules were loaded but no schedule verdict was requested or given.\"}"
+    }
+  ]
+}

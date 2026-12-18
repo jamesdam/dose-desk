@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3524,
+      "noCache": 3524,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1141,
+      "text": 1141,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0143i4PL2JPoRMNTZBL3DbUF",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14/01/2026 Lot TK197Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 23/02/2026 Lot LI166L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 13/07/2026\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 13/07/2026 Lot HH280B\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 14/01/2026, lot TK197Q; M-M-R II on 13/07/2026, no lot number written) and two Varivax varicella doses (23/02/2026, lot LI166L; 13/07/2026, lot HH280B). Each product resolved to an approved alias. The two MMR doses share antigens but are 180 days apart, so they are not flagged as the same dose. The two Varivax doses have different dates. The Varivax dose on 13/07/2026 shares a date with the M-M-R II dose but a different product and antigen set, so it is not a duplicate. S1-L5 has no lot number, which the nurse may want to check against the vaccine record. S2-L1 is a parent's recollection of an MMR dose given abroad. It is not a recorded dose, so it is listed as a lead only and is not added as an entry. It should be followed up to obtain the clinic record. I did not run a schedule check, since the record does not include a date of birth.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

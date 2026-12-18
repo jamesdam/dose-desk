@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2568,
+      "noCache": 2568,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 626,
+      "text": 626,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Fnk1crjsSrw68QEfwEdBDk",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 2026-07-14 Lot ZU528B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 2026-07-29 Lot DM122Y\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has four lines. Line 1 is the patient identifier, which is redacted, and line 2 is the title. Two lines record vaccine doses: S1-L3, varicella (Varivax) dated 2026-07-14, lot ZU528B, and S1-L4, MMR (Priorix, ROR) dated 2026-07-29, lot DM122Y. The two doses are different vaccines with different antigens and dates, so they are not possible duplicates. There are no S2 recall lines, so no follow-up leads. The record is readable and no escalation was needed.\"}"
+    }
+  ]
+}

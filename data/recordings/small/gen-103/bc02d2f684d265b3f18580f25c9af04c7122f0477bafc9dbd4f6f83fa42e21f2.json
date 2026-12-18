@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3022,
+      "noCache": 3022,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 691,
+      "text": 691,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018VmJ5UstdnFMsHbiNjh8mf",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29/09/2025 Lot OZ068Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 27/01/2026 Lot OJ417Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 15/08/2026 Lot NE056S\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded MMR doses, all from approved products: Priorix (measles, mumps, rubella) and M-M-R II (measles, mumps, rubella). Dates are 29/09/2025, 27/01/2026 and 15/08/2026. No other S1 lines record doses. There is no S2 (parent recall) source, so there are no recalled-dose leads. The duplicate check found no pairs that may be the same dose. Verify that the 15/08/2026 date is not in the future, since I could not check today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

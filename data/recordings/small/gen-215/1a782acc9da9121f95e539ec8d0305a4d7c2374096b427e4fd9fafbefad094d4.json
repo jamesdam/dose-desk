@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2535,
+      "noCache": 2535,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 194,
+      "text": 194,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GtBYmfRpvxuBMN9HjaMCTq",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicela Varivaks 19/09/2026 Lot GY475V\"}"
+    }
+  ]
+}

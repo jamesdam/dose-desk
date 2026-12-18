@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2682,
+      "noCache": 2682,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 489,
+      "text": 489,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01H995Z8yii1Sp9s4Y1gFUQy",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivax 2026-10-10 Lot OK931T\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient name and ID, which are redacted, and S1-L2 is the heading \\\"Immunisation record\\\". Only S1-L3 records a vaccine dose: a varicella dose, Varivax, dated 2026-10-10, lot OK931T. The alias \\\"Varivax\\\" resolved to the approved product VARIVAX (version 1), antigen varicella. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. With one dose there are no possible duplicates to pair.\"}"
+    }
+  ]
+}

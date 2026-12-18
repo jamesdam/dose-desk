@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2600,
+      "noCache": 2600,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 470,
+      "text": 470,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LhKXyCZzrcveBVjXe3urAn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 2026-09-27\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 holds the patient's name and ID, which are redacted, and S1-L2 is the title \\\"Carnet de vaccination\\\". Only S1-L3 records a dose: a varicella dose, Varivax, dated 2026-09-27. The alias \\\"Varivax\\\" resolves to the approved product VARIVAX (version 1), antigen varicella. No parent-recalled (S2) lines exist, so there are no leads. No possible duplicates were found, since there is only one dose line. I did not run the schedule evaluation, so this entry is not checked against the schedule. The date 2026-09-27 may be in the future and should be verified against the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

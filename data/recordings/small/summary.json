@@ -1,0 +1,19 @@
+{
+  "label": "small",
+  "measured": "once, at recording, 2026-12-18; historical, not re-measured by replay",
+  "price": {
+    "currency": "USD",
+    "unit": "per million tokens",
+    "input": 0.1,
+    "output": 0.5,
+    "readOn": "2026-12-18",
+    "kind": "list price"
+  },
+  "cases": 300,
+  "calls": 974,
+  "latencyMsPerCase": {
+    "median": 7754,
+    "p90": 11206,
+    "method": "nearest rank over each case's summed call latency, escalated cases included"
+  }
+}

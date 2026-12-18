@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3208,
+      "noCache": 3208,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 520,
+      "text": 520,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01F7mgbNScKH4AWEAsd2Yied",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"3\", \"reason\": \"The product name \\\"Varivaks\\\" did not match any alias in the knowledge table, so its product and antigen are unconfirmed. The date 26/09/2026 should also be checked against the actual administration date, since it may be a typing error.\"}"
+    }
+  ]
+}

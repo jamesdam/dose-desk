@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2665,
+      "noCache": 2665,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 929,
+      "text": 929,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JF5oNpqoQypyb3mFcgYCRV",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product name \\\"Prioriks\\\" did not resolve to any alias in the knowledge table, so the product and antigens are unconfirmed. The date 20/10/2026 should also be checked against the record date.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Fwm6NCgn548qK9xyuxMz3y",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 20/10/2026 Lot ZE402Q\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, MMR Prioriks dated 20/10/2026, lot ZE402Q. The product name \\\"Prioriks\\\" did not resolve to any alias in the knowledge table, so its product and antigens are unconfirmed. I flagged S1-L3 for clarification, including the date. The parent's recall (S2-L1) of another MMR dose given abroad is not a recorded dose, so it is a lead to follow up and not an entry. No booklet lines were found to be possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

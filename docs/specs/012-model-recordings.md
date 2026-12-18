@@ -77,7 +77,7 @@ The evaluation has a full-system row: the 300 generated cases replayed from comm
   - the SDK's tool definition for `answer` (zod schema, no `execute`);
   - `node:fs` `mkdirSync` with `recursive`;
   - the existing scorer, run log, leak scan and results renderer.
-  - Hand-written: the summary reader and the nearest-rank percentile, a few lines each.
+  - Hand-written: the summary reader, a few lines. No percentile code is in the repo: `summary.json`'s median and 90th percentile were computed once by the coordinator from the recording run's logs, by nearest rank (rank = ceil(p × n)) over each case's summed `model_call` latency, all 300 cases, escalations included. The logs stay under the gitignored `runs/` and are not committed.
 - **New dependencies:** none.
 - **Out of scope:** variant 2; recording more than one tier in full; live calls in CI; prompt tuning beyond the lines above; any change to the code that decides.
 - **Split:** each commit passes `pnpm check`.
@@ -97,8 +97,8 @@ Test-first; each task has its own red and its own commit, and each commit passes
 | 3 | A1 | The run-log scan over both recording roots, with a planted leak (check 3; `test/invariants/run-logged.test.ts`) | A1 | `expected [] to deeply equal [ Array(1) ]` (planted leak under data/recordings/ not reached); `promise resolved "[]" instead of rejecting` (recording of an unknown case passed) | [x] |
 | 4 | A2 | The `answer` tool and its rules, the descriptions in the hash, the prompt and `escalate` wording; the demo recordings, mutation helpers and property fixture migrated; SPEC.md and ADR 0009 amended (checks 4, 5; `src/agent/loop.ts`, `src/agent/tools.ts`, `src/agent/model.ts`, `test/invariants/step-budget.test.ts`) | A2 | 17 answer-contract tests in `step-budget.test.ts`, e.g. `expected { kind: 'escalated', …(1) } to deeply equal { kind: 'answer', …(1) }` (seven queries then `answer` not accepted) and `expected { kind: 'answer', …(1) } to deeply equal { kind: 'escalated', …(1) }` (text read as the answer); `promise resolved "DefaultGenerateTextResult{ …(5) }" instead of rejecting` (a description change replayed the old recording); the honesty line's new wording not found in the tour and README | [x] |
 | 5 | A2 | The operations view, the tour, the transcript and the README say only the evaluation replays the model (check 5; `web/ops.tsx`, `src/demo.ts`) | A2 | `expected '...Read by code, no model. Generated cases have no recordings: ...' to contain 'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings are for the evaluation only.'` (ops header); the same for scene 3 of the tour and the README line | [x] |
-| 6 | B | `summary.json` read and checked against the replay; nearest-rank latency (check 8; `evals/recording-summary.ts`) | B | | [ ] |
-| 7 | B | The full-system row with the recordings, the summary, `evals/results.md` and the README, in one commit (checks 7–9; `evals/results.ts`, `evals/no-model.test.ts`) | B | | [ ] |
+| 6 | B | `summary.json` read and checked against the replay (check 8; `evals/recording-summary.ts`); its nearest-rank latency was computed once by the coordinator from the uncommitted run logs, not by repo code (Plan) | B | `Cannot find module './recording-summary.ts'`: no reader or check, so a mismatched label, case count or call count, a later call with no usage, and a summary of another shape all went unchecked | [x] |
+| 7 | B | The full-system row with the recordings, the summary, `evals/results.md` and the README, in one commit (checks 7–9; `evals/results.ts`, `evals/no-model.test.ts`) | B | `expected '# Evaluation results…' to contain '| Full system (variant 3), small tier…'` (row not run); `expected [ …(2) ] to have a length of 3` (no full-system listing); `fullSystem is not a function` (a missing recording under live settings untested); `expected '…Variant 2…' not to contain 'Full system'` (still listed as not run); README test: `expected '# Dose Desk…' to contain 'Full system (variant 3), small tier, …'` | [x] |
 
 ## Spec review
 
@@ -146,6 +146,31 @@ Verified at `9b4ad9a` against `origin/main` at `189ec2a` with `.env` absent and 
 - **Screen — PASS.** Ran `pnpm ui --host 127.0.0.1 --port 4312 --strictPort --bypass-lock` and opened `/?view=ops` and `/?case=routine-01` in a browser. The operations header said each possible booklet entry is read by code without an endpoint call and recordings are for evaluation only. The routine case rendered evidence and the assessment. Screenshots: `operations.png` and `routine-01.png` in the review directory `.local/reviews/012-prA2-shots/` outside the worktree.
 - **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `All matched files use Prettier code style!`, `Test Files 69 passed (69)`, `Tests 700 passed (700)`.
 
+### Check 6: the paid slice and the tier choice
+
+Run by the coordinator on 2026-12-18 at `origin/main` `293dff9` (PR A2 merged), in record mode into a scratch root outside the repo. Cases gen-001 to gen-010, at the small and mid tiers. Each assessment was scored with `score` from `evals/score.ts` against its expected file. The pre-fix figures are the pilot's (Where things stand).
+
+| Tier (list price, USD per MTok in / out) | Pre-fix assessed | Assessed | Critical errors | Verdicts correct | Model calls | Tokens in / out | Mean latency per case | Cost per case (list-price estimate) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| small ($0.10 / $0.50) | 3 / 10 | 7 / 10 | 0 | 44 / 67 | 32 | 87,587 / 14,204 | 7.6 s | $0.0016 |
+| mid ($2 / $10) | 2 / 10 | 7 / 10 | 0 | 44 / 67 | 29 | 76,859 / 8,457 | 7.6 s | $0.024 |
+
+- The three cases not assessed at either tier, gen-004, gen-006 and gen-007, escalate `entry_unreadable` on lines the code itself can't read. Code-read escalates the same three. The 23 verdicts not counted correct are those three cases' verdicts.
+- Four of the seven assessed cases are held for review, and each of those is expected to be held: an assessed case can still need a person.
+- The ten slice cases are among the 300 of the full run.
+- **Choice: small.** Both tiers qualify, with no critical error. They tie on cases assessed, so the cheaper one wins. Recorded before the full run.
+- Spend so far: about $1.34, including the pilot ($0.82) and an early slice on the PR A2 branch ($0.27).
+
+### PR B
+
+Verified at `5c76641` in a scratch archive of the branch with no `.env`, a cleared environment apart from the executable path and run settings, and outbound networking denied.
+
+- **Check 7, offline replay — PASS.** Ran `pnpm eval` and compared the fresh `evals/results.md` to the committed file with `cmp`. Output was `Outbound attempts: 0` from a scratch fetch and socket probe, and `cmp` exited 0. With one `gen-001` recording moved out of the scratch recording directories, `pnpm eval` exited 1 with `No recording for request 5efa01c0…`. The environment requested live mode and pointed at `http://127.0.0.1:1/v1` for the missing-file run.
+- **Check 7, CLI and copy — PASS.** Ran `DOSE_DESK_MODEL=small pnpm cli assess <case> --cases data/generated --recordings data/recordings`. Both the CLI and the evaluation row returned `assessed` for `gen-001` and `gen-002`, and `escalated` with `entry_unreadable` for `gen-004`. The README and results name variant 3 as the small tier at $0.10 / $0.50 per million tokens, explain that an assessed case can still need review, include the ten selection cases in the 300, and explain why variant 2 was skipped. Their figures agree with the table: 232 assessed (80 settled and 152 held), 68 escalated whole (45 expected settled and 23 expected held), zero critical errors, 974 calls and a $0.49 list-price estimate. The 68 escalation reasons in the results sum to 57 `entry_unreadable` and 11 `answer_unreadable`.
+- **Check 8, summary — PASS.** Changed `calls` from 974 to 973 in the scratch `summary.json` and ran `pnpm eval`. Exit 1, `The summary has 973 calls; the replay made 974`. The unchanged results show 2,653,413 input and 449,149 output tokens, with historical median 7.8 s and 90th percentile 11.2 s per case.
+- **Check 9, committed recording scan — PASS.** The repository suite ran the scan against the committed fixtures and the scratch tests for a planted leak and an orphan recording. The separate pre-push deny-list gate is assigned to the coordinator.
+- **Repository check — PASS.** `pnpm check` passed typecheck, lint, formatting and tests. Output included `All matched files use Prettier code style!`, `Test Files  70 passed (70)` and `Tests  711 passed (711)`.
+
 ## Code review
 
 ### PR A1
@@ -162,3 +187,11 @@ Review of `9b4ad9a`: APPROVE WITH CHANGES, two important findings, both resolved
 
 1. **A text-only reply could report a false budget overrun.** The finish-reason fallback in `src/agent/loop.ts` is removed; the call count alone is the budget check. Regression in `test/invariants/step-budget.test.ts`: a text-only first reply whose finish reason says tool-calls takes one turn and escalates `answer_unreadable` (red: `step_budget` returned).
 2. **The demo described two replay contracts.** The honesty line now reads "one replay per run, whose only call is the final answer" in the tour, the transcript and the README, since hard-01 is replayed once per reading. The README's unbuilt item is narrowed to multi-step investigation in the demo. The evaluation-only statement now names the recordings of the generated cases, on the screen, in the tour, the transcript and the README. The wording tests follow, and the operations screenshot is recaptured. This wording supersedes the lines quoted in check 5.
+
+### PR B
+
+Review of `5c76641`: APPROVE WITH CHANGES, three important findings, all resolved on `feat/012-recordings-b`.
+
+1. **The recordings keep the endpoint's own tool-call ids, whose format hints at the provider.** Coordinator decision, delegated by the project owner, who can overturn it: keep the data as recorded. QUESTIONS.md records it as settled, with the reason: rewriting would re-key every later turn and make the recordings differ from what the endpoint returned. A neutral rewrite is possible later with no model call. The data is unchanged.
+2. **Three README figures were not tied to the results.** `evals/readme.test.ts` now reads the 8, 11 and 10 unreadable-answer counts, and the single case that spent its calls, from the "Against the code-read assessment" bullet of `evals/results.md`, and checks the README sentence holds them.
+3. **The nearest-rank latency had no code in the repo.** Tasks row 6 and the Plan now say so: `summary.json`'s median and 90th percentile were computed once by the coordinator from the recording run's logs, by nearest rank (rank = ceil(p × n)) over each case's summed `model_call` latency, all 300 cases, escalations included, and the logs are not committed.

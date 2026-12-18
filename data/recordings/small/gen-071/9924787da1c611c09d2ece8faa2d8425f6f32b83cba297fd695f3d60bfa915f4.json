@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3362,
+      "noCache": 3362,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 632,
+      "text": 632,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0151DDmFekhMNBVHcEWmVAWa",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Apr 2026 Lot WF904Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 13 May 2026 Lot NJ241Q\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR doses: Priorix on 28 Apr 2026 (S1-L3, lot WF904Q) and M-M-R II on 13 May 2026 (S1-L4, lot NJ241Q). They are 15 days apart. Approved schedule rule R2 sets a 4-week threshold, and 15 days is shorter than that, so the interval needs review. I logged a clarification request on S1-L4 to confirm whether the interval is correct and whether both doses were given. Both lines are separate doses on different dates, so I did not list them as possible duplicates. No parent-recalled (S2) entries were present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

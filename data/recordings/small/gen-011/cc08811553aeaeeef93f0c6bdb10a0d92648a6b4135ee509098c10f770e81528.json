@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2784,
+      "noCache": 2784,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 744,
+      "text": 744,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VYLYQ37t7GhT6ghxKhStpq",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 22 Sep 2025 Lot FU480T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 20 Jan 2026 Lot CU458C\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 8 Aug 2026 Lot AF272M\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three MMR doses, each on its own line: Priorix on 22 Sep 2025 (S1-L3), M-M-R II on 20 Jan 2026 (S1-L4), and Priorix on 8 Aug 2026 (S1-L5). Both products resolve to approved aliases covering measles, mumps and rubella. The duplicate check found no pairs, since the three dates do not share a reading, so each line is treated as a separate dose. No recalled doses (S2) were supplied. Please confirm the 8 Aug 2026 date against today's date, as a future-dated dose would need checking.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

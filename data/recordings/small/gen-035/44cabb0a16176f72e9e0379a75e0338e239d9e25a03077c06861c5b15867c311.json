@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2637,
+      "noCache": 2637,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 447,
+      "text": 447,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01T1CT2pgJjAeQfz38VXBgst",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"3\", \"reason\": \"The product name \\\"Prioriks\\\" did not resolve to any known vaccine in the knowledge table, so the product, its antigens and whether it is a valid ROR dose cannot be confirmed. Please check the product name, the lot number IB098X and the date 31/10/2026, which may be a future date, against the original booklet.\"}"
+    }
+  ]
+}

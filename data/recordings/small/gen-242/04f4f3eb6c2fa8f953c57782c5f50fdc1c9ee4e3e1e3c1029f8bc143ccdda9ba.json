@@ -1,0 +1,31 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2632,
+      "noCache": 2632,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 336,
+      "text": 336,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "Booklet has two varicella dose lines, S1-L3 and S1-L4. I'll check whether they could be the same dose."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016EfJNakWzBqFaEvAfayKkM",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    }
+  ]
+}
