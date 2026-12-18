@@ -110,4 +110,23 @@ REQUEST CHANGES, six findings, all applied:
 
 ## Verification
 
+**PR A**, run at `659fa32` by an independent verifier against `main` at `26e4a44`; no key, no model, no network.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 1–3 | Scorer over all 300 cases | Scratch script: `assessByCode` on every generated case, then the scorer | 0 critical cases; 159 appropriate holds, 81 settled, 0 needless, 0 missed; 60 escalated (44 settled truth, 16 held); 10 questions of 10 expected. | Pass |
+| 1 | Hand scoring | Ten cases scored by hand from booklet, expected file and engine output (two each: clean, ambiguous date, unknown alias, duplicate, conflict), without the scorer's code | No disagreement with the scorer, item by item. | Pass |
+| 2 | Injected faults | Five faults in the engine output: a flipped `counts`, a held plan set to `due`, a conflict line counted, a duplicate counted twice, a valid dose rejected | Each reported critical with its case and line. | Pass |
+| - | Full check and parity | `pnpm check`; `cmp` against `main` | 604 tests; demo stdout byte-identical. | Pass |
+
+After the review fixes, at `239ad80`: `pnpm check` exits 0 (610 tests); the scratch run over 300 cases is unchanged (0 critical cases).
+
 ## Code review
+
+**PR A**, reviewed at `659fa32` with a scratch mutation sweep over all 300 cases: request changes. Plan flips, counted conflict lines, credited unsupported lines, escalations and the abstention split hold; +601 lines accepted unsplit.
+
+- A-F1 (critical): a duplicate pair's severity was judged per line, so both lines rejected (30 cases) or both counted beside an uncounted dose (7 cases) read as not critical. Fixed in `f961416` (each pair judged once per antigen). Coordinator decision: `does_not_count` with `needs_review` on a pair is wrong, not critical.
+- A-F2: `extraneous` wasn't treated as confident. Fixed in `086309c` (confident means not `needs_review`).
+- A-F3: a confident verdict with no expected item (a lead, an antigen the product lacks) was only "unexpected". Fixed in `239ad80` (critical too).
+
+None changes today's headline of 0.
