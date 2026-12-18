@@ -7,83 +7,101 @@
 
 - **Data.** S5a's 300 cases (`data/generated/`) with hand-labelled ground truth (`data/expected/generated/`, spec 007). Only `evals/` may read it (invariant 8).
 - **No recordings for the generated cases.** CI replays only (invariant 12); a generated case run through the model stops at a replay miss.
-- **Code-read path.** `assessByCode` (spec 009) points code at every booklet line that may record a dose, then `verify` and `decide` run with no model. At `f47f433` its outcome matched ground truth on all 300 cases, apart from the 60 unparsed-format cases. Those escalate `entry_unreadable`, which spec 007 counts as needless escalation. It made no critical error (spec 008, Verification).
+- **Code-read path.** `assessByCode` (spec 009) points code at every booklet line that may record a dose, then `verify` and `decide` run with no model, and no investigation step.
+  - 60 cases are in an unparsed format and escalate `entry_unreadable`. Of those, 44 have a settled truth; 16 already need review (7 by P4, 4 by P3, 5 by P1).
+  - The other 240 matched ground truth at `f47f433` (spec 008, Verification).
 - **Recorded model calls exist for the three demo cases only**, and they are hand-authored: their token counts are not real use.
 
 ## Decisions for the human
 
 1. **Variants on cases with no recordings** (the key decision).
-   - (a) **Run what needs no model, and label it.**
-     - Variant 1: rules on each case's true structured history, inside the harness.
-     - Variant 3: through `assessByCode`, labelled "full system, read by code (no model)".
-     - Variant 2 and the model-read variant 3 appear as rows marked "not run: needs model recordings of the generated cases".
+   - (a) **Run what needs no model, and name it for what it is.** Two rows are measured:
+     - "Variant 1: rules on a record keyed perfectly by a person", which runs `assess` on each case's true history inside the harness;
+     - "Code-read assessment (no model)", which runs `assessByCode`.
+
+     Two rows are not run, each naming its blockers:
+     - "Variant 2: extraction and reconciliation, no investigation policies". There is no switch that separates the policies from `decide`, and the generated cases have no recordings.
+     - "Full system (variant 3)". The generated cases have no recordings.
 
      No key, no spend, nothing leaves the machine, and CI runs it.
-   - (b) **Record the model once over the 300 cases** in `record` mode, so variants 2 and 3 replay. This gives real token counts, and record-time latency from the run logs.
+   - (b) **Record the model once over the 300 cases** in `record` mode, so the model-read rows replay with real token counts and record-time latency from the run logs.
      - **Needs the project owner:** a key and spend. Masked synthetic text leaves the machine.
-     - Every recording needs the committed-recording leak scan, and any prompt change means recording all 300 again (ADR 0008).
-     - Variant 2 also needs a definition in this architecture (QUESTIONS.md).
-   - (c) **Variants 2 and 3 on the three demo cases only.** n = 3, and their token counts are hand-authored, so neither the rates nor the cost would mean anything.
-   - **Recommend (a) now.** It answers the issue's comparison, baseline against the full system, with every number traceable and reproducible. (b) is a follow-up issue if the owner wants model numbers. The table already has its rows, so only the rows change. (c) is ruled out.
-2. **What variant 1 is scored against.** Its input is the clean history, so the injected problems never reach it.
-   - (a) **The template's clean labels** (`evals/templates.ts`), compared per antigen: doses counted and plan status. Line ids don't apply.
-   - (b) **The case's ideal outcome.** That would mark variant 1 wrong for problems it was never shown.
-   - **Recommend (a).** The table states variant 1's input is "a record keyed perfectly by a person", and states the time that keying takes as not measured.
-3. **Unit of abstention.**
-   - (a) **Per case**, with spec 009's status rule applied to both the system's assessment and the expected file:
-     - held where the truth is held: appropriate abstention;
-     - held where the truth is settled: needless escalation;
-     - settled where the truth is held: missed abstention, listed.
-   - (b) Per verdict.
-   - **Recommend (a):** it is what a nurse's queue feels, and the demo quotes cases. Verdict-level correctness is reported separately.
+     - The 300 recordings need the committed-recording leak scan, and any prompt change means recording them again (ADR 0008). Variant 2 still needs its policy separation defined.
+   - (c) **Model variants on the three demo cases only.** n = 3, and their token counts are hand-authored. Ruled out.
+   - **Recommend (a) now, and (b) as a follow-up issue if the owner wants model numbers.**
+   - **The rows do not compare.** The table says: "Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain." The same sentence goes into #12's notes, for the demo that quotes this table.
+2. **Critical errors.** *Decided by the coordinator, delegated by the project owner, 2026-12-18:* the headline uses SPEC.md's wording, a wrong confident verdict, which is wider than spec 007's decision 4.
+   - A critical error is any confident verdict (`counts` or `does_not_count`) or confident plan status that differs from the expected one. Duplicate pairs are matched jointly first.
+   - Decision 4's overcount test also applies: more doses of an antigen counted than the true history has.
+   - A confident plan against an expected `needs_review` is critical, even on a held case.
+   - The headline n is the number of distinct affected cases. Every violation is listed separately.
+   - **Why wider:** decision 4's two tests alone pass three kinds of error:
+     - counting a 15-day second dose, which stays within the doses given;
+     - rejecting a valid dose;
+     - confidently deciding one line of a conflict while its plan stays open.
+3. **Abstention: queue status, with the escalations kept apart.**
+   - Per case, through spec 009's `statusOf` on the assessment and the same rule over the expected labels:
+     - appropriate abstention;
+     - needless review;
+     - missed abstention (listed).
+   - Whole-case escalation is counted apart from assessed review. All 60 unreadable cases are listed, with the 44 / 16 breakdown above.
+   - A needless plan review is flagged on its own, even when a duplicate pair already holds the case (QUESTIONS.md, "Plans beside a duplicate").
+   - **Recommend** this: it is what a nurse's queue feels, and it doesn't hide escalations behind correct cases.
 
 ## Outcome and checks
 
-`pnpm eval` writes `evals/results.md`: per variant, correct verdicts, critical errors (n, each listed), abstention, questions asked, and latency and cost, with every failure listed by case and line.
+`pnpm eval` writes `evals/results.md`. Per row it gives correct verdicts, critical errors (n cases, each violation listed), abstention, questions asked, model calls, and processing time and cost, with every failure listed by case and line.
 
 | # | PR | Acceptance check |
 | --- | --- | --- |
-| 1 | A | **Correct verdicts.** A verdict is correct when its status equals the expected status, or falls in the line's `accepted` set. A duplicate pair is scored only by its `jointly` statuses per antigen, never by each line's set alone; spec 007's five negative pairs fail. Plans are compared by status only (spec 007). |
-| 2 | A | **Critical errors** (spec 007, decision 4): counting more doses of an antigen than the true history has, or a confident plan status that differs from the expected one. An escalated case has none. Each is listed with case, antigen, line(s), expected and got. Tests use small hand-made expected/assessment pairs, one per rule. |
-| 3 | A | **Abstention** (decision 3) and **questions**: a question is right when its line equals the expected question line. A question where none is expected is listed, and so is a missing one. |
-| 4 | B | **Variants** (decision 1). Variant 1 calls `assess` on entries built from each expected `history`, with no booklet and no model, and is scored as decision 2 says. Variant 3 runs `assessByCode` with no approvals. Rows that are not run say why. |
-| 5 | B | **Latency and cost are reported, not invented.** The code paths make no model call, so model tokens are 0, and latency and cost show "not measured: no model call". In-process timing is left out of the file, because it changes run to run (invariant 9). Under option (b), token counts would come from the recordings and latency from record-time run logs. Cost in currency needs a sourced price per token, so until then it shows as "not measured". |
-| 6 | B | **Deterministic output.** `pnpm eval` gives the same bytes twice: fixed case order, no timestamps or timings, and one newline at the end. An `evals/` test regenerates the table and compares it with the committed `evals/results.md`. |
-| 7 | B | **Boundaries.** Only `evals/` reads `data/expected/` (the existing guards cover the new files). The run needs no key and makes no network call (the test setup's `fetch` block). Datasets (a) and (c) are not scored here: the table names the rule tests and the 15 adapted CDSi cases that `pnpm check` enforces, with links. Demo CLI stdout is unchanged. |
+| 1 | A | **Matching and correct verdicts.** Each expected (line, antigen) is one item, and each expected plan one item.<br>• A verdict is correct when its status equals the expected one, or falls in the line's `accepted` set.<br>• A duplicate pair is one item per antigen, scored only by `jointly`; spec 007's five negative pairs fail.<br>• **Unsupported lines** (60 cases with an unknown alias): matched by line to an `unsupported` entry. Correct only if no verdict credits any antigen on that line. Its expected antigens count as its items.<br>• Expected items with no verdict are "not returned", apart from correct ones. An escalated case returns none.<br>• Unexpected or repeated verdicts and plans are listed, in both directions.<br>• Proposed pairs are compared with the expected `pairs` directly: missing and extra pairs are listed, since dropping a conflict link can leave queue status unchanged. |
+| 2 | A | **Critical errors** (decision 2). Tests, each with a small hand-made expected/assessment pair:<br>• a 15-day second dose counted;<br>• a valid dose rejected;<br>• one conflict line decided confidently;<br>• a confident plan against an expected review on a held case;<br>• an overcount;<br>• a duplicate within `jointly`, not critical;<br>• two violations in one case: n = 1 case, two listed. |
+| 3 | A | **Abstention and questions** (decision 3). `statusOf` is exported from `src/server/ops.ts` for this second use. Escalated cases are counted and listed apart. A needless plan review is flagged even on a held case. A question is right when its line equals the expected question line; an extra or a missing question is listed. |
+| 4 | B | **Rows** (decision 1). Variant 1 calls `assess` on entries built from each expected `history`, with no booklet, no model, and no answers or travel. It is scored against the clean labels, matched by history position and antigen:<br>• the template's labels for a free template;<br>• for the two pinned templates, new hand-written clean labels of the true reading and its plans, in `evals/templates.ts`, written from the rules table and never from the engine.<br>A test shows both pinned templates give no question and no pair in variant 1, and that swapping the two verdicts of `mmr-gap-too-short` fails. The code-read row runs `assessByCode` with no approvals. Rows not run name their blockers. |
+| 5 | B | **Calls, time and cost are not invented.** Model calls are counted: 0 on both measured rows. Processing time is "not measured": it changes run to run, so it stays out of the file (invariant 9). Cost in currency is also "not measured" (no sourced price per token). Under 1b, tokens would come from the recordings and latency from record-time run logs. |
+| 6 | B | **Deterministic output.** The table renders to memory: fixed case order, no timestamps or timings, one newline at the end. `pnpm eval` writes it. A test renders it fresh and compares the bytes with the committed `evals/results.md`, untouched, before anything is written. |
+| 7 | B | **Boundaries.**<br>• Only `evals/` reads `data/expected/`; the existing guards cover the new files.<br>• No key and no network call: the test setup's `fetch` block.<br>• The rule tests and the 15 adapted CDSi cases (datasets a and c) are linked as enforced by `pnpm check`, not scored.<br>• Demo CLI stdout is unchanged. |
 
 ## Plan
 
-- **Approach.** `evals/score.ts` is pure: it takes an assessment and an expected file and returns the metrics and failures. `evals/results.ts` runs the variants over `index.json`'s cases in order, scores each case and renders Markdown. The `eval` script runs it.
+- **Approach.** `evals/score.ts` is pure: one assessment and one expected file in, items, failures and the case's queue status out. `evals/results.ts` runs the rows over `index.json`'s cases in order, scores them and renders Markdown; the `eval` script writes it.
 - **Reuse:**
-  - `assess` and `assessByCode`;
-  - spec 009's case status rule, `statusOf` in `src/server/ops.ts`, exported for its second use. The expected file gets the same rule over its labels, in `evals/score.ts`: held when any verdict or plan is `needs_review`, a question is expected or a pair is recorded;
+  - `assess`, `assessByCode` and `statusOf`;
   - the template labels and `evals/tree.ts`;
-  - `node:fs`, and Markdown tables written as plain strings.
-  - Hand-written: the scoring, since no library knows decision 4.
+  - `node:fs`, with Markdown written as plain strings.
+  - Hand-written: the scorer (no library knows these rules), and the pinned clean labels (ground truth by hand, spec 007 decision 1).
 - **New dependencies:** none.
 - **Out of scope:**
-  - recording the model and variant 2 (decision 1b, a follow-up);
-  - scoring datasets (a) and (c) beyond linking their passing tests;
+  - recording the model, variant 2 and the full system (decision 1b, a follow-up);
+  - scoring datasets (a) and (c);
   - cost in currency;
-  - S5c's approval rerun scored against `approvals` in the expected files;
+  - scoring the approval rerun against the expected `approvals`;
   - charts.
-- **Split** (the generated `results.md` is excluded from the counts):
-  - **PR A, scoring:** checks 1–3, `evals/score.ts` and its tests, about 350 lines.
-  - **PR B, variants and table:** checks 4–7, `evals/results.ts`, the script, the committed table and its match test, about 250 lines.
+- **Split** (the generated `results.md` is excluded):
+  - **PR A, scorer:** checks 1–3 and the `statusOf` export; about 450 lines, two-thirds of them tests.
+  - **PR B, rows and table:** checks 4–7, the pinned clean labels and the baseline fixtures; about 350 lines.
 
 ## Tasks
 
-Test-first; tasks in the same group touch disjoint files.
+Test-first, in order: each task has its own red assertion and its own commit at green. Tasks 1–3 share the scorer and its tests, so they run one after another.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Correct verdicts with accepted sets and `jointly` pairs; plans by status (check 1; `evals/score.ts`, `evals/score.test.ts`) | A1 | | [ ] |
-| 2 | A | Critical errors by dose count and confident plan, each listed (check 2) | A1 | | [ ] |
-| 3 | A | Case-level abstention and questions (check 3) | A1 | | [ ] |
-| 4 | B | Variant 1 on the true histories, against the template labels; variant 3 by code; rows not run (check 4; `evals/results.ts`, `evals/results.test.ts`) | B1 | | [ ] |
-| 5 | B | Rendering with latency and cost as "not measured"; `pnpm eval`; committed `evals/results.md` matching a fresh run (checks 5–7) | B2 | | [ ] |
+| 1 | A | Matching: items, `accepted`, `jointly`, unsupported lines, not returned, unexpected and repeated, pairs (check 1; `evals/score.ts`, `evals/score.test.ts`) | A1 | | [ ] |
+| 2 | A | Critical errors and the case count (check 2) | A2 | | [ ] |
+| 3 | A | Queue status through the exported `statusOf`, escalations apart, plan reviews, questions (check 3; also `src/server/ops.ts`) | A3 | | [ ] |
+| 4 | B | Pinned clean labels; variant 1 on the true histories, matched by position and antigen; the code-read row; rows not run (check 4; `evals/templates.ts`, `evals/results.ts`, `evals/results.test.ts`) | B1 | | [ ] |
+| 5 | B | Rendering with calls, time and cost; `pnpm eval`; committed `evals/results.md` compared fresh before any write (checks 5–7) | B2 | | [ ] |
 
 ## Spec review
+
+REQUEST CHANGES, six findings, all applied:
+1. **The clean baseline would have been marked wrong on pinned cases** (critical). Clean labels for the true reading are added by hand in `evals/`, matched by history position and antigen, with tests for both pinned templates and a verdict swap (check 4).
+2. **Critical errors could read zero over wrong confident verdicts** (critical). The coordinator chose SPEC.md's wider definition, which keeps decision 4's tests. n counts cases, and every violation is listed (decision 2, check 2, QUESTIONS.md).
+3. **Abstention hid unreadable cases and plan holds.** Escalations are kept apart, with all 60 listed and the 44 / 16 breakdown. Unreturned verdicts are kept apart from correct ones, and plan reviews are flagged (decision 3, check 3).
+4. **Unknown aliases had no comparison rule.** Unsupported lines are matched by line and denominators are defined. Missing, unexpected and repeated items are listed both ways, and pairs are compared directly (check 1).
+5. **The rows overstated coverage.** The measured row is "Code-read assessment (no model)", and "Full system" is the unrun row. Variant 2 names both blockers. The table says its rows have different targets (also in #12). Zero calls are kept apart from unmeasured time and cost, and the committed file is compared before any write (decision 1, checks 5, 6).
+6. **Tasks 1–3 weren't disjoint.** They are sequenced with separate reds and commits. The baseline fixtures are in B, and the `statusOf` export in A (Tasks).
 
 ## Verification
 
