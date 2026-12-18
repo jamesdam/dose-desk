@@ -7,7 +7,7 @@ import { answerFrom, InputError, type Inputs } from '../decide/inputs.ts';
 import { POLICIES, type Policy } from '../knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import { RULES } from '../knowledge/rules.ts';
-import { readIdentity, runCase, sourcesOf, type Agent } from '../run.ts';
+import { inCase, readIdentity, runCase, sourcesOf, type Agent } from '../run.ts';
 import type { Answer, Assessment, CasePayload, CitedItem, KnowledgeItem, KnowledgeRef, Sources } from '../types.ts';
 
 const ITEMS: readonly (KnowledgeItem | Policy)[] = [RULES, PRODUCTS, ALIASES, POLICIES].flatMap((table) => Object.values(table));
@@ -86,7 +86,7 @@ export async function casePayload(caseDir: string, { answers, approvals }: Pick<
  * a file.
  */
 export function caseApi({ cases, runs }: { readonly cases: string; readonly runs: string }) {
-  const agent = { settings: settingsFrom({}), runs };
+  const agent = { settings: settingsFrom({}), runs, recordingsOf: inCase };
   return async (request: IncomingMessage, response: ServerResponse) => {
     const send = (status: number, body: object) => {
       response.writeHead(status, { 'content-type': 'application/json' });

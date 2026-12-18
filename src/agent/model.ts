@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
@@ -8,26 +8,45 @@ import type { Identity } from '../types.ts';
 import type { Failure, RunLog } from './log.ts';
 import { IdentityLeak, leaks, maskingMiddleware } from './mask.ts';
 
-/** ADR 0008. Replay needs no endpoint, so only record and live carry one. */
+/**
+ * The neutral labels a recording set is filed and hashed under (spec 012, decision 1a): committed files never name a
+ * model. `hand-authored` is the demo's hand-written replies, so only replay may use it.
+ */
+const LABELS = ['hand-authored', 'small', 'mid', 'large'] as const;
+export type Label = (typeof LABELS)[number];
+
+/** ADR 0008. Replay needs no endpoint, so only record and live carry one, with the endpoint's own model id. */
 export type Settings =
-  | { readonly mode: 'replay'; readonly model: string }
-  | { readonly mode: 'record' | 'live'; readonly model: string; readonly baseURL: string; readonly apiKey: string };
+  | { readonly mode: 'replay'; readonly model: Label }
+  | {
+      readonly mode: 'record' | 'live';
+      readonly model: Exclude<Label, 'hand-authored'>;
+      readonly endpointModel: string;
+      readonly baseURL: string;
+      readonly apiKey: string;
+    };
 
 type Env = Readonly<Record<string, string | undefined>>;
 type BaseModel = Parameters<typeof wrapLanguageModel>[0]['model'];
 type GenerateResult = Awaited<ReturnType<NonNullable<LanguageModelMiddleware['wrapGenerate']>>>;
 
-/** Unset, the model id is the one the committed hand-authored recordings are keyed by (QUESTIONS.md, model ids). */
+/** Unset, the label is the one the committed hand-authored recordings are keyed by (QUESTIONS.md, model ids). */
 export function settingsFrom(env: Env): Settings {
   const mode = env.DOSE_DESK_MODE ?? 'replay';
   const model = env.DOSE_DESK_MODEL ?? 'hand-authored';
+  // Checked before anything is read or written, so a label can never name a path or a model.
+  if (!isLabel(model)) throw new Error(`DOSE_DESK_MODEL must be one of ${LABELS.join(', ')}`);
   if (mode === 'replay') return { mode, model };
   if (mode !== 'record' && mode !== 'live') throw new Error(`DOSE_DESK_MODE must be replay, record or live, not ${mode}`);
-  const { DOSE_DESK_BASE_URL: baseURL, DOSE_DESK_API_KEY: apiKey } = env;
+  if (model === 'hand-authored') throw new Error(`DOSE_DESK_MODE=${mode} can't use the hand-authored label: it is for replay only`);
+  const { DOSE_DESK_BASE_URL: baseURL, DOSE_DESK_API_KEY: apiKey, DOSE_DESK_ENDPOINT_MODEL: endpointModel } = env;
   if (!apiKey) throw new Error(`DOSE_DESK_MODE=${mode} needs DOSE_DESK_API_KEY`);
   if (!baseURL) throw new Error(`DOSE_DESK_MODE=${mode} needs DOSE_DESK_BASE_URL`);
-  return { mode, model, baseURL, apiKey };
+  if (!endpointModel) throw new Error(`DOSE_DESK_MODE=${mode} needs DOSE_DESK_ENDPOINT_MODEL`);
+  return { mode, model, endpointModel, baseURL, apiKey };
 }
+
+const isLabel = (value: string): value is Label => (LABELS as readonly string[]).includes(value);
 
 type Transport = { readonly recordings: string; readonly identity: Identity; readonly log: RunLog; readonly fetch?: typeof fetch };
 
@@ -38,6 +57,10 @@ type Transport = { readonly recordings: string; readonly identity: Identity; rea
  */
 export function modelFor(settings: Settings, { recordings, identity, log, fetch }: Transport) {
   const { mode, model } = settings;
+  // One case folder, one recording run (spec 012 check 2): a retry never mixes its calls with a failed attempt's.
+  if (mode === 'record' && existsSync(recordings) && readdirSync(recordings).length > 0) {
+    throw new Error('The recordings folder already holds recordings; record into an empty one');
+  }
   const transport: LanguageModelMiddleware = {
     specificationVersion: 'v4',
     wrapGenerate: async ({ doGenerate, params }) => {
@@ -53,7 +76,8 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
         log({ event: 'failed', reason, mode, model, hash, latencyMs: performance.now() - started });
         throw error;
       };
-      const reply = mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, fail)).data;
+      const reply =
+        settings.mode === 'replay' ? replayed(file, hash, fail) : Reply.safeParse(await sent(doGenerate, identity, settings.endpointModel, fail)).data;
       if (!reply) return fail('endpoint_error', new Error('The model endpoint replied in a shape this project does not read'));
       const response = asRead(reply);
       // The reply as given and the reply as the caller reads it are both scanned: either can hold a value the other splits.
@@ -61,7 +85,10 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
       if (mode === 'record') {
         const written = `${JSON.stringify(response, null, 2)}\n`;
         attempt(
-          () => writeFileSync(file, written),
+          () => {
+            mkdirSync(recordings, { recursive: true });
+            writeFileSync(file, written);
+          },
           () => fail('write_failed', new Error(`Recording ${hash} could not be written to ${recordings}`)),
         );
       }
@@ -94,15 +121,16 @@ function attempt<T>(step: () => T, failed: () => never): T {
 
 /**
  * An endpoint error may echo the request or the provider's records, so only its message passes, and only if it holds
- * no identity. The original error is dropped, not kept as a cause: its response body could carry any value.
+ * no identity value and not the endpoint id, which endpoints name in their errors and which stays in the local .env
+ * (spec 012, decision 1a). The original error is dropped, not kept as a cause: its response body could carry any value.
  */
-const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity, fail: Fail): Promise<GenerateResult> =>
+const sent = (doGenerate: () => PromiseLike<GenerateResult>, identity: Identity, endpointModel: string, fail: Fail): Promise<GenerateResult> =>
   Promise.resolve(doGenerate()).catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    return fail(
-      'endpoint_error',
-      new Error(leaks(message, identity) ? 'The model endpoint failed; its error held an identity value and was withheld.' : message),
-    );
+    if (leaks(message, identity)) return fail('endpoint_error', new Error('The model endpoint failed; its error held an identity value and was withheld.'));
+    if (message.includes(endpointModel))
+      return fail('endpoint_error', new Error('The model endpoint failed; its error named the endpoint id and was withheld.'));
+    return fail('endpoint_error', new Error(message));
   });
 
 // JSON drops an undefined key, so a recording may omit it; the pass-through transform keeps the key required in the
@@ -158,7 +186,7 @@ function asRead({ content, ...reply }: z.infer<typeof Reply>): GenerateResult {
 /** In replay nothing may reach a network, so the adapter is never built and the base model refuses every call. */
 function baseModel(settings: Settings, fetch: typeof globalThis.fetch | undefined): BaseModel {
   if (settings.mode !== 'replay') {
-    return createOpenAICompatible({ name: 'endpoint', baseURL: settings.baseURL, apiKey: settings.apiKey, fetch })(settings.model);
+    return createOpenAICompatible({ name: 'endpoint', baseURL: settings.baseURL, apiKey: settings.apiKey, fetch })(settings.endpointModel);
   }
   const refuse = () => {
     throw new Error('Replay never calls a model');

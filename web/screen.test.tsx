@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
+import { inCase } from '../src/run.ts';
 import { bookletLines } from '../src/data/booklet.ts';
 import { readChild } from '../src/data/child.ts';
 import { writtenDates } from '../src/data/dates.ts';
@@ -22,7 +23,7 @@ afterEach(cleanup);
 /** A demo case's payload, as the API serves it, under the answers and approval records given. */
 async function payloadOf(caseId: string, answers: readonly string[] = [], approvals: readonly ApprovalRecord[] = []): Promise<CasePayload> {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  return casePayload(`data/cases/${caseId}`, { answers: answers.map(answerFrom), approvals }, { settings: settingsFrom({}), runs });
+  return casePayload(`data/cases/${caseId}`, { answers: answers.map(answerFrom), approvals }, { settings: settingsFrom({}), runs, recordingsOf: inCase });
 }
 
 const P5: ApprovalRecord = {

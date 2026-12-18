@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { generateText } from 'ai';
 import { describe, expect, test } from 'vitest';
 import { runLog } from '../../src/agent/log.ts';
@@ -31,7 +32,7 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
   const recorder = modelFor(settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' }), { recordings, identity: IDENTITY, log, fetch: endpoint().fetch });
   await generateText({ model: recorder, prompt: PROMPT });
 
-  const replayer = modelFor(settingsFrom({ DOSE_DESK_MODEL: 'stub' }), { recordings, identity: IDENTITY, log });
+  const replayer = modelFor(settingsFrom({ DOSE_DESK_MODEL: 'small' }), { recordings, identity: IDENTITY, log });
   await expect(generateText({ model: replayer, prompt: 'Marchetti, Leo' })).rejects.toThrow(IdentityLeak);
   await expect(generateText({ model: replayer, prompt: 'nothing recorded' })).rejects.toThrow(/No recording/);
 
@@ -39,23 +40,69 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
   expect(leaks(lines, IDENTITY)).toBe(false);
   expect(lines.map((line) => line.event)).toEqual(['model_call', 'blocked', 'failed']);
   const [call, blocked, missing] = lines;
-  expect(call).toMatchObject({ mode: 'record', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), usage: expect.anything() });
+  expect(call).toMatchObject({ mode: 'record', model: 'small', hash: expect.stringMatching(/^[0-9a-f]{64}$/), usage: expect.anything() });
   expect(call!.latencyMs).toBeTypeOf('number');
   expect(JSON.stringify(call!.request)).toContain('[REDACTED]');
   expect(blocked).toEqual({ event: 'blocked', reason: 'identity_leak' });
   expect(missing).toMatchObject({ event: 'failed', reason: 'missing_recording', mode: 'replay' });
 });
 
-// Spec 005 check 4: the same scan over every committed recording, against its own case's identity.
-test('no committed recording holds its case identity', async () => {
-  for (const caseId of await readdir('data/cases')) {
-    const identity = JSON.parse(await readFile(join('data/cases', caseId, 'identity.json'), 'utf8')) as Identity;
-    const dir = join('data/cases', caseId, 'recordings');
-    for (const file of await readdir(dir)) {
-      const recording: unknown = JSON.parse(await readFile(join(dir, file), 'utf8'));
-      expect(leaks(recording, identity), `${caseId}/${file}`).toBe(false);
+/** Every committed recording under a data root that holds its own case's identity: demo cases keep theirs in
+ * cases/<case>/recordings/, generated cases in recordings/<label>/<case>/ beside the label's summary.json. */
+async function leakingRecordings(root: string) {
+  const caseDirs = new Map<string, string>();
+  for (const set of ['cases', 'generated']) {
+    for (const caseId of await readdir(join(root, set))) caseDirs.set(caseId, join(root, set, caseId));
+  }
+  const folders = [...caseDirs].map(([caseId, dir]) => ({ caseId, dir: join(dir, 'recordings') })).filter(({ dir }) => existsSync(dir));
+  const generated = join(root, 'recordings');
+  for (const label of existsSync(generated) ? await readdir(generated) : []) {
+    for (const entry of await readdir(join(generated, label))) {
+      if (entry !== 'summary.json') folders.push({ caseId: entry, dir: join(generated, label, entry) });
     }
   }
+  const found: string[] = [];
+  for (const { caseId, dir } of folders) {
+    const caseDir = caseDirs.get(caseId);
+    if (caseDir === undefined) throw new Error(`Recordings in ${dir} belong to no known case`);
+    const identity = JSON.parse(await readFile(join(caseDir, 'identity.json'), 'utf8')) as Identity;
+    for (const file of await readdir(dir)) {
+      if (leaks(JSON.parse(await readFile(join(dir, file), 'utf8')), identity)) found.push(join(dir, file));
+    }
+  }
+  return found;
+}
+
+/** A copy of the case folders, so a test can plant recordings without touching the committed tree. */
+async function dataCopy() {
+  const root = await mkdtemp(join(tmpdir(), 'data-'));
+  await cp('data/cases', join(root, 'cases'), { recursive: true });
+  await cp('data/generated', join(root, 'generated'), { recursive: true });
+  return root;
+}
+
+// Spec 005 check 4: the same scan over every committed recording, against its own case's identity.
+test('no committed recording holds its case identity', async () => {
+  expect(await leakingRecordings('data')).toEqual([]);
+});
+
+// Spec 012 check 3: generated cases record under data/recordings/<label>/<case>/, so the scan reaches that root too.
+test('the scan finds a leak planted under the generated-case recordings root', async () => {
+  const root = await dataCopy();
+  const identity = JSON.parse(await readFile(join(root, 'generated', 'gen-001', 'identity.json'), 'utf8')) as Identity;
+  const planted = join(root, 'recordings', 'small', 'gen-001', 'planted.json');
+  await mkdir(dirname(planted), { recursive: true });
+  await writeFile(planted, JSON.stringify({ text: `Name: ${identity.name}` }));
+  await writeFile(join(root, 'recordings', 'small', 'summary.json'), JSON.stringify({ label: 'small' }));
+  expect(await leakingRecordings(root)).toEqual([planted]);
+});
+
+test('the scan fails on a recording whose case it cannot find', async () => {
+  const root = await dataCopy();
+  const orphan = join(root, 'recordings', 'small', 'gen-999', 'orphan.json');
+  await mkdir(dirname(orphan), { recursive: true });
+  await writeFile(orphan, '{}');
+  await expect(leakingRecordings(root)).rejects.toThrow(/gen-999/);
 });
 
 // Review finding 1: a blocked fragment never reaches the endpoint, and the run's only line is the block's reason.
@@ -78,6 +125,13 @@ describe.each(FRAGMENTS)('the fragment %j', (planted) => {
 
 const recordingsDir = () => mkdtemp(join(tmpdir(), 'recordings-'));
 
+/** A path holding a file, so no folder can be made beneath it. */
+async function fileAt() {
+  const path = join(await recordingsDir(), 'blocker');
+  await writeFile(path, '');
+  return path;
+}
+
 /** A recordings directory holding one recording for PROMPT, rewritten with the text given. */
 async function recordedAs(text: string) {
   const recordings = await recordingsDir();
@@ -95,7 +149,8 @@ const failures = {
   bad_recording: async () => ({ mode: 'replay' as const, recordings: await recordedAs('{ not json') }),
   endpoint_error: async () => ({ mode: 'record' as const, recordings: await recordingsDir(), fetch: endpoint(rejection, 400).fetch }),
   identity_leak: async () => ({ mode: 'record' as const, recordings: await recordingsDir(), fetch: endpoint(leakyReply).fetch }),
-  write_failed: async () => ({ mode: 'record' as const, recordings: join(await recordingsDir(), 'absent'), fetch: endpoint().fetch }),
+  // A parent that is a file: record mode creates missing folders, so only a path it can't create fails the write.
+  write_failed: async () => ({ mode: 'record' as const, recordings: join(await fileAt(), 'recordings'), fetch: endpoint().fetch }),
 };
 
 // Review finding 3: a failed call still leaves its run a record: exactly one line with mode, hash, elapsed time and
@@ -111,7 +166,7 @@ test.each(Object.entries(failures))('a fresh run failing with %s logs exactly on
   });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow();
   expect(await logLines(runs)).toEqual([
-    { event: 'failed', reason, mode, model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
+    { event: 'failed', reason, mode, model: 'small', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
   ]);
 });
 
@@ -128,7 +183,7 @@ test('a recording with null content logs exactly one bad_recording line and a sa
   });
   await expect(generateText({ model, prompt: PROMPT })).rejects.toThrow(/^Recording [0-9a-f]{64} is not a valid model response$/);
   expect(await logLines(runs)).toEqual([
-    { event: 'failed', reason: 'bad_recording', mode: 'replay', model: 'stub', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
+    { event: 'failed', reason: 'bad_recording', mode: 'replay', model: 'small', hash: expect.stringMatching(/^[0-9a-f]{64}$/), latencyMs: expect.any(Number) },
   ]);
 });
 

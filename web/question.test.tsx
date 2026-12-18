@@ -8,6 +8,7 @@ import { Readable } from 'node:stream';
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
+import { inCase } from '../src/run.ts';
 import { casePayload, caseApi } from '../src/server/api.ts';
 import type { CasePayload } from '../src/types.ts';
 import { expectEveryFactAtItsPath } from '../test/screen-paths.ts';
@@ -66,7 +67,11 @@ beforeAll(async () => {
 afterAll(() => new Promise((closed) => server.close(closed)));
 
 const hard01 = async (): Promise<CasePayload> =>
-  casePayload('data/cases/hard-01', { answers: [], approvals: [] }, { settings: settingsFrom({}), runs: await mkdtemp(join(tmpdir(), 'runs-')) });
+  casePayload(
+    'data/cases/hard-01',
+    { answers: [], approvals: [] },
+    { settings: settingsFrom({}), runs: await mkdtemp(join(tmpdir(), 'runs-')), recordingsOf: inCase },
+  );
 
 const statusesOf = (container: HTMLElement, line: string) =>
   [

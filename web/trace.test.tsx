@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
+import { inCase } from '../src/run.ts';
 import { answerFrom } from '../src/decide/inputs.ts';
 import { casePayload } from '../src/server/api.ts';
 import type { ApprovalRecord, CasePayload } from '../src/types.ts';
@@ -17,7 +18,7 @@ afterEach(() => {
 
 async function payloadOf(caseId: string, answers: readonly string[] = [], approvals: readonly ApprovalRecord[] = []): Promise<CasePayload> {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  return casePayload(`data/cases/${caseId}`, { answers: answers.map(answerFrom), approvals }, { settings: settingsFrom({}), runs });
+  return casePayload(`data/cases/${caseId}`, { answers: answers.map(answerFrom), approvals }, { settings: settingsFrom({}), runs, recordingsOf: inCase });
 }
 
 /** The row of a table whose header cell reads `name`, and its expandable trace whose summary starts with `label`. */
