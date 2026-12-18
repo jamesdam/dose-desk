@@ -1,7 +1,7 @@
 # 012. Model recordings and the full-system row
 
 - **Issue:** none yet (follows #11; the project owner provided an endpoint key and a $50 budget) · **Critical:** yes (the model step and the evaluation's headline) · **Invariants:** 7, 9, 10, 11, 12 (and 1, 8 kept) · **ADRs:** 0001, 0007, 0008, 0009
-- **Approved:**
+- **Approved:** coordinator, delegated by project owner, 2026-12-18. Decisions: 1a (neutral closed labels, endpoint id in local .env only), 2a (a final answer tool, strict), 3a (committed summary checked against the replay), and the review decisions as recorded.
 
 ## Where things stand
 
