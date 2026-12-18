@@ -88,7 +88,7 @@ Test-first, in order: each task has its own red assertion and its own commit at 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
 | 1 | A | Matching: items, `accepted`, `jointly`, unsupported lines, not returned, unexpected and repeated, pairs (check 1; `evals/score.ts`, `evals/score.test.ts`) | A1 | `evals/score.test.ts`: `Cannot find module './score.ts'`; no scorer existed | [x] |
-| 2 | A | Critical errors and the case count (check 2) | A2 | | [ ] |
+| 2 | A | Critical errors and the case count (check 2) | A2 | `evals/score.test.ts`, all seven decision 2 examples: `expected undefined to deeply equal [ { …(5) }, { …(5) }, { …(5) } ]` (15-day dose), `TypeError: Cannot read properties of undefined (reading 'map')` (rejected dose, conflict line), `… (reading 'filter')` (confident plan on a held case), `expected undefined to deeply equal [ { kind: 'overcount', …(4) }, …(2) ]`, `expected undefined to deeply equal []` (duplicate within `jointly`), `Target cannot be null or undefined` (two violations); no `critical` existed. The task 1 escalation test now also expects `critical: []` | [x] |
 | 3 | A | Queue status through the exported `statusOf`, escalations apart, plan reviews, questions (check 3; also `src/server/ops.ts`) | A3 | | [ ] |
 | 4 | B | Pinned clean labels; variant 1 on the true histories, matched by position and antigen; the code-read row; rows not run (check 4; `evals/templates.ts`, `evals/results.ts`, `evals/results.test.ts`) | B1 | | [ ] |
 | 5 | B | Rendering with calls, time and cost; `pnpm eval`; committed `evals/results.md` compared fresh before any write (checks 5–7) | B2 | | [ ] |

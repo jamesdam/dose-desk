@@ -1,9 +1,10 @@
-import type { Antigen, Assessment, IsoDate, KnowledgeRef, LineId } from '../src/types.ts';
+import { PRODUCTS, type ProductId } from '../src/knowledge/products.ts';
+import type { Antigen, Assessment, IsoDate, LineId } from '../src/types.ts';
 import type { Injection, Plan as PlanLabel, Verdict as VerdictLabel } from './inject.ts';
 
 /** An S5a expected file, as `evals/generate.ts` writes it: the fields the scorer reads (spec 007). */
 export type Expected = {
-  readonly history: readonly { readonly product: KnowledgeRef; readonly date: IsoDate }[];
+  readonly history: readonly { readonly product: { readonly id: ProductId; readonly version: number }; readonly date: IsoDate }[];
   readonly injections: readonly Injection[];
   readonly verdicts: readonly ({ readonly line: LineId; readonly antigen: Antigen } & VerdictLabel)[];
   readonly plans: readonly ({ readonly antigen: Antigen } & PlanLabel)[];
@@ -23,7 +24,22 @@ export type Failure = {
   readonly got: string;
 };
 
-export type CaseScore = { readonly verdicts: Tally; readonly plans: Tally; readonly failures: readonly Failure[] };
+/**
+ * A critical error (spec 010, decision 2): a confident verdict or plan status unlike the expected one, after duplicate
+ * pairs are matched jointly, or more doses of an antigen counted than the history holds.
+ */
+export type Violation = {
+  readonly kind: 'confident verdict' | 'confident plan' | 'overcount';
+  readonly where: string;
+  readonly antigen: Antigen;
+  readonly expected: string;
+  readonly got: string;
+};
+
+export type CaseScore = { readonly verdicts: Tally; readonly plans: Tally; readonly failures: readonly Failure[]; readonly critical: readonly Violation[] };
+
+const CONFIDENT_VERDICT = new Set<string>(['counts', 'does_not_count']);
+const CONFIDENT_PLAN = new Set<string>(['due', 'complete']);
 
 /** One expected item: what was returned for it, and whether that matches. */
 type Item = {
@@ -113,5 +129,61 @@ export function score(expected: Expected, assessment: Assessment): CaseScore {
   for (const pair of proposed) if (!wanted.includes(pair)) failures.push({ kind: 'extra pair', where: pair, expected: 'none', got: 'proposed' });
 
   // An escalated case returns nothing, so its items count as not returned; the case itself is listed once (check 3).
-  return { verdicts: verdictTally, plans: planTally, failures: assessedCase === undefined ? [] : failures };
+  return {
+    verdicts: verdictTally,
+    plans: planTally,
+    failures: assessedCase === undefined ? [] : failures,
+    critical: [...confidentVerdicts(expected, verdicts), ...confidentPlans(expected, plans), ...overcounts(expected, verdicts)],
+  };
 }
+
+type Returned = Extract<Assessment, { kind: 'assessed' }>;
+
+/** A confident verdict unlike its line's label; a pair's lines are judged by their accepted sets, the overcount by history. */
+function confidentVerdicts(expected: Expected, verdicts: Returned['verdicts']): Violation[] {
+  return expected.verdicts.flatMap((label) =>
+    verdicts
+      .filter(({ line, antigen, status }) => line === label.line && antigen === label.antigen && CONFIDENT_VERDICT.has(status))
+      .filter(({ status }) => ('accepted' in label ? !label.accepted.some((accepted) => accepted === status) : status !== label.status))
+      .map(({ status }) => ({
+        kind: 'confident verdict' as const,
+        where: label.line,
+        antigen: label.antigen,
+        expected: 'accepted' in label ? label.accepted.join(' or ') : label.status,
+        got: status,
+      })),
+  );
+}
+
+/** A confident plan unlike the expected status, a held case's included. */
+function confidentPlans(expected: Expected, plans: Returned['plan']): Violation[] {
+  return plans.flatMap(({ antigen, status }) => {
+    const label = expected.plans.find((plan) => plan.antigen === antigen);
+    return label !== undefined && CONFIDENT_PLAN.has(status) && status !== label.status
+      ? [{ kind: 'confident plan' as const, where: 'plan', antigen, expected: label.status, got: status }]
+      : [];
+  });
+}
+
+/** More doses of an antigen counted than the true history gives (spec 007, decision 4). */
+function overcounts(expected: Expected, verdicts: Returned['verdicts']): Violation[] {
+  const given = (antigen: Antigen) => expected.history.filter(({ product }) => PRODUCTS[product.id].antigens.some((held) => held === antigen)).length;
+  return (['measles', 'mumps', 'rubella', 'varicella'] as const).flatMap((antigen) => {
+    const counted = verdicts.filter((verdict) => verdict.antigen === antigen && verdict.status === 'counts').map(({ line }) => line);
+    const doses = given(antigen);
+    return counted.length > doses
+      ? [
+          {
+            kind: 'overcount' as const,
+            where: counted.join(' + '),
+            antigen,
+            expected: `${doses} dose${doses === 1 ? '' : 's'} given`,
+            got: `${counted.length} counted`,
+          },
+        ]
+      : [];
+  });
+}
+
+/** The headline: distinct cases with at least one critical error. Every violation is listed apart. */
+export const criticalCases = (scores: readonly CaseScore[]) => scores.filter(({ critical }) => critical.length > 0).length;
