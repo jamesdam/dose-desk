@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { CaseList, HeldReason, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
+import { runOps, type Submitted } from './api.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
 
 // Spec 009: the operations view renders the payload only. It counts nothing and computes no date, status or rule; each
@@ -147,7 +148,38 @@ function Held({ payload }: { payload: OpsPayload }) {
   );
 }
 
-function Waiting({ payload }: { payload: OpsPayload }) {
+/** A mapping's approval: native controls, and Approve held back, saying why, until a role and a basis are given. */
+function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending: boolean; onApprove: (approval: Submitted) => void }) {
+  const [role, setRole] = useState('');
+  const [basis, setBasis] = useState('');
+  const help = useId();
+  const missing = role === '' || basis.trim() === '';
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onApprove({ item, role, basis });
+      }}
+    >
+      <label>
+        Approver role{' '}
+        <select value={role} onChange={(event) => setRole(event.target.value)}>
+          <option value="">Choose a role</option>
+          <option value="medical lead">medical lead</option>
+        </select>
+      </label>
+      <label>
+        Basis <textarea value={basis} onChange={(event) => setBasis(event.target.value)} rows={2} />
+      </label>
+      <button type="submit" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
+        Approve
+      </button>
+      {missing && <p id={help}>Give a basis and the approver role to approve.</p>}
+    </form>
+  );
+}
+
+function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending: boolean; onApprove: (approval: Submitted) => void }) {
   return (
     <section aria-labelledby="waiting">
       <h2 id="waiting">Waiting for approval</h2>
@@ -156,9 +188,61 @@ function Waiting({ payload }: { payload: OpsPayload }) {
           <li key={awaiting.item.id}>
             {AWAITING[awaiting.kind]} <Item path={`awaiting.${at}.item`} item={awaiting.item} /> <span className="tag">Proposed, not yet approved</span>
             <Cases path={`awaiting.${at}`} list={awaiting} />
+            {/* Only a mapping is approved here; rules stay with the medical lead's review (spec 009). */}
+            {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} pending={pending} onApprove={onApprove} />}
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** The records the server ran with, as it dated them, and the cases they moved. */
+function Approved({ payload }: { payload: OpsPayload }) {
+  return (
+    <section aria-labelledby="approved">
+      <h2 id="approved">Approvals</h2>
+      <ul>
+        {payload.approvals.map((approval, at) => (
+          <li key={approval.item.id}>
+            <Item path={`approvals.${at}.item`} item={approval.item} /> approved by <Fact path={`approvals.${at}.role`} value={approval.role} /> on{' '}
+            <When path={`approvals.${at}.date`} value={approval.date} />: <Fact path={`approvals.${at}.basis`} value={approval.basis} />
+            <p className="tag">Simulated approval. Kept on this page only: a reload clears it. No rule or product file changes.</p>
+          </li>
+        ))}
+      </ul>
+      <table>
+        <caption>Cases the approval changed</caption>
+        <thead>
+          <tr>
+            <th scope="col">Case</th>
+            <th scope="col">Clinic</th>
+            <th scope="col">Before</th>
+            <th scope="col">After</th>
+          </tr>
+        </thead>
+        <tbody>
+          {payload.changes.cases.map((change, at) => (
+            <tr key={change.case}>
+              <td>
+                <Fact path={`changes.cases.${at}.case`} value={change.case} />
+              </td>
+              <td>
+                <Fact path={`changes.cases.${at}.clinic`} value={change.clinic} />
+              </td>
+              <td>
+                <StatusLabel path={`changes.cases.${at}.before`} status={change.before} />
+              </td>
+              <td>
+                <StatusLabel path={`changes.cases.${at}.after`} status={change.after} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        <Fact path="changes.count" value={String(payload.changes.count)} /> cases changed.
+      </p>
     </section>
   );
 }
@@ -208,16 +292,34 @@ function Time({ payload }: { payload: OpsPayload }) {
   );
 }
 
-/** The operations view: what the S5a cases show across the clinics, and the approvals a person makes there. */
+/** The operations view: what the S5a cases show across the clinics, and the mapping approvals a person makes there. */
 export function Ops({ initial }: { initial: OpsPayload }) {
-  const [payload] = useState(initial);
+  const [payload, setPayload] = useState(initial);
+  // The approvals made on this page, sent whole with each rerun; the server dates them (spec 009, decision 3a).
+  const [submitted, setSubmitted] = useState<readonly Submitted[]>([]);
+  const [pending, setPending] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const approve = async (approval: Submitted) => {
+    setPending(true);
+    try {
+      setPayload(await runOps([...submitted, approval]));
+      setSubmitted([...submitted, approval]);
+      setRefused(false);
+    } catch {
+      setRefused(true);
+    } finally {
+      setPending(false);
+    }
+  };
   return (
     <>
       <Header payload={payload} />
       <main className="ops">
         <ByClinic payload={payload} />
         <Held payload={payload} />
-        <Waiting payload={payload} />
+        <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)} />
+        {refused && <p role="alert">The approval was refused, and nothing changed. Check the role and the basis.</p>}
+        {payload.approvals[0] !== undefined && <Approved payload={payload} />}
         <Problems payload={payload} />
         <Time payload={payload} />
       </main>
