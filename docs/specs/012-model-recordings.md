@@ -161,6 +161,16 @@ Run by the coordinator on 2026-12-18 at `origin/main` `293dff9` (PR A2 merged), 
 - **Choice: small.** Both tiers qualify, with no critical error. They tie on cases assessed, so the cheaper one wins. Recorded before the full run.
 - Spend so far: about $1.34, including the pilot ($0.82) and an early slice on the PR A2 branch ($0.27).
 
+### PR B
+
+Verified at `5c76641` in a scratch archive of the branch with no `.env`, a cleared environment apart from the executable path and run settings, and outbound networking denied.
+
+- **Check 7, offline replay — PASS.** Ran `pnpm eval` and compared the fresh `evals/results.md` to the committed file with `cmp`. Output was `Outbound attempts: 0` from a scratch fetch and socket probe, and `cmp` exited 0. With one `gen-001` recording moved out of the scratch recording directories, `pnpm eval` exited 1 with `No recording for request 5efa01c0…`. The environment requested live mode and pointed at `http://127.0.0.1:1/v1` for the missing-file run.
+- **Check 7, CLI and copy — PASS.** Ran `DOSE_DESK_MODEL=small pnpm cli assess <case> --cases data/generated --recordings data/recordings`. Both the CLI and the evaluation row returned `assessed` for `gen-001` and `gen-002`, and `escalated` with `entry_unreadable` for `gen-004`. The README and results name variant 3 as the small tier at $0.10 / $0.50 per million tokens, explain that an assessed case can still need review, include the ten selection cases in the 300, and explain why variant 2 was skipped. Their figures agree with the table: 232 assessed (80 settled and 152 held), 68 escalated whole (45 expected settled and 23 expected held), zero critical errors, 974 calls and a $0.49 list-price estimate. The 68 escalation reasons in the results sum to 57 `entry_unreadable` and 11 `answer_unreadable`.
+- **Check 8, summary — PASS.** Changed `calls` from 974 to 973 in the scratch `summary.json` and ran `pnpm eval`. Exit 1, `The summary has 973 calls; the replay made 974`. The unchanged results show 2,653,413 input and 449,149 output tokens, with historical median 7.8 s and 90th percentile 11.2 s per case.
+- **Check 9, committed recording scan — PASS.** The repository suite ran the scan against the committed fixtures and the scratch tests for a planted leak and an orphan recording. The separate pre-push deny-list gate is assigned to the coordinator.
+- **Repository check — PASS.** `pnpm check` passed typecheck, lint, formatting and tests. Output included `All matched files use Prettier code style!`, `Test Files  70 passed (70)` and `Tests  711 passed (711)`.
+
 ## Code review
 
 ### PR A1
