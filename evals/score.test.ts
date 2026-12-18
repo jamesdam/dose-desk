@@ -206,6 +206,9 @@ describe('check 1: matching and correct verdicts', () => {
       plans: { total: 3, correct: 0, notReturned: 3 },
       failures: [],
       critical: [],
+      queue: { status: 'escalated', truth: 'settled', abstention: 'escalated' },
+      planReviews: [],
+      question: { expected: null, asked: null },
     });
   });
 });
@@ -297,5 +300,59 @@ describe('check 2: critical errors (decision 2)', () => {
     );
     expect(scored.critical).toHaveLength(2);
     expect(criticalCases([scored, score(TWO_DOSES, RIGHT), score(TWO_DOSES, ESCALATED)])).toBe(1);
+  });
+});
+
+describe('check 3: abstention and questions (decision 3)', () => {
+  const HELD: Expected = { ...TWO_DOSES, plans: MMR.map((antigen) => ({ antigen, status: 'needs_review' as const, rules: ['P4' as const] })) };
+  const HELD_ASSESSMENT = assessed({ verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'counts')], plan: mmrPlans('needs_review') });
+
+  test('each case is placed in the queue by spec 009 status rule, on both sides', () => {
+    expect(score(HELD, HELD_ASSESSMENT).queue).toEqual({ status: 'needs_review', truth: 'needs_review', abstention: 'appropriate' });
+    expect(score(TWO_DOSES, HELD_ASSESSMENT).queue).toEqual({ status: 'needs_review', truth: 'settled', abstention: 'needless' });
+    expect(score(HELD, RIGHT).queue).toEqual({ status: 'settled', truth: 'needs_review', abstention: 'missed' });
+    expect(score(TWO_DOSES, RIGHT).queue).toEqual({ status: 'settled', truth: 'settled', abstention: 'settled' });
+  });
+
+  test('a whole-case escalation is kept apart from assessed review, with its truth', () => {
+    expect(score(TWO_DOSES, ESCALATED).queue).toEqual({ status: 'escalated', truth: 'settled', abstention: 'escalated' });
+    expect(score(HELD, ESCALATED).queue).toEqual({ status: 'escalated', truth: 'needs_review', abstention: 'escalated' });
+    // A recorded pair holds the truth too, as a proposed link holds the assessment (invariant 5).
+    expect(score({ ...TWO_DOSES, pairs: [['S1-L3', 'S1-L4']] }, ESCALATED).queue.truth).toBe('needs_review');
+  });
+
+  test('a needless plan review is flagged even when a duplicate pair already holds the case', () => {
+    const held = pairOf('counts', 'does_not_count');
+    expect(held.queue.abstention).toBe('appropriate');
+    expect(held.planReviews).toEqual([]);
+    const withPlans: Expected = { ...DUPLICATE, plans: MMR.map((antigen) => ({ antigen, status: 'due' as const, dose: 2 as const, rules: ['R2' as const] })) };
+    const scored = score(
+      withPlans,
+      assessed({
+        verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'does_not_count')],
+        plan: mmrPlans('needs_review'),
+        proposedLinks: [['S1-L3', 'S1-L4']],
+      }),
+    );
+    expect(scored.planReviews).toEqual(MMR.map((antigen) => ({ antigen, expected: 'due' })));
+  });
+
+  test("a question is right when it asks about the expected line; an extra, a missing or another line's question is listed", () => {
+    const asks = (expected: LineId | null, asked?: LineId) => {
+      const scored = score(
+        { ...HELD, question: expected },
+        assessed({
+          verdicts: [...mmrVerdicts('S1-L3', 'counts'), ...mmrVerdicts('S1-L4', 'counts')],
+          plan: mmrPlans('needs_review'),
+          ...(asked && { question: asked }),
+        }),
+      );
+      return [scored.question, scored.failures.filter(({ kind }) => kind.endsWith('question'))];
+    };
+    expect(asks('S1-L4', 'S1-L4')).toEqual([{ expected: 'S1-L4', asked: 'S1-L4' }, []]);
+    expect(asks(null)).toEqual([{ expected: null, asked: null }, []]);
+    expect(asks(null, 'S1-L4')[1]).toEqual([{ kind: 'extra question', where: 'S1-L4', expected: 'none', got: 'question' }]);
+    expect(asks('S1-L4')[1]).toEqual([{ kind: 'missing question', where: 'S1-L4', expected: 'question', got: 'none' }]);
+    expect(asks('S1-L4', 'S1-L3')[1]).toEqual([{ kind: 'wrong question', where: 'S1-L3', expected: 'S1-L4', got: 'S1-L3' }]);
   });
 });

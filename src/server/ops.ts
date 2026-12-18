@@ -34,8 +34,11 @@ async function readIndex(cases: string): Promise<Row[]> {
   return rows as Row[];
 }
 
-/** A case is settled only with nothing to review and no possible same dose for a person to confirm (invariant 5). */
-function statusOf(assessment: Assessment): CaseStatus {
+/**
+ * A case is settled only with nothing to review and no possible same dose for a person to confirm (invariant 5). The
+ * evaluation places each case in the queue with it too (spec 010, decision 3).
+ */
+export function statusOf(assessment: Assessment): CaseStatus {
   if (assessment.kind !== 'assessed') return 'escalated';
   const review = [...assessment.verdicts, ...assessment.plan].some((item) => item.status === 'needs_review');
   return review || (assessment.proposedLinks ?? []).length > 0 ? 'needs_review' : 'settled';

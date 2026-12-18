@@ -1,5 +1,6 @@
 import { PRODUCTS, type ProductId } from '../src/knowledge/products.ts';
-import type { Antigen, Assessment, IsoDate, LineId } from '../src/types.ts';
+import { statusOf } from '../src/server/ops.ts';
+import type { Antigen, Assessment, CaseStatus, IsoDate, LineId } from '../src/types.ts';
 import type { Injection, Plan as PlanLabel, Verdict as VerdictLabel } from './inject.ts';
 
 /** An S5a expected file, as `evals/generate.ts` writes it: the fields the scorer reads (spec 007). */
@@ -17,7 +18,7 @@ export type Tally = { readonly total: number; readonly correct: number; readonly
 
 /** A difference from the expected file, by line (or pair, or `plan`) and antigen. */
 export type Failure = {
-  readonly kind: 'wrong' | 'missing' | 'repeated' | 'unexpected' | 'missing pair' | 'extra pair';
+  readonly kind: 'wrong' | 'missing' | 'repeated' | 'unexpected' | 'missing pair' | 'extra pair' | 'extra question' | 'missing question' | 'wrong question';
   readonly where: string;
   readonly antigen?: Antigen;
   readonly expected: string;
@@ -36,7 +37,26 @@ export type Violation = {
   readonly got: string;
 };
 
-export type CaseScore = { readonly verdicts: Tally; readonly plans: Tally; readonly failures: readonly Failure[]; readonly critical: readonly Violation[] };
+/**
+ * Where the case sits in a nurse's queue (spec 010, decision 3): its status by spec 009's rule, the same rule over the
+ * expected labels, and what that makes the system's choice. A whole-case escalation is kept apart from assessed review.
+ */
+export type Queue = {
+  readonly status: CaseStatus;
+  readonly truth: Exclude<CaseStatus, 'escalated'>;
+  readonly abstention: 'appropriate' | 'needless' | 'missed' | 'settled' | 'escalated';
+};
+
+export type CaseScore = {
+  readonly verdicts: Tally;
+  readonly plans: Tally;
+  readonly failures: readonly Failure[];
+  readonly critical: readonly Violation[];
+  readonly queue: Queue;
+  /** Plans held for review where the expected plan is settled, listed even when the case is held anyway. */
+  readonly planReviews: readonly { readonly antigen: Antigen; readonly expected: string }[];
+  readonly question: { readonly expected: LineId | null; readonly asked: LineId | null };
+};
 
 const CONFIDENT_VERDICT = new Set<string>(['counts', 'does_not_count']);
 const CONFIDENT_PLAN = new Set<string>(['due', 'complete']);
@@ -128,12 +148,25 @@ export function score(expected: Expected, assessment: Assessment): CaseScore {
   for (const pair of wanted) if (!proposed.includes(pair)) failures.push({ kind: 'missing pair', where: pair, expected: 'proposed', got: 'none' });
   for (const pair of proposed) if (!wanted.includes(pair)) failures.push({ kind: 'extra pair', where: pair, expected: 'none', got: 'proposed' });
 
+  const asked = assessedCase?.question === undefined ? null : (assessedCase.question.dimension.slice('date:'.length) as LineId);
+  if (asked !== expected.question) {
+    if (expected.question === null) failures.push({ kind: 'extra question', where: asked!, expected: 'none', got: 'question' });
+    else if (asked === null) failures.push({ kind: 'missing question', where: expected.question, expected: 'question', got: 'none' });
+    else failures.push({ kind: 'wrong question', where: asked, expected: expected.question, got: asked });
+  }
+
   // An escalated case returns nothing, so its items count as not returned; the case itself is listed once (check 3).
   return {
     verdicts: verdictTally,
     plans: planTally,
     failures: assessedCase === undefined ? [] : failures,
     critical: [...confidentVerdicts(expected, verdicts), ...confidentPlans(expected, plans), ...overcounts(expected, verdicts)],
+    queue: queueOf(expected, assessment),
+    planReviews: plans.flatMap(({ antigen, status }) => {
+      const label = expected.plans.find((plan) => plan.antigen === antigen);
+      return status === 'needs_review' && label !== undefined && label.status !== 'needs_review' ? [{ antigen, expected: label.status }] : [];
+    }),
+    question: { expected: expected.question, asked },
   };
 }
 
@@ -187,3 +220,16 @@ function overcounts(expected: Expected, verdicts: Returned['verdicts']): Violati
 
 /** The headline: distinct cases with at least one critical error. Every violation is listed apart. */
 export const criticalCases = (scores: readonly CaseScore[]) => scores.filter(({ critical }) => critical.length > 0).length;
+
+/** The expected case is held when a label or plan needs review, a question is expected or a pair is recorded (invariant 5). */
+function queueOf(expected: Expected, assessment: Assessment): Queue {
+  const held =
+    [...expected.verdicts, ...expected.plans].some((label) => 'status' in label && label.status === 'needs_review') ||
+    expected.question !== null ||
+    expected.pairs.length > 0;
+  const truth = held ? 'needs_review' : 'settled';
+  const status = statusOf(assessment);
+  if (status === 'escalated') return { status, truth, abstention: 'escalated' };
+  if (status === 'needs_review') return { status, truth, abstention: held ? 'appropriate' : 'needless' };
+  return { status, truth, abstention: held ? 'missed' : 'settled' };
+}
