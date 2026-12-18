@@ -189,6 +189,19 @@ After the review fixes, at `14f1e5f`: `pnpm check` exits 0 (546 tests); the pinn
 
 After the review fixes, at `33e3574`: `pnpm check` exits 0 (568 tests); demo stdout byte-identical to `main`.
 
+**PR B**, run at `92a5eb3` by an independent verifier against `main` at `f1fa66f`, with a real `pnpm ui` on loopback in a real browser at 1280 × 920, keyboard throughout; no key, no model.
+
+| # | Check | Action | Observation (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6–7 | Overview and drill-down | Open the view; open three counts by keyboard; compare with `curl` of `POST /api/ops` | 81/159/60, 20 clinic rows, eight held reasons, seven record-problem categories, the code-read label, each time assumption tagged, illustrative total 5,385 minutes; the three case lists match the API in order. | Pass |
+| 8 | Disabled state and keyboard | Role by type-ahead, basis, Tab to Approve, Enter | Disabled until both are given, described by its message; 2 px focus ring; submits with Enter. | Pass |
+| 8 | Approval and reload | Approve `alias:MMR-II`; reload | 111/129/60; "Simulated approval", the reload notice and the server's Singapore date; 30 rows matching the response, all Needs review to Settled. Reload restores 81/159/60. | Pass |
+| 8 | Refused basis | A basis holding a generated case's name | 400 and the fixed alert; totals unchanged; nothing echoed. The Basis field still holds what the person typed. | Pass (the verifier marked it a fail; the coordinator judges keeping the person's own input correct, since the system shows the name nowhere) |
+| - | Contrast (WCAG 2.2 AA) | Computed colours | Chips 6.38–8.18:1, guidance 17.49:1, focus ring 7.32:1 and 6.36:1. | Pass |
+| - | Full check and parity | `pnpm check`; `cmp` against `main`; hard-01 answered on the case screen | 581 tests; byte-identical; the case screen reruns. | Pass |
+
+After the review fixes, at `cd572d6`: `pnpm check` exits 0 (581 tests, three runs at the default timeout).
+
 ## Code review
 
 **PR A1**, reviewed at `f2277d3`: approve with changes. The reviewer reproduced the pinned hash, found no identity in the payload or the 300 assessments, and confirmed the approval moves exactly the alias's 30 cases.
@@ -202,3 +215,10 @@ After the review fixes, at `33e3574`: `pnpm check` exits 0 (568 tests); demo std
 - A2-F1 (critical): the body reader decoded each chunk separately, so a no-break-space basis split across two chunks passed the blank check and approved the mapping; it also garbled multilingual text. Fixed in `cc329cf` (bytes collected, decoded once, non-UTF-8 refused; the case API shares the fix).
 - A2-F2: extra fields at the body root or in the item were accepted. Fixed in `7bcf2ec`.
 - A2-F3: the server's date assumed the locale rendered YYYY-MM-DD. Fixed in `33e3574` (built from year, month and day parts).
+
+**PR B**, reviewed at `92a5eb3` with nine mutations in a scratch copy: approve with changes. Form gating, one request at a time, the honesty labels and the screenshots (synthetic; PNG chunks IHDR, IDAT, IEND only) hold.
+
+- B-F1: four mutations (a view-side count of changes, a time term, a status rule in the before/after table) passed lint and tests. Fixed in `e9e8b95` (a distinct-number payload test that fails on all four).
+- B-F2: a keyboard approval dropped focus and announced nothing. Fixed in `8f395ce` (focus to the Approvals heading; a polite status message).
+- B-F3: a global 30 s test timeout was unneeded. Removed in `feef18b`; the suite passes three times at the default.
+- B-F4: deviations unrecorded. Fixed in `cd572d6` (the PR B deviations list; +705 accepted unsplit).
