@@ -88,7 +88,7 @@ Test-first; each task has its own red and its own commit.
 | 3 | A | Replay forced: same transcript with `DOSE_DESK_MODE=live` and a key set (check 3) | A3 | with the settings read from the environment: `with a live mode and a key in the environment, the tour is the same` failed with `Error: Tests never use the network` (the tour called the model endpoint). The missing-recording test passed from the start | [x] |
 | 4 | A | `pnpm demo` writes `docs/demo.txt`; the committed transcript matches a fresh run (check 4) | A4 | `the committed docs/demo.txt equals a fresh run`: `Error: ENOENT: no such file or directory, open 'docs/demo.txt'` | [x] |
 | 5 | A | The README's "Run it" block and the clean-checkout CI job (check 5; `README.md`, `.github/workflows/ci.yml`). Red: the extraction step fails on a README without the `<!-- run-it -->` block | A5 | the step run locally on the README without the block: exit 1, `README.md has no <!-- run-it --> block that runs pnpm demo` | [x] |
-| 6 | B | README tour, SPEC.md scene 2 and invariant table (checks 6, 7); documentation, so no red: the hygiene test and the CI job cover it | B1 | | [ ] |
+| 6 | B | README tour, SPEC.md scene 2 and invariant table (checks 6, 7); documentation, so no red: the hygiene test and the CI job cover it | B1 | documentation, tested anyway: the invariant table test found no row naming a test (`expected [] to deeply equal [ 1, 2, 3, …12 ]`); on the stub README, the headings, honesty, quoted-sentence and quoted-line tests failed (`expected [ 'Run it' ] to deeply equal [ 'The demo in three scenes', …(5) ]`) | [x] |
 
 ## Spec review
 

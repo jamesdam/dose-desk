@@ -2,12 +2,23 @@
 
 An assistant that helps clinic nurses verify overseas vaccination records against Singapore's National Childhood Immunisation Schedule and plan catch-up doses.
 
-Dose Desk is an MVP built as a forward-deployed engineering exercise: a fictional customer, synthetic data, and a working demo of an agent that investigates messy, conflicting records while deterministic, versioned rules decide what the schedule allows.
+Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fictional customer and synthetic data. Its design has an agent point at evidence in messy, conflicting records while deterministic, versioned rules decide what the schedule allows; the demo shows that boundary and the rules at work, not a model's quality.
 
-- **Project brief:** [docs/brief.md](docs/brief.md)
-- **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users and personas:** [docs/USERS.md](docs/USERS.md) · **Design:** [docs/DESIGN.md](docs/DESIGN.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
-- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Decisions:** [docs/adr/](docs/adr/README.md) · **How features are built:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
-- **Status:** work in progress, in vertical slices ([TASKS.md](TASKS.md)). Setup and the demo: [Run it](#run-it).
+## The demo in three scenes
+
+In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one call per case and no tool call. Scene 3 is read by code, with no model. The whole tour is in [docs/demo.txt](docs/demo.txt).
+
+1. **Routine** (`routine-01`). A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
+
+   ![The case screen for routine-01: three doses that count and the plan](docs/screenshots/case-routine-01.png)
+
+2. **Hard case** (`hard-01`). The booklet writes MMR dose 2 as `03/04/2025`. Read as 4 March it is 21 days after dose 1 and doesn't count; read as 3 April it is 51 days after and counts. Dose Desk asks one question, and code decides the case again with each answer, "I don't know" included.<br>`read as 4 Mar 2025: 21 days after S1-L3, ⊘ Doesn't count`
+
+   ![The case screen for hard-01: dose 2 needs review, with the question](docs/screenshots/case-hard-01.png)
+
+3. **Operations view.** A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and a simulated approval of one brand mapping (`alias:MMR-II`) that moves 30 cases to settled.<br>`30 cases moved, ? Needs review → ✓ Settled:`
+
+   ![The operations view after the approval](docs/screenshots/ops-after-approval.png)
 
 ## Run it
 
@@ -19,7 +30,47 @@ pnpm install --frozen-lockfile
 pnpm demo
 ```
 
-`pnpm demo` prints the three scenes and writes them to [docs/demo.txt](docs/demo.txt). `pnpm ui` opens the same scenes on screen at the address it prints; add `?view=ops` for the operations view. `pnpm check` runs the typecheck, lint, format check and tests.
+`pnpm demo` prints the three scenes and writes them to [docs/demo.txt](docs/demo.txt). `pnpm ui` opens the same scenes on screen at the address it prints, where answers and the approval are changed live; add `?view=ops` for the operations view. `pnpm check` runs the typecheck, lint, format check and tests.
+
+## What the evaluation shows
+
+[evals/results.md](evals/results.md) scores 300 synthetic cases against hand-labelled ground truth:
+
+> Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.
+
+In the code-read assessment, no model, 81 of 300 cases were settled, 60 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). The 300 cases reuse 14 templates, so they are not 300 independent examples. Variants 2 and 3 were not run: the generated cases have no model recordings, and recording a model once over them needs the project owner's key and spend.
+
+## Invariants
+
+Each has an automated test; [SPEC.md](docs/SPEC.md#invariants) gives the detail and names the tests.
+
+1. Code decides the verdict; the model only points at evidence.
+2. Every displayed fact cites its source.
+3. Never guess: an ambiguous fact that would change a verdict gives "needs review" and one question.
+4. A parent's recollection is a lead, never a dose.
+5. No automatic patient merge.
+6. Only approved rules affect verdicts; a proposed one only flags.
+7. The model never sees patient names or IDs.
+8. Runtime code never reads ground truth.
+9. Same inputs, same assessment, byte for byte.
+10. The agent has a budget of 8 tool calls per case.
+11. Every run is logged.
+12. The demo runs with no API key, from recorded replies.
+
+## Designed but not built
+
+- In scene 2: a parent's recollection and an earlier clinic's record that disagree with the booklet, and switching a source on or off. (`lead-01` shows a recollection as a lead.)
+- Recordings of a real model, and replays with tool calls ([spec 011](docs/specs/011-demo.md), decision 2).
+- Each spec's out-of-scope list, in [docs/specs/](docs/specs/).
+- What the screens leave out: [Deliberately not designed](docs/DESIGN.md#deliberately-not-designed).
+- Open questions and the assumptions made meanwhile: [QUESTIONS.md](QUESTIONS.md).
+
+## Project documents
+
+- **Project brief:** [docs/brief.md](docs/brief.md)
+- **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users and personas:** [docs/USERS.md](docs/USERS.md) · **Design:** [docs/DESIGN.md](docs/DESIGN.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
+- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Decisions:** [docs/adr/](docs/adr/README.md) · **How features are built:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
+- **Status:** an MVP, built in vertical slices ([TASKS.md](TASKS.md)).
 
 > All patient data in this repository is synthetic. Dose Desk is not medical advice and makes no clinical decisions.
 

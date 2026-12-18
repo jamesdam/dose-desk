@@ -27,3 +27,28 @@ test("SPEC.md's invariant table names a test file for each of the 12 invariants,
 test.each(['README.md', 'docs/SPEC.md'])('every relative link in %s points to a file that exists', (path) => {
   expect(links(path).filter((target) => !existsSync(target))).toEqual([]);
 });
+
+// Spec 011 check 6: the README tour says plainly what the demo and the evaluation do and don't show.
+const readme = () => readFileSync('README.md', 'utf8');
+
+test('the README tour has its sections in order, keeping the links and licence', () => {
+  const headings = [...readme().matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
+  expect(headings).toEqual(['The demo in three scenes', 'Run it', 'What the evaluation shows', 'Invariants', 'Designed but not built', 'Project documents']);
+  expect(readme()).toContain('an MVP built as a forward-deployed engineering exercise');
+  expect(readme()).toContain('Licensed under the [MIT License](LICENSE).');
+});
+
+test('the README says the model step is a hand-written replay and the operations scene and evaluation have no model', () => {
+  expect(readme()).toContain('replayed from hand-written model replies, not live model output');
+  expect(readme()).toContain('read by code, with no model');
+  expect(readme()).not.toContain('a working demo of an agent that investigates');
+});
+
+test("each scene's quoted line is a line of docs/demo.txt, so the README can't drift from the tour", () => {
+  const quoted = [...readme().matchAll(/<br>`([^`]+)`/g)].map(([, line]) => line!);
+  const transcript = readFileSync('docs/demo.txt', 'utf8')
+    .split('\n')
+    .map((line) => line.trim());
+  expect(quoted).toHaveLength(3);
+  expect(quoted.filter((line) => !transcript.includes(line))).toEqual([]);
+});
