@@ -83,7 +83,7 @@ Test-first; each task has its own red and its own commit.
 
 | # | PR | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A | Hygiene scan with probes; the synthetic ids pass (check 1; `test/hygiene.test.ts`) | A1 | | [ ] |
+| 1 | A | Hygiene scan with probes; the synthetic ids pass (check 1; `test/hygiene.test.ts`) | A1 | `no tracked text file outside data/ holds a nric`: received 18 hits, all synthetic ids (`T0000001A` …, `S1234567D`); `the synthetic id … passes` failed for all four. Email and home path passed from the start | [x] |
 | 2 | A | The tour's three scenes, honesty lines and masked text, from the assessments and the ops payload (check 2; `src/demo.ts`, `test/demo.test.ts`) | A2 | | [ ] |
 | 3 | A | Replay forced: same transcript with `DOSE_DESK_MODE=live` and a key set (check 3) | A3 | | [ ] |
 | 4 | A | `pnpm demo` writes `docs/demo.txt`; the committed transcript matches a fresh run (check 4) | A4 | | [ ] |
