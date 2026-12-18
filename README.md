@@ -38,7 +38,7 @@ pnpm demo
 
 > Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.
 
-In the code-read assessment, no model, 81 of 300 cases were settled, 60 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). The 300 cases reuse 14 templates, so they are not 300 independent examples. Variants 2 and 3 were not run: the generated cases have no model recordings, and recording a model once over them needs the project owner's key and spend.
+Variant 1 is rules on a structured record built from the ground truth, with no model. In the code-read assessment, no model, 81 of 300 cases were settled, 60 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). The 300 cases reuse 14 templates, so they are not 300 independent examples. Variants 2 and 3, the only rows with a model in them, were not run: the generated cases have no model recordings, and recording a model once over them needs the project owner's key and spend.
 
 ## Invariants
 

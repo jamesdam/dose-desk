@@ -22,4 +22,7 @@ test("the README quotes the evaluation's different-targets sentence and its figu
   expect(sentenceWith(readme(), `${escalated} escalated whole`)).toContain('code-read assessment, no model');
   expect(readme()).toContain(`reuse ${templates} templates`);
   expect(readme()).toMatch(/[Vv]ariants 2 and 3[^.]* were not run/);
+  // Review finding 3: say plainly that no model was measured, and what variant 1 is.
+  expect(sentenceWith(readme(), 'Variants 2 and 3')).toContain('the only rows with a model in them');
+  expect(sentenceWith(readme(), 'Variant 1 is')).toContain('rules on a structured record built from the ground truth');
 });
