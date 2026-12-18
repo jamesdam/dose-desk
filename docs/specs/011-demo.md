@@ -88,7 +88,7 @@ Test-first; each task has its own red and its own commit.
 | 3 | A | Replay forced: same transcript with `DOSE_DESK_MODE=live` and a key set (check 3) | A3 | with the settings read from the environment: `with a live mode and a key in the environment, the tour is the same` failed with `Error: Tests never use the network` (the tour called the model endpoint). The missing-recording test passed from the start | [x] |
 | 4 | A | `pnpm demo` writes `docs/demo.txt`; the committed transcript matches a fresh run (check 4) | A4 | `the committed docs/demo.txt equals a fresh run`: `Error: ENOENT: no such file or directory, open 'docs/demo.txt'` | [x] |
 | 5 | A | The README's "Run it" block and the clean-checkout CI job (check 5; `README.md`, `.github/workflows/ci.yml`). Red: the extraction step fails on a README without the `<!-- run-it -->` block | A5 | the step run locally on the README without the block: exit 1, `README.md has no <!-- run-it --> block that runs pnpm demo` | [x] |
-| 6 | B | README tour, SPEC.md scene 2 and invariant table (checks 6, 7); documentation, so no red: the hygiene test and the CI job cover it | B1 | | [ ] |
+| 6 | B | README tour, SPEC.md scene 2 and invariant table (checks 6, 7); documentation, so no red: the hygiene test and the CI job cover it | B1 | documentation, tested anyway: the invariant table test found no row naming a test (`expected [] to deeply equal [ 1, 2, 3, …12 ]`); on the stub README, the headings, honesty, quoted-sentence and quoted-line tests failed (`expected [ 'Run it' ] to deeply equal [ 'The demo in three scenes', …(5) ]`) | [x] |
 
 ## Spec review
 
@@ -119,6 +119,14 @@ Sizes: PR A about 320 lines (was 250, with the hygiene test moved in), PR B abou
 
 After the review fixes, at `e5dacfb`: `pnpm check` exits 0 (661 tests). The CI step, run from a fresh clone, fails when the demo is made a no-op and passes with the real one.
 
+**PR B**, at `7388200`, checked by the coordinator and the reviewer; the run-it block is unchanged from PR A, whose clean-checkout CI job runs it on every PR.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | README tour | Read in full against the code, `evals/results.md`, `docs/demo.txt` and the screenshots; `test/docs.test.ts`, `evals/readme.test.ts` | Order as specified; every link resolves; figures read from the results file; each quoted scene line in the transcript. Two screenshots predated the trace and the answer form. | Pass (recaptured in `b6a18cb`) |
+| 7 | Hygiene | The local deny-list over the tracked tree, the branch's commit messages and the PR text; the hygiene test | No hit in text. One three-letter match inside a merged screenshot's compressed image data, whose chunks are IHDR, IDAT and IEND only: not text. | Pass |
+| - | Full check | `pnpm check` | 668 tests. | Pass |
+
 ## Code review
 
 **PR A**, reviewed at `c959152`: request changes. The transcript reproduces with live settings and the network blocked.
@@ -128,3 +136,10 @@ After the review fixes, at `e5dacfb`: `pnpm check` exits 0 (661 tests). The CI s
 - A-F3: a failure printed the matched value into CI logs. Fixed in `966ae79` (file and line only).
 - A-F4: a silent demo passed CI because the transcript was already committed. Fixed in `bd58f3a` (the transcript is removed, regenerated and compared).
 - A-F5: the after-approval minutes lacked their assumption label. Fixed in `153910e`.
+
+**PR B**, reviewed at `5d6aa1c`: approve with changes.
+
+- B-F1: two screenshots no longer matched the screen. Recaptured in `b6a18cb`.
+- B-F2: the README test hard-coded its figures. Fixed in `948d57b` (read from `evals/results.md`).
+- B-F3: the README didn't say variants 2 and 3 are the only rows with a model. Fixed in `5dd31e4`.
+- B-F4: `docs/USERS.md` still mapped parent and earlier-clinic evidence to hard-01. Fixed in `7388200` (marked designed, not built).
