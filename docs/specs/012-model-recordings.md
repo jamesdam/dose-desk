@@ -128,6 +128,24 @@ Verified on `feat/012-recordings-a1` at `d2ee0df` with no `.env`. The recording 
 - **Check 3 — PASS.** The CLI runs above exercised both recording layouts. For the scan itself, `pnpm exec vitest run test/demo.test.ts test/invariants/run-logged.test.ts --reporter=default --reporter=verbose` passed 40 tests. The committed recordings scan passed, the planted leak in the generated-case root was found with `summary.json` beside it, and the orphan case was rejected. `test/demo.test.ts` passed 11 tests in 2,651 ms.
 - **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `Test Files 69 passed (69)`, `Tests 687 passed (687)`, `Duration 11.25s` for the test suite.
 
+### PR A2
+
+Verified at `9b4ad9a` against `origin/main` at `189ec2a` with `.env` absent and endpoint settings cleared for replay.
+
+- **Check 4 — PASS.** Recorded the CLI runs against a loopback HTTP stub with dummy credentials and label `small`. Command: `pnpm cli assess gen-001 --cases "$scratch/cases" --runs "$scenario/runs" --recordings "$scenario/recordings"`. The case was copied from the generated fixtures. Each run used its own scratch root. The response and recording counts agreed.
+
+  | Stub response | CLI output | HTTP requests |
+  | --- | --- | --- |
+  | One valid `answer` alone | `assessed` | 1 |
+  | Plain JSON text, fenced JSON text, two answers, answer with a query, invalid schema input, fenced answer input | `answer_unreadable` for each | 1 each |
+  | Eight queries plus `answer` in one response | `step_budget` | 1 |
+  | Seven queries followed by `answer` on the next response | `assessed` | 2 |
+  | `escalate` with out-of-order, duplicate and unknown line IDs | `agent_escalated`, “Verify the written entries.”, `["S1-L3","S1-L4"]` | 1 |
+
+- **Check 5 — PASS.** Ran `pnpm demo` and `pnpm cli assess <case> --runs "$scratch/runs"` on both revisions. `diff -u` was empty for the three assessments (`routine-01`, `hard-01`, `lead-01`). The tour's raw diff had three copy edits, two describing the single final answer call and one saying operations reads every case in code and replay recordings are for evaluation only. All verdicts and totals matched. `diff -u docs/demo.txt "$scratch/head/demo"` was empty.
+- **Screen — PASS.** Ran `pnpm ui --host 127.0.0.1 --port 4312 --strictPort --bypass-lock` and opened `/?view=ops` and `/?case=routine-01` in a browser. The operations header said each possible booklet entry is read by code without an endpoint call and recordings are for evaluation only. The routine case rendered evidence and the assessment. Screenshots: `operations.png` and `routine-01.png` in the review directory `.local/reviews/012-prA2-shots/` outside the worktree.
+- **Repository check — PASS.** `pnpm check` passed typecheck, lint, format and tests. Output: `All matched files use Prettier code style!`, `Test Files 69 passed (69)`, `Tests 700 passed (700)`.
+
 ## Code review
 
 ### PR A1
