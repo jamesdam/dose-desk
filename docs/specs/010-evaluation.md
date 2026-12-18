@@ -128,6 +128,19 @@ REQUEST CHANGES, six findings, all applied:
 
 After the review fixes, at `239ad80`: `pnpm check` exits 0 (610 tests); the scratch run over 300 cases is unchanged (0 critical cases).
 
+**PR B**, run at `9e759c7` by an independent verifier in scratch copies against `main` at `cf79e3b`, with network denied at the process; no key, no model.
+
+| # | Check | Commands | Output (trimmed) | Pass/Fail |
+| --- | --- | --- | --- | --- |
+| 6 | Deterministic, offline | `pnpm eval` twice; `cmp` with the committed file | Byte-identical; no network call, no key read. | Pass |
+| 4 | Independent recount | Seven numbers recomputed in a scratch script (settled and escalated counts, 44/16, questions, verdict totals, not-returned items) | All agree. | Pass |
+| 6 | Drift caught | One engine verdict flipped in a scratch copy; the committed-file test | Fails, naming the new `gen-001` violation. | Pass |
+| 7 | Bad input | A malformed expected file | A shape error names the file; a JSON syntax error didn't. | Fail (fixed in `f8284b6`) |
+| 5 | Newcomer reading | Read `evals/results.md` | "Failures (0)" could read as zero over all 300; "keyed perfectly by a person" implied a human baseline; "never edited by hand" claimed more than the test shows. | Fail (fixed in `b0043fd`, `af60e5b`, `d7c80f0`) |
+| - | Full check and parity | `pnpm check`; `cmp` against `main` | 620 tests; demo stdout byte-identical. | Pass |
+
+After the fixes, at `d7c80f0`: `pnpm check` exits 0 (624 tests); headline numbers unchanged.
+
 ## Code review
 
 **PR A**, reviewed at `659fa32` with a scratch mutation sweep over all 300 cases: request changes. Plan flips, counted conflict lines, credited unsupported lines, escalations and the abstention split hold; +601 lines accepted unsplit.
@@ -137,3 +150,9 @@ After the review fixes, at `239ad80`: `pnpm check` exits 0 (610 tests); the scra
 - A-F3: a confident verdict with no expected item (a lead, an antigen the product lacks) was only "unexpected". Fixed in `239ad80` (critical too).
 
 None changes today's headline of 0.
+
+**PR B**, reviewed at `8808202`: approve with changes. Both pinned histories agree with the rules, and changing each of the 1,627 clean verdicts on its own produced a critical error every time, so the clean score is credible.
+
+- B-F1: a verdict holding both `status` and `accepted` passed validation and let a wrong status hide a critical error. Fixed in `baa27e9` (strict shapes; the parsed projection returned).
+- B-F2: model calls were a constant 0. Fixed in `b12fe1f` (a test makes any model construction throw, replay included, and runs both rows).
+- B-F3: the verdict totals lacked context. Fixed in `9e759c7` (14 templates; pairs one item per antigen; unsupported entries credited without antigen verdicts).
