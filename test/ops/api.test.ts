@@ -46,7 +46,7 @@ test('a mapping approval is dated by the server in Singapore time, marked simula
   expect(response.status).toBe(200);
   const payload = (await response.json()) as OpsPayload;
   expect(payload.approvals).toEqual([{ ...MMR_II, date: '2026-12-18', simulated: true }]);
-});
+}, 30_000);
 
 test.each([
   ['a blank basis', { ...MMR_II, basis: '  ' }],

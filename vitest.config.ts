@@ -6,7 +6,5 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.ts', 'evals/**/*.test.ts', 'web/**/*.test.tsx'],
     setupFiles: ['test/setup.ts'],
-    // Several suites assess all 300 S5a cases, some twice per request; run side by side they can pass 5 s.
-    testTimeout: 30_000,
   },
 });
