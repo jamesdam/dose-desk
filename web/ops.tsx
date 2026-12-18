@@ -45,7 +45,7 @@ const PROBLEMS: Record<Exclude<keyof Quality, 'case'>, string> = {
 const Cases = ({ path, list }: { path: string; list: CaseList }) => (
   <details>
     <summary>
-      <Fact path={`${path}.count`} value={String(list.count)} /> cases
+      <Fact path={`${path}.count`} value={String(list.count)} />
     </summary>
     <ul className="case-ids">
       {list.cases.map((id, index) => (
@@ -65,7 +65,7 @@ const Item = ({ path, item }: { path: string; item: KnowledgeRef }) => (
 
 function Header({ payload }: { payload: OpsPayload }) {
   return (
-    <header>
+    <header className="ops-header">
       <p className="wordmark">
         <b>Dose</b> Desk
       </p>
@@ -83,6 +83,7 @@ function ByClinic({ payload }: { payload: OpsPayload }) {
   return (
     <section aria-labelledby="by-clinic">
       <h2 id="by-clinic">Cases by clinic</h2>
+      <p>Each number opens the case ids it counts.</p>
       <table>
         <thead>
           <tr>

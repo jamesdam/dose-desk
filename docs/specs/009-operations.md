@@ -131,7 +131,7 @@ Test-first; tasks in the same group touch disjoint files.
 | 4 | A2 | `changes`, the ADR 0011 rerun tests and the one log line (check 5) | A2b | `test/ops/rerun.test.ts`: `expected undefined to deeply equal { count: +0, cases: [] }` (no `changes`), and `expected [] to have a length of 2 but got +0` (no log) | [x] |
 | 5 | B | The view renders the payload; invariant 2 test (checks 6, 7) | B1 | `web/ops.test.tsx`: `Failed to resolve import "./ops.tsx"`; `web-guard.test.ts`: the three probes on `web/ops.tsx` reported no `no-restricted-properties` or `no-restricted-syntax` | [x] |
 | 6 | B | The approve form: disabled with its message, rerun, the record and before/after table (check 8) | B1 | `web/ops-approve.test.tsx`: `Expected container to be an Element … but got null` in all three tests; the mapping had no form | [x] |
-| 7 | B | Screenshots from a real browser (check 9) | B2 | | [ ] |
+| 7 | B | Screenshots from a real browser (check 9) | B2 | No red test: screenshots, not behaviour. `docs/screenshots/ops-before-approval.png`, `ops-approve-disabled.png` and `ops-after-approval.png`, from a real browser at 1280 px wide, synthetic cases only, text chunks and colour profile stripped; linked from the PR | [x] |
 
 ## Spec review
 
