@@ -44,7 +44,13 @@ const EXPECTED_FILE = z.object({
 /** A case's expected file, checked at the boundary where it is read: a malformed file fails loudly, naming itself. */
 export async function readExpected(id: string, dir = EXPECTED): Promise<Expected & { readonly template: string }> {
   const path = join(dir, `${id}.json`);
-  const json: unknown = JSON.parse(await readFile(path, 'utf8'));
+  const text = await readFile(path, 'utf8');
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${path} is not JSON: ${(error as Error).message}`, { cause: error });
+  }
   const checked = EXPECTED_FILE.safeParse(json);
   if (!checked.success) throw new Error(`${path} is not an expected file: ${z.prettifyError(checked.error)}`);
   // Only the checked projection goes on. The generator's label types are narrower than this check (rule ids, one-line

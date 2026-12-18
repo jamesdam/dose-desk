@@ -51,6 +51,13 @@ test('an expected file that is not the shape the scorer reads is refused, naming
   await expect(readExpected('gen-999', dir)).rejects.toThrow(/gen-999\.json/);
 });
 
+// PR B verification, step 3: a file that isn't JSON at all fails naming itself too.
+test('an expected file with a JSON syntax error is refused, naming it', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'expected-'));
+  await writeFile(join(dir, 'gen-998.json'), '{\n');
+  await expect(readExpected('gen-998', dir)).rejects.toThrow(/gen-998\.json/);
+});
+
 // PR B code review, finding 1: a verdict with both a fixed status and an accepted set could let the scorer read the set
 // and hide a critical error, so the boundary refuses it and returns only what it checked.
 test('an expected verdict carrying both a status and an accepted set is refused, naming its file', async () => {
