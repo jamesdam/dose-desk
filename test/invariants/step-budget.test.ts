@@ -178,3 +178,12 @@ test('a refused tool_call line in the last step still ends the run with no answe
   const model = scripted([call('getPatientRecords'), call('escalate', { reason: 'unclear', lines: ['S1-L2'] })]);
   await expect(investigate(model, lines, refusingToolCalls)).rejects.toThrow(IdentityLeak);
 });
+
+// PR A2 review finding 1: the call count alone is the budget, so a text-only reply whose finish reason claims tool
+// calls is one turn with no answer, not an overrun.
+test('a text-only reply whose finish reason says tool-calls escalates answer_unreadable after one turn', async () => {
+  const response = { ...responding([{ type: 'text', text: '{"entries": []}' }]), finishReason: { unified: 'tool-calls', raw: undefined } };
+  const model = new MockLanguageModelV4({ doGenerate: async () => response as never });
+  expect(await investigate(model, lines, () => {})).toEqual({ kind: 'escalated', reason: 'answer_unreadable' });
+  expect(model.doGenerateCalls).toHaveLength(1);
+});

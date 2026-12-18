@@ -97,8 +97,6 @@ export async function investigate(model: Model, lines: readonly (Line | Recollec
       lines: lines.flatMap((line) => (isBookletLine(line) && named.has(line.id) ? [line.id] : [])),
     };
   }
-  // Still calling tools when the model-call bound stopped it.
-  if (steps.at(-1)?.finishReason === 'tool-calls') return { kind: 'escalated', reason: 'step_budget' };
   // A reply with no answer call: text is never read as the answer.
   return { kind: 'escalated', reason: 'answer_unreadable' };
 }
