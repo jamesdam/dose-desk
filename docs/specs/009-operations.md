@@ -117,7 +117,7 @@ Dr Nair approves `alias:MMR-II` there, and the 30 affected cases rerun with no m
 | --- | --- | --- | --- | --- |
 | A1 | `assessByCode` and `opsPayload` | 1–3 | 1, 2 | about 350 lines |
 | A2 | The handler, `changes`, the rerun and the log | 4, 5 | 3, 4 | about 250 lines |
-| B | The view; closes #10 | 6–9 | 5–7 | about 400 lines |
+| B | The view; closes #10 | 6–9 | 5–10 | about 400 lines planned; +705 delivered, unsplit (deviation 1) |
 
 ## Tasks
 
@@ -135,6 +135,18 @@ Test-first; tasks in the same group touch disjoint files.
 | 8 | B | Code review F1: one test renders a payload whose numbers are all distinct, with one approval and unusual before/after statuses, and finds each at its path; it replaces the seven-path test (check 6) | B3 | It passed on the view, so the red is the review's four mutations to `web/ops.tsx`, each run against it: `changes.count: expected '2' to be '1102'` (count of `changes`), `time.total.terms.0.count: expected '81' to be '1096'` (a term counted from `totals`), `changes.cases.0.after: expected '✓ Settled' to be '↑ Escalated'` (a status rule), `time.assumptions.0.minutes: expected '1097' to be '1092'` (minutes read from a term) | [x] |
 | 9 | B | Code review F2: after an approval, focus moves to the Approvals heading and a polite live region announces the result (check 8) | B3 | `web/ops-approve.test.tsx`: `expected <body>…</body> to be <h2 id="approved"></h2>` (focus fell to the page), and `Unable to find an accessible element with the role "status"` (no live region). Also checked in a real browser: Tab to Approve, Enter, focus on the Approvals heading and the message in the status region | [x] |
 | 10 | B | Code review F3: the global 30 s test timeout is removed; slow tests keep their own limits | B3 | No red test: configuration. With the default 5 s limit the suite passed 581/581 three times in a row. Slowest: 4.9 s `rerun.test.ts` (own 30 s limit), 3.9 s `ops-approve.test.tsx` (own 40 s), 3.8 s `api.test.ts`'s dated-approval test, which assesses the cases twice per request and now has the 30 s limit its siblings have; everything else under 3.1 s | [x] |
+
+
+### Deviations in PR B
+
+1. **Size.** +705 −20 lines without the screenshots, against about 400 planned, and not split. `web/ops.tsx` is 329 lines of plain rendering, 236 lines are tests, and the commits follow tasks 5 to 7. The code review accepted it unsplit; the cut, if wanted, is task 5 against tasks 6 and 7.
+2. **Test timeout.** PR B raised the suite's limit to 30 s because suites that assess all 300 cases timed out side by side. The code review found it hid slowness; task 10 removed it, and the suite passes at the default limit.
+3. **Column headers.** The clinic table's status headers come from `time.assumptions`, so each status word on screen also sits at a payload path.
+4. **Counts.** Each `summary` shows the number only; one line above the table says "Each number opens the case ids it counts."
+5. **Status labels.** `web/format.ts` gains settled and escalated, each with an icon and a word, and `web/screen.css` their colours.
+6. **Refused approval.** A 400 shows a `role="alert"`: "The approval was refused, and nothing changed. Check the role and the basis." The spec did not ask for it; a test covers it. The Basis field keeps what the person typed, so they can correct it. That is deliberate: the page echoes nothing the server sent back, and nothing leaves the page.
+7. **After-approval screenshot.** It shows the Approvals section in a 1280 × 1500 viewport, not the whole page: the browser's full-height capture repeated the top of the page partway down. The totals after approval (111 / 129 / 60) are in no screenshot; the tests check them.
+8. **Navigation.** The cases screen links to the view, opened with `?view=ops`.
 
 ## Spec review
 
