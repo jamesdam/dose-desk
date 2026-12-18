@@ -7,11 +7,19 @@ import { expect, test } from 'vitest';
 const readme = () => readFileSync('README.md', 'utf8');
 const sentenceWith = (text: string, part: string) => text.split(/(?<=[.!?])\s+/).find((sentence) => sentence.includes(part)) ?? '';
 
+/** A cell of the results table's code-read column, by its measure. */
+const codeRead = (results: string, measure: string) => results.match(new RegExp(`^\\| ${measure} \\| [^|]+ \\| (\\d+) \\|`, 'm'))![1]!;
+
 test("the README quotes the evaluation's different-targets sentence and its figures with their row", () => {
-  const targets = readFileSync('evals/results.md', 'utf8').match(/^\*\*(Variant 1 reads .+)\*\*$/m)![1]!;
+  const results = readFileSync('evals/results.md', 'utf8');
+  const targets = results.match(/^\*\*(Variant 1 reads .+)\*\*$/m)![1]!;
+  const cases = codeRead(results, 'Cases');
+  const settled = codeRead(results, 'Settled, truth settled');
+  const escalated = results.split('## Code-read assessment (no model)')[1]!.match(/^### Escalated cases \((\d+)\)$/m)![1]!;
+  const templates = results.match(/reuse (\d+) templates/)![1]!;
   expect(readme()).toContain(targets);
-  expect(sentenceWith(readme(), '81 of 300')).toContain('code-read assessment, no model');
-  expect(sentenceWith(readme(), '60 escalated')).toContain('code-read assessment, no model');
-  expect(readme()).toContain('14 templates');
-  expect(readme()).toMatch(/[Vv]ariants 2 and 3 were not run/);
+  expect(sentenceWith(readme(), `${settled} of ${cases} cases were settled`)).toContain('code-read assessment, no model');
+  expect(sentenceWith(readme(), `${escalated} escalated whole`)).toContain('code-read assessment, no model');
+  expect(readme()).toContain(`reuse ${templates} templates`);
+  expect(readme()).toMatch(/[Vv]ariants 2 and 3[^.]* were not run/);
 });
