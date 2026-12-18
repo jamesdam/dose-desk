@@ -34,8 +34,14 @@ export async function readApprovals(path: string): Promise<ApprovalRecord[]> {
   return approvalsFrom(records);
 }
 
-/** Where the model step runs: its mode and model (ADR 0008) and the directory each run's log goes to. */
-export type Agent = { readonly settings: Settings; readonly runs: string };
+/**
+ * Where the model step runs: its mode and model (ADR 0008), the directory each run's log goes to, and where a case's
+ * recordings are (spec 012).
+ */
+export type Agent = { readonly settings: Settings; readonly runs: string; readonly recordingsOf: (caseDir: string) => string };
+
+/** The demo cases keep their recordings beside their booklet. */
+export const inCase = (caseDir: string) => join(caseDir, 'recordings');
 
 /** Each source's lines as read and as masked, and whether the masked text still holds an identity value. */
 export async function sourcesOf(caseDir: string, booklet: string, identity: Identity) {
@@ -50,13 +56,13 @@ export async function sourcesOf(caseDir: string, booklet: string, identity: Iden
 }
 
 /** The model step: booklet text → masked lines (the child's dates stay with code) → the agent's loop → verified entries. */
-async function investigate(caseDir: string, booklet: string, identity: Identity, settings: Settings, log: RunLog) {
+async function investigate(caseDir: string, booklet: string, identity: Identity, { settings, recordingsOf }: Agent, log: RunLog) {
   const { lines, maskedLines, recollection, leaked } = await sourcesOf(caseDir, booklet, identity);
   if (leaked) {
     log({ event: 'blocked', reason: 'identity_leak' });
     return { evidence: { kind: 'escalated', reason: 'identity_leak', lines: [] } as const };
   }
-  const model = modelFor(settings, { recordings: join(caseDir, 'recordings'), identity, log });
+  const model = modelFor(settings, { recordings: recordingsOf(caseDir), identity, log });
   // A blocked identity value escalates the case; the error names no value, and the log holds only its reason.
   const outcome = await loop(model, [...maskedLines, ...recollection.masked], log).catch((error: unknown) => {
     if (error instanceof IdentityLeak) return { kind: 'escalated', reason: 'identity_leak' } as const;
@@ -76,15 +82,15 @@ const summary = (assessment: Assessment) =>
     : { kind: assessment.kind, reason: assessment.reason };
 
 /** Investigates the case, then decides it under the inputs given after the model step, logging the run (invariant 11). */
-export async function runCase(caseDir: string, inputs: Inputs, { settings, runs }: Agent): Promise<Assessment> {
+export async function runCase(caseDir: string, inputs: Inputs, agent: Agent): Promise<Assessment> {
   const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
   const child = await readChild(join(caseDir, 'child.json'));
   const identity = await readIdentity(join(caseDir, 'identity.json'));
-  const log = runLog(runs, basename(caseDir), identity);
+  const log = runLog(agent.runs, basename(caseDir), identity);
   const hash = createHash('sha256').update(booklet).digest('hex');
   try {
     log({ event: 'run_started', case: basename(caseDir), booklet: hash, child, ...inputs });
-    const { evidence, narrative } = await investigate(caseDir, booklet, identity, settings, log);
+    const { evidence, narrative } = await investigate(caseDir, booklet, identity, agent, log);
     const assessment = evidence.kind === 'verified' ? decide(evidence, child, inputs) : evidence;
     log({ event: 'run_finished', knowledge: KNOWLEDGE, assessment: summary(assessment), ...(narrative !== undefined && { narrative }) });
     return assessment;

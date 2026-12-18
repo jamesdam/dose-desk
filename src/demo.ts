@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { AWAITING, REASONS, shown } from '../web/format.ts';
 import { settingsFrom } from './agent/model.ts';
 import type { Inputs } from './decide/inputs.ts';
-import { runCase } from './run.ts';
+import { inCase, runCase } from './run.ts';
 import { opsPayload } from './server/ops.ts';
 import type { ApprovalRecord, Assessment, CaseStatus, KnowledgeRef, OpsPayload } from './types.ts';
 
@@ -101,7 +101,7 @@ function operations(before: OpsPayload, after: OpsPayload) {
 /** The tour: routine-01, hard-01 unanswered and with each answer, then the operations view before and after the approval. */
 export async function renderDemo({ cases, runs }: { readonly cases: string; readonly runs: string }): Promise<string> {
   // Replay always, whatever the environment says, as the case screen does (invariant 12): the demo needs no key.
-  const agent = { settings: settingsFrom({}), runs };
+  const agent = { settings: settingsFrom({}), runs, recordingsOf: inCase };
   const routine = assessed(await runCase(join(cases, 'routine-01'), NONE, agent));
   const hard = assessed(await runCase(join(cases, 'hard-01'), NONE, agent));
   if (hard.question === undefined) throw new Error('hard-01 asks no question');

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
+import { inCase } from '../src/run.ts';
 import { answerFrom } from '../src/decide/inputs.ts';
 import { casePayload } from '../src/server/api.ts';
 import type { Assessment, CasePayload } from '../src/types.ts';
@@ -109,7 +110,11 @@ test('an assessment with no limits lists none', () => {
 // Check 9: a proposed rule in a trace says it is not yet approved. hard-01 answered 4 March plans with P5 in force.
 test('a proposed rule in a trace reads "Proposed, not yet approved"', async () => {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  const payload = await casePayload('data/cases/hard-01', { answers: [answerFrom('S1-L4=2025-03-04')], approvals: [] }, { settings: settingsFrom({}), runs });
+  const payload = await casePayload(
+    'data/cases/hard-01',
+    { answers: [answerFrom('S1-L4=2025-03-04')], approvals: [] },
+    { settings: settingsFrom({}), runs, recordingsOf: inCase },
+  );
   const { container } = render(<Screen caseId="hard-01" payload={payload} />);
   const row = within(within(container).getByRole('table', { name: 'Catch-up plan' })).getByRole('row', { name: /^measles/ });
   expect(row.textContent).toContain('P5 v1 Proposed, not yet approved');

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { wrapLanguageModel, type LanguageModelMiddleware } from 'ai';
@@ -57,6 +57,10 @@ type Transport = { readonly recordings: string; readonly identity: Identity; rea
  */
 export function modelFor(settings: Settings, { recordings, identity, log, fetch }: Transport) {
   const { mode, model } = settings;
+  // One folder, one recording run (spec 012 check 2): a second run would mix two endpoints' replies under one label.
+  if (mode === 'record' && existsSync(recordings) && readdirSync(recordings).length > 0) {
+    throw new Error('The recordings folder already holds recordings; record into an empty one');
+  }
   const transport: LanguageModelMiddleware = {
     specificationVersion: 'v4',
     wrapGenerate: async ({ doGenerate, params }) => {
@@ -80,7 +84,10 @@ export function modelFor(settings: Settings, { recordings, identity, log, fetch 
       if (mode === 'record') {
         const written = `${JSON.stringify(response, null, 2)}\n`;
         attempt(
-          () => writeFileSync(file, written),
+          () => {
+            mkdirSync(recordings, { recursive: true });
+            writeFileSync(file, written);
+          },
           () => fail('write_failed', new Error(`Recording ${hash} could not be written to ${recordings}`)),
         );
       }

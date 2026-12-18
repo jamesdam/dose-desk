@@ -78,6 +78,13 @@ describe.each(FRAGMENTS)('the fragment %j', (planted) => {
 
 const recordingsDir = () => mkdtemp(join(tmpdir(), 'recordings-'));
 
+/** A path holding a file, so no folder can be made beneath it. */
+async function fileAt() {
+  const path = join(await recordingsDir(), 'blocker');
+  await writeFile(path, '');
+  return path;
+}
+
 /** A recordings directory holding one recording for PROMPT, rewritten with the text given. */
 async function recordedAs(text: string) {
   const recordings = await recordingsDir();
@@ -95,7 +102,8 @@ const failures = {
   bad_recording: async () => ({ mode: 'replay' as const, recordings: await recordedAs('{ not json') }),
   endpoint_error: async () => ({ mode: 'record' as const, recordings: await recordingsDir(), fetch: endpoint(rejection, 400).fetch }),
   identity_leak: async () => ({ mode: 'record' as const, recordings: await recordingsDir(), fetch: endpoint(leakyReply).fetch }),
-  write_failed: async () => ({ mode: 'record' as const, recordings: join(await recordingsDir(), 'absent'), fetch: endpoint().fetch }),
+  // A parent that is a file: record mode creates missing folders, so only a path it can't create fails the write.
+  write_failed: async () => ({ mode: 'record' as const, recordings: join(await fileAt(), 'recordings'), fetch: endpoint().fetch }),
 };
 
 // Review finding 3: a failed call still leaves its run a record: exactly one line with mode, hash, elapsed time and

@@ -1,10 +1,12 @@
-import { mkdtemp, readdir, readFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateText } from 'ai';
 import { expect, test } from 'vitest';
 import { leaks } from '../../src/agent/mask.ts';
 import { modelFor, settingsFrom } from '../../src/agent/model.ts';
+import { runCase } from '../../src/run.ts';
+import { assessCase } from '../cli.ts';
 import { endpoint, ENDPOINT_ENV, ENDPOINT_MODEL, IDENTITY } from '../planted.ts';
 
 const PROMPT = 'S1-L1\tName: Leo Marchetti  ID: T0000001A\nS1-L3\tMMR Priorix 11 Feb 2025';
@@ -78,4 +80,41 @@ test('the endpoint receives its own id; the recording and the log hold only the 
   expect(await readFile(join(dir, file!), 'utf8')).not.toContain(ENDPOINT_MODEL);
   expect(JSON.stringify(logged)).not.toContain(ENDPOINT_MODEL);
   expect(logged).toContainEqual(expect.objectContaining({ event: 'model_call', model: 'small' }));
+});
+
+// Spec 012 check 2 (pilot failure 4): record mode creates a case's recordings folder, and refuses one that already holds
+// recordings, so a case's recordings always come from one run.
+test('record mode creates a missing recordings folder and writes there', async () => {
+  const dir = join(await recordings(), 'small', 'gen-001');
+  const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' });
+  await generateText({ model: modelFor(settings, { recordings: dir, identity: IDENTITY, log: () => {}, fetch: endpoint().fetch }), prompt: PROMPT });
+  expect(await readdir(dir)).toHaveLength(1);
+});
+
+test('record mode refuses a recordings folder that already holds a recording, before any call', async () => {
+  const dir = await recordings();
+  const settings = settingsFrom({ ...ENDPOINT_ENV, DOSE_DESK_MODE: 'record' });
+  await generateText({ model: modelFor(settings, { recordings: dir, identity: IDENTITY, log: () => {}, fetch: endpoint().fetch }), prompt: PROMPT });
+  const { bodies, fetch } = endpoint();
+  expect(() => modelFor(settings, { recordings: dir, identity: IDENTITY, log: () => {}, fetch })).toThrow(/already holds recordings/);
+  expect(bodies).toHaveLength(0);
+});
+
+test("a case's recordings are where the agent's recordingsOf says", async () => {
+  const runs = await mkdtemp(join(tmpdir(), 'runs-'));
+  const inputs = { answers: [], travel: [], approvals: [] };
+  const settings = settingsFrom({});
+  const elsewhere = await recordings();
+  await expect(runCase('data/cases/hard-01', inputs, { settings, runs, recordingsOf: () => elsewhere })).rejects.toThrow(/No recording/);
+  await cp('data/cases/hard-01/recordings', elsewhere, { recursive: true });
+  expect((await runCase('data/cases/hard-01', inputs, { settings, runs, recordingsOf: () => elsewhere })).kind).toBe('assessed');
+});
+
+test('the CLI reads recordings from <root>/<label>/<case> when given --recordings', async () => {
+  const root = await recordings();
+  await cp('data/cases/hard-01/recordings', join(root, 'hand-authored', 'hard-01'), { recursive: true });
+  const empty = await mkdtemp(join(tmpdir(), 'cases-'));
+  await cp('data/cases/hard-01', join(empty, 'hard-01'), { recursive: true, filter: (path) => !path.includes('recordings') });
+  expect(assessCase('hard-01', empty).status).not.toBe(0);
+  expect(assessCase('hard-01', empty, ['--recordings', root]).status).toBe(0);
 });
