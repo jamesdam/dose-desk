@@ -1,10 +1,10 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, expect, test } from 'vitest';
 import { readIndex } from '../src/server/ops.ts';
 import type { Verdict } from '../src/types.ts';
-import { readExpected, variantOne } from './results.ts';
+import { readExpected, renderResults, variantOne } from './results.ts';
 import { score } from './score.ts';
 
 // Spec 010 check 4: variant 1 runs the rules on each case's true history, scored against the clean hand labels.
@@ -49,4 +49,32 @@ test('an expected file that is not the shape the scorer reads is refused, naming
   const dir = await mkdtemp(join(tmpdir(), 'expected-'));
   await writeFile(join(dir, 'gen-999.json'), JSON.stringify({ template: 'mmr-gap-too-short', verdicts: 'none' }));
   await expect(readExpected('gen-999', dir)).rejects.toThrow(/gen-999\.json/);
+});
+
+// Spec 010 checks 5-7: the committed table is a fresh run's bytes, names its rows as decided, and invents nothing.
+let fresh = '';
+beforeAll(async () => {
+  fresh = await renderResults();
+}, 60_000);
+
+test('the committed evals/results.md equals a fresh run, compared before anything is written', async () => {
+  const committed = await readFile('evals/results.md', 'utf8');
+  expect(fresh).toBe(committed);
+});
+
+test('the table names its rows as decided, says they do not compare, and reports no time or cost it did not measure', () => {
+  for (const row of [
+    '| Variant 1: rules on a record keyed perfectly by a person |',
+    '| Code-read assessment (no model) |',
+    '| Variant 2: extraction and reconciliation, no investigation policies |',
+    '| Full system (variant 3) |',
+  ])
+    expect(fresh).toContain(row);
+  expect(fresh).toContain(
+    'Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.',
+  );
+  expect(fresh).toContain('| Model calls | 0 | 0 | not run | not run |');
+  expect(fresh).toContain('| Processing time | not measured | not measured | not run | not run |');
+  expect(fresh).toContain('| Cost | not measured | not measured | not run | not run |');
+  expect(fresh.endsWith('\n') && !fresh.endsWith('\n\n')).toBe(true);
 });

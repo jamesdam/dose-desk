@@ -96,7 +96,7 @@ Test-first, in order: each task has its own red assertion and its own commit at 
 | R2 | A | PR A code review, finding 2: a verdict is confident when its status isn't `needs_review`, so `extraneous` is; tested on the gen-017 conflict line (`evals/score.ts`, `evals/score.test.ts`) | A2 | `evals/score.test.ts`: `expected [] to deeply equal [ { kind: 'confident verdict', …(4) } ]` (gen-017's first conflict line returned `extraneous`, its plan still `needs_review`) | [x] |
 | R3 | A | PR A code review, finding 3: a confident verdict with no expected item, on a lead or for an antigen the product doesn't hold, is critical as well as unexpected (`evals/score.ts`, `evals/score.test.ts`) | A2 | `evals/score.test.ts`: `expected [] to deeply equal [ { kind: 'confident verdict', …(4) } ]` for `does_not_count` on `S2-L1` and for varicella on an MMR line | [x] |
 | 4 | B | Pinned clean labels; variant 1 on the true histories, matched by position and antigen; the code-read row; rows not run (check 4; `evals/templates.ts`, `evals/results.ts`, `evals/results.test.ts`) | B1 | `evals/results.test.ts`: `Cannot find module './results.ts'`; no rows existed. The pinned templates had no clean labels | [x] |
-| 5 | B | Rendering with calls, time and cost; `pnpm eval`; committed `evals/results.md` compared fresh before any write (checks 5–7) | B2 | | [ ] |
+| 5 | B | Rendering with calls, time and cost; `pnpm eval`; committed `evals/results.md` compared fresh before any write (checks 5–7) | B2 | `evals/results.test.ts`: `TypeError: renderResults is not a function` in `beforeAll`, so the comparison with the committed file and the table's wording tests were both skipped; no renderer, script or committed table existed | [x] |
 
 ## Spec review
 

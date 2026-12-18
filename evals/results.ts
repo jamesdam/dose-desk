@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { readChild } from '../src/data/child.ts';
@@ -6,8 +6,9 @@ import { assess } from '../src/decide/assess.ts';
 import { ALIASES, PRODUCTS } from '../src/knowledge/products.ts';
 import { RULES } from '../src/knowledge/rules.ts';
 import { assessByCode } from '../src/run.ts';
+import { readIndex } from '../src/server/ops.ts';
 import type { Antigen, Assessment, Entry, LineId } from '../src/types.ts';
-import type { Expected } from './score.ts';
+import { criticalCases, score, type CaseScore, type Expected } from './score.ts';
 import { PINNED, TEMPLATES, type DoseLabel, type PlanLabel } from './templates.ts';
 
 // Spec 010: the rows of the results table, run over the S5a cases with no model and no network.
@@ -96,3 +97,143 @@ export async function variantOne(id: string): Promise<{ readonly expected: Expec
 export async function codeRead(id: string): Promise<{ readonly expected: Expected; readonly assessment: Assessment }> {
   return { expected: await readExpected(id), assessment: await assessByCode(join(CASES, id), { answers: [], travel: [], approvals: [] }) };
 }
+
+type Row = (id: string) => Promise<{ readonly expected: Expected; readonly assessment: Assessment }>;
+type Scored = { readonly id: string; readonly score: CaseScore; readonly escalation?: string };
+
+const MEASURED = [
+  { name: 'Variant 1: rules on a record keyed perfectly by a person', run: variantOne },
+  { name: 'Code-read assessment (no model)', run: codeRead },
+] as const;
+const NOT_RUN = [
+  {
+    name: 'Variant 2: extraction and reconciliation, no investigation policies',
+    blockers: 'no switch separates the investigation policies from `decide`, and the generated cases have no model recordings',
+  },
+  { name: 'Full system (variant 3)', blockers: 'the generated cases have no model recordings' },
+] as const;
+
+async function scoreRow(run: Row, ids: readonly string[]): Promise<Scored[]> {
+  const scored: Scored[] = [];
+  for (const id of ids) {
+    const { expected, assessment } = await run(id);
+    scored.push({ id, score: score(expected, assessment), ...(assessment.kind === 'escalated' && { escalation: assessment.reason }) });
+  }
+  return scored;
+}
+
+const sum = (cases: readonly Scored[], pick: (score: CaseScore) => number) => cases.reduce((total, { score: one }) => total + pick(one), 0);
+const count = (cases: readonly Scored[], test: (score: CaseScore) => boolean) => cases.filter(({ score: one }) => test(one)).length;
+
+/** One line of the summary: a measure, its value on each measured row, and "not run" for the others. */
+const summaryLine = (measure: string, value: (cases: readonly Scored[]) => string | number, rows: readonly (readonly Scored[])[]) =>
+  `| ${measure} | ${rows.map((cases) => String(value(cases))).join(' | ')} | ${NOT_RUN.map(() => 'not run').join(' | ')} |`;
+
+const tally = (cases: readonly Scored[], of: 'verdicts' | 'plans') => {
+  const notReturned = sum(cases, (one) => one[of].notReturned);
+  return `${sum(cases, (one) => one[of].correct)} of ${sum(cases, (one) => one[of].total)}${notReturned > 0 ? ` (${notReturned} not returned)` : ''}`;
+};
+
+/** A listing by case, or "None." when there is nothing to list. */
+function listing(title: string, header: readonly string[], rows: readonly (readonly string[])[]): string {
+  const head = `### ${title} (${rows.length})\n\n`;
+  if (rows.length === 0) return `${head}None.\n`;
+  const line = (cells: readonly string[]) => `| ${cells.join(' | ')} |`;
+  return `${head}${[line(header), line(header.map(() => '---')), ...rows.map(line)].join('\n')}\n`;
+}
+
+function details(name: string, cases: readonly Scored[]): string {
+  const each = <T>(pick: (score: CaseScore) => readonly T[]) => cases.flatMap(({ id, score: one }) => pick(one).map((item) => [id, item] as const));
+  return [
+    `## ${name}\n`,
+    listing(
+      'Critical errors',
+      ['Case', 'Kind', 'Line', 'Antigen', 'Expected', 'Got'],
+      each((one) => one.critical).map(([id, { kind, where, antigen, expected, got }]) => [id, kind, where, antigen, expected, got]),
+    ),
+    listing(
+      'Failures',
+      ['Case', 'Kind', 'Line', 'Antigen', 'Expected', 'Got'],
+      each((one) => one.failures).map(([id, { kind, where, antigen, expected, got }]) => [id, kind, where, antigen ?? '', expected, got]),
+    ),
+    listing(
+      'Missed abstentions',
+      ['Case'],
+      cases.filter(({ score: one }) => one.queue.abstention === 'missed').map(({ id }) => [id]),
+    ),
+    listing(
+      'Escalated cases',
+      ['Case', 'Reason', 'Truth'],
+      cases.flatMap(({ id, score: one, escalation }) => (escalation === undefined ? [] : [[id, escalation, one.queue.truth]])),
+    ),
+    listing(
+      'Needless plan reviews',
+      ['Case', 'Antigen', 'Expected'],
+      each((one) => one.planReviews).map(([id, { antigen, expected }]) => [id, antigen, expected]),
+    ),
+  ].join('\n');
+}
+
+/** The results table as Markdown: fixed case order, no timestamps or timings, so the same inputs give the same bytes. */
+export async function renderResults(): Promise<string> {
+  const ids = (await readIndex(CASES)).map(({ case: id }) => id);
+  const rows: Scored[][] = [];
+  for (const { run } of MEASURED) rows.push(await scoreRow(run, ids));
+  const abstention = (kind: CaseScore['queue']['abstention']) => (cases: readonly Scored[]) => count(cases, (one) => one.queue.abstention === kind);
+  const escalated = (truth: CaseScore['queue']['truth']) => (cases: readonly Scored[]) =>
+    count(cases, (one) => one.queue.abstention === 'escalated' && one.queue.truth === truth);
+  const names = [...MEASURED, ...NOT_RUN].map(({ name }) => name);
+  return [
+    '# Evaluation results\n',
+    `Generated by \`pnpm eval\` (spec 010) from the ${ids.length} synthetic cases in \`data/generated/\`, scored against the hand-labelled ground truth in \`data/expected/generated/\`. A test checks that this file equals a fresh run, so it is never edited by hand.\n`,
+    '**Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.**\n',
+    [
+      `| Measure | ${names.join(' | ')} |`,
+      `| --- | ${names.map(() => '---').join(' | ')} |`,
+      summaryLine('Cases', (cases) => cases.length, rows),
+      summaryLine(
+        'Critical errors: cases (violations)',
+        (cases) => `${criticalCases(cases.map(({ score: one }) => one))} (${sum(cases, (one) => one.critical.length)})`,
+        rows,
+      ),
+      summaryLine('Verdicts correct', (cases) => tally(cases, 'verdicts'), rows),
+      summaryLine('Plans correct', (cases) => tally(cases, 'plans'), rows),
+      summaryLine('Settled, truth settled', abstention('settled'), rows),
+      summaryLine('Held for review, truth held: appropriate', abstention('appropriate'), rows),
+      summaryLine('Held for review, truth settled: needless', abstention('needless'), rows),
+      summaryLine('Settled, truth held: missed abstention', abstention('missed'), rows),
+      summaryLine('Escalated whole, truth settled', escalated('settled'), rows),
+      summaryLine('Escalated whole, truth held', escalated('needs_review'), rows),
+      summaryLine('Needless plan reviews', (cases) => sum(cases, (one) => one.planReviews.length), rows),
+      summaryLine(
+        'Questions asked (on the expected line, of expected)',
+        (cases) =>
+          `${count(cases, (one) => one.question.asked !== null)} (${count(cases, (one) => one.question.asked !== null && one.question.asked === one.question.expected)} of ${count(cases, (one) => one.question.expected !== null)})`,
+        rows,
+      ),
+      summaryLine('Model calls', () => 0, rows),
+      summaryLine('Processing time', () => 'not measured', rows),
+      summaryLine('Cost', () => 'not measured', rows),
+    ].join('\n') + '\n',
+    '## How to read it\n',
+    [
+      '- **Critical error** (spec 010, decision 2): a confident verdict or plan unlike the expected one, after duplicate pairs are matched jointly; a confident verdict where ground truth has no item; or more doses of an antigen counted than the history gives. The headline counts cases; every violation is listed below.',
+      "- **Verdicts and plans** are scored per line and antigen, and per antigen. An escalated case returns none, so its items are not returned. Variant 1 is scored against each template's clean labels, since it never sees the injected problems.",
+      "- **The queue** (decision 3) uses the operations view's case status on both sides. A case escalated whole is counted apart from one held for review.",
+      '- **Model calls** are 0: neither measured row has a model in its path. **Processing time** changes from run to run, so it is left out of this file. **Cost** in currency needs a sourced price per token.',
+    ].join('\n') + '\n',
+    '## Rows not run\n',
+    NOT_RUN.map(
+      ({ name, blockers }) =>
+        `- **${name}:** ${blockers}. Recording the model once over these cases needs the project owner's key and spend (spec 010, decision 1b).`,
+    ).join('\n') + '\n',
+    '## Datasets not scored here\n',
+    [
+      '- **(a) Rule cases:** the examples in `test/knowledge/rule-examples.ts`, each citing its source, run by the rule tests in `pnpm check`.',
+      '- **(c) Adapted CDSi cases:** the 15 cases in `test/cdsi/`, with each Singapore deviation labelled, run in `pnpm check`.',
+    ].join('\n') + '\n',
+    ...MEASURED.map(({ name }, at) => details(name, rows[at]!)),
+  ].join('\n');
+}
+
+if (import.meta.main) await writeFile('evals/results.md', await renderResults());
