@@ -358,4 +358,18 @@ td .chips {
   .case {
     grid-template-columns: 1fr;
   }
+
+  /* The clinic table's three status columns, Escalated last, must fit 390 px without a sideways scroll inside the section. */
+  .ops th,
+  .ops td {
+    padding: 0.25rem 0.25rem;
+  }
+
+  .ops section {
+    padding-inline: 0.5rem;
+  }
+
+  .ops .status {
+    white-space: normal;
+  }
 }
