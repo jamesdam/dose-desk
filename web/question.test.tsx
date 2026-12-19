@@ -92,11 +92,14 @@ test('hard-01 asks its question as one radio group in a form confirmed with Conf
     'Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?',
   );
   const radios = within(group).getAllByRole('radio');
-  expect(radios.map((radio) => radio.closest('label')!.textContent!.trim().split(':')[0])).toEqual(['4 Mar 2025', '3 Apr 2025', "I don't know"]);
+  expect(radios.map((radio) => radio.closest('label')!.textContent!.trim().split(' — ')[0])).toEqual(['4 Mar 2025', '3 Apr 2025', "I don't know"]);
   expect(new Set(radios.map((radio) => radio.getAttribute('name'))).size).toBe(1);
   const form = group.closest('form')!;
   expect(within(form).getByRole('button', { name: 'Confirm' }).getAttribute('type')).toBe('submit');
 });
+
+const checkedAnswers = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLInputElement>('.question input')].filter((radio) => radio.checked).map((radio) => radio.value);
 
 /** The payload a question was first shown under: its explanation is kept under `asked.<line>.` after the answer. */
 const askedOf = (line: string, payload: CasePayload) => ({ [line]: payload });
@@ -216,6 +219,8 @@ test('a failed rerun keeps the last assessment and the answer it confirmed, and 
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']);
   expect(screen.getByText("Your answer: I don't know")).toBeTruthy();
   expect(screen.container.querySelector('fieldset')!.disabled).toBe(false);
+  // Review F1: the card shows the saved answer again, not the one that was refused.
+  expect(checkedAnswers(screen.container)).toEqual(["I don't know"]);
 });
 
 // Check 10: a server that cannot be reached is told apart from one that refused. A browser's fetch rejects when there is
@@ -228,6 +233,7 @@ test('with no server to reach, a confirmation says the answer was not saved and 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect((await screen.findByRole('alert', undefined, RERUN)).textContent).toBe('The answer was not saved. The server could not be reached; try again.');
     expect(statusesOf(screen.container, 'S1-L4')[0]).toBe('measles ? Needs review');
+    expect(checkedAnswers(screen.container)).toEqual([]);
   } finally {
     fetched.mockRestore();
   }
@@ -306,4 +312,42 @@ test('a second question keeps the first answer, starts unanswered and sends the 
     setURL(home);
     await new Promise((closed) => standIn.close(closed));
   }
+});
+
+// Review F2: where verdicts on one date disagree, each distinct outcome shows with the antigens it belongs to; only
+// identical ones are shown once.
+test('verdicts that disagree about a reading are each shown with their antigen', () => {
+  const alternative = (reading: string, outcomes: ('counts' | 'does_not_count')[], days: number) =>
+    ({ dimension: 'date:S1-L4', reading, outcomes, intervals: [{ from: 'S1-L3', days }] }) as const;
+  const because = {
+    rules: [],
+    lines: ['S1-L3', 'S1-L4'],
+    product: { id: 'M-M-R II', version: 1 },
+    alias: { id: 'alias:MMR-II', version: 1 },
+    dimensions: ['date:S1-L4'],
+  } as const;
+  const verdict = (antigen: 'measles' | 'mumps' | 'rubella', mar: ('counts' | 'does_not_count')[]) =>
+    ({
+      line: 'S1-L4',
+      antigen,
+      because,
+      status: 'needs_review',
+      splitBy: ['date:S1-L4'],
+      alternatives: [alternative('2025-03-04', mar, 21), alternative('2025-04-03', ['counts'], 51)],
+    }) as const;
+  const base = askingAbout('S1-L4');
+  const disagreeing: CasePayload = {
+    ...base,
+    assessment: {
+      ...(base.assessment as Extract<CasePayload['assessment'], { kind: 'assessed' }>),
+      verdicts: [verdict('measles', ['does_not_count']), verdict('mumps', ['counts']), verdict('rubella', ['counts'])],
+    },
+  };
+  const screen = render(<Screen caseId="disagree" payload={disagreeing} />);
+  const text = screen.container.querySelector('.question')!.textContent!;
+  expect(text).toMatch(/4 Mar 2025.*measles.*Doesn't count/);
+  expect(text).toMatch(/4 Mar 2025.*mumps, rubella.*Counts, 21 days/);
+  // The 3 April reading is the same for all three, so it is one entry naming all three.
+  expect(text).toMatch(/3 Apr 2025.*measles, mumps, rubella.*Counts, 51 days/);
+  expectEveryFactAtItsPath(screen.container, disagreeing);
 });

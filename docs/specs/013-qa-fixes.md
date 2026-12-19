@@ -160,3 +160,8 @@ Re-review (request changes, 4 findings):
 2. **A `.env` that is a directory.** Not adopted: too unlikely to guard against; an absent file is already optional.
 3. **Recovery for a case outside the generated directory.** A case id holding a path separator or `..` is a usage error (exit 2, one line) before any file is read, which closes the outside-directory case; tested with `../cases/hard-01`.
 4. **Missing option value.** A parse error for an option with no value now prints the usage line and exits 2; an unknown option still exits 1.
+
+**PR A.** PR A1 and PR A2 shipped as one PR (A1 `07bb7f9`, then A3 to A7 and the fixes below, all on `feat/013-qa-fixes-a2`). The A1 review (approve with changes) had two findings:
+
+1. **F1, a refused or unreachable rerun left the unsaved answer chosen.** Resolved: a failure count in the form's key puts the card back to the saved answer. Red: after a refused rerun the checked radio was `2025-04-03`, not "I don't know"; after an unreachable one it was `2025-03-04`, not none. Both now asserted.
+2. **F2, an answer's outcome was the first verdict's, with no antigen.** Resolved: each reading lists its outcomes per verdict with the antigens they belong to; only identical outcomes and intervals are shown once, naming all their antigens. Red: a fixture where measles and mumps disagree on 4 Mar showed one outcome and no antigen. A new test asserts both are shown, and the paths of the antigens are checked.

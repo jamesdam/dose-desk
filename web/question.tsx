@@ -3,16 +3,29 @@ import { Fact, StatusLabel, When } from './fact.tsx';
 
 const isDate = (answer: string) => /^\d{4}-\d{2}-\d{2}$/.test(answer);
 
-/** What each reading of the question's date does, as the payload that asked it holds it: the first alternative on that date in any verdict. */
+/** What a reading does for some antigens: the alternative they share, its payload path, and each antigen's own verdict path. */
+type Effect = { readonly path: string; readonly alternative: Alternative; readonly antigens: { readonly antigen: string; readonly path: string }[] };
+
+/**
+ * What each reading of the question's date does, as the payload that asked it holds it, per verdict: verdicts whose
+ * alternative on that reading is identical are shown once, naming all their antigens, and any that differ each show.
+ */
 function effectsOf(payload: CasePayload, question: Question) {
   const { assessment } = payload;
-  const effects = new Map<string, { path: string; alternative: Alternative }>();
+  const effects = new Map<string, Effect[]>();
   if (assessment.kind !== 'assessed') return effects;
   assessment.verdicts.forEach((verdict, at) => {
     if (verdict.status !== 'needs_review') return;
     verdict.alternatives.forEach((alternative, a) => {
-      const { dimension, reading } = alternative;
-      if (dimension === question.dimension && !effects.has(reading)) effects.set(reading, { path: `assessment.verdicts.${at}.alternatives.${a}`, alternative });
+      if (alternative.dimension !== question.dimension) return;
+      const known = effects.get(alternative.reading) ?? [];
+      const same = known.find(
+        ({ alternative: other }) => JSON.stringify([other.outcomes, other.intervals]) === JSON.stringify([alternative.outcomes, alternative.intervals]),
+      );
+      const antigen = { antigen: verdict.antigen, path: `assessment.verdicts.${at}.antigen` };
+      if (same) same.antigens.push(antigen);
+      else known.push({ path: `assessment.verdicts.${at}.alternatives.${a}`, alternative, antigens: [antigen] });
+      effects.set(alternative.reading, known);
     });
   });
   return effects;
@@ -30,6 +43,7 @@ export function QuestionForm({
   root,
   sent,
   pending,
+  resets,
   onConfirm,
   onUndo,
 }: {
@@ -38,6 +52,8 @@ export function QuestionForm({
   root: string;
   sent?: string;
   pending: boolean;
+  /** How many reruns failed so far: each one puts the card back to the saved answer. */
+  resets: number;
   onConfirm: (answer: string) => void;
   onUndo: () => void;
 }) {
@@ -45,8 +61,8 @@ export function QuestionForm({
   return (
     <form
       className="question"
-      // A different answer sent is a new form, so the radios show it and an undone answer leaves none chosen.
-      key={sent ?? 'unanswered'}
+      // A different answer sent, or a failed rerun, is a new form: the radios show the saved answer and an undone one leaves none chosen.
+      key={`${sent ?? 'unanswered'}:${resets}`}
       onSubmit={(event) => {
         event.preventDefault();
         const answer = new FormData(event.currentTarget).get('answer');
@@ -56,7 +72,6 @@ export function QuestionForm({
       <fieldset disabled={pending}>
         <legend data-path={`${root}assessment.question.text`}>{question.text}</legend>
         {question.answers.map((answer, at) => {
-          const effect = effects.get(answer);
           return (
             <label key={answer}>
               <input type="radio" name="answer" value={answer} required defaultChecked={answer === sent} />{' '}
@@ -65,8 +80,15 @@ export function QuestionForm({
               ) : (
                 <Fact path={`${root}assessment.question.answers.${at}`} value={answer} />
               )}
-              {effect && (
-                <span className="effect">
+              {effects.get(answer)?.map((effect) => (
+                <span className="effect" key={effect.path}>
+                  {' — '}
+                  {effect.antigens.map(({ antigen, path }, i) => (
+                    <span key={antigen}>
+                      {i > 0 && ', '}
+                      <span data-path={`${root}${path}`}>{antigen}</span>
+                    </span>
+                  ))}
                   {': '}
                   {effect.alternative.outcomes.map((outcome, o) => (
                     <span key={outcome}>
@@ -81,7 +103,7 @@ export function QuestionForm({
                     </span>
                   ))}
                 </span>
-              )}
+              ))}
             </label>
           );
         })}

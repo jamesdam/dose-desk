@@ -67,11 +67,12 @@ type Asking = {
   answers: ReadonlyMap<LineId, string>;
   asked: ReadonlyMap<LineId, CasePayload>;
   pending: boolean;
+  failures: number;
   onConfirm: (line: LineId, answer: string) => void;
   onUndo: (line: LineId) => void;
 };
 
-function Steps({ payload, answers, asked, pending, onConfirm, onUndo }: Asking) {
+function Steps({ payload, answers, asked, pending, failures, onConfirm, onUndo }: Asking) {
   const { assessment } = payload;
   if (assessment.kind === 'escalated') return <p>Stopped before any verdict, for a person to check.</p>;
   const splits = [...assessment.verdicts, ...assessment.plan].flatMap((item) => ('splitBy' in item ? item.splitBy : []));
@@ -96,6 +97,7 @@ function Steps({ payload, answers, asked, pending, onConfirm, onUndo }: Asking) 
             root={kept ? `asked.${line}.` : ''}
             sent={answers.get(line)}
             pending={pending}
+            resets={failures}
             onConfirm={(answer) => onConfirm(line, answer)}
             onUndo={() => onUndo(line)}
           />
@@ -332,6 +334,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
     readonly asked: ReadonlyMap<LineId, CasePayload>;
   }>();
   const [rerun, setRerun] = useState<'pending' | 'refused' | 'unreachable'>();
+  const [failures, setFailures] = useState(0);
   // One rerun at a time: a second request while one is pending is ignored, so an older response can't land last.
   const pending = useRef(false);
   const shown = confirmed?.payload ?? payload;
@@ -351,7 +354,10 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
           setRerun(undefined);
         },
         // A failed rerun keeps the assessment and answers last confirmed.
-        (error: unknown) => setRerun(error instanceof Unreachable ? 'unreachable' : 'refused'),
+        (error: unknown) => {
+          setRerun(error instanceof Unreachable ? 'unreachable' : 'refused');
+          setFailures((count) => count + 1);
+        },
       )
       .finally(() => (pending.current = false));
   };
@@ -397,7 +403,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="steps">
           <h2 id="steps">Steps</h2>
-          <Steps payload={shown} answers={answers} asked={asked} pending={rerun === 'pending'} onConfirm={confirm} onUndo={undo} />
+          <Steps payload={shown} answers={answers} asked={asked} pending={rerun === 'pending'} failures={failures} onConfirm={confirm} onUndo={undo} />
           {(rerun === 'refused' || rerun === 'unreachable') && (
             <p role="alert">
               The answer was not saved. {rerun === 'unreachable' ? 'The server could not be reached' : 'The server could not assess it'}; try again.
