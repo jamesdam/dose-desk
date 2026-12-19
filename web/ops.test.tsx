@@ -101,3 +101,14 @@ test('time: each assumption and the total are tagged illustrative', () => {
   expect(time.textContent).toContain('Illustrative: built from the assumptions above');
   expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(81 * 5 + 159 * 20 + 60 * 30));
 });
+
+// Spec 013 check 4: a case id on the operations view opens that case's screen.
+test('every case id the view names, in a count or in a changed row, links to its case screen', () => {
+  const { container } = render(<Ops initial={distinctNumbers(payload)} />);
+  for (const path of ['changes.cases.0.case', 'changes.cases.1.case']) {
+    const id = container.querySelector(`[data-path="${path}"]`)!;
+    expect(id.closest('a')!.getAttribute('href')).toBe(`?case=${id.textContent}`);
+  }
+  const counted = container.querySelector('[data-path="totals.settled.cases.0"]')!;
+  expect(counted.closest('a')!.getAttribute('href')).toBe(`?case=${counted.textContent}`);
+});

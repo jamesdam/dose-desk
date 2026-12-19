@@ -34,7 +34,9 @@ const Cases = ({ path, list }: { path: string; list: CaseList }) => (
     <ul className="case-ids">
       {list.cases.map((id, index) => (
         <li key={id}>
-          <Fact path={`${path}.cases.${index}`} value={id} />
+          <a href={`?case=${id}`}>
+            <Fact path={`${path}.cases.${index}`} value={id} />
+          </a>
         </li>
       ))}
     </ul>
@@ -50,9 +52,6 @@ const Item = ({ path, item }: { path: string; item: KnowledgeRef }) => (
 function Header({ payload }: { payload: OpsPayload }) {
   return (
     <header className="ops-header">
-      <p className="wordmark">
-        <b>Dose</b> Desk
-      </p>
       <p>
         Operations · <When path="period.from" value={payload.period.from} /> to <When path="period.to" value={payload.period.to} /> ·{' '}
         <Fact path="clinics" value={String(payload.clinics)} /> clinics
@@ -167,7 +166,9 @@ function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending
 function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending: boolean; onApprove: (approval: Submitted) => void }) {
   return (
     <section aria-labelledby="waiting">
-      <h2 id="waiting">Waiting for approval</h2>
+      <h2 id="waiting" tabIndex={-1}>
+        Waiting for approval
+      </h2>
       <ul>
         {payload.awaiting.map((awaiting, at) => (
           <li key={awaiting.item.id}>
@@ -205,14 +206,16 @@ function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTML
             <th scope="col">Case</th>
             <th scope="col">Clinic</th>
             <th scope="col">Before</th>
-            <th scope="col">After</th>
+            <th scope="col">After the simulated approval</th>
           </tr>
         </thead>
         <tbody>
           {payload.changes.cases.map((change, at) => (
             <tr key={change.case}>
               <td>
-                <Fact path={`changes.cases.${at}.case`} value={change.case} />
+                <a href={`?case=${change.case}`}>
+                  <Fact path={`changes.cases.${at}.case`} value={change.case} />
+                </a>
               </td>
               <td>
                 <Fact path={`changes.cases.${at}.clinic`} value={change.clinic} />

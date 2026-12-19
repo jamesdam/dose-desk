@@ -406,9 +406,6 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
   return (
     <>
       <header>
-        <p className="wordmark">
-          <b>Dose</b> Desk
-        </p>
         <p>Case {caseId}</p>
         <p>
           Visit date: <When path="child.visit" value={shown.child.visit} />
@@ -434,6 +431,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
+          {shown.reader === 'code' && <p className="limits">Read by code, no model. Excludes the simulated approvals made on the operations page.</p>}
           <Result
             assessment={shown.assessment}
             knowledge={shown.knowledge}
