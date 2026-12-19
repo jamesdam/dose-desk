@@ -1,7 +1,7 @@
 # 013. QA fixes (P1 and P2)
 
 - **Issue:** (to be filed) · **Critical:** yes (response boundary: the generated-case route and the child dates in the payload; no rule, engine or masking change) · **Invariants:** 2, 3, 4, 6, 8 and 9 kept · **ADRs:** 0006, 0010
-- **Approved:** (human, date). Nothing is built until this line is filled in.
+- **Approved:** coordinator, delegated by project owner, 2026-12-19. Decisions: item 4 by code and labelled (decision 1); the response boundary as decision 2; item 16 server-supplied with age deferred; and the review decisions as recorded.
 
 Three testers drove the real app and reported 30 issues (a merged list; the 17 P1 and P2 items are here, P3 stays open). Plain CSS, native elements, no new dependency, no router: a link is a URL with query parameters, as `?view=ops` and `?case=` already are.
 
