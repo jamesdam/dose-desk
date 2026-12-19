@@ -18,8 +18,11 @@ const isLine = (text: string): text is LineId => /^S1-L[1-9]\d*$/.test(text);
 export function answerFrom(text: string): Answer {
   const at = text.indexOf('=');
   const [line, reading] = [text.slice(0, at), text.slice(at + 1)];
-  if (at < 0 || !isLine(line) || (reading !== "I don't know" && !isCalendarDate(reading)))
+  if (at < 0 || !isLine(line) || (reading !== "I don't know" && !isCalendarDate(reading))) {
+    // A date in the right shape that the calendar lacks gets its own message, so 2025-02-31 isn't mistaken for a format slip.
+    if (isLine(line) && /^\d{4}-\d{2}-\d{2}$/.test(reading)) throw new InputError(`--answer ${text}: ${reading} is not a real date`);
     throw new InputError(`--answer ${text}: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"`);
+  }
   return { line, reading };
 }
 
