@@ -3,6 +3,7 @@ import type {
   ApprovalRecord,
   Assessment,
   CasePayload,
+  Plan,
   PlanBecause,
   Question,
   CitedItem,
@@ -211,6 +212,15 @@ function proposedIn(because: PlanBecause, knowledge: readonly CitedItem[], appro
   });
 }
 
+/** R6's flag: a dose 1 of MMRV at 12 to 47 months needs advice and consent (the engine sets it on every row that offers MMRV then). */
+const CONSENT_RULE = 'R6';
+
+/** On a row that is not itself a dose 1, what the combined vaccine would also give: the plan's dose 1 rows, named as the payload has them. */
+function AlsoDoseOne({ plans }: { plans: readonly Plan[] }) {
+  const doseOnes = plans.flatMap((plan) => (plan.status === 'due' && plan.dose === 1 ? [`${plan.antigen} dose 1`] : []));
+  return doseOnes.length > 0 && <span> If MMRV is chosen, it also gives {doseOnes.join(', ')}.</span>;
+}
+
 function Plans({ assessment, knowledge, approvals, child, dueRelations, marking }: Rows & Pick<CasePayload, 'dueRelations'>) {
   return (
     <table>
@@ -268,6 +278,7 @@ function Plans({ assessment, knowledge, approvals, child, dueRelations, marking 
                 plan.flags.map((flag) => (
                   <p key={flag.id}>
                     <Flag flag={flag} knowledge={knowledge} />
+                    {flag.id === CONSENT_RULE && plan.dose !== 1 && <AlsoDoseOne plans={assessment.plan} />}
                   </p>
                 ))}
             </td>

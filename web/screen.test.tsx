@@ -71,6 +71,11 @@ function expectedTables({ assessment, knowledge, approvals, dueRelations }: Case
     const item = knowledge.find(({ key }) => key.id === id && key.version === version);
     return item && 'approval' in item ? item.approval.basis : '';
   };
+  // Spec 013 check 14: R6 on a row that is not itself a dose 1 says which dose 1 the combined vaccine would also give.
+  const alsoDoseOne = (row: Assessed['plan'][number], flag: string) => {
+    const doseOnes = plan.flatMap((other) => (other.status === 'due' && other.dose === 1 ? [`${other.antigen} dose 1`] : []));
+    return flag === 'R6' && 'dose' in row && row.dose !== 1 && doseOnes.length > 0 ? ` If MMRV is chosen, it also gives ${doseOnes.join(', ')}.` : '';
+  };
   // Spec 013 check 3: beside a date, each proposed rule in its trace that no approval record pins.
   const proposed = (rules: readonly KnowledgeRef[], date: string) =>
     rules
@@ -101,7 +106,7 @@ function expectedTables({ assessment, knowledge, approvals, dueRelations }: Case
         ? day(row.earliest) + (dueRelations.find(({ antigen }) => antigen === row.antigen)?.relation ?? '') + proposed(row.because.rules, day(row.earliest))
         : '',
       ('vaccines' in row ? row.vaccines.join(', ') : '') +
-        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
+        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}${alsoDoseOne(row, id)}`).join('') : ''),
     ]),
   };
 }
@@ -336,9 +341,13 @@ test.each(SCREENS)(
       // Every target left here names the one table cell it shows in.
       const { table, row, column } = target as Cell;
       expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
+      // A plan row's vaccines cell may name another row's dose 1 (spec 013 check 14), so it is read with `expectedTables` above, not held fixed here.
+      const VACCINES = 4;
       const others = (tables: typeof before) => ({
         ...tables,
-        [table]: tables[table].map((cells, at) => (at === row ? cells.filter((_, c) => c !== column) : cells)),
+        [table]: tables[table].map((cells, at) =>
+          cells.filter((_, c) => ((table === 'plan' && c === VACCINES) || (at === row && c === column) ? false : true)),
+        ),
       });
       expect(others(after), path).toEqual(others(before));
     }
@@ -517,4 +526,24 @@ test("each due row shows the server's relation to the visit as written, whatever
   expect(cells.mumps).toContain('Due on the visit date');
   expect(cells.rubella).toContain('Due after the visit date');
   expectEveryFactAtItsPath(screen.container, served);
+});
+
+// Spec 013 check 14: R6's advice and consent text and rule reference stay; on a dose 2 row the screen adds what the
+// combined vaccine would also give, named from the plan's dose 1 rows. The dose 1 row and a row with no flag say nothing more.
+test.each([
+  ['lead-01', []],
+  ['hard-01', ['S1-L4=2025-03-04']],
+] as const)('%s %j: R6 on a dose 2 row says MMRV would also give varicella dose 1', async (caseId, answers) => {
+  const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId, answers)} />);
+  const vaccines = Object.fromEntries(
+    within(screen.getByRole('table', { name: 'Catch-up plan' }))
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => [row.querySelector('th')!.textContent, row.querySelectorAll('td')[3]!.textContent!]),
+  );
+  for (const antigen of ['measles', 'mumps', 'rubella']) {
+    expect(vaccines[antigen], antigen).toContain(`Flag: R6 v1. ${R6_WORDING} If MMRV is chosen, it also gives varicella dose 1.`);
+  }
+  expect(vaccines.varicella).toContain(`Flag: R6 v1. ${R6_WORDING}`);
+  expect(vaccines.varicella).not.toContain('If MMRV is chosen');
 });
