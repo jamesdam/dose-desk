@@ -326,9 +326,9 @@ test('verdicts that disagree about a reading are each shown with their antigen',
     alias: { id: 'alias:MMR-II', version: 1 },
     dimensions: ['date:S1-L4'],
   } as const;
-  const verdict = (antigen: 'measles' | 'mumps' | 'rubella', mar: ('counts' | 'does_not_count')[]) =>
+  const verdict = (antigen: 'measles' | 'mumps' | 'rubella', mar: ('counts' | 'does_not_count')[], line: 'S1-L4' | 'S1-L5' = 'S1-L4') =>
     ({
-      line: 'S1-L4',
+      line,
       antigen,
       because,
       status: 'needs_review',
@@ -345,9 +345,27 @@ test('verdicts that disagree about a reading are each shown with their antigen',
   };
   const screen = render(<Screen caseId="disagree" payload={disagreeing} />);
   const text = screen.container.querySelector('.question')!.textContent!;
-  expect(text).toMatch(/4 Mar 2025.*measles.*Doesn't count/);
-  expect(text).toMatch(/4 Mar 2025.*mumps, rubella.*Counts, 21 days/);
+  expect(text).toMatch(/4 Mar 2025.*S1-L4.*measles.*Doesn't count/);
+  expect(text).toMatch(/4 Mar 2025.*S1-L4.*mumps, rubella.*Counts, 21 days/);
   // The 3 April reading is the same for all three, so it is one entry naming all three.
-  expect(text).toMatch(/3 Apr 2025.*measles, mumps, rubella.*Counts, 51 days/);
+  expect(text).toMatch(/3 Apr 2025.*S1-L4.*measles, mumps, rubella.*Counts, 51 days/);
   expectEveryFactAtItsPath(screen.container, disagreeing);
+
+  // Review 2 F1: the same antigen on two doses can differ, so each outcome names the dose (the verdict's line) it is about.
+  // Three MMR entries: answering S1-L4's date 4 Mar leaves S1-L4 not counting and S1-L5, a later dose, counting.
+  const threeEntries: CasePayload = {
+    ...base,
+    assessment: {
+      ...(base.assessment as Extract<CasePayload['assessment'], { kind: 'assessed' }>),
+      verdicts: [verdict('measles', ['does_not_count']), verdict('measles', ['counts'], 'S1-L5')],
+    },
+  };
+  cleanup();
+  const lines = render(<Screen caseId="three-entries" payload={threeEntries} />);
+  const entries = [...lines.container.querySelectorAll('.question label')].find((label) => label.textContent!.trim().startsWith('4 Mar 2025'))!;
+  const effects = [...entries.querySelectorAll('.effect')].map((effect) => effect.textContent!);
+  expect(effects).toHaveLength(2);
+  expect(effects[0]).toMatch(/S1-L4.*measles.*Doesn't count/);
+  expect(effects[1]).toMatch(/S1-L5.*measles.*Counts/);
+  expectEveryFactAtItsPath(lines.container, threeEntries);
 });

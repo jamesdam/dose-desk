@@ -3,12 +3,18 @@ import { Fact, StatusLabel, When } from './fact.tsx';
 
 const isDate = (answer: string) => /^\d{4}-\d{2}-\d{2}$/.test(answer);
 
-/** What a reading does for some antigens: the alternative they share, its payload path, and each antigen's own verdict path. */
-type Effect = { readonly path: string; readonly alternative: Alternative; readonly antigens: { readonly antigen: string; readonly path: string }[] };
+/** What a reading does for some antigens on one record line: the alternative they share, its payload path, the line and each antigen's own verdict path. */
+type Effect = {
+  readonly line: { readonly id: string; readonly path: string };
+  readonly path: string;
+  readonly alternative: Alternative;
+  readonly antigens: { readonly antigen: string; readonly path: string }[];
+};
 
 /**
  * What each reading of the question's date does, as the payload that asked it holds it, per verdict: verdicts whose
- * alternative on that reading is identical are shown once, naming all their antigens, and any that differ each show.
+ * alternative on that reading is identical, on the same record line, are shown once, naming all their antigens; any that
+ * differ, or are about another dose, each show with their line.
  */
 function effectsOf(payload: CasePayload, question: Question) {
   const { assessment } = payload;
@@ -20,11 +26,18 @@ function effectsOf(payload: CasePayload, question: Question) {
       if (alternative.dimension !== question.dimension) return;
       const known = effects.get(alternative.reading) ?? [];
       const same = known.find(
-        ({ alternative: other }) => JSON.stringify([other.outcomes, other.intervals]) === JSON.stringify([alternative.outcomes, alternative.intervals]),
+        ({ line, alternative: other }) =>
+          line.id === verdict.line && JSON.stringify([other.outcomes, other.intervals]) === JSON.stringify([alternative.outcomes, alternative.intervals]),
       );
       const antigen = { antigen: verdict.antigen, path: `assessment.verdicts.${at}.antigen` };
       if (same) same.antigens.push(antigen);
-      else known.push({ path: `assessment.verdicts.${at}.alternatives.${a}`, alternative, antigens: [antigen] });
+      else
+        known.push({
+          line: { id: verdict.line, path: `assessment.verdicts.${at}.line` },
+          path: `assessment.verdicts.${at}.alternatives.${a}`,
+          alternative,
+          antigens: [antigen],
+        });
       effects.set(alternative.reading, known);
     });
   });
@@ -83,6 +96,7 @@ export function QuestionForm({
               {effects.get(answer)?.map((effect) => (
                 <span className="effect" key={effect.path}>
                   {' — '}
+                  <span data-path={`${root}${effect.line.path}`}>{effect.line.id}</span>
                   {effect.antigens.map(({ antigen, path }, i) => (
                     <span key={antigen}>
                       {i > 0 && ', '}
