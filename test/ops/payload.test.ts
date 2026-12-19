@@ -109,3 +109,9 @@ test('an index with a visit that is no calendar date, or with no cases, is refus
     await rm(dir, { recursive: true });
   }
 });
+
+// Spec 013 check 11: the total of cases waiting for a person is the server's, so the screen counts nothing.
+test('the waiting total is the cases that need review plus those escalated', () => {
+  expect(ops.waiting).toBe(ops.totals.needs_review.count + ops.totals.escalated.count);
+  expect(ops.waiting).toBe(219);
+});

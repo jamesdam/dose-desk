@@ -70,13 +70,13 @@ Test-first. The three tables edit different files; no group edits another's.
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| B1 | The case API serves generated cases by code from the two fixed roots; payload `reader`; response, masking, invariant 8 and no-recording tests (check 4) | B | | [ ] |
-| B2 | Nav links on the case, ops and error screens; case ids as links (check 4) | B | | [ ] |
-| B3 | Viewport meta, stacked columns, wrapping (checks 8, 9 layout) | B | | [ ] |
-| B4 | Basis `maxlength`, limit text, fixed 400 at 501 (check 9) | B | | [ ] |
-| B5 | Unreachable versus refused messages on ops and the page errors (check 10) | B | | [ ] |
-| B6 | Server waiting total, overlap note, plain words (check 11) | B | | [ ] |
-| B7 | Skip link first in tab order, landmarks (check 12) | B | | [ ] |
+| B1 | The case API serves generated cases by code from the two fixed roots; payload `reader`; response, masking, invariant 8 and no-recording tests (check 4) | B | `expected 404 to be 200` for `gen-001`; `reader` undefined on a demo payload | [x] |
+| B2 | Nav links on the case, ops and error screens; case ids as links (check 4) | B | `Cannot read properties of null (reading 'getAttribute')`: a case id on the operations view was not in a link; `Failed to resolve import "./nav.tsx"` for the page navigation; the case screen had no reader label (`expected 'AssessmentDoses on the record…' to contain 'Read by code, no model.…'`) | [x] |
+| B3 | Viewport meta, stacked columns, wrapping (checks 8, 9 layout) | B | `expected … to contain '<meta name="viewport" …'`; no `@media (max-width: 48rem)` rule stacking `.case`. Seen in the browser at 1440 and 390 px: page width equals window width on the case, operations and error screens | [x] |
+| B4 | Basis `maxlength`, limit text, fixed 400 at 501 (check 9) | B | A basis of 501 characters was accepted (`expected 200 to deeply equal { status: 400, … basis_too_long }`); `expected -1 to be 500` for the field's `maxLength` | [x] |
+| B5 | Unreachable versus refused messages on ops and the page errors (check 10) | B | Unable to find `Nothing changed. The server could not be reached; try again.` (the old text named only role and basis); `Problem` was not exported by `./nav.tsx` | [x] |
+| B6 | Server waiting total, overlap note, plain words (check 11) | B | `expected undefined to be 219` for the served `waiting`; the opening line and the two explanations were not on the view | [x] |
+| B7 | Skip link first in tab order, landmarks (check 12) | B | `Failed to resolve import "./nav.tsx"`: no skip link before the navigation, no focus move to the approvals section | [x] |
 
 ### PR C: CLI and README
 
@@ -160,6 +160,12 @@ Re-review (request changes, 4 findings):
 2. **A `.env` that is a directory.** Not adopted: too unlikely to guard against; an absent file is already optional.
 3. **Recovery for a case outside the generated directory.** A case id holding a path separator or `..` is a usage error (exit 2, one line) before any file is read, which closes the outside-directory case; tested with `../cases/hard-01`.
 4. **Missing option value.** A parse error for an option with no value now prints the usage line and exits 2; an unknown option still exits 1.
+
+**PR B.** Review (approve with changes, 1 finding), resolved test-first:
+
+1. **The 400 message named a cause that is often not the cause.** Every `invalid_input` read "it needs the role medical lead and a basis", but the server also answers it for a basis holding a case's identity value and for an item that is not a mapping awaiting approval, where the person had already given both. The sentence is now true for all of them: "Nothing changed. The approval was refused: check that the role is medical lead, and that the basis is filled in and names no patient." No new error code. Red: the refused-approval test, with a basis holding an identity value, did not find the new text.
+
+The reviewer probed the response boundary and found nothing: encoded, dotted, separator and case-changed ids, `index.json`, `recordings` and GET all gave the fixed 404; `/@fs` and `/data/generated` file requests were refused or gave only the page shell; all 300 generated cases were posted and none of the 300 responses held its own id or name; every `reader` was `code`; the run log held no identity value.
 
 **PR A.** PR A1 and PR A2 shipped as one PR (A1 `07bb7f9`, then A3 to A7 and the fixes below, all on `feat/013-qa-fixes-a2`). The A1 review (approve with changes) had two findings:
 

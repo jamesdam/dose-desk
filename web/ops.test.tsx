@@ -101,3 +101,35 @@ test('time: each assumption and the total are tagged illustrative', () => {
   expect(time.textContent).toContain('Illustrative: built from the assumptions above');
   expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(81 * 5 + 159 * 20 + 60 * 30));
 });
+
+// Spec 013 check 4: a case id on the operations view opens that case's screen.
+test('every case id the view names, in a count or in a changed row, links to its case screen', () => {
+  const { container } = render(<Ops initial={distinctNumbers(payload)} />);
+  for (const path of ['changes.cases.0.case', 'changes.cases.1.case']) {
+    const id = container.querySelector(`[data-path="${path}"]`)!;
+    expect(id.closest('a')!.getAttribute('href')).toBe(`?case=${id.textContent}`);
+  }
+  const counted = container.querySelector('[data-path="totals.settled.cases.0"]')!;
+  expect(counted.closest('a')!.getAttribute('href')).toBe(`?case=${counted.textContent}`);
+});
+
+// Spec 013 check 11: the view opens with how many cases wait for a person, and says in plain words what the labels mean.
+test('the view opens with the served total of cases waiting, split by status, and starts with escalated', () => {
+  const served = distinctNumbers(payload);
+  const { getByRole } = render(<Ops initial={served} />);
+  const first = within(getByRole('main')).getAllByRole('paragraph')[0]!;
+  expect(first.textContent).toBe(
+    `${served.waiting} cases wait for a person: needs review ${served.totals.needs_review.count}, escalated ${served.totals.escalated.count}. Start with escalated.`,
+  );
+  expect(first.querySelector('[data-path="waiting"]')!.textContent).toBe(String(served.waiting));
+});
+
+test('the reasons note says they can add up to more than the cases held, and Escalated and Settled are explained', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  expect(getByRole('region', { name: 'Why cases are held' }).textContent).toContain(
+    'One case can have several reasons, and a possible duplicate can hold a case on its own, so the reasons can add up to more than the cases held.',
+  );
+  const clinics = getByRole('region', { name: 'Cases by clinic' }).textContent;
+  expect(clinics).toContain('An escalated case was not assessed: a person reads the booklet.');
+  expect(clinics).toContain('A settled case has no review outstanding in this assessment; the nurse still checks the record.');
+});

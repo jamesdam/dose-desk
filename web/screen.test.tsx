@@ -602,3 +602,13 @@ test.each(['hard-01', 'routine-01'])('%s has no recollection and shows no note a
   const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId)} />);
   expect(screen.container.querySelector('.lead-note')).toBeNull();
 });
+
+// Spec 013 check 4: a generated case says it was read by code, and what that leaves out.
+test('a generated case is labelled as read by code, without the operations page approvals; a demo case carries no such label', async () => {
+  const demo = await payloadOf('routine-01');
+  const generated: CasePayload = { ...demo, reader: 'code' };
+  const label = 'Read by code, no model. Excludes the simulated approvals made on the operations page.';
+  expect(render(<Screen caseId="gen-001" payload={generated} />).getByRole('region', { name: 'Assessment' }).textContent).toContain(label);
+  cleanup();
+  expect(render(<Screen caseId="routine-01" payload={demo} />).container.textContent).not.toContain('Read by code');
+});

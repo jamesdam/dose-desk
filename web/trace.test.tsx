@@ -141,6 +141,7 @@ test('hard-01 answered 4 March with P5 approved: each MMR plan row shows the app
 // reading chip names all of the row's rules, and a travel line has its own chip, in trace order.
 const SIGNED = { role: 'medical lead', basis: 'Synthetic sign-off for the test', date: '2026-12-17', simulated: true } as const;
 const TRAVELLED: CasePayload = {
+  reader: 'replay',
   sources: {
     S1: [
       { id: 'S1-L3', text: 'MMR Priorix 11 Feb 2025' },

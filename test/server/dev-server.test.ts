@@ -77,3 +77,11 @@ test('the operations API is mounted, and the host check guards it too', async ()
 test('a refused file outside web/ gets a fixed body that names no path', async () => {
   expect(await get(`/@fs${resolve('data/cases/hard-01/identity.json')}`)).toEqual(REFUSED);
 });
+
+// Spec 013 check 4: a generated case is reachable through the real server, behind the host check, while its files are not.
+test('a generated case is assessed by the API, behind the host check, and its files are still not served', async () => {
+  expect(await get('/api/cases/gen-001/assess', 'evil.example', 'POST')).toEqual(REFUSED);
+  expect(await get('/api/cases/gen-001/assess', undefined, 'POST')).toEqual({ status: 400, body: '{"error":"invalid_input"}' });
+  expect(await get(`/@fs${resolve('data/generated/gen-001/identity.json')}`)).toEqual(REFUSED);
+  expect((await get('/data/generated/gen-001/identity.json')).body).not.toContain((await readFile('data/generated/gen-001/identity.json', 'utf8')).trim());
+});

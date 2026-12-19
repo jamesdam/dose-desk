@@ -204,6 +204,8 @@ export type Sources = { readonly withheld: true } | { readonly S1: readonly Line
 
 /** What the case API serves (spec 006 check 2): everything the screen shows comes from here. */
 export type CasePayload = {
+  /** Who read the booklet: the recorded model reply of a demo case, or code alone, as the operations view reads a generated case. */
+  readonly reader: 'replay' | 'code';
   readonly sources: Sources;
   readonly assessment: Assessment;
   readonly knowledge: readonly CitedItem[];
@@ -270,6 +272,10 @@ export type HeldReason =
 /** What the operations view serves (spec 009 check 2), computed on request from the S5a cases read by code. */
 export type OpsPayload = {
   readonly reader: 'code';
+  /** The longest approval basis the server accepts, in characters as the browser counts them. */
+  readonly basisLimit: number;
+  /** Cases that wait for a person: those needing review plus those escalated. Served, so the screen counts nothing. */
+  readonly waiting: number;
   readonly period: { readonly from: IsoDate; readonly to: IsoDate };
   readonly clinics: number;
   readonly approvals: readonly ApprovalRecord[];

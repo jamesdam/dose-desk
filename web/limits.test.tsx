@@ -32,6 +32,7 @@ const KNOWLEDGE: CasePayload['knowledge'] = [
 ];
 const CHILD = { dob: '2023-06-15', visit: '2025-05-20' } as const;
 const payloadOf = (assessment: Assessment): CasePayload => ({
+  reader: 'replay',
   sources: SOURCES,
   assessment,
   knowledge: KNOWLEDGE,

@@ -15,12 +15,15 @@
 
 body {
   margin: 0;
+  /* A basis or a pasted line with no spaces breaks at the edge instead of widening the page. */
+  overflow-wrap: break-word;
 }
 
 header {
   position: sticky;
   top: 0;
   display: flex;
+  flex-wrap: wrap;
   gap: 1.5rem;
   align-items: baseline;
   padding: 0.5rem 1rem;
@@ -35,6 +38,29 @@ nav p {
 
 .wordmark {
   color: var(--brand);
+  text-decoration: none;
+}
+
+.site {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.skip {
+  position: absolute;
+  left: -100vw;
+}
+
+.skip:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--surface);
+  z-index: 1;
 }
 
 .limits {
@@ -53,6 +79,8 @@ nav {
 }
 
 section {
+  min-width: 0;
+  overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--line);
   padding: 0 1rem 1rem;
@@ -323,4 +351,11 @@ td .chips {
 /* The live region stays in the page so the approval is announced, but takes no grid gap while empty. */
 .ops > [role='status']:empty {
   margin-top: -1rem;
+}
+
+/* Spec 013 check 8: on a narrow screen Evidence, Steps and Assessment stack, in that order. */
+@media (max-width: 48rem) {
+  .case {
+    grid-template-columns: 1fr;
+  }
 }

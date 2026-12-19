@@ -40,7 +40,7 @@ afterEach(async () => {
 const RERUN = { timeout: 3000 };
 beforeAll(async () => {
   runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  const api = caseApi({ cases: 'data/cases', runs });
+  const api = caseApi({ cases: 'data/cases', generated: 'data/generated', runs });
   server = createServer((request, response) => void traffic.handling.push(handle(request, response)));
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
     const chunks: Buffer[] = [];
@@ -243,6 +243,7 @@ test('with no server to reach, a confirmation says the answer was not saved and 
 // on loopback serves typed payloads for a booklet whose lines 4 and 5 each read 4 March or 3 April.
 const READINGS = ['2025-03-04', '2025-04-03'] as const;
 const askingAbout = (line: 'S1-L4' | 'S1-L5'): CasePayload => ({
+  reader: 'replay',
   sources: {
     S1: [
       { id: 'S1-L4', text: 'MMR Priorix 03/04/2025' },

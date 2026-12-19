@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import type { CaseList, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
-import { runOps, type Submitted } from './api.ts';
+import { Refused, runOps, type Submitted } from './api.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
 import { AWAITING, REASONS } from './format.ts';
 
@@ -34,7 +34,9 @@ const Cases = ({ path, list }: { path: string; list: CaseList }) => (
     <ul className="case-ids">
       {list.cases.map((id, index) => (
         <li key={id}>
-          <Fact path={`${path}.cases.${index}`} value={id} />
+          <a href={`?case=${id}`}>
+            <Fact path={`${path}.cases.${index}`} value={id} />
+          </a>
         </li>
       ))}
     </ul>
@@ -50,9 +52,6 @@ const Item = ({ path, item }: { path: string; item: KnowledgeRef }) => (
 function Header({ payload }: { payload: OpsPayload }) {
   return (
     <header className="ops-header">
-      <p className="wordmark">
-        <b>Dose</b> Desk
-      </p>
       <p>
         Operations · <When path="period.from" value={payload.period.from} /> to <When path="period.to" value={payload.period.to} /> ·{' '}
         <Fact path="clinics" value={String(payload.clinics)} /> clinics
@@ -68,6 +67,10 @@ function ByClinic({ payload }: { payload: OpsPayload }) {
     <section aria-labelledby="by-clinic">
       <h2 id="by-clinic">Cases by clinic</h2>
       <p>Each number opens the case ids it counts.</p>
+      <p>
+        An escalated case was not assessed: a person reads the booklet. A settled case has no review outstanding in this assessment; the nurse still checks the
+        record.
+      </p>
       <table>
         <thead>
           <tr>
@@ -115,6 +118,7 @@ function Held({ payload }: { payload: OpsPayload }) {
   return (
     <section aria-labelledby="held">
       <h2 id="held">Why cases are held</h2>
+      <p>One case can have several reasons, and a possible duplicate can hold a case on its own, so the reasons can add up to more than the cases held.</p>
       <ol>
         {payload.held.map((held, at) => (
           <li key={at}>
@@ -134,10 +138,21 @@ function Held({ payload }: { payload: OpsPayload }) {
 }
 
 /** A mapping's approval: native controls, and Approve held back, saying why, until a role and a basis are given. */
-function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending: boolean; onApprove: (approval: Submitted) => void }) {
+function ApproveForm({
+  item,
+  limit: basisLimit,
+  pending,
+  onApprove,
+}: {
+  item: KnowledgeRef;
+  limit: number;
+  pending: boolean;
+  onApprove: (approval: Submitted) => void;
+}) {
   const [role, setRole] = useState('');
   const [basis, setBasis] = useState('');
   const help = useId();
+  const limit = useId();
   const missing = role === '' || basis.trim() === '';
   return (
     <form
@@ -154,8 +169,11 @@ function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending
         </select>
       </label>
       <label>
-        Basis <textarea value={basis} onChange={(event) => setBasis(event.target.value)} rows={2} />
+        Basis <textarea value={basis} onChange={(event) => setBasis(event.target.value)} rows={2} maxLength={basisLimit} aria-describedby={limit} />
       </label>
+      <span id={limit} className="limits">
+        At most <Fact path="basisLimit" value={String(basisLimit)} /> characters
+      </span>
       <button type="submit" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
         Approve
       </button>
@@ -167,14 +185,16 @@ function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending
 function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending: boolean; onApprove: (approval: Submitted) => void }) {
   return (
     <section aria-labelledby="waiting">
-      <h2 id="waiting">Waiting for approval</h2>
+      <h2 id="waiting" tabIndex={-1}>
+        Waiting for approval
+      </h2>
       <ul>
         {payload.awaiting.map((awaiting, at) => (
           <li key={awaiting.item.id}>
             {AWAITING[awaiting.kind]} <Item path={`awaiting.${at}.item`} item={awaiting.item} /> <span className="tag">Proposed, not yet approved</span>
             <Cases path={`awaiting.${at}`} list={awaiting} />
             {/* Only a mapping is approved here; rules stay with the medical lead's review (spec 009). */}
-            {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} pending={pending} onApprove={onApprove} />}
+            {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} limit={payload.basisLimit} pending={pending} onApprove={onApprove} />}
           </li>
         ))}
       </ul>
@@ -205,14 +225,16 @@ function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTML
             <th scope="col">Case</th>
             <th scope="col">Clinic</th>
             <th scope="col">Before</th>
-            <th scope="col">After</th>
+            <th scope="col">After the simulated approval</th>
           </tr>
         </thead>
         <tbody>
           {payload.changes.cases.map((change, at) => (
             <tr key={change.case}>
               <td>
-                <Fact path={`changes.cases.${at}.case`} value={change.case} />
+                <a href={`?case=${change.case}`}>
+                  <Fact path={`changes.cases.${at}.case`} value={change.case} />
+                </a>
               </td>
               <td>
                 <Fact path={`changes.cases.${at}.clinic`} value={change.clinic} />
@@ -279,13 +301,23 @@ function Time({ payload }: { payload: OpsPayload }) {
   );
 }
 
+/** What went wrong with an approval, from what the server said: unreachable, over the limit, too large, refused, or failed. */
+function whyNotRecorded(error: unknown, basisLimit: number) {
+  if (!(error instanceof Refused)) return 'The server could not be reached; try again.';
+  if (error.code === 'basis_too_long') return `The basis is over ${basisLimit} characters.`;
+  if (error.status === 413) return 'The request was too large.';
+  if (error.status === 400) return 'The approval was refused: check that the role is medical lead, and that the basis is filled in and names no patient.';
+  return 'The server could not record it; try again.';
+}
+
 /** The operations view: what the S5a cases show across the clinics, and the mapping approvals a person makes there. */
 export function Ops({ initial }: { initial: OpsPayload }) {
   const [payload, setPayload] = useState(initial);
   // The approvals made on this page, sent whole with each rerun; the server dates them (spec 009, decision 3a).
   const [submitted, setSubmitted] = useState<readonly Submitted[]>([]);
   const [pending, setPending] = useState(false);
-  const [refused, setRefused] = useState(false);
+  // What to tell the person when the server did not record the approval; nothing changed on the page.
+  const [problem, setProblem] = useState('');
   const [announced, setAnnounced] = useState('');
   // The approved mapping's form, and the focus with it, leaves the page; focus goes to the record that replaces it.
   const approvalsHeading = useRef<HTMLHeadingElement>(null);
@@ -296,12 +328,12 @@ export function Ops({ initial }: { initial: OpsPayload }) {
       flushSync(() => {
         setPayload(rerun);
         setSubmitted([...submitted, approval]);
-        setRefused(false);
+        setProblem('');
         setAnnounced('Approval recorded, simulated. It is listed under Approvals with the cases it changed.');
       });
       approvalsHeading.current?.focus();
-    } catch {
-      setRefused(true);
+    } catch (error) {
+      setProblem(`Nothing changed. ${whyNotRecorded(error, payload.basisLimit)}`);
     } finally {
       setPending(false);
     }
@@ -310,11 +342,16 @@ export function Ops({ initial }: { initial: OpsPayload }) {
     <>
       <Header payload={payload} />
       <main className="ops">
+        <p>
+          <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person: needs review{' '}
+          <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
+          <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />. Start with escalated.
+        </p>
         <ByClinic payload={payload} />
         <Held payload={payload} />
         <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)} />
         <p role="status">{announced}</p>
-        {refused && <p role="alert">The approval was refused, and nothing changed. Check the role and the basis.</p>}
+        {problem !== '' && <p role="alert">{problem}</p>}
         {payload.approvals[0] !== undefined && <Approved payload={payload} heading={approvalsHeading} />}
         <Problems payload={payload} />
         <Time payload={payload} />

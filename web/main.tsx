@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { assess, runOps } from './api.ts';
+import { Page, Problem } from './nav.tsx';
 import { Ops } from './ops.tsx';
 import { Screen } from './screen.tsx';
 
@@ -8,10 +9,7 @@ const query = new URLSearchParams(location.search);
 const caseId = query.get('case');
 
 const Cases = () => (
-  <nav aria-label="Cases">
-    <p className="wordmark">
-      <b>Dose</b> Desk
-    </p>
+  <nav aria-label="Demo cases">
     <ul>
       {DEMO_CASES.map((id) => (
         <li key={id}>
@@ -28,16 +26,31 @@ const Cases = () => (
 async function view() {
   if (query.get('view') === 'ops') {
     try {
-      return <Ops initial={await runOps([])} />;
-    } catch {
-      return <p>The operations view could not be computed. Ask for the run log.</p>;
+      return (
+        <Page skipToApprovals>
+          <Ops initial={await runOps([])} />
+        </Page>
+      );
+    } catch (error) {
+      return <Problem error={error} failed="The server could not compute the operations view; try again." />;
     }
   }
-  if (caseId === null) return <Cases />;
+  if (caseId === null)
+    return (
+      <Page>
+        <Cases />
+      </Page>
+    );
   try {
-    return <Screen caseId={caseId} payload={await assess(caseId, [])} />;
-  } catch {
-    return <p>Case {caseId} could not be assessed. Check the case name, or ask for the run log.</p>;
+    return (
+      <Page>
+        <Screen caseId={caseId} payload={await assess(caseId, [])} />
+      </Page>
+    );
+  } catch (error) {
+    return (
+      <Problem error={error} notFound={`Case ${caseId} is not known. Check the case name.`} failed={`The server could not assess case ${caseId}; try again.`} />
+    );
   }
 }
 

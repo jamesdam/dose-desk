@@ -1,26 +1,37 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { leaks } from '../../src/agent/mask.ts';
+import { assessByCode } from '../../src/run.ts';
 import { caseApi, dueRelations } from '../../src/server/api.ts';
 import type { IsoDate, Plan } from '../../src/types.ts';
 import { assessCase, caseCopy } from '../cli.ts';
 import { serve } from './serve.ts';
 
+/** The demo root as it is, and a generated root holding one copy of gen-001, so a test can change it. */
+async function generatedCopy() {
+  const generated = await mkdtemp(join(tmpdir(), 'generated-'));
+  await cp('data/generated/gen-001', join(generated, 'gen-001'), { recursive: true });
+  return { cases: 'data/cases', generated };
+}
+
 let close = async () => {};
 afterEach(() => close());
 
 /** Starts the API over a cases directory, logging to a fresh directory, and posts to it. */
-async function api(cases = 'data/cases') {
+async function api(cases = 'data/cases', generated = 'data/generated') {
   const runs = await mkdtemp(join(tmpdir(), 'runs-'));
-  const server = await serve(caseApi({ cases, runs }));
+  const server = await serve(caseApi({ cases, generated, runs }));
   close = server.close;
   const post = (path: string, body: string, type = 'application/json') =>
     fetch(`${server.base}${path}`, { method: 'POST', headers: { 'content-type': type }, body });
   const assess = (caseId: string, answers: unknown = []) => post(`/api/cases/${caseId}/assess`, JSON.stringify({ answers }));
   return { runs, post, assess };
 }
+
+const generatedIdentity = async (caseId: string, root = 'data/generated') =>
+  JSON.parse(await readFile(join(root, caseId, 'identity.json'), 'utf8')) as { name: string; id: string };
 
 const identityOf = async (caseId: string) => JSON.parse(await readFile(`data/cases/${caseId}/identity.json`, 'utf8')) as { name: string; id: string };
 
@@ -154,4 +165,79 @@ test('a due row dated before, on or after the visit reads so', () => {
     { antigen: 'mumps', relation: 'Due on the visit date' },
     { antigen: 'rubella', relation: 'Due after the visit date' },
   ]);
+});
+
+// Spec 013 check 4 (critical, the response boundary): a case id from the generated root is assessed by code, as the
+// operations view reads it, from its case files only (invariant 8), with no recording and no model.
+test('a generated case is served as the operations view reads it, masked, labelled as read by code, with the child dates', async () => {
+  const { assess, runs } = await api();
+  const response = await assess('gen-001');
+  expect(response.status).toBe(200);
+  const payload = (await response.json()) as { reader: string; assessment: unknown; sources: { S1: { text: string }[] }; child: unknown };
+  expect(payload.reader).toBe('code');
+  expect(payload.assessment).toEqual(await assessByCode('data/generated/gen-001', { answers: [], travel: [], approvals: [] }));
+  expect(payload.sources.S1[0]?.text).toContain('[REDACTED]');
+  expect(payload.child).toEqual(JSON.parse(await readFile('data/generated/gen-001/child.json', 'utf8')));
+  expect(leaks(payload, await generatedIdentity('gen-001'))).toBe(false);
+  // Invariant 11: the run is logged, once.
+  expect(await readdir(runs)).toHaveLength(1);
+});
+
+test('a demo case is still replayed, and is labelled so', async () => {
+  const { assess } = await api();
+  expect(((await (await assess('hard-01')).json()) as { reader: string }).reader).toBe('replay');
+});
+
+test('a generated case has no recording, and needs none', async () => {
+  const copy = await generatedCopy();
+  expect(await readdir(join(copy.generated, 'gen-001'))).not.toContain('recordings');
+  const { assess } = await api(copy.cases, copy.generated);
+  expect((await assess('gen-001')).status).toBe(200);
+});
+
+// Masking removes exact values only, so a case-variant name written in the booklet survives it: the evidence is withheld
+// and the case escalates, as for a demo case.
+test('a generated case whose identity survives masking is served withheld and escalated, with no identity in it', async () => {
+  const copy = await generatedCopy();
+  const identity = await generatedIdentity('gen-001', copy.generated);
+  await writeFile(
+    join(copy.generated, 'gen-001', 'booklet.txt'),
+    `${await readFile(join(copy.generated, 'gen-001', 'booklet.txt'), 'utf8')}${identity.name.toUpperCase()}\n`,
+  );
+  const { assess } = await api(copy.cases, copy.generated);
+  const response = await assess('gen-001');
+  expect(response.status).toBe(200);
+  const payload = (await response.json()) as { sources: unknown; assessment: { kind: string; reason: string } };
+  expect(payload.sources).toEqual({ withheld: true });
+  expect(payload.assessment).toMatchObject({ kind: 'escalated', reason: 'identity_leak' });
+  expect(leaks(payload, identity)).toBe(false);
+});
+
+test("a generated case takes the nurse's answers as the CLI does, and a bad one is the fixed 400", async () => {
+  const { assess, post } = await api();
+  expect((await assess('gen-001', [])).status).toBe(200);
+  expect(await fixed(await post('/api/cases/gen-001/assess', '{"answers":["S1-L1=4 March"]}'))).toEqual({
+    status: 400,
+    type: 'application/json',
+    body: '{"error":"invalid_input"}',
+  });
+});
+
+// The roots are fixed: an id is matched as sent against the two directory listings, so nothing else can be read.
+test.each([
+  ['an id in neither root', '/api/cases/gen-9999/assess'],
+  ['an encoded path from the generated root to the demo root', '/api/cases/..%2Fcases%2Fhard-01/assess'],
+  ['an encoded path out of the generated root', '/api/cases/..%2F..%2Fsrc%2Frun.ts/assess'],
+  ['an encoded parent directory', '/api/cases/%2E%2E/assess'],
+  ['the generated index file', '/api/cases/index.json/assess'],
+])('%s is 404 with a fixed body', async (_kind, path) => {
+  const { post } = await api();
+  expect(await fixed(await post(path, '{"answers":[]}'))).toEqual({ status: 404, type: 'application/json', body: '{"error":"not_found"}' });
+});
+
+test('a case in both roots is the demo case', async () => {
+  const copy = await generatedCopy();
+  await cp('data/cases/hard-01', join(copy.generated, 'hard-01'), { recursive: true });
+  const { assess } = await api(copy.cases, copy.generated);
+  expect(((await (await assess('hard-01')).json()) as { reader: string }).reader).toBe('replay');
 });
