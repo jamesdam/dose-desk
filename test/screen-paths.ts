@@ -38,7 +38,7 @@ export const day = (iso: string) => {
 export const expected = (value: string) => (isDate(value) ? day(value) : (LABEL[value] ?? value));
 
 /** Every date-shaped text and status word in the screen sits in an element naming its payload path, showing that value. */
-export function expectEveryFactAtItsPath(container: HTMLElement, payload: CasePayload) {
+export function expectEveryFactAtItsPath(container: HTMLElement, payload: CasePayload, asked: Readonly<Record<string, CasePayload>> = {}) {
   const facts = textNodes(container).flatMap((node) =>
     [...(node.textContent ?? '').matchAll(DATE_SHAPED), ...(node.textContent ?? '').matchAll(STATUS_WORDS)].map(([fact]) => ({
       fact,
@@ -49,6 +49,8 @@ export function expectEveryFactAtItsPath(container: HTMLElement, payload: CasePa
   for (const { fact, element } of facts) {
     expect(element, `"${fact}" has no payload path`).not.toBeNull();
     const path = element!.getAttribute('data-path')!;
-    expect(element!.textContent, path).toBe(expected(valueAt(payload, path) as string));
+    // A question's explanation is kept from the payload it was shown under: `asked.<line>.` names that payload.
+    const [, line, rest] = /^asked\.(S\d-L\d+)\.(.*)$/.exec(path) ?? [];
+    expect(element!.textContent, path).toBe(expected(valueAt(line ? asked[line]! : payload, rest ?? path) as string));
   }
 }

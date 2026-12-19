@@ -1,0 +1,8 @@
+/* The case screen's own additions to screen.css: the question card's second button and the answers' explanations. */
+.question button {
+  margin-right: 0.5rem;
+}
+
+.question .effect {
+  color: var(--ink-muted);
+}

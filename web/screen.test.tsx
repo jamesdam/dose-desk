@@ -188,9 +188,16 @@ const expectedLimits = ({ assessment }: CasePayload) => {
 const shownLimits = (container: HTMLElement) =>
   [...(within(container).queryByRole('list', { name: 'Limits of this assessment' })?.querySelectorAll(':scope > li') ?? [])].map((item) => item.textContent);
 
+// The answers as the question words them: what each does, shown beside it, is checked with the verdicts' own alternatives.
 const shownQuestion = (container: HTMLElement) => {
   const fieldset = container.querySelector('fieldset');
-  return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map((label) => label.textContent!.trim())] : [];
+  const worded = (label: Element) =>
+    [...label.childNodes]
+      .filter((node) => !(node instanceof Element && node.className === 'effect'))
+      .map((node) => node.textContent)
+      .join('')
+      .trim();
+  return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map(worded)] : [];
 };
 
 type Cell = { table: 'entries' | 'plan'; row: number; column: number };

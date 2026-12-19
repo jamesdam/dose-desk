@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Assessment, CasePayload, Question, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
-import { assess } from './api.ts';
+import './case.css';
+import { assess, Unreachable } from './api.ts';
 import { StatusLabel, When } from './fact.tsx';
 import { Escalation, Limits } from './limits.tsx';
 import { QuestionForm } from './question.tsx';
@@ -47,27 +48,46 @@ function Evidence({ sources, marked }: Pick<CasePayload, 'sources'> & { marked: 
   );
 }
 
-type Asking = { answers: ReadonlyMap<LineId, string>; pending: boolean; onConfirm: (answer: string) => void };
+/** The answers confirmed so far, and each answered question's payload: the one it was shown under, kept for its explanation. */
+type Asking = {
+  payload: CasePayload;
+  answers: ReadonlyMap<LineId, string>;
+  asked: ReadonlyMap<LineId, CasePayload>;
+  pending: boolean;
+  onConfirm: (line: LineId, answer: string) => void;
+  onUndo: (line: LineId) => void;
+};
 
-function Steps({ assessment, answers, pending, onConfirm }: { assessment: Assessment } & Asking) {
+function Steps({ payload, answers, asked, pending, onConfirm, onUndo }: Asking) {
+  const { assessment } = payload;
   if (assessment.kind === 'escalated') return <p>Stopped before any verdict, for a person to check.</p>;
   const splits = [...assessment.verdicts, ...assessment.plan].flatMap((item) => ('splitBy' in item ? item.splitBy : []));
+  // A question stays while its answer stands, so it can be changed or undone; the latest payload's question, if its line
+  // isn't answered yet, comes after them. Each card acts on its own line.
+  const current = assessment.question === undefined ? [] : [lineOf(assessment.question)];
+  const lines = [...new Set([...asked.keys(), ...current])];
   return (
     <>
       <ol>
         <li>Read the booklet: entries {assessment.entries.map((entry) => entry.line).join(', ')}</li>
         {splits.length > 0 && <li>Turns on: {[...new Set(splits)].map(described).join('; ')}</li>}
       </ol>
-      {assessment.question && (
-        // A new question is a new form, so no answer to another line stays checked or is shown back.
-        <QuestionForm
-          key={assessment.question.dimension}
-          question={assessment.question}
-          sent={answers.get(lineOf(assessment.question))}
-          pending={pending}
-          onConfirm={onConfirm}
-        />
-      )}
+      {lines.map((line) => {
+        const kept = asked.get(line);
+        const question = kept ? (kept.assessment as Extract<Assessment, { kind: 'assessed' }>).question! : assessment.question!;
+        return (
+          <QuestionForm
+            key={line}
+            question={question}
+            asked={kept ?? payload}
+            root={kept ? `asked.${line}.` : ''}
+            sent={answers.get(line)}
+            pending={pending}
+            onConfirm={(answer) => onConfirm(line, answer)}
+            onUndo={() => onUndo(line)}
+          />
+        );
+      })}
     </>
   );
 }
@@ -238,31 +258,41 @@ function linesOf(assessment: Assessment, open: ReadonlySet<string>): LineId[] {
  * reruns the case through the API and shows the new payload; the answer sent is kept to show back.
  */
 export function Screen({ caseId, payload }: { caseId: string; payload: CasePayload }) {
-  // The answers confirmed so far, one per line: a new answer replaces only its own line's, and every rerun sends them all.
-  const [confirmed, setConfirmed] = useState<{ readonly payload: CasePayload; readonly answers: ReadonlyMap<LineId, string> }>();
-  const [rerun, setRerun] = useState<'pending' | 'failed'>();
-  // One rerun at a time: a second confirmation while one is pending is ignored, so an older response can't land last.
+  // The answers confirmed so far, one per line: a new answer replaces only its own line's, an undo removes it, and every rerun sends them all.
+  const [confirmed, setConfirmed] = useState<{
+    readonly payload: CasePayload;
+    readonly answers: ReadonlyMap<LineId, string>;
+    readonly asked: ReadonlyMap<LineId, CasePayload>;
+  }>();
+  const [rerun, setRerun] = useState<'pending' | 'refused' | 'unreachable'>();
+  // One rerun at a time: a second request while one is pending is ignored, so an older response can't land last.
   const pending = useRef(false);
   const shown = confirmed?.payload ?? payload;
-  const confirm = (answer: string) => {
+  const answers = confirmed?.answers ?? new Map<LineId, string>();
+  const asked = confirmed?.asked ?? new Map<LineId, CasePayload>();
+  const rerunWith = (line: LineId, next: ReadonlyMap<LineId, string>) => {
     if (pending.current) return;
     pending.current = true;
     setRerun('pending');
-    const { question } = shown.assessment as Extract<Assessment, { kind: 'assessed' }>;
-    const answers = new Map(confirmed?.answers).set(lineOf(question!), answer);
     assess(
       caseId,
-      [...answers].map(([line, reading]) => `${line}=${reading}`),
+      [...next].map(([answered, reading]) => `${answered}=${reading}`),
     )
       .then(
-        (next) => {
-          setConfirmed({ payload: next, answers });
+        (served) => {
+          setConfirmed({ payload: served, answers: next, asked: asked.has(line) ? asked : new Map(asked).set(line, shown) });
           setRerun(undefined);
         },
-        // A failed rerun keeps the assessment and answer last confirmed.
-        () => setRerun('failed'),
+        // A failed rerun keeps the assessment and answers last confirmed.
+        (error: unknown) => setRerun(error instanceof Unreachable ? 'unreachable' : 'refused'),
       )
       .finally(() => (pending.current = false));
+  };
+  const confirm = (line: LineId, answer: string) => rerunWith(line, new Map(answers).set(line, answer));
+  const undo = (line: LineId) => {
+    const next = new Map(answers);
+    next.delete(line);
+    rerunWith(line, next);
   };
   // The evidence lines each open row, and the chip pointed at, mark (spec 006 check 7).
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -294,8 +324,12 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="steps">
           <h2 id="steps">Steps</h2>
-          <Steps assessment={shown.assessment} answers={confirmed?.answers ?? new Map()} pending={rerun === 'pending'} onConfirm={confirm} />
-          {rerun === 'failed' && <p role="alert">The answer could not be assessed. Ask for the run log.</p>}
+          <Steps payload={shown} answers={answers} asked={asked} pending={rerun === 'pending'} onConfirm={confirm} onUndo={undo} />
+          {(rerun === 'refused' || rerun === 'unreachable') && (
+            <p role="alert">
+              The answer was not saved. {rerun === 'unreachable' ? 'The server could not be reached' : 'The server could not assess it'}; try again.
+            </p>
+          )}
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
