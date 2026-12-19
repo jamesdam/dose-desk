@@ -274,6 +274,8 @@ export type OpsPayload = {
   readonly reader: 'code';
   /** The longest approval basis the server accepts, in characters as the browser counts them. */
   readonly basisLimit: number;
+  /** Cases that wait for a person: those needing review plus those escalated. Served, so the screen counts nothing. */
+  readonly waiting: number;
   readonly period: { readonly from: IsoDate; readonly to: IsoDate };
   readonly clinics: number;
   readonly approvals: readonly ApprovalRecord[];

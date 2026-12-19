@@ -67,6 +67,10 @@ function ByClinic({ payload }: { payload: OpsPayload }) {
     <section aria-labelledby="by-clinic">
       <h2 id="by-clinic">Cases by clinic</h2>
       <p>Each number opens the case ids it counts.</p>
+      <p>
+        An escalated case was not assessed: a person reads the booklet. A settled case has no review outstanding in this assessment; the nurse still checks the
+        record.
+      </p>
       <table>
         <thead>
           <tr>
@@ -114,6 +118,7 @@ function Held({ payload }: { payload: OpsPayload }) {
   return (
     <section aria-labelledby="held">
       <h2 id="held">Why cases are held</h2>
+      <p>One case can have several reasons, and a possible duplicate can hold a case on its own, so the reasons can add up to more than the cases held.</p>
       <ol>
         {payload.held.map((held, at) => (
           <li key={at}>
@@ -337,6 +342,11 @@ export function Ops({ initial }: { initial: OpsPayload }) {
     <>
       <Header payload={payload} />
       <main className="ops">
+        <p>
+          <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person: needs review{' '}
+          <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
+          <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />. Start with escalated.
+        </p>
         <ByClinic payload={payload} />
         <Held payload={payload} />
         <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)} />

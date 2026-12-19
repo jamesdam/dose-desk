@@ -113,6 +113,7 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
   return {
     reader: 'code',
     basisLimit: BASIS_LIMIT,
+    waiting: totals.needs_review.count + totals.escalated.count,
     period: { from: visits[0]!, to: visits.at(-1)! },
     clinics: new Set(index.map((row) => row.clinic)).size,
     approvals,

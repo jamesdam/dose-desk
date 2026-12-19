@@ -75,7 +75,7 @@ Test-first. The three tables edit different files; no group edits another's.
 | B3 | Viewport meta, stacked columns, wrapping (checks 8, 9 layout) | B | | [ ] |
 | B4 | Basis `maxlength`, limit text, fixed 400 at 501 (check 9) | B | A basis of 501 characters was accepted (`expected 200 to deeply equal { status: 400, … basis_too_long }`); `expected -1 to be 500` for the field's `maxLength` | [x] |
 | B5 | Unreachable versus refused messages on ops and the page errors (check 10) | B | Unable to find `Nothing changed. The server could not be reached; try again.` (the old text named only role and basis); `Problem` was not exported by `./nav.tsx` | [x] |
-| B6 | Server waiting total, overlap note, plain words (check 11) | B | | [ ] |
+| B6 | Server waiting total, overlap note, plain words (check 11) | B | `expected undefined to be 219` for the served `waiting`; the opening line and the two explanations were not on the view | [x] |
 | B7 | Skip link first in tab order, landmarks (check 12) | B | `Failed to resolve import "./nav.tsx"`: no skip link before the navigation, no focus move to the approvals section | [x] |
 
 ### PR C: CLI and README
