@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import type { Alternative, Antigen, ApprovalRecord, Because, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
+import type { Alternative, Antigen, ApprovalRecord, Because, Child, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
 import { PROPOSED } from './limits.tsx';
 
@@ -60,14 +60,22 @@ function Reading({ alternative, path, rules }: { alternative: Alternative; path:
   );
 }
 
-/** A rule with its version and status; a proposed rule no submitted record pinned says it is not yet approved. */
+/** What a cited item says in one line: an approved rule's basis, a proposed rule's silence, a policy's source. */
+function Note({ at, item }: { at: number; item: CitedItem }) {
+  if ('approval' in item) return <span data-path={`knowledge.${at}.approval.basis`}>{item.approval.basis}</span>;
+  if ('silence' in item) return <span data-path={`knowledge.${at}.silence`}>{item.silence}</span>;
+  return <span data-path={`knowledge.${at}.source`}>{item.source}</span>;
+}
+
+/** A rule with its version, status and one-line note; a proposed rule no submitted record pinned says it is not yet approved. */
 function Rule({ rule, knowledge, approvals }: { rule: KnowledgeRef; knowledge: readonly CitedItem[]; approvals: readonly ApprovalRecord[] }) {
   const { at, item } = cited(knowledge, rule);
   const pinned = approvals.some(({ item: approved }) => approved.id === rule.id && approved.version === rule.version);
   return (
     <li>
       {ref(rule)}{' '}
-      {'status' in item ? <span data-path={`knowledge.${at}.status`}>{item.status === 'proposed' && !pinned ? PROPOSED : item.status}</span> : 'policy'}
+      {'status' in item ? <span data-path={`knowledge.${at}.status`}>{item.status === 'proposed' && !pinned ? PROPOSED : item.status}</span> : 'policy'}:{' '}
+      <Note at={at} item={item} />
     </li>
   );
 }
@@ -91,6 +99,7 @@ type Props = {
   path: string;
   knowledge: readonly CitedItem[];
   approvals: readonly ApprovalRecord[];
+  child: Child;
   /** The row's key, the same across reruns. */
   row: string;
   marking: Marking;
@@ -104,7 +113,7 @@ type Props = {
  * came from. Opening it marks the row's lines in the evidence column and scrolls the first into view.
  */
 export function Trace(props: Props) {
-  const { summary, path, because, knowledge, approvals, row, marking } = props;
+  const { summary, path, because, knowledge, approvals, child, row, marking } = props;
   const toggled = (open: boolean) => {
     marking.open(row, open);
     if (open && because.lines[0]) document.getElementById(because.lines[0])?.scrollIntoView({ block: 'nearest' });
@@ -136,11 +145,13 @@ export function Trace(props: Props) {
           ))}
         {'antigens' in props && (
           <li>
-            {ref(props.because.alias)} → {ref(props.because.product)} → {props.antigens.join(', ')}
+            {props.because.alias.id.replace(/^alias:/, '')} is read as {props.antigens.join(', ')}
           </li>
         )}
         {because.child?.map((field) => (
-          <li key={field}>{CHILD[field]}</li>
+          <li key={field}>
+            {CHILD[field]}: <When path={`child.${field}`} value={child[field]} />
+          </li>
         ))}
       </ul>
       <h4>From the rules</h4>

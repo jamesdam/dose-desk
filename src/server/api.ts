@@ -3,12 +3,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { settingsFrom } from '../agent/model.ts';
+import { readChild } from '../data/child.ts';
 import { answerFrom, InputError, type Inputs } from '../decide/inputs.ts';
 import { POLICIES, type Policy } from '../knowledge/policies.ts';
 import { ALIASES, PRODUCTS } from '../knowledge/products.ts';
 import { RULES } from '../knowledge/rules.ts';
 import { inCase, readIdentity, runCase, sourcesOf, type Agent } from '../run.ts';
-import type { Answer, Assessment, CasePayload, CitedItem, KnowledgeItem, KnowledgeRef, Sources } from '../types.ts';
+import type { Answer, Assessment, CasePayload, CitedItem, IsoDate, KnowledgeItem, KnowledgeRef, Plan, Sources, VisitRelation } from '../types.ts';
 
 const ITEMS: readonly (KnowledgeItem | Policy)[] = [RULES, PRODUCTS, ALIASES, POLICIES].flatMap((table) => Object.values(table));
 
@@ -67,6 +68,16 @@ export async function bodyOf(request: IncomingMessage) {
   return bytes.toString('utf8');
 }
 
+/** Each due plan row's earliest date against the visit; the screen shows the words and compares no dates. */
+export function dueRelations(rows: readonly Plan[], visit: IsoDate): CasePayload['dueRelations'] {
+  return rows.flatMap((plan) => {
+    if (plan.status !== 'due') return [];
+    const relation: VisitRelation =
+      plan.earliest < visit ? 'Due before the visit date' : plan.earliest === visit ? 'Due on the visit date' : 'Due after the visit date';
+    return [{ antigen: plan.antigen, relation }];
+  });
+}
+
 /**
  * A case assessed under the answers and approval records given, with its masked lines unless an identity value survived
  * masking (ADR 0007), and the records, so an approval chip shows the sign-off the engine relied on.
@@ -76,7 +87,15 @@ export async function casePayload(caseDir: string, { answers, approvals }: Pick<
   const identity = await readIdentity(join(caseDir, 'identity.json'));
   const { maskedLines, recollection, leaked } = await sourcesOf(caseDir, await readFile(join(caseDir, 'booklet.txt'), 'utf8'), identity);
   const sources: Sources = leaked ? { withheld: true } : { S1: maskedLines, ...(recollection.masked.length > 0 && { S2: recollection.masked }) };
-  return { sources, assessment, knowledge: knowledgeIn(assessment), approvals };
+  const child = await readChild(join(caseDir, 'child.json'));
+  return {
+    sources,
+    assessment,
+    knowledge: knowledgeIn(assessment),
+    approvals,
+    child,
+    dueRelations: assessment.kind === 'assessed' ? dueRelations(assessment.plan, child.visit) : [],
+  };
 }
 
 /**

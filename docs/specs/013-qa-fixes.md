@@ -57,14 +57,14 @@ Test-first. The three tables edit different files; no group edits another's.
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| A1 | The question stays after an answer; Undo answer; one request at a time; later questions shown (checks 1, 2, 5) | A | | [ ] |
-| A2 | Outcomes beside each answer, kept after answering (check 2) | A | | [ ] |
-| A3 | Proposed-rule line on the plan row, from the rule's own status (checks 3, 15) | A | | [ ] |
-| A4 | `child` and the per-row visit label in the payload; header and label (checks 15 values, 16) | A | | [ ] |
-| A5 | Trace in words (check 15) | A | | [ ] |
-| A6 | R6 wording on dose 2 rows (check 14) | A | | [ ] |
-| A7 | Lead note beside the plan (check 13) | A | | [ ] |
-| A8 | Rerun-failed message (check 10, case side) | A | | [ ] |
+| A1 | The question stays after an answer; Undo answer; one request at a time; later questions shown (checks 1, 2, 5) | A | No "Undo answer" button after Confirm (`Unable to find role=button name "Undo answer"`); question card gone after a date answer; test of two successive questions expected two cards | [x] |
+| A2 | Outcomes beside each answer, kept after answering (check 2) | A | `expected 'Booklet line 4 reads 03/04/2025. Is i…' to match /4 Mar 2025.*Doesn't count.*21 days from S1-L3/` | [x] |
+| A3 | Proposed-rule line on the plan row, from the rule's own status (checks 3, 15) | A | `AssertionError: measles: expected '1 Apr 2025' to contain '1 Apr 2025 is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval.'` | [x] |
+| A4 | `child` and the per-row visit label in the payload; header and label (checks 15 values, 16) | A | `expected undefined to deeply equal { dob: '2023-06-15', visit: '2025-05-20' }` (payload.child); header test: `Visit date: 20 May 2025` not found | [x] |
+| A5 | Trace in words (check 15) | A | `expected [ 'S1-L3', 'S1-L4', …, 'alias:Priorix v1 → Priorix v1 → measles, mumps, rubella' ] to equal [ …, 'Priorix is read as measles, mumps, rubella' ]`; rules chip `R2 v1 approved` lacked `: <basis>` | [x] |
+| A6 | R6 wording on dose 2 rows (check 14) | A | `expected 'MMR, MMRVFlag: R6 v1. NCIS: MMRV planned as dose 1 at 12-47 months is flagged for clinical advice and consent' to contain '… consent If MMRV is chosen, it also gives varicella dose 1.'` (lead-01 and hard-01) | [x] |
+| A7 | Lead note beside the plan (check 13) | A | `Unable to find an element with the text: The parent recalls a dose (S2-L1, S2-L2) that is not on the record, and the plan ignores it. Ask the family for that clinic's record.` | [x] |
+| A8 | Rerun-failed message (check 10, case side) | A | With the server refusing, no "The answer was not saved. The server could not assess it; try again."; unreachable test also had no matching message | [x] |
 
 ### PR B: navigation, layout and errors
 
@@ -160,3 +160,14 @@ Re-review (request changes, 4 findings):
 2. **A `.env` that is a directory.** Not adopted: too unlikely to guard against; an absent file is already optional.
 3. **Recovery for a case outside the generated directory.** A case id holding a path separator or `..` is a usage error (exit 2, one line) before any file is read, which closes the outside-directory case; tested with `../cases/hard-01`.
 4. **Missing option value.** A parse error for an option with no value now prints the usage line and exits 2; an unknown option still exits 1.
+
+**PR A.** PR A1 and PR A2 shipped as one PR (A1 `07bb7f9`, then A3 to A7 and the fixes below, all on `feat/013-qa-fixes-a2`). The A1 review (approve with changes) had two findings:
+
+1. **F1, a refused or unreachable rerun left the unsaved answer chosen.** Resolved: a failure count in the form's key puts the card back to the saved answer. Red: after a refused rerun the checked radio was `2025-04-03`, not "I don't know"; after an unreachable one it was `2025-03-04`, not none. Both now asserted.
+2. **F2, an answer's outcome was the first verdict's, with no antigen.** Resolved: each reading lists its outcomes per verdict with the antigens they belong to; only identical outcomes and intervals are shown once, naming all their antigens. Red: a fixture where measles and mumps disagree on 4 Mar showed one outcome and no antigen. A new test asserts both are shown, and the paths of the antigens are checked.
+
+The A2 review (request changes, 3 findings), resolved test-first:
+
+1. **An outcome didn't say which dose it was about.** The same antigen on two doses can differ (three MMR entries: with S1-L4 read 4 March, S1-L4 doesn't count and S1-L5 does). Each outcome now shows its verdict's line beside the antigens, from its payload path, and a three-entry fixture asserts each outcome against its line.
+2. **The lead note misattributed a recollection.** It cited S2-L1 and S2-L2 as a recalled dose; S2-L1 is a recall and S2-L2 an uncertainty, and a lead id alone doesn't show a dose is missing. The note now says the plan does not use a parent's recollection, keeps the request for that clinic's record, and lists each lead in its own masked wording; with the evidence withheld it lists the lines only.
+3. **The screen invariant test exempted every vaccine cell.** Restored: vaccine names, flags and advice are compared on all rows again. Only the two sentences the screen adds (R6's explanation and the proposed-rule line) are read apart, against explicit fixture expectations for lead-01 and hard-01 (R6 and P5) and what a status or date mutation may change in them. Checked by sabotage: making R6's explanation show on every row fails five tests.

@@ -209,7 +209,13 @@ export type CasePayload = {
   readonly knowledge: readonly CitedItem[];
   /** The approval records submitted with the request: none until the screen takes approvals. */
   readonly approvals: readonly ApprovalRecord[];
+  /** The case's validated synthetic dates (spec 013): the as-of visit and the birth date its ages were taken from. */
+  readonly child: Child;
+  /** Each due plan row's earliest date against the visit, worded by the server for the screen to show as written. */
+  readonly dueRelations: readonly { readonly antigen: Antigen; readonly relation: VisitRelation }[];
 };
+
+export type VisitRelation = 'Due before the visit date' | 'Due on the visit date' | 'Due after the visit date';
 
 /** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
 export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1' | 'L2' | 'L3';

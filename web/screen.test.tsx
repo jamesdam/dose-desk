@@ -65,7 +65,7 @@ const confirmedOf = (verdicts: Assessed['verdicts'], line: string) =>
   verdicts.flatMap(({ because }, at) => (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ ...answer, at, a }] : []))).slice(0, 1);
 
 /** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
-function expectedTables({ assessment, knowledge }: CasePayload) {
+function expectedTables({ assessment, knowledge, dueRelations }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
   const wording = (id: string, version: number) => {
     const item = knowledge.find(({ key }) => key.id === id && key.version === version);
@@ -88,15 +88,60 @@ function expectedTables({ assessment, knowledge }: CasePayload) {
       row.antigen,
       LABEL[row.status],
       'dose' in row ? `Dose ${row.dose}` : '',
-      'earliest' in row ? day(row.earliest) : '',
+      'earliest' in row ? day(row.earliest) + (dueRelations.find(({ antigen }) => antigen === row.antigen)?.relation ?? '') : '',
       ('vaccines' in row ? row.vaccines.join(', ') : '') +
         ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
     ]),
   };
 }
 
-/** A cell as its row reads: a trace's summary, not the trace it opens to. */
-const summarized = (element: Element) => element.querySelector('summary')?.textContent ?? element.textContent;
+/**
+ * A cell as its row reads: a trace's summary, not the trace it opens to. The two sentences the screen adds to a plan row
+ * (R6's explanation and the proposed-rule line) are read apart, by `explanations`, against fixture expectations.
+ */
+const summarized = (element: Element) => {
+  if (element.querySelector('summary')) return element.querySelector('summary')!.textContent;
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll('.also, .proposed').forEach((added) => added.remove());
+  return copy.textContent;
+};
+
+/** Per plan row, the sentences the screen added: R6's explanation and the proposed-rule line. */
+const explanations = (container: HTMLElement) =>
+  [...container.querySelectorAll('table')]
+    .filter((element) => element.querySelector('caption')?.textContent === 'Catch-up plan')
+    .flatMap((element) => [...element.querySelectorAll('tbody tr')])
+    .map((row) => ({
+      also: [...row.querySelectorAll('.also')].map((added) => added.textContent!.trim()),
+      proposed: [...row.querySelectorAll('.proposed')].map((added) => added.textContent!.trim()),
+    }));
+
+// Explicit fixture expectations (spec 013 checks 3 and 14), written out, not derived from the payload: on lead-01 and on
+// hard-01 answered 4 March, the three MMR rows carry R6's explanation (varicella is the dose 1); on hard-01 answered 4 March
+// with P5 unapproved they also carry the P5 line, dated 1 April.
+const ALSO = 'If MMRV is chosen, it also gives varicella dose 1.';
+const P5_LINE = (date: string) => `${date} is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval.`;
+const MMR_ROWS = ['measles', 'mumps', 'rubella'];
+const expectedExplanations = (caseId: string, answers: readonly string[], approvals: readonly ApprovalRecord[]) => {
+  const mmr = caseId === 'lead-01' || answers.includes('S1-L4=2025-03-04');
+  const p5 = caseId === 'hard-01' && answers.includes('S1-L4=2025-03-04') && approvals.length === 0;
+  return ['measles', 'mumps', 'rubella', 'varicella'].map((antigen) => ({
+    also: mmr && MMR_ROWS.includes(antigen) ? [ALSO] : [],
+    proposed: p5 && MMR_ROWS.includes(antigen) ? [P5_LINE('1 Apr 2025')] : [],
+  }));
+};
+
+/** What a mutation may change in those sentences: varicella, the dose 1, no longer due ends R6's explanation; a new date shows in the P5 line. */
+function afterMutation(baseline: ReturnType<typeof expectedExplanations>, path: string) {
+  const row = /^assessment\.plan\.(\d)\.(status|earliest)$/.exec(path);
+  if (!row) return baseline;
+  const at = Number(row[1]);
+  return baseline.map((explained, index) => {
+    if (row[2] === 'status' && at === 3) return { ...explained, also: [] };
+    if (row[2] === 'earliest' && at === index && explained.proposed.length > 0) return { ...explained, proposed: [P5_LINE('31 Dec 1999')] };
+    return explained;
+  });
+}
 
 /** Each table's cells as shown; a status cell lists its labels one per line. */
 const shownTables = (container: HTMLElement) => {
@@ -116,7 +161,7 @@ const shownTables = (container: HTMLElement) => {
 const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
 const CHILD = { dob: "Child's date of birth", visit: 'Visit date' };
 
-function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
+function expectedTraces({ assessment, knowledge, approvals, child }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
   const item = (key: KnowledgeRef) => knowledge.find((cited) => cited.key.id === key.id && cited.key.version === key.version)!;
   const rules = (because: Because | PlanBecause) => [
@@ -124,7 +169,8 @@ function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
     ...because.rules.map((rule) => {
       const cited = item(rule);
       const pinned = approvals.some(({ item }) => item.id === rule.id && item.version === rule.version);
-      return `${ref(rule)} ${!('status' in cited) ? 'policy' : cited.status === 'proposed' && !pinned ? 'Proposed, not yet approved' : cited.status}`;
+      const note = 'approval' in cited ? cited.approval.basis : 'silence' in cited ? cited.silence : 'source' in cited ? cited.source : '';
+      return `${ref(rule)} ${!('status' in cited) ? 'policy' : cited.status === 'proposed' && !pinned ? 'Proposed, not yet approved' : cited.status}: ${note}`;
     }),
     ...(because.answers ?? []).map((answer) => `Answer: ${answer.line} is ${day(answer.reading)}`),
     ...(because.approvals ?? []).map((approved) => {
@@ -145,12 +191,17 @@ function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
               `${expected(reading)}: ${outcomes.map((outcome) => LABEL[outcome]).join(', ')}` +
               `${intervals.map(({ days, from }) => `, ${days} days from ${from}`).join('')}. Rules: ${because.rules.map(ref).join(', ')}`,
           ),
-          `${ref(because.alias)} → ${ref(because.product)} → ${(entry as ReadEntry).antigens.join(', ')}`,
-          ...(because.child ?? []).map((field) => CHILD[field]),
+          `${because.alias.id.replace(/^alias:/, '')} is read as ${(entry as ReadEntry).antigens.join(', ')}`,
+          ...(because.child ?? []).map((field) => `${CHILD[field]}: ${day(child[field])}`),
           ...rules(because),
         ]),
     ),
-    ...plan.map(({ because }) => ['From the record', ...because.lines, ...because.child.map((field) => CHILD[field]), ...rules(because)]),
+    ...plan.map(({ because }) => [
+      'From the record',
+      ...because.lines,
+      ...because.child.map((field) => `${CHILD[field]}: ${day(child[field])}`),
+      ...rules(because),
+    ]),
   ];
 }
 
@@ -188,9 +239,16 @@ const expectedLimits = ({ assessment }: CasePayload) => {
 const shownLimits = (container: HTMLElement) =>
   [...(within(container).queryByRole('list', { name: 'Limits of this assessment' })?.querySelectorAll(':scope > li') ?? [])].map((item) => item.textContent);
 
+// The answers as the question words them: what each does, shown beside it, is checked with the verdicts' own alternatives.
 const shownQuestion = (container: HTMLElement) => {
   const fieldset = container.querySelector('fieldset');
-  return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map((label) => label.textContent!.trim())] : [];
+  const worded = (label: Element) =>
+    [...label.childNodes]
+      .filter((node) => !(node instanceof Element && node.className === 'effect'))
+      .map((node) => node.textContent)
+      .join('')
+      .trim();
+  return fieldset ? [fieldset.querySelector('legend')!.textContent, ...[...fieldset.querySelectorAll('label')].map(worded)] : [];
 };
 
 type Cell = { table: 'entries' | 'plan'; row: number; column: number };
@@ -261,6 +319,8 @@ test.each(SCREENS)(
     const { container, rerender } = render(<Screen caseId={caseId} payload={payload} />);
     const before = shownTables(container);
     expect(before).toEqual(expectedTables(payload));
+    const baseline = expectedExplanations(caseId, answers, approvals);
+    if (before.plan.length > 0) expect(explanations(container), 'the sentences added to the plan').toEqual(baseline.slice(0, before.plan.length));
     const traces = shownTraces(container);
     expect(traces).toEqual(expectedTraces(payload));
     const around = outside(container);
@@ -290,6 +350,7 @@ test.each(SCREENS)(
       expect(outside(container), path).toEqual(around);
       expect(shownQuestion(container), path).toEqual(expectedQuestion(mutated));
       expect(shownLimits(container), path).toEqual(limits);
+      if (before.plan.length > 0) expect(explanations(container), path).toEqual(afterMutation(baseline, path).slice(0, before.plan.length));
       if ('question' in target) {
         expect(after, path).toEqual(before);
         expect(shownTraces(container), path).toEqual(traces);
@@ -434,4 +495,110 @@ test('routine-01: the varicella row, which the engine flags with nothing, shows 
   const row = within(screen.getByRole('table', { name: 'Catch-up plan' })).getByRole('row', { name: /varicella/ });
   expect(row.textContent).toContain('VAR');
   expect(row.textContent).not.toContain('Flag');
+});
+
+// Spec 013 check 3: a plan date that has a proposed rule in its trace says so beside the date, from the rule's own status,
+// and says nothing once an approval record pins the rule or when no proposed rule is in the trace.
+const P5_NOTE = ' is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval.';
+const earliestCells = (screen: ReturnType<typeof render>) =>
+  within(screen.getByRole('table', { name: 'Catch-up plan' }))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [row.querySelector('th')!.textContent, row.querySelectorAll('td')[2]!.textContent]);
+
+test('hard-01 answered 4 March: the measles, mumps and rubella dates say they rest on proposed rule P5', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01', ['S1-L4=2025-03-04'])} />);
+  const cells = Object.fromEntries(earliestCells(screen));
+  for (const antigen of ['measles', 'mumps', 'rubella']) expect(cells[antigen], antigen).toContain(`1 Apr 2025${P5_NOTE}`);
+  expect(cells.varicella).not.toContain('proposed');
+});
+
+test('hard-01 answered 4 March with P5 approved, and routine-01: no proposed-rule line', async () => {
+  const approved = render(
+    <Screen
+      caseId="hard-01"
+      payload={await payloadOf(
+        'hard-01',
+        ['S1-L4=2025-03-04'],
+        [{ item: { id: 'P5', version: 1 }, role: 'medical lead', basis: 'Synthetic sign-off', date: '2026-12-16', simulated: true }],
+      )}
+    />,
+  );
+  for (const [, text] of earliestCells(approved)) expect(text).not.toContain('proposed');
+  cleanup();
+  const routine = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  for (const [, text] of earliestCells(routine)) expect(text).not.toContain('proposed');
+});
+
+// Spec 013 check 16: the header shows the visit and birth dates from the payload, and each due row the server's wording of
+// its date against the visit, as written: the screen compares no dates.
+test('the header shows the visit date and date of birth', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01')} />);
+  const header = screen.container.querySelector('header')!;
+  expect(header.textContent).toContain('Visit date: 20 May 2025');
+  expect(header.textContent).toContain('Date of birth: 15 Jun 2023');
+});
+
+test("each due row shows the server's relation to the visit as written, whatever it is", async () => {
+  const payload = await payloadOf('hard-01', ['S1-L4=2025-03-04']);
+  const served: CasePayload = {
+    ...payload,
+    dueRelations: payload.dueRelations.map((due, at) => ({
+      ...due,
+      relation: (['Due before the visit date', 'Due on the visit date', 'Due after the visit date'] as const)[at % 3]!,
+    })),
+  };
+  const screen = render(<Screen caseId="hard-01" payload={served} />);
+  const cells = Object.fromEntries(earliestCells(screen));
+  expect(cells.measles).toContain('Due before the visit date');
+  expect(cells.mumps).toContain('Due on the visit date');
+  expect(cells.rubella).toContain('Due after the visit date');
+  expectEveryFactAtItsPath(screen.container, served);
+});
+
+// Spec 013 check 14: R6's advice and consent text and rule reference stay; on a dose 2 row the screen adds what the
+// combined vaccine would also give, named from the plan's dose 1 rows. The dose 1 row and a row with no flag say nothing more.
+test.each([
+  ['lead-01', []],
+  ['hard-01', ['S1-L4=2025-03-04']],
+] as const)('%s %j: R6 on a dose 2 row says MMRV would also give varicella dose 1', async (caseId, answers) => {
+  const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId, answers)} />);
+  const vaccines = Object.fromEntries(
+    within(screen.getByRole('table', { name: 'Catch-up plan' }))
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => [row.querySelector('th')!.textContent, row.querySelectorAll('td')[3]!.textContent!]),
+  );
+  for (const antigen of ['measles', 'mumps', 'rubella']) {
+    expect(vaccines[antigen], antigen).toContain(`Flag: R6 v1. ${R6_WORDING} If MMRV is chosen, it also gives varicella dose 1.`);
+  }
+  expect(vaccines.varicella).toContain(`Flag: R6 v1. ${R6_WORDING}`);
+  expect(vaccines.varicella).not.toContain('If MMRV is chosen');
+});
+
+// Spec 013 check 13 (review 2 F2): each recollection the plan ignores shows in its own masked wording, so a recall and an
+// uncertainty read as what they are; the note says the plan uses no recollection and still asks for that clinic's record.
+test("lead-01 lists each recollection in its own words, says the plan doesn't use them and asks for that clinic's record", async () => {
+  const screen = render(<Screen caseId="lead-01" payload={await payloadOf('lead-01')} />);
+  const note = screen.container.querySelector('.lead-note')!;
+  expect(note.textContent).toContain("The plan does not use a parent's recollection. Ask the family for that clinic's record.");
+  const [recall, uncertainty] = [...note.querySelectorAll('li')].map((item) => item.textContent);
+  expect(recall).toBe('S2-L1: Mother says a second MMR was given at a clinic in March 2025');
+  expect(uncertainty).toBe('S2-L2: She is not sure about chickenpox');
+  expect(note.textContent).not.toContain('recalls a dose');
+  expect(note.compareDocumentPosition(screen.getByRole('table', { name: 'Catch-up plan' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expectEveryFactAtItsPath(screen.container, await payloadOf('lead-01'));
+});
+
+test('with the evidence withheld, the lead note names the lines and shows no wording', async () => {
+  const payload = { ...(await payloadOf('lead-01')), sources: { withheld: true } } as const;
+  const screen = render(<Screen caseId="lead-01" payload={payload} />);
+  const note = screen.container.querySelector('.lead-note')!;
+  expect([...note.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['S2-L1', 'S2-L2']);
+  expect(note.textContent).not.toContain('Mother says');
+});
+
+test.each(['hard-01', 'routine-01'])('%s has no recollection and shows no note about one', async (caseId) => {
+  const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId)} />);
+  expect(screen.container.querySelector('.lead-note')).toBeNull();
 });

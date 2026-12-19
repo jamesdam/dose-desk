@@ -30,6 +30,12 @@ function traceOf(container: HTMLElement, table: string, name: string, label: str
   return { details, summary: details.querySelector('summary')! };
 }
 
+/** A cited item's one-line note as the payload holds it: an approved rule's basis, a proposed rule's silence. */
+const noteOf = (payload: CasePayload, id: string) => {
+  const item = payload.knowledge.find(({ key }) => key.id === id)!;
+  return 'approval' in item ? item.approval.basis : 'silence' in item ? item.silence : item.source;
+};
+
 const open = (summary: HTMLElement) => fireEvent.click(summary);
 const chips = (details: HTMLElement, group: string) =>
   [...details.querySelectorAll('h4')].find((heading) => heading.textContent === group)!.nextElementSibling!.querySelectorAll(':scope > li');
@@ -40,7 +46,8 @@ const markedLines = (container: HTMLElement) =>
 // alternative, and opening it marks both lines the verdict used.
 test('hard-01: opening the S1-L4 measles row shows its trace and marks S1-L3 and S1-L4', async () => {
   const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
-  const { container } = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01')} />);
+  const payload = await payloadOf('hard-01');
+  const { container } = render(<Screen caseId="hard-01" payload={payload} />);
   const { details, summary } = traceOf(container, 'Doses on the record', 'S1-L4', 'measles');
   expect(markedLines(container)).toEqual([]);
 
@@ -54,9 +61,9 @@ test('hard-01: opening the S1-L4 measles row shows its trace and marks S1-L3 and
     'S1-L4',
     "4 Mar 2025: ⊘ Doesn't count, 21 days from S1-L3. Rules: R2 v1",
     '3 Apr 2025: ✓ Counts, 51 days from S1-L3. Rules: R2 v1',
-    'alias:Priorix v1 → Priorix v1 → measles, mumps, rubella',
+    'Priorix is read as measles, mumps, rubella',
   ]);
-  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual(['R2 v1 approved']);
+  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual([`R2 v1 approved: ${noteOf(payload, 'R2')}`]);
 
   for (const [date, description] of [
     ['4 Mar 2025', "⊘ Doesn't count, 21 days from S1-L3. Rules: R2 v1"],
@@ -86,18 +93,31 @@ test('hovering or focusing a line chip marks that line alone', async () => {
 });
 
 test('a plan row opens to its rules with version and status and the child fields its ages came from', async () => {
-  const { container } = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  const payload = await payloadOf('routine-01');
+  const { container } = render(<Screen caseId="routine-01" payload={payload} />);
   const { details, summary } = traceOf(container, 'Catch-up plan', 'varicella', '→ Due');
   open(summary);
   expect(markedLines(container)).toEqual(['S1-L4']);
-  expect([...chips(details, 'From the record')].map((chip) => chip.textContent)).toEqual(['S1-L4', "Child's date of birth", 'Visit date']);
-  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual(['R3 v2 approved', 'R5 v2 approved']);
+  // Spec 013 check 15: the child's dates come with their values.
+  expect([...chips(details, 'From the record')].map((chip) => chip.textContent)).toEqual([
+    'S1-L4',
+    "Child's date of birth: 14 Mar 2023",
+    'Visit date: 20 Mar 2025',
+  ]);
+  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual([
+    `R3 v2 approved: ${noteOf(payload, 'R3')}`,
+    `R5 v2 approved: ${noteOf(payload, 'R5')}`,
+  ]);
 });
 
 test('hard-01 answered 3 April: the S1-L4 row names the answer that pinned its date', async () => {
-  const { container } = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01', ['S1-L4=2025-04-03'])} />);
+  const payload = await payloadOf('hard-01', ['S1-L4=2025-04-03']);
+  const { container } = render(<Screen caseId="hard-01" payload={payload} />);
   const { details } = traceOf(container, 'Doses on the record', 'S1-L4', 'measles');
-  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual(['R2 v1 approved', 'Answer: S1-L4 is 3 Apr 2025']);
+  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual([
+    `R2 v1 approved: ${noteOf(payload, 'R2')}`,
+    'Answer: S1-L4 is 3 Apr 2025',
+  ]);
 });
 
 // Review C-F1: an approval chip shows the record the engine relied on, never the item's own standing sign-off.
@@ -173,6 +193,8 @@ const TRAVELLED: CasePayload = {
     { key: { id: 'R7', version: 1 }, status: 'approved', sources: [], approval: SIGNED },
   ],
   approvals: [],
+  child: { dob: '2023-06-15', visit: '2025-05-20' },
+  dueRelations: [],
 };
 
 test('a split verdict with two rules and a travel line: the travel chip, and both rules on every reading chip', () => {
@@ -184,11 +206,23 @@ test('a split verdict with two rules and a travel line: the travel chip, and bot
     'Travel: S1-L5',
     "4 Mar 2025: ⊘ Doesn't count, 21 days from S1-L3. Rules: R2 v1, R7 v1",
     '3 Apr 2025: ✓ Counts, 51 days from S1-L3. Rules: R2 v1, R7 v1',
-    'alias:Priorix v1 → Priorix v1 → measles',
+    'Priorix is read as measles',
   ]);
   for (const date of ['4 Mar 2025', '3 Apr 2025']) {
     const reading = within(details).getByText(date).closest('[aria-describedby]')!;
     expect(document.getElementById(reading.getAttribute('aria-describedby')!)!.textContent).toMatch(/Rules: R2 v1, R7 v1$/);
   }
-  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual(['R2 v1 approved', 'R7 v1 approved']);
+  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual([
+    `R2 v1 approved: ${noteOf(TRAVELLED, 'R2')}`,
+    `R7 v1 approved: ${noteOf(TRAVELLED, 'R7')}`,
+  ]);
+});
+
+// Spec 013 check 15: a proposed rule in a trace says it is proposed, with the source note it was proposed on, and the
+// plan row cites it. Its status comes from the item, not from the wording.
+test('a plan row traced to proposed rule P5 shows its status and the NCIS silence it was proposed on', async () => {
+  const payload = await payloadOf('hard-01', ['S1-L4=2025-03-04']);
+  const { container } = render(<Screen caseId="hard-01" payload={payload} />);
+  const { details } = traceOf(container, 'Catch-up plan', 'measles', '→ Due');
+  expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toContain(`P5 v1 Proposed, not yet approved: ${noteOf(payload, 'P5')}`);
 });

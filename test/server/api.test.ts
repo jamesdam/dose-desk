@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { leaks } from '../../src/agent/mask.ts';
-import { caseApi } from '../../src/server/api.ts';
+import { caseApi, dueRelations } from '../../src/server/api.ts';
+import type { IsoDate, Plan } from '../../src/types.ts';
 import { assessCase, caseCopy } from '../cli.ts';
 import { serve } from './serve.ts';
 
@@ -119,4 +120,38 @@ test('a body over 64 KiB is 413 with a fixed body', async () => {
   const { post } = await api();
   const body = JSON.stringify({ answers: [], padding: 'x'.repeat(65 * 1024) });
   expect(await fixed(await post('/api/cases/hard-01/assess', body))).toEqual({ status: 413, type: 'application/json', body: '{"error":"too_large"}' });
+});
+
+// Spec 013 checks 15 and 16: the payload carries the case's validated dates, and each due row's earliest date worded
+// against the visit, so the screen compares nothing.
+test("the payload holds the child dates and each due row's relation to the visit", async () => {
+  const { assess } = await api();
+  const payload = (await (await assess('hard-01', ['S1-L4=2025-03-04'])).json()) as { child: unknown; dueRelations: unknown };
+  expect(payload.child).toEqual({ dob: '2023-06-15', visit: '2025-05-20' });
+  expect(payload.dueRelations).toEqual(['measles', 'mumps', 'rubella', 'varicella'].map((antigen) => ({ antigen, relation: 'Due before the visit date' })));
+});
+
+// A booklet's dates can't pass the visit, so the equal and later cases are checked on plan rows directly.
+const due = (antigen: Plan['antigen'], earliest: IsoDate): Plan => ({
+  antigen,
+  status: 'due',
+  dose: 2,
+  earliest,
+  vaccines: ['MMR'],
+  flags: [],
+  because: { rules: [], lines: [], child: [], dimensions: [] },
+});
+
+test('a due row dated before, on or after the visit reads so', () => {
+  const rows = [
+    due('measles', '2025-03-19'),
+    due('mumps', '2025-03-20'),
+    due('rubella', '2025-03-21'),
+    { ...due('varicella', '2025-03-20'), status: 'complete' } as Plan,
+  ];
+  expect(dueRelations(rows, '2025-03-20')).toEqual([
+    { antigen: 'measles', relation: 'Due before the visit date' },
+    { antigen: 'mumps', relation: 'Due on the visit date' },
+    { antigen: 'rubella', relation: 'Due after the visit date' },
+  ]);
 });

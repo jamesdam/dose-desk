@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { settingsFrom } from '../src/agent/model.ts';
 import { inCase } from '../src/run.ts';
 import { casePayload, caseApi } from '../src/server/api.ts';
@@ -92,31 +92,82 @@ test('hard-01 asks its question as one radio group in a form confirmed with Conf
     'Booklet line 4 reads 03/04/2025. Is it 4 March or 3 April? Is there another date on that page that shows the format?',
   );
   const radios = within(group).getAllByRole('radio');
-  expect(radios.map((radio) => radio.closest('label')!.textContent!.trim())).toEqual(['4 Mar 2025', '3 Apr 2025', "I don't know"]);
+  expect(radios.map((radio) => radio.closest('label')!.textContent!.trim().split(' — ')[0])).toEqual(['4 Mar 2025', '3 Apr 2025', "I don't know"]);
   expect(new Set(radios.map((radio) => radio.getAttribute('name'))).size).toBe(1);
   const form = group.closest('form')!;
   expect(within(form).getByRole('button', { name: 'Confirm' }).getAttribute('type')).toBe('submit');
 });
 
-/** Review D-F5: what a rerun served is checked as the first screen is, every date and status at its payload path. */
-const expectServedOnScreen = (container: HTMLElement) => expectEveryFactAtItsPath(container, JSON.parse(traffic.served.at(-1)!) as CasePayload);
+const checkedAnswers = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLInputElement>('.question input')].filter((radio) => radio.checked).map((radio) => radio.value);
+
+/** The payload a question was first shown under: its explanation is kept under `asked.<line>.` after the answer. */
+const askedOf = (line: string, payload: CasePayload) => ({ [line]: payload });
 
 test.each([
   ['3 Apr 2025', 'S1-L4=2025-04-03', ['measles ✓ Counts', 'mumps ✓ Counts', 'rubella ✓ Counts']],
   ['4 Mar 2025', 'S1-L4=2025-03-04', ["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]],
   ["I don't know", "S1-L4=I don't know", ['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']],
-] as const)('answering %s reruns through the API and shows the new assessment', async (answer, sent, statuses) => {
+] as const)('answering %s reruns through the API, shows the new assessment and keeps the question with that answer chosen', async (answer, sent, statuses) => {
   const logged = (await readdir(runs)).length;
-  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
-  fireEvent.click(screen.getByRole('radio', { name: answer }));
+  const first = await hard01();
+  const screen = render(<Screen caseId="hard-01" payload={first} />);
+  fireEvent.click(screen.getByRole('radio', { name: new RegExp(`^${answer}`) }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-  // A date answer settles the question, so its form goes; "I don't know" keeps it and shows the answer sent.
-  if (answer === "I don't know") await within(screen.getByRole('region', { name: 'Steps' })).findByText("Your answer: I don't know", undefined, RERUN);
-  else await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull(), RERUN);
+  await screen.findByRole('button', { name: 'Undo answer' }, RERUN);
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(statuses);
+  // Check 1: the card stays, with the answer given chosen.
+  const chosen = screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked);
+  expect(chosen.map((radio) => (radio as HTMLInputElement).value)).toEqual([sent.split('=')[1]]);
   expect((await readdir(runs)).length).toBe(logged + 1);
   expect(traffic.sent).toEqual([JSON.stringify({ answers: [sent] })]);
-  expectServedOnScreen(screen.container);
+  expectEveryFactAtItsPath(screen.container, JSON.parse(traffic.served.at(-1)!) as CasePayload, askedOf('S1-L4', first));
+});
+
+// Check 1: the answer can be changed, and undone, with no reload; each request sends the whole current set.
+test('a confirmed answer can be changed, then undone, and each rerun sends the answers as they stand', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
+  fireEvent.click(screen.getByRole('radio', { name: /^4 Mar 2025/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await screen.findByRole('button', { name: 'Undo answer' }, RERUN);
+  expect(statusesOf(screen.container, 'S1-L4')[0]).toBe("measles ⊘ Doesn't count");
+  fireEvent.click(screen.getByRole('radio', { name: /^3 Apr 2025/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await waitFor(() => expect(statusesOf(screen.container, 'S1-L4')[0]).toBe('measles ✓ Counts'), RERUN);
+  fireEvent.click(screen.getByRole('button', { name: 'Undo answer' }));
+  await waitFor(() => expect(statusesOf(screen.container, 'S1-L4')[0]).toBe('measles ? Needs review'), RERUN);
+  expect(traffic.sent).toEqual([
+    JSON.stringify({ answers: ['S1-L4=2025-03-04'] }),
+    JSON.stringify({ answers: ['S1-L4=2025-04-03'] }),
+    JSON.stringify({ answers: [] }),
+  ]);
+  expect(screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toEqual([]);
+  expect(screen.queryByRole('button', { name: 'Undo answer' })).toBeNull();
+});
+
+// Check 2: each answer's outcome and interval sit beside the question, and stay after answering.
+test("hard-01 shows both readings' outcomes beside the question and keeps them after an answer", async () => {
+  const first = await hard01();
+  const screen = render(<Screen caseId="hard-01" payload={first} />);
+  const read = () => within(screen.container).getByRole('region', { name: 'Steps' }).querySelector('.question')!.textContent!;
+  expect(read()).toMatch(/4 Mar 2025.*Doesn't count.*21 days from S1-L3/);
+  expect(read()).toMatch(/3 Apr 2025.*Counts.*51 days from S1-L3/);
+  expectEveryFactAtItsPath(screen.container, first);
+  fireEvent.click(screen.getByRole('radio', { name: /^4 Mar 2025/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await screen.findByRole('button', { name: 'Undo answer' }, RERUN);
+  expect(read()).toMatch(/4 Mar 2025.*Doesn't count.*21 days from S1-L3/);
+  expect(read()).toMatch(/3 Apr 2025.*Counts.*51 days from S1-L3/);
+  expectEveryFactAtItsPath(screen.container, JSON.parse(traffic.served.at(-1)!) as CasePayload, askedOf('S1-L4', first));
+});
+
+// Check 5: "I don't know" says what to do next, in words.
+test('after "I don\'t know" the screen says to ask a senior nurse and that the case stays held', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
+  fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+  await screen.findByText('Next step: ask a senior nurse to check the booklet. This case stays held for review until a date is confirmed.', undefined, RERUN);
+  expect(screen.getByText("Your answer: I don't know")).toBeTruthy();
 });
 
 // PR C review: an open row's marks come from the payload on screen now, not the one it was opened under.
@@ -137,8 +188,9 @@ test('an open row marks the lines of the current payload after it changes', asyn
 // failed rerun keeps the assessment last shown.
 test('a pending rerun disables the question, ignores a second confirmation and lands as sent', async () => {
   holdRequests();
-  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
-  fireEvent.click(screen.getByRole('radio', { name: '4 Mar 2025' }));
+  const first = await hard01();
+  const screen = render(<Screen caseId="hard-01" payload={first} />);
+  fireEvent.click(screen.getByRole('radio', { name: /^4 Mar 2025/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
   await waitFor(() => expect(traffic.sent).toHaveLength(1), RERUN);
   const fieldset = screen.container.querySelector('fieldset')!;
@@ -146,25 +198,45 @@ test('a pending rerun disables the question, ignores a second confirmation and l
   expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.submit(fieldset.closest('form')!);
   traffic.release();
-  await waitFor(() => expect(screen.container.querySelector('fieldset')).toBeNull(), RERUN);
+  await screen.findByRole('button', { name: 'Undo answer' }, RERUN);
   expect(traffic.sent).toEqual([JSON.stringify({ answers: ['S1-L4=2025-03-04'] })]);
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(["measles ⊘ Doesn't count", "mumps ⊘ Doesn't count", "rubella ⊘ Doesn't count"]);
-  expectServedOnScreen(screen.container);
+  expectEveryFactAtItsPath(screen.container, JSON.parse(traffic.served.at(-1)!) as CasePayload, askedOf('S1-L4', first));
 });
 
 test('a failed rerun keeps the last assessment and the answer it confirmed, and lets the nurse try again', async () => {
-  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
+  const first = await hard01();
+  const screen = render(<Screen caseId="hard-01" payload={first} />);
   fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
   await screen.findByText("Your answer: I don't know", undefined, RERUN);
-  expectServedOnScreen(screen.container);
+  expectEveryFactAtItsPath(screen.container, JSON.parse(traffic.served.at(-1)!) as CasePayload, askedOf('S1-L4', first));
   traffic.refuse = true;
-  fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
+  fireEvent.click(screen.getByRole('radio', { name: /^3 Apr 2025/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
-  await screen.findByRole('alert', undefined, RERUN);
+  // Check 10: the server answered and refused; the message says the answer was not saved, and never mentions a run log.
+  expect((await screen.findByRole('alert', undefined, RERUN)).textContent).toBe('The answer was not saved. The server could not assess it; try again.');
   expect(statusesOf(screen.container, 'S1-L4')).toEqual(['measles ? Needs review', 'mumps ? Needs review', 'rubella ? Needs review']);
   expect(screen.getByText("Your answer: I don't know")).toBeTruthy();
   expect(screen.container.querySelector('fieldset')!.disabled).toBe(false);
+  // Review F1: the card shows the saved answer again, not the one that was refused.
+  expect(checkedAnswers(screen.container)).toEqual(["I don't know"]);
+});
+
+// Check 10: a server that cannot be reached is told apart from one that refused. A browser's fetch rejects when there is
+// no connection; the stand-in rejects the same way.
+test('with no server to reach, a confirmation says the answer was not saved and to try again', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await hard01()} />);
+  const fetched = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+  try {
+    fireEvent.click(screen.getByRole('radio', { name: /^4 Mar 2025/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect((await screen.findByRole('alert', undefined, RERUN)).textContent).toBe('The answer was not saved. The server could not be reached; try again.');
+    expect(statusesOf(screen.container, 'S1-L4')[0]).toBe('measles ? Needs review');
+    expect(checkedAnswers(screen.container)).toEqual([]);
+  } finally {
+    fetched.mockRestore();
+  }
 });
 
 // Review D-F2: no demo case asks two questions, and a real one would need new recordings, so a stand-in for the case API
@@ -195,6 +267,8 @@ const askingAbout = (line: 'S1-L4' | 'S1-L5'): CasePayload => ({
   },
   knowledge: [],
   approvals: [],
+  child: { dob: '2023-06-15', visit: '2025-05-20' },
+  dueRelations: [],
 });
 
 test('a second question keeps the first answer, starts unanswered and sends the whole set', async () => {
@@ -222,16 +296,76 @@ test('a second question keeps the first answer, starts unanswered and sends the 
     fireEvent.click(screen.getByRole('radio', { name: '3 Apr 2025' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await screen.findByText(/Booklet line 5/, undefined, RERUN);
-    expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'));
-    expect(screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toEqual([]);
-    expect(screen.queryByText(/Your answer/)).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: "I don't know" }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'), askedOf('S1-L4', askingAbout('S1-L4')));
+    // The first card stays with its answer; the second starts unanswered, and each card acts on its own line.
+    const cards = [...screen.container.querySelectorAll<HTMLElement>('.question')];
+    expect(cards).toHaveLength(2);
+    expect([...cards[0]!.querySelectorAll('input')].filter((radio) => radio.checked).map((radio) => radio.value)).toEqual(['2025-04-03']);
+    expect([...cards[1]!.querySelectorAll('input')].filter((radio) => radio.checked)).toEqual([]);
+    expect(within(cards[1]!).queryByRole('button', { name: 'Undo answer' })).toBeNull();
+    fireEvent.click(within(cards[1]!).getByRole('radio', { name: "I don't know" }));
+    fireEvent.click(within(cards[1]!).getByRole('button', { name: 'Confirm' }));
     await screen.findByText("Your answer: I don't know", undefined, RERUN);
-    expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'));
+    expectEveryFactAtItsPath(screen.container, askingAbout('S1-L5'), { ...askedOf('S1-L4', askingAbout('S1-L4')), ...askedOf('S1-L5', askingAbout('S1-L5')) });
     expect(sent).toEqual(['["S1-L4=2025-04-03"]', '["S1-L4=2025-04-03","S1-L5=I don\'t know"]']);
   } finally {
     setURL(home);
     await new Promise((closed) => standIn.close(closed));
   }
+});
+
+// Review F2: where verdicts on one date disagree, each distinct outcome shows with the antigens it belongs to; only
+// identical ones are shown once.
+test('verdicts that disagree about a reading are each shown with their antigen', () => {
+  const alternative = (reading: string, outcomes: ('counts' | 'does_not_count')[], days: number) =>
+    ({ dimension: 'date:S1-L4', reading, outcomes, intervals: [{ from: 'S1-L3', days }] }) as const;
+  const because = {
+    rules: [],
+    lines: ['S1-L3', 'S1-L4'],
+    product: { id: 'M-M-R II', version: 1 },
+    alias: { id: 'alias:MMR-II', version: 1 },
+    dimensions: ['date:S1-L4'],
+  } as const;
+  const verdict = (antigen: 'measles' | 'mumps' | 'rubella', mar: ('counts' | 'does_not_count')[], line: 'S1-L4' | 'S1-L5' = 'S1-L4') =>
+    ({
+      line,
+      antigen,
+      because,
+      status: 'needs_review',
+      splitBy: ['date:S1-L4'],
+      alternatives: [alternative('2025-03-04', mar, 21), alternative('2025-04-03', ['counts'], 51)],
+    }) as const;
+  const base = askingAbout('S1-L4');
+  const disagreeing: CasePayload = {
+    ...base,
+    assessment: {
+      ...(base.assessment as Extract<CasePayload['assessment'], { kind: 'assessed' }>),
+      verdicts: [verdict('measles', ['does_not_count']), verdict('mumps', ['counts']), verdict('rubella', ['counts'])],
+    },
+  };
+  const screen = render(<Screen caseId="disagree" payload={disagreeing} />);
+  const text = screen.container.querySelector('.question')!.textContent!;
+  expect(text).toMatch(/4 Mar 2025.*S1-L4.*measles.*Doesn't count/);
+  expect(text).toMatch(/4 Mar 2025.*S1-L4.*mumps, rubella.*Counts, 21 days/);
+  // The 3 April reading is the same for all three, so it is one entry naming all three.
+  expect(text).toMatch(/3 Apr 2025.*S1-L4.*measles, mumps, rubella.*Counts, 51 days/);
+  expectEveryFactAtItsPath(screen.container, disagreeing);
+
+  // Review 2 F1: the same antigen on two doses can differ, so each outcome names the dose (the verdict's line) it is about.
+  // Three MMR entries: answering S1-L4's date 4 Mar leaves S1-L4 not counting and S1-L5, a later dose, counting.
+  const threeEntries: CasePayload = {
+    ...base,
+    assessment: {
+      ...(base.assessment as Extract<CasePayload['assessment'], { kind: 'assessed' }>),
+      verdicts: [verdict('measles', ['does_not_count']), verdict('measles', ['counts'], 'S1-L5')],
+    },
+  };
+  cleanup();
+  const lines = render(<Screen caseId="three-entries" payload={threeEntries} />);
+  const entries = [...lines.container.querySelectorAll('.question label')].find((label) => label.textContent!.trim().startsWith('4 Mar 2025'))!;
+  const effects = [...entries.querySelectorAll('.effect')].map((effect) => effect.textContent!);
+  expect(effects).toHaveLength(2);
+  expect(effects[0]).toMatch(/S1-L4.*measles.*Doesn't count/);
+  expect(effects[1]).toMatch(/S1-L5.*measles.*Counts/);
+  expectEveryFactAtItsPath(lines.container, threeEntries);
 });
