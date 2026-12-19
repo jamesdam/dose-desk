@@ -65,26 +65,12 @@ const confirmedOf = (verdicts: Assessed['verdicts'], line: string) =>
   verdicts.flatMap(({ because }, at) => (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ ...answer, at, a }] : []))).slice(0, 1);
 
 /** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
-function expectedTables({ assessment, knowledge, approvals, dueRelations }: CasePayload) {
+function expectedTables({ assessment, knowledge, dueRelations }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
   const wording = (id: string, version: number) => {
     const item = knowledge.find(({ key }) => key.id === id && key.version === version);
     return item && 'approval' in item ? item.approval.basis : '';
   };
-  // Spec 013 check 14: R6 on a row that is not itself a dose 1 says which dose 1 the combined vaccine would also give.
-  const alsoDoseOne = (row: Assessed['plan'][number], flag: string) => {
-    const doseOnes = plan.flatMap((other) => (other.status === 'due' && other.dose === 1 ? [`${other.antigen} dose 1`] : []));
-    return flag === 'R6' && 'dose' in row && row.dose !== 1 && doseOnes.length > 0 ? ` If MMRV is chosen, it also gives ${doseOnes.join(', ')}.` : '';
-  };
-  // Spec 013 check 3: beside a date, each proposed rule in its trace that no approval record pins.
-  const proposed = (rules: readonly KnowledgeRef[], date: string) =>
-    rules
-      .filter(({ id, version }) => {
-        const item = knowledge.find(({ key }) => key.id === id && key.version === version);
-        return item && 'status' in item && item.status === 'proposed' && !approvals.some(({ item: pinned }) => pinned.id === id && pinned.version === version);
-      })
-      .map(({ id }) => `${date} is the earliest date that works under both readings of proposed rule ${id}. ${id} is awaiting approval.`)
-      .join('');
   return {
     entries: entries.map((entry) => [
       entry.line,
@@ -102,17 +88,60 @@ function expectedTables({ assessment, knowledge, approvals, dueRelations }: Case
       row.antigen,
       LABEL[row.status],
       'dose' in row ? `Dose ${row.dose}` : '',
-      'earliest' in row
-        ? day(row.earliest) + (dueRelations.find(({ antigen }) => antigen === row.antigen)?.relation ?? '') + proposed(row.because.rules, day(row.earliest))
-        : '',
+      'earliest' in row ? day(row.earliest) + (dueRelations.find(({ antigen }) => antigen === row.antigen)?.relation ?? '') : '',
       ('vaccines' in row ? row.vaccines.join(', ') : '') +
-        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}${alsoDoseOne(row, id)}`).join('') : ''),
+        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
     ]),
   };
 }
 
-/** A cell as its row reads: a trace's summary, not the trace it opens to. */
-const summarized = (element: Element) => element.querySelector('summary')?.textContent ?? element.textContent;
+/**
+ * A cell as its row reads: a trace's summary, not the trace it opens to. The two sentences the screen adds to a plan row
+ * (R6's explanation and the proposed-rule line) are read apart, by `explanations`, against fixture expectations.
+ */
+const summarized = (element: Element) => {
+  if (element.querySelector('summary')) return element.querySelector('summary')!.textContent;
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll('.also, .proposed').forEach((added) => added.remove());
+  return copy.textContent;
+};
+
+/** Per plan row, the sentences the screen added: R6's explanation and the proposed-rule line. */
+const explanations = (container: HTMLElement) =>
+  [...container.querySelectorAll('table')]
+    .filter((element) => element.querySelector('caption')?.textContent === 'Catch-up plan')
+    .flatMap((element) => [...element.querySelectorAll('tbody tr')])
+    .map((row) => ({
+      also: [...row.querySelectorAll('.also')].map((added) => added.textContent!.trim()),
+      proposed: [...row.querySelectorAll('.proposed')].map((added) => added.textContent!.trim()),
+    }));
+
+// Explicit fixture expectations (spec 013 checks 3 and 14), written out, not derived from the payload: on lead-01 and on
+// hard-01 answered 4 March, the three MMR rows carry R6's explanation (varicella is the dose 1); on hard-01 answered 4 March
+// with P5 unapproved they also carry the P5 line, dated 1 April.
+const ALSO = 'If MMRV is chosen, it also gives varicella dose 1.';
+const P5_LINE = (date: string) => `${date} is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval.`;
+const MMR_ROWS = ['measles', 'mumps', 'rubella'];
+const expectedExplanations = (caseId: string, answers: readonly string[], approvals: readonly ApprovalRecord[]) => {
+  const mmr = caseId === 'lead-01' || answers.includes('S1-L4=2025-03-04');
+  const p5 = caseId === 'hard-01' && answers.includes('S1-L4=2025-03-04') && approvals.length === 0;
+  return ['measles', 'mumps', 'rubella', 'varicella'].map((antigen) => ({
+    also: mmr && MMR_ROWS.includes(antigen) ? [ALSO] : [],
+    proposed: p5 && MMR_ROWS.includes(antigen) ? [P5_LINE('1 Apr 2025')] : [],
+  }));
+};
+
+/** What a mutation may change in those sentences: varicella, the dose 1, no longer due ends R6's explanation; a new date shows in the P5 line. */
+function afterMutation(baseline: ReturnType<typeof expectedExplanations>, path: string) {
+  const row = /^assessment\.plan\.(\d)\.(status|earliest)$/.exec(path);
+  if (!row) return baseline;
+  const at = Number(row[1]);
+  return baseline.map((explained, index) => {
+    if (row[2] === 'status' && at === 3) return { ...explained, also: [] };
+    if (row[2] === 'earliest' && at === index && explained.proposed.length > 0) return { ...explained, proposed: [P5_LINE('31 Dec 1999')] };
+    return explained;
+  });
+}
 
 /** Each table's cells as shown; a status cell lists its labels one per line. */
 const shownTables = (container: HTMLElement) => {
@@ -290,6 +319,8 @@ test.each(SCREENS)(
     const { container, rerender } = render(<Screen caseId={caseId} payload={payload} />);
     const before = shownTables(container);
     expect(before).toEqual(expectedTables(payload));
+    const baseline = expectedExplanations(caseId, answers, approvals);
+    if (before.plan.length > 0) expect(explanations(container), 'the sentences added to the plan').toEqual(baseline.slice(0, before.plan.length));
     const traces = shownTraces(container);
     expect(traces).toEqual(expectedTraces(payload));
     const around = outside(container);
@@ -319,6 +350,7 @@ test.each(SCREENS)(
       expect(outside(container), path).toEqual(around);
       expect(shownQuestion(container), path).toEqual(expectedQuestion(mutated));
       expect(shownLimits(container), path).toEqual(limits);
+      if (before.plan.length > 0) expect(explanations(container), path).toEqual(afterMutation(baseline, path).slice(0, before.plan.length));
       if ('question' in target) {
         expect(after, path).toEqual(before);
         expect(shownTraces(container), path).toEqual(traces);
@@ -341,13 +373,9 @@ test.each(SCREENS)(
       // Every target left here names the one table cell it shows in.
       const { table, row, column } = target as Cell;
       expect(after[table][row]![column], path).not.toBe(before[table][row]![column]);
-      // A plan row's vaccines cell may name another row's dose 1 (spec 013 check 14), so it is read with `expectedTables` above, not held fixed here.
-      const VACCINES = 4;
       const others = (tables: typeof before) => ({
         ...tables,
-        [table]: tables[table].map((cells, at) =>
-          cells.filter((_, c) => ((table === 'plan' && c === VACCINES) || (at === row && c === column) ? false : true)),
-        ),
+        [table]: tables[table].map((cells, at) => (at === row ? cells.filter((_, c) => c !== column) : cells)),
       });
       expect(others(after), path).toEqual(others(before));
     }
