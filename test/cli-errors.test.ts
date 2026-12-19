@@ -1,14 +1,20 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
 // The documented entry point (README: `pnpm --silent cli`), so pnpm's own echo and lifecycle lines are out and anything else
-// on stderr is ours. The environment is fixed so a developer's .env cannot change a result.
+// on stderr is ours. It runs in a temporary project with no .env, so a developer's .env cannot change a result (spec 005
+// check 3): the project's script points at this checkout's source and its `data` is a link to the committed data.
+const ROOT = process.cwd();
+const PROJECT = mkdtempSync(join(tmpdir(), 'project-'));
+const script = (JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: { cli: string } }).scripts.cli.replace(/(\.\/)?src\//g, `${ROOT}/src/`);
+writeFileSync(join(PROJECT, 'package.json'), JSON.stringify({ scripts: { cli: script } }));
+symlinkSync(join(ROOT, 'data'), join(PROJECT, 'data'));
 const ENV = { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', DOSE_DESK_MODE: 'replay', DOSE_DESK_MODEL: 'hand-authored' };
 const cli = (args: string[], env: Record<string, string> = {}) =>
-  spawnSync('pnpm', ['--silent', 'cli', ...args], { encoding: 'utf8', env: { ...ENV, ...env } });
+  spawnSync('pnpm', ['--silent', 'cli', ...args], { cwd: PROJECT, encoding: 'utf8', env: { ...ENV, ...env } });
 
 const runsDir = () => join(mkdtempSync(join(tmpdir(), 'runs ')), 'with space');
 
@@ -30,7 +36,7 @@ test('a generated case with no recording for the default label names the case an
   // The failed run is logged like any other.
   const [log] = readdirSync(runs);
   expect(readFileSync(join(runs, log!), 'utf8')).toContain('run_failed');
-  const recovered = spawnSync('sh', ['-c', printed], { encoding: 'utf8', env: ENV });
+  const recovered = spawnSync('sh', ['-c', printed], { cwd: PROJECT, encoding: 'utf8', env: ENV });
   expect(recovered.status).toBe(0);
   expect(recovered.stderr).toBe('');
   expect(JSON.parse(recovered.stdout)).toHaveProperty('kind');
@@ -75,6 +81,9 @@ test.each([
   ['an extra positional on assess', ['assess', 'hard-01', 'extra']],
   ['an extra positional on quality', ['quality', 'hard-01', 'extra']],
   ['an assess option on quality', ['quality', 'hard-01', '--approvals', 'missing.json']],
+  ['an option with no value', ['assess', 'hard-01', '--approvals']],
+  ['a case id that climbs out of the cases directory', ['assess', '../cases/hard-01', '--cases', 'data/generated', '--recordings', 'data/recordings']],
+  ['a case id holding a separator on quality', ['quality', 'a/b']],
 ])('%s prints one usage line and exits 2', (_name, args) => {
   expectOneLine(cli(args), 2, /^Usage: pnpm cli assess .* \| pnpm cli quality/);
 });

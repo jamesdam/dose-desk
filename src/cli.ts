@@ -31,6 +31,8 @@ try {
   const assessOnly = [values.approvals, values.answer, values.travel, values.runs, values.recordings];
   if (
     extra.length > 0 ||
+    // A case is a directory name under --cases, so one with a separator or `..` would reach outside it.
+    (caseId !== undefined && (caseId === '..' || /[\\/]/.test(caseId))) ||
     (command === 'quality' && assessOnly.some((option) => option !== undefined)) ||
     (command === 'assess' && caseId === undefined) ||
     (command !== 'assess' && command !== 'quality')
@@ -90,6 +92,10 @@ try {
     }
   }
 } catch (error) {
+  if ((error as { code?: string }).code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') {
+    console.error(USAGE);
+    process.exit(2);
+  }
   // Bad input, a missing file or a missing recording is the person's to fix: one line, no stack.
   console.error(error instanceof Error ? error.message.split('\n')[0] : String(error));
   process.exit(1);

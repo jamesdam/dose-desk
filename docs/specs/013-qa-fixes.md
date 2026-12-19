@@ -153,3 +153,10 @@ Review (request changes, 3 findings) and the verifier's failures, resolved test-
 
 The verifier's `pnpm check` failures were load, not defects: the demo test, the operations approval test and the recording-scan tests timed out or missed text at load average about 55, each passing alone. One failure was real, from the first attempt at item 1 (the `.env` invariant above), and is fixed. `VITEST_MAX_WORKERS=3 pnpm check` passes: 71 files, 729 tests.
 
+
+Re-review (request changes, 4 findings):
+
+1. **Tests read the checkout's `.env`.** The CLI tests now run the documented script in a temporary project with no `.env`: its script points at this checkout's source and its `data` is a link to the committed data, so relative paths in the printed recovery command still resolve. The direct-entry isolation test is kept.
+2. **A `.env` that is a directory.** Not adopted: too unlikely to guard against; an absent file is already optional.
+3. **Recovery for a case outside the generated directory.** A case id holding a path separator or `..` is a usage error (exit 2, one line) before any file is read, which closes the outside-directory case; tested with `../cases/hard-01`.
+4. **Missing option value.** A parse error for an option with no value now prints the usage line and exits 2; an unknown option still exits 1.
