@@ -354,8 +354,27 @@ td .chips {
 }
 
 /* Spec 013 check 8: on a narrow screen Evidence, Steps and Assessment stack, in that order. */
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .case {
     grid-template-columns: 1fr;
+  }
+
+  /* The clinic table's three status columns, Escalated last, must fit 390 px without a sideways scroll inside the section. */
+  .ops th,
+  .ops td {
+    padding: 0.25rem 0.25rem;
+  }
+
+  .ops section {
+    padding-inline: 0.5rem;
+  }
+
+  .ops .status {
+    white-space: normal;
+  }
+
+  /* A case id such as gen-037 breaks at its hyphen otherwise. */
+  .ops td a {
+    white-space: nowrap;
   }
 }

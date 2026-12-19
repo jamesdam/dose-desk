@@ -152,6 +152,8 @@ test("hard-01 shows both readings' outcomes beside the question and keeps them a
   const read = () => within(screen.container).getByRole('region', { name: 'Steps' }).querySelector('.question')!.textContent!;
   expect(read()).toMatch(/4 Mar 2025.*Doesn't count.*21 days from S1-L3/);
   expect(read()).toMatch(/3 Apr 2025.*Counts.*51 days from S1-L3/);
+  // The line id and the antigens are separate words, not "S1-L4measles".
+  expect(read()).toContain('S1-L4 measles, mumps, rubella:');
   expectEveryFactAtItsPath(screen.container, first);
   fireEvent.click(screen.getByRole('radio', { name: /^4 Mar 2025/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));

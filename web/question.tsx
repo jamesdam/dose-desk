@@ -96,7 +96,7 @@ export function QuestionForm({
               {effects.get(answer)?.map((effect) => (
                 <span className="effect" key={effect.path}>
                   {' — '}
-                  <span data-path={`${root}${effect.line.path}`}>{effect.line.id}</span>
+                  <span data-path={`${root}${effect.line.path}`}>{effect.line.id}</span>{' '}
                   {effect.antigens.map(({ antigen, path }, i) => (
                     <span key={antigen}>
                       {i > 0 && ', '}
