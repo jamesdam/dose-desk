@@ -112,6 +112,12 @@ These have no Singapore source. Each is `proposed`: it can only send a dose to `
 - 2026-12-18: **Should `requestClarification` be allowed beside `answer`?** In the full run, 10 of the model's 11 `answer_unreadable` cases called `requestClarification` in the same turn as `answer`, which the strict rule refuses (spec 012, check 4); the code-read assessment assessed 8 of those 11. `requestClarification` asks nothing and changes nothing, so allowing it beside `answer` would not let the model decide anything. *Assumption:* the rule stays strict until the project owner decides; allowing it changes the answer contract in code only, so the same recordings would be re-scored, unless the prompt or a tool description changes too, which needs a new recording run.
 - 2026-12-18: **Tool-call ids in the recordings (settled; the project owner can overturn it).** The recordings keep the endpoint's own tool-call ids, whose format can hint at the provider, though no committed file names a vendor or model. *Decision (coordinator, delegated by the project owner):* keep the data as recorded. Rewriting the ids would re-key every later turn, since each request's hash includes the earlier turns, and would make the recordings differ from what the endpoint returned. A neutral rewrite is possible later with no model call, if the owner asks.
 
+## QA fixes (spec 013)
+
+- 2026-12-19: **Showing the synthetic date of birth and visit date on the case screen.** They are not identity values (masking covers names and ids). *Assumption:* showing both is safe and needed for "why"; the reviewer should confirm.
+- 2026-12-19: **Basis length limit.** *Assumption:* 500 characters, an arbitrary round number, refused by the server as well as the form; the operations lead may want another.
+- 2026-12-19: **R6's flag on a dose 2 row.** The engine attaches it on purpose (the MMRV option would also be another antigen's dose 1); the `offer` comment in `plan.ts` reads as if only the row's own dose counted. *Assumption:* the screen is reworded and the engine stays; the medical lead confirms the wording.
+
 ## Resolved
 
 - 2026-12-17: Stack: TypeScript 5.9 (typescript-eslint supports TypeScript below 6.1 only), Node 22, pnpm, vitest, eslint, prettier.
