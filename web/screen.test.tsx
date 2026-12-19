@@ -548,16 +548,29 @@ test.each([
   expect(vaccines.varicella).not.toContain('If MMRV is chosen');
 });
 
-// Spec 013 check 13: a recollection the plan ignores says so beside the plan, and what to do about it.
-test("lead-01 tells the nurse the plan ignores the parent's recollection and to ask for that clinic's record", async () => {
+// Spec 013 check 13 (review 2 F2): each recollection the plan ignores shows in its own masked wording, so a recall and an
+// uncertainty read as what they are; the note says the plan uses no recollection and still asks for that clinic's record.
+test("lead-01 lists each recollection in its own words, says the plan doesn't use them and asks for that clinic's record", async () => {
   const screen = render(<Screen caseId="lead-01" payload={await payloadOf('lead-01')} />);
-  const note = screen.getByText(
-    "The parent recalls a dose (S2-L1, S2-L2) that is not on the record, and the plan ignores it. Ask the family for that clinic's record.",
-  );
+  const note = screen.container.querySelector('.lead-note')!;
+  expect(note.textContent).toContain("The plan does not use a parent's recollection. Ask the family for that clinic's record.");
+  const [recall, uncertainty] = [...note.querySelectorAll('li')].map((item) => item.textContent);
+  expect(recall).toBe('S2-L1: Mother says a second MMR was given at a clinic in March 2025');
+  expect(uncertainty).toBe('S2-L2: She is not sure about chickenpox');
+  expect(note.textContent).not.toContain('recalls a dose');
   expect(note.compareDocumentPosition(screen.getByRole('table', { name: 'Catch-up plan' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expectEveryFactAtItsPath(screen.container, await payloadOf('lead-01'));
+});
+
+test('with the evidence withheld, the lead note names the lines and shows no wording', async () => {
+  const payload = { ...(await payloadOf('lead-01')), sources: { withheld: true } } as const;
+  const screen = render(<Screen caseId="lead-01" payload={payload} />);
+  const note = screen.container.querySelector('.lead-note')!;
+  expect([...note.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['S2-L1', 'S2-L2']);
+  expect(note.textContent).not.toContain('Mother says');
 });
 
 test.each(['hard-01', 'routine-01'])('%s has no recollection and shows no note about one', async (caseId) => {
   const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId)} />);
-  expect(screen.queryByText(/The parent recalls/)).toBeNull();
+  expect(screen.container.querySelector('.lead-note')).toBeNull();
 });

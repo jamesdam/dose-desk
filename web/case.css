@@ -19,7 +19,7 @@
   color: var(--ink-muted);
 }
 
-.lead-note {
+.lead-note > p {
   font-weight: 600;
 }
 

@@ -291,24 +291,46 @@ function Plans({ assessment, knowledge, approvals, child, dueRelations, marking 
   );
 }
 
+/** The recollections the plan ignores, each in its own masked wording (none when the evidence is withheld), and what to do about them. */
+function Recollections({ leads, sources }: { leads: readonly string[]; sources: CasePayload['sources'] }) {
+  const lines = 'withheld' in sources ? [] : (sources.S2 ?? []);
+  return (
+    <div className="lead-note">
+      <p>The plan does not use a parent's recollection. Ask the family for that clinic's record.</p>
+      <ul>
+        {leads.map((lead) => {
+          const at = lines.findIndex(({ id }) => id === lead);
+          return (
+            <li key={lead}>
+              {lead}
+              {at >= 0 && (
+                <>
+                  : <span data-path={`sources.S2.${at}.text`}>{lines[at]!.text}</span>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function Result({
   assessment,
   knowledge,
   approvals,
   child,
   dueRelations,
+  sources,
   marking,
-}: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals' | 'child' | 'dueRelations'> & { marking: Marking }) {
+}: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals' | 'child' | 'dueRelations' | 'sources'> & { marking: Marking }) {
   if (assessment.kind === 'escalated') return <Escalation assessment={assessment} />;
   return (
     <>
       <Limits assessment={assessment} />
       <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} marking={marking} />
-      {assessment.leads && (
-        <p className="lead-note">
-          The parent recalls a dose ({assessment.leads.join(', ')}) that is not on the record, and the plan ignores it. Ask the family for that clinic's record.
-        </p>
-      )}
+      {assessment.leads && <Recollections leads={assessment.leads} sources={sources} />}
       <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} dueRelations={dueRelations} marking={marking} />
     </>
   );
@@ -418,6 +440,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
             approvals={shown.approvals}
             child={shown.child}
             dueRelations={shown.dueRelations}
+            sources={shown.sources}
             marking={marking}
           />
         </section>
