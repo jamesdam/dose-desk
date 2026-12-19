@@ -127,7 +127,7 @@ const shownTables = (container: HTMLElement) => {
 const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
 const CHILD = { dob: "Child's date of birth", visit: 'Visit date' };
 
-function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
+function expectedTraces({ assessment, knowledge, approvals, child }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
   const item = (key: KnowledgeRef) => knowledge.find((cited) => cited.key.id === key.id && cited.key.version === key.version)!;
   const rules = (because: Because | PlanBecause) => [
@@ -135,7 +135,8 @@ function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
     ...because.rules.map((rule) => {
       const cited = item(rule);
       const pinned = approvals.some(({ item }) => item.id === rule.id && item.version === rule.version);
-      return `${ref(rule)} ${!('status' in cited) ? 'policy' : cited.status === 'proposed' && !pinned ? 'Proposed, not yet approved' : cited.status}`;
+      const note = 'approval' in cited ? cited.approval.basis : 'silence' in cited ? cited.silence : 'source' in cited ? cited.source : '';
+      return `${ref(rule)} ${!('status' in cited) ? 'policy' : cited.status === 'proposed' && !pinned ? 'Proposed, not yet approved' : cited.status}: ${note}`;
     }),
     ...(because.answers ?? []).map((answer) => `Answer: ${answer.line} is ${day(answer.reading)}`),
     ...(because.approvals ?? []).map((approved) => {
@@ -156,12 +157,17 @@ function expectedTraces({ assessment, knowledge, approvals }: CasePayload) {
               `${expected(reading)}: ${outcomes.map((outcome) => LABEL[outcome]).join(', ')}` +
               `${intervals.map(({ days, from }) => `, ${days} days from ${from}`).join('')}. Rules: ${because.rules.map(ref).join(', ')}`,
           ),
-          `${ref(because.alias)} → ${ref(because.product)} → ${(entry as ReadEntry).antigens.join(', ')}`,
-          ...(because.child ?? []).map((field) => CHILD[field]),
+          `${because.alias.id.replace(/^alias:/, '')} is read as ${(entry as ReadEntry).antigens.join(', ')}`,
+          ...(because.child ?? []).map((field) => `${CHILD[field]}: ${day(child[field])}`),
           ...rules(because),
         ]),
     ),
-    ...plan.map(({ because }) => ['From the record', ...because.lines, ...because.child.map((field) => CHILD[field]), ...rules(because)]),
+    ...plan.map(({ because }) => [
+      'From the record',
+      ...because.lines,
+      ...because.child.map((field) => `${CHILD[field]}: ${day(child[field])}`),
+      ...rules(because),
+    ]),
   ];
 }
 

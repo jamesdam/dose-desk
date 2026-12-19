@@ -123,9 +123,9 @@ function Confirmed({ assessment, line }: { assessment: Extract<Assessment, { kin
   );
 }
 
-type Rows = Pick<CasePayload, 'knowledge' | 'approvals'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; marking: Marking };
+type Rows = Pick<CasePayload, 'knowledge' | 'approvals' | 'child'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; marking: Marking };
 
-function Verdicts({ assessment, knowledge, approvals, marking }: Rows) {
+function Verdicts({ assessment, knowledge, approvals, child, marking }: Rows) {
   return (
     <table>
       <caption>Doses on the record</caption>
@@ -174,6 +174,7 @@ function Verdicts({ assessment, knowledge, approvals, marking }: Rows) {
                           antigens={'antigens' in entry ? entry.antigens : []}
                           knowledge={knowledge}
                           approvals={approvals}
+                          child={child}
                           row={verdictRow(verdict)}
                           marking={marking}
                         />
@@ -210,7 +211,7 @@ function proposedIn(because: PlanBecause, knowledge: readonly CitedItem[], appro
   });
 }
 
-function Plans({ assessment, knowledge, approvals, dueRelations, marking }: Rows & Pick<CasePayload, 'dueRelations'>) {
+function Plans({ assessment, knowledge, approvals, child, dueRelations, marking }: Rows & Pick<CasePayload, 'dueRelations'>) {
   return (
     <table>
       <caption>Catch-up plan</caption>
@@ -234,6 +235,7 @@ function Plans({ assessment, knowledge, approvals, dueRelations, marking }: Rows
                 because={plan.because}
                 knowledge={knowledge}
                 approvals={approvals}
+                child={child}
                 row={planRow(plan)}
                 marking={marking}
               />
@@ -280,15 +282,16 @@ function Result({
   assessment,
   knowledge,
   approvals,
+  child,
   dueRelations,
   marking,
-}: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals' | 'dueRelations'> & { marking: Marking }) {
+}: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals' | 'child' | 'dueRelations'> & { marking: Marking }) {
   if (assessment.kind === 'escalated') return <Escalation assessment={assessment} />;
   return (
     <>
       <Limits assessment={assessment} />
-      <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
-      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} dueRelations={dueRelations} marking={marking} />
+      <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} marking={marking} />
+      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} dueRelations={dueRelations} marking={marking} />
     </>
   );
 }
@@ -387,7 +390,14 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
-          <Result assessment={shown.assessment} knowledge={shown.knowledge} approvals={shown.approvals} dueRelations={shown.dueRelations} marking={marking} />
+          <Result
+            assessment={shown.assessment}
+            knowledge={shown.knowledge}
+            approvals={shown.approvals}
+            child={shown.child}
+            dueRelations={shown.dueRelations}
+            marking={marking}
+          />
         </section>
       </main>
     </>
