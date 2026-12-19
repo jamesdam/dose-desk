@@ -112,6 +112,7 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
   const visits = index.map((row) => row.visit).sort();
   return {
     reader: 'code',
+    basisLimit: BASIS_LIMIT,
     period: { from: visits[0]!, to: visits.at(-1)! },
     clinics: new Set(index.map((row) => row.clinic)).size,
     approvals,
@@ -156,6 +157,12 @@ export function isoDateOf(parts: readonly Intl.DateTimeFormatPart[]): IsoDate {
 /** The calendar date in Singapore, where the clinics are, so an approval made before 08:00 isn't dated the day before. */
 export const singaporeDate = (now: Date) => isoDateOf(SINGAPORE.formatToParts(now));
 
+/** The longest basis, in characters as the browser counts them; the form's field stops at the same number. */
+export const BASIS_LIMIT = 500;
+
+/** A basis over the limit: its own error, so the screen can name the limit rather than say "invalid". */
+class BasisTooLong extends InputError {}
+
 /**
  * Boundary check on the body `{ "approvals": [{ item: { id, version }, role, basis }] }`. The server dates each record
  * and marks it simulated (ADR 0011), so a body, record or item that brings its own date, or any other field, is refused.
@@ -174,6 +181,8 @@ export function approvalsSubmitted(body: string, today: IsoDate): ApprovalRecord
   if (!only(parsed, ['approvals'])) throw new InputError('The body must be { approvals }');
   const { approvals } = parsed as { approvals?: unknown };
   if (!Array.isArray(approvals) || !approvals.every(shaped)) throw new InputError('approvals must be a list of { item: { id, version }, role, basis }');
+  if (approvals.some(({ basis }: { basis: unknown }) => typeof basis === 'string' && basis.length > BASIS_LIMIT))
+    throw new BasisTooLong(`A basis is over ${BASIS_LIMIT} characters`);
   try {
     return approvalsFrom(approvals.map((record: object) => ({ ...record, date: today, simulated: true })));
   } catch (error) {
@@ -204,6 +213,7 @@ export function opsApi({ cases, runs, clock }: { readonly cases: string; readonl
       send(200, payload);
     } catch (error) {
       if (error instanceof TooLarge) send(413, { error: 'too_large' });
+      else if (error instanceof BasisTooLong) send(400, { error: 'basis_too_long' });
       else if (error instanceof InputError) send(400, { error: 'invalid_input' });
       else send(500, { error: 'ops_failed' });
     }

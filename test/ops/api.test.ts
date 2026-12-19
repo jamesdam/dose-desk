@@ -145,3 +145,15 @@ test('a date is read from its year, month and day parts, whatever order a locale
       locale,
     ).toBe('2026-12-18');
 });
+
+// Spec 013 check 9: the basis is at most 500 characters as the browser counts them (UTF-16 units, as the textarea's
+// limit does); one more is refused with its own fixed 400, so the screen can say why.
+test('a basis of 500 characters is accepted and 501 is refused with its own fixed 400', async () => {
+  const { ops } = await api();
+  expect((await ops([{ ...MMR_II, basis: 'x'.repeat(500) }])).status).toBe(200);
+  expect(await fixed(await ops([{ ...MMR_II, basis: 'x'.repeat(501) }]))).toEqual({
+    status: 400,
+    type: 'application/json',
+    body: '{"error":"basis_too_long"}',
+  });
+}, 30_000);

@@ -133,10 +133,21 @@ function Held({ payload }: { payload: OpsPayload }) {
 }
 
 /** A mapping's approval: native controls, and Approve held back, saying why, until a role and a basis are given. */
-function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending: boolean; onApprove: (approval: Submitted) => void }) {
+function ApproveForm({
+  item,
+  limit: basisLimit,
+  pending,
+  onApprove,
+}: {
+  item: KnowledgeRef;
+  limit: number;
+  pending: boolean;
+  onApprove: (approval: Submitted) => void;
+}) {
   const [role, setRole] = useState('');
   const [basis, setBasis] = useState('');
   const help = useId();
+  const limit = useId();
   const missing = role === '' || basis.trim() === '';
   return (
     <form
@@ -153,8 +164,11 @@ function ApproveForm({ item, pending, onApprove }: { item: KnowledgeRef; pending
         </select>
       </label>
       <label>
-        Basis <textarea value={basis} onChange={(event) => setBasis(event.target.value)} rows={2} />
+        Basis <textarea value={basis} onChange={(event) => setBasis(event.target.value)} rows={2} maxLength={basisLimit} aria-describedby={limit} />
       </label>
+      <span id={limit} className="limits">
+        At most <Fact path="basisLimit" value={String(basisLimit)} /> characters
+      </span>
       <button type="submit" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
         Approve
       </button>
@@ -175,7 +189,7 @@ function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending
             {AWAITING[awaiting.kind]} <Item path={`awaiting.${at}.item`} item={awaiting.item} /> <span className="tag">Proposed, not yet approved</span>
             <Cases path={`awaiting.${at}`} list={awaiting} />
             {/* Only a mapping is approved here; rules stay with the medical lead's review (spec 009). */}
-            {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} pending={pending} onApprove={onApprove} />}
+            {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} limit={payload.basisLimit} pending={pending} onApprove={onApprove} />}
           </li>
         ))}
       </ul>

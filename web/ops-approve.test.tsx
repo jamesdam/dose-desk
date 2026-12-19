@@ -96,3 +96,11 @@ test('a refused approval changes nothing and says so', async () => {
   expect(within(container).getByRole('status').textContent).toBe('');
   expect(container.querySelector('[data-path="totals.settled.count"]')!.textContent).toBe('81');
 }, 40_000);
+
+// Spec 013 check 9: the field names its limit, and the browser stops typing at it; long unbroken text wraps in the CSS.
+test('the basis field says "500 characters" and takes no more', () => {
+  const { container } = render(<Ops initial={initial} />);
+  const { form, basis } = formOf(container);
+  expect(basis.maxLength).toBe(500);
+  expect(form.textContent).toContain('500 characters');
+});
