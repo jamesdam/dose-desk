@@ -66,7 +66,19 @@ test('approving reruns the cases, shows the record the server dated, and lists e
   const { role, basis, form } = formOf(container);
   fireEvent.change(role, { target: { value: 'medical lead' } });
   fireEvent.change(basis, { target: { value: 'Same product as M-M-R II; synthetic sign-off' } });
+  // The server runs in this process, so every poll of the page while it reruns takes its CPU, and rerunning it again for
+  // the expected payload doubles the work. Wait for the one reply, keep the payload the view was given, then look.
+  const real = globalThis.fetch;
+  let shown!: (payload: OpsPayload) => void;
+  const reply = new Promise<OpsPayload>((resolve) => (shown = resolve));
+  const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async (...args) => {
+    const body = await (await real(...args)).text();
+    shown(JSON.parse(body) as OpsPayload);
+    return new Response(body, { headers: { 'content-type': 'application/json' } });
+  });
   fireEvent.submit(form);
+  const served = await reply;
+  fetched.mockRestore();
   const note = await findByText(RECORD_NOTE, {}, { timeout: 20_000 });
   const record = note.closest('li')!;
   expect(record.querySelector('[data-path="approvals.0.role"]')!.textContent).toBe('medical lead');
@@ -80,8 +92,7 @@ test('approving reruns the cases, shows the record the server dated, and lists e
   expect(rows).toHaveLength(30);
   for (const row of rows) expect([...row.querySelectorAll('td')].slice(2).map((cell) => cell.textContent)).toEqual(['? Needs review', '✓ Settled']);
   expect(within(container).queryByText('alias:MMR-II', { selector: '[data-path^="awaiting"]' })).toBeNull();
-  const after = await runOps([{ item: { id: 'alias:MMR-II', version: 1 }, role: 'medical lead', basis: 'Same product as M-M-R II; synthetic sign-off' }]);
-  expectEveryFactAtItsPath(container, after);
+  expectEveryFactAtItsPath(container, served);
 }, 40_000);
 
 test('a refused approval changes nothing and says so', async () => {
