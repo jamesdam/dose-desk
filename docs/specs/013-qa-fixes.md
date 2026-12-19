@@ -100,4 +100,45 @@ Test-first. The three tables edit different files; no group edits another's.
 
 ## Verification
 
+### PR C
+
+Verified commit `0a63340` from a fresh clone with no `.env` and a clean environment containing only the shell path and home directory. Where the QA notes omitted argument values, used `missing.json`, `unknown`, and the line-9 date from check 7.
+
+| Check | Command | Exit | Application error line |
+| --- | --- | --- | --- |
+| 6, F1 | `pnpm cli assess gen-037 --cases data/generated` | 1 | `gen-037 has no recording for the hand-authored label; to replay the committed recordings, run: DOSE_DESK_MODEL=small pnpm cli assess gen-037 --cases data/generated --recordings data/recordings` |
+| F1 | `pnpm cli assess hard-01 --recordings data/recordings` | 1 | `hard-01 has no recording for the hand-authored label; to replay the committed recordings, run: DOSE_DESK_MODEL=small pnpm cli assess hard-01 --cases data/cases --recordings data/recordings` |
+| 6, 7 | `pnpm cli assess gen-037` | 1 | `unknown case gen-037: there is no data/cases/gen-037` |
+| 7, F2 | `pnpm cli assess nope-01` | 1 | `unknown case nope-01: there is no data/cases/nope-01` |
+| 7, F2 | `pnpm cli assess hard-01 --approvals missing.json` | 1 | `ENOENT: no such file or directory, open 'missing.json'` |
+| F2 | `pnpm cli assess hard-01 --answer garbage` | 1 | `--answer garbage: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"` |
+| 7, F2 | `pnpm cli assess hard-01 --answer S1-L9=2025-01-01` | 1 | `S1-L9 names no entry` |
+| 7, F2 | `pnpm cli assess hard-01 --bogus` | 1 | `Unknown option '--bogus'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--bogus"` |
+| 7, F2 | `DOSE_DESK_MODEL=unknown pnpm cli assess hard-01` | 1 | `DOSE_DESK_MODEL must be one of hand-authored, small, mid, large` |
+| 7, F2 | `pnpm cli assess hard-01 --answer S1-L4=31/02/2025` | 1 | `--answer S1-L4=31/02/2025: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"` |
+| 7 | `pnpm cli assess hard-01 --answer S1-L4=2025-02-31` | 1 | `--answer S1-L4=2025-02-31: 2025-02-31 is not a real date` |
+
+**Checks 6 and 7: FAIL for the one-line requirement.** Every command above had empty stdout and four stderr lines: the script echo, `.env not found. Continuing without it.`, the application error shown above, and `[ELIFECYCLE] Command failed with exit code 1.` There were no stack traces. Both date messages passed the specified wording.
+
+**Printed recovery:** The exact `gen-037` command above exited 0 with 308 lines of valid JSON on stdout. The assessment contained `"kind": "assessed"`, three entries, four verdicts and four plan rows. The exact `hard-01` command above exited 1 with empty stdout and the same four-line stderr pattern. Its application error said `hard-01 has no recording for the small label` and repeated the same recovery command. The ordinary `pnpm cli assess hard-01` exited 0 with 445 lines of valid assessment JSON.
+
+**Check 17, F3: PASS for the new commands; FAIL for the stated one-line error behavior.** The generated example in the README is identical to the working recovery command. Successful CLI commands had the script echo and missing-`.env` notice on stderr.
+
+| Fresh-clone command | Exit | Output |
+| --- | --- | --- |
+| `pnpm install --frozen-lockfile` | 0 | Lockfile passed policy checks; install completed with a pending build-script approval notice. |
+| `pnpm demo` | 0 | Printed the three scenes in 53 lines; reproduced `docs/demo.txt` byte for byte. |
+| `pnpm eval` | 0 | Script echo only; reproduced `evals/results.md` byte for byte. |
+| `pnpm cli assess routine-01` | 0 | 376 lines of valid assessment JSON. |
+| `pnpm cli quality hard-01` | 0 | 15 lines of valid JSON with case and quality fields. |
+| `pnpm cli quality` | 0 | 46 lines of valid JSON containing an array of case quality reports. |
+
+`pnpm check` with default concurrency exited 1: `Test Files 2 failed | 69 passed (71)`, `Tests 2 failed | 719 passed (721)`. The demo test exceeded its five-second timeout, and the operations approval test did not find the confirmation text.
+
+The four-worker retry exited 1: `Test Files 2 failed | 69 passed (71)`, `Tests 4 failed | 717 passed (721)`. The generator timed out and its temporary-directory check found a remaining entry. Two recording-scan tests also timed out.
+
+The eight-worker retry exited 1: `Test Files 1 failed | 70 passed (71)`, `Tests 1 failed | 720 passed (721)`. One recording-scan test exceeded its five-second timeout.
+
+The serial retry in a private temporary directory exited 1: `Test Files 1 failed | 70 passed (71)`, `Tests 2 failed | 719 passed (721)`. Two recording-scan tests exceeded their five-second timeouts. The pre-commit check remains red, so the verification notes are uncommitted.
+
 ## Code review
