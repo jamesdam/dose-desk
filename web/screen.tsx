@@ -218,7 +218,7 @@ const CONSENT_RULE = 'R6';
 /** On a row that is not itself a dose 1, what the combined vaccine would also give: the plan's dose 1 rows, named as the payload has them. */
 function AlsoDoseOne({ plans }: { plans: readonly Plan[] }) {
   const doseOnes = plans.flatMap((plan) => (plan.status === 'due' && plan.dose === 1 ? [`${plan.antigen} dose 1`] : []));
-  return doseOnes.length > 0 && <span> If MMRV is chosen, it also gives {doseOnes.join(', ')}.</span>;
+  return doseOnes.length > 0 && <span className="also"> If MMRV is chosen, it also gives {doseOnes.join(', ')}.</span>;
 }
 
 function Plans({ assessment, knowledge, approvals, child, dueRelations, marking }: Rows & Pick<CasePayload, 'dueRelations'>) {
@@ -302,6 +302,11 @@ function Result({
     <>
       <Limits assessment={assessment} />
       <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} marking={marking} />
+      {assessment.leads && (
+        <p className="lead-note">
+          The parent recalls a dose ({assessment.leads.join(', ')}) that is not on the record, and the plan ignores it. Ask the family for that clinic's record.
+        </p>
+      )}
       <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} dueRelations={dueRelations} marking={marking} />
     </>
   );

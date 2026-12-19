@@ -63,7 +63,7 @@ Test-first. The three tables edit different files; no group edits another's.
 | A4 | `child` and the per-row visit label in the payload; header and label (checks 15 values, 16) | A | `expected undefined to deeply equal { dob: '2023-06-15', visit: '2025-05-20' }` (payload.child); header test: `Visit date: 20 May 2025` not found | [x] |
 | A5 | Trace in words (check 15) | A | `expected [ 'S1-L3', 'S1-L4', …, 'alias:Priorix v1 → Priorix v1 → measles, mumps, rubella' ] to equal [ …, 'Priorix is read as measles, mumps, rubella' ]`; rules chip `R2 v1 approved` lacked `: <basis>` | [x] |
 | A6 | R6 wording on dose 2 rows (check 14) | A | `expected 'MMR, MMRVFlag: R6 v1. NCIS: MMRV planned as dose 1 at 12-47 months is flagged for clinical advice and consent' to contain '… consent If MMRV is chosen, it also gives varicella dose 1.'` (lead-01 and hard-01) | [x] |
-| A7 | Lead note beside the plan (check 13) | A | | [ ] |
+| A7 | Lead note beside the plan (check 13) | A | `Unable to find an element with the text: The parent recalls a dose (S2-L1, S2-L2) that is not on the record, and the plan ignores it. Ask the family for that clinic's record.` | [x] |
 | A8 | Rerun-failed message (check 10, case side) | A | With the server refusing, no "The answer was not saved. The server could not assess it; try again."; unreachable test also had no matching message | [x] |
 
 ### PR B: navigation, layout and errors

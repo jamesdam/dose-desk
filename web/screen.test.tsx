@@ -547,3 +547,17 @@ test.each([
   expect(vaccines.varicella).toContain(`Flag: R6 v1. ${R6_WORDING}`);
   expect(vaccines.varicella).not.toContain('If MMRV is chosen');
 });
+
+// Spec 013 check 13: a recollection the plan ignores says so beside the plan, and what to do about it.
+test("lead-01 tells the nurse the plan ignores the parent's recollection and to ask for that clinic's record", async () => {
+  const screen = render(<Screen caseId="lead-01" payload={await payloadOf('lead-01')} />);
+  const note = screen.getByText(
+    "The parent recalls a dose (S2-L1, S2-L2) that is not on the record, and the plan ignores it. Ask the family for that clinic's record.",
+  );
+  expect(note.compareDocumentPosition(screen.getByRole('table', { name: 'Catch-up plan' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test.each(['hard-01', 'routine-01'])('%s has no recollection and shows no note about one', async (caseId) => {
+  const screen = render(<Screen caseId={caseId} payload={await payloadOf(caseId)} />);
+  expect(screen.queryByText(/The parent recalls/)).toBeNull();
+});

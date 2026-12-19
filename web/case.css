@@ -18,3 +18,11 @@
   margin: 0.25rem 0 0;
   color: var(--ink-muted);
 }
+
+.lead-note {
+  font-weight: 600;
+}
+
+.also {
+  display: block;
+}
