@@ -1,5 +1,17 @@
 import { useRef, useState } from 'react';
-import type { Assessment, CasePayload, Question, CitedItem, DimensionId, KnowledgeRef, Line, LineId, RecollectionLine } from '../src/types.ts';
+import type {
+  ApprovalRecord,
+  Assessment,
+  CasePayload,
+  PlanBecause,
+  Question,
+  CitedItem,
+  DimensionId,
+  KnowledgeRef,
+  Line,
+  LineId,
+  RecollectionLine,
+} from '../src/types.ts';
 import './case.css';
 import { assess, Unreachable } from './api.ts';
 import { StatusLabel, When } from './fact.tsx';
@@ -188,6 +200,16 @@ function Flag({ flag, knowledge }: { flag: KnowledgeRef; knowledge: readonly Cit
   );
 }
 
+/** The proposed rules in a plan row's trace that no submitted approval record pins: its date was checked against them, not decided by them (ADR 0006). */
+function proposedIn(because: PlanBecause, knowledge: readonly CitedItem[], approvals: readonly ApprovalRecord[]) {
+  return because.rules.flatMap((rule) => {
+    const at = knowledge.findIndex(({ key }) => key.id === rule.id && key.version === rule.version);
+    const item = knowledge[at];
+    const pinned = approvals.some(({ item: approved }) => approved.id === rule.id && approved.version === rule.version);
+    return item && 'status' in item && item.status === 'proposed' && !pinned ? [{ at, id: rule.id }] : [];
+  });
+}
+
 function Plans({ assessment, knowledge, approvals, marking }: Rows) {
   return (
     <table>
@@ -217,7 +239,19 @@ function Plans({ assessment, knowledge, approvals, marking }: Rows) {
               />
             </td>
             <td>{'dose' in plan && `Dose ${plan.dose}`}</td>
-            <td>{'earliest' in plan && <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />}</td>
+            <td>
+              {'earliest' in plan && (
+                <>
+                  <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />
+                  {proposedIn(plan.because, knowledge, approvals).map(({ at, id }) => (
+                    <p key={id} className="proposed">
+                      <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} /> is the earliest date that works under both readings of proposed
+                      rule <span data-path={`knowledge.${at}.key.id`}>{id}</span>. <span data-path={`knowledge.${at}.key.id`}>{id}</span> is awaiting approval.
+                    </p>
+                  ))}
+                </>
+              )}
+            </td>
             <td>
               {'vaccines' in plan && plan.vaccines.join(', ')}
               {'flags' in plan &&

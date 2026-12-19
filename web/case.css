@@ -6,3 +6,10 @@
 .question .effect {
   color: var(--ink-muted);
 }
+
+.proposed {
+  margin: 0.25rem 0 0;
+  min-width: 11rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}

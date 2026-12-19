@@ -59,7 +59,7 @@ Test-first. The three tables edit different files; no group edits another's.
 | --- | --- | --- | --- | --- |
 | A1 | The question stays after an answer; Undo answer; one request at a time; later questions shown (checks 1, 2, 5) | A | No "Undo answer" button after Confirm (`Unable to find role=button name "Undo answer"`); question card gone after a date answer; test of two successive questions expected two cards | [x] |
 | A2 | Outcomes beside each answer, kept after answering (check 2) | A | `expected 'Booklet line 4 reads 03/04/2025. Is i…' to match /4 Mar 2025.*Doesn't count.*21 days from S1-L3/` | [x] |
-| A3 | Proposed-rule line on the plan row, from the rule's own status (checks 3, 15) | A | | [ ] |
+| A3 | Proposed-rule line on the plan row, from the rule's own status (checks 3, 15) | A | `AssertionError: measles: expected '1 Apr 2025' to contain '1 Apr 2025 is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval.'` | [x] |
 | A4 | `child` and the per-row visit label in the payload; header and label (checks 15 values, 16) | A | | [ ] |
 | A5 | Trace in words (check 15) | A | | [ ] |
 | A6 | R6 wording on dose 2 rows (check 14) | A | | [ ] |

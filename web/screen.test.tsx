@@ -65,12 +65,21 @@ const confirmedOf = (verdicts: Assessed['verdicts'], line: string) =>
   verdicts.flatMap(({ because }, at) => (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ ...answer, at, a }] : []))).slice(0, 1);
 
 /** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
-function expectedTables({ assessment, knowledge }: CasePayload) {
+function expectedTables({ assessment, knowledge, approvals }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
   const wording = (id: string, version: number) => {
     const item = knowledge.find(({ key }) => key.id === id && key.version === version);
     return item && 'approval' in item ? item.approval.basis : '';
   };
+  // Spec 013 check 3: beside a date, each proposed rule in its trace that no approval record pins.
+  const proposed = (rules: readonly KnowledgeRef[], date: string) =>
+    rules
+      .filter(({ id, version }) => {
+        const item = knowledge.find(({ key }) => key.id === id && key.version === version);
+        return item && 'status' in item && item.status === 'proposed' && !approvals.some(({ item: pinned }) => pinned.id === id && pinned.version === version);
+      })
+      .map(({ id }) => `${date} is the earliest date that works under both readings of proposed rule ${id}. ${id} is awaiting approval.`)
+      .join('');
   return {
     entries: entries.map((entry) => [
       entry.line,
@@ -88,7 +97,7 @@ function expectedTables({ assessment, knowledge }: CasePayload) {
       row.antigen,
       LABEL[row.status],
       'dose' in row ? `Dose ${row.dose}` : '',
-      'earliest' in row ? day(row.earliest) : '',
+      'earliest' in row ? day(row.earliest) + proposed(row.because.rules, day(row.earliest)) : '',
       ('vaccines' in row ? row.vaccines.join(', ') : '') +
         ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
     ]),
@@ -441,4 +450,37 @@ test('routine-01: the varicella row, which the engine flags with nothing, shows 
   const row = within(screen.getByRole('table', { name: 'Catch-up plan' })).getByRole('row', { name: /varicella/ });
   expect(row.textContent).toContain('VAR');
   expect(row.textContent).not.toContain('Flag');
+});
+
+// Spec 013 check 3: a plan date that has a proposed rule in its trace says so beside the date, from the rule's own status,
+// and says nothing once an approval record pins the rule or when no proposed rule is in the trace.
+const P5_NOTE = ' is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval.';
+const earliestCells = (screen: ReturnType<typeof render>) =>
+  within(screen.getByRole('table', { name: 'Catch-up plan' }))
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => [row.querySelector('th')!.textContent, row.querySelectorAll('td')[2]!.textContent]);
+
+test('hard-01 answered 4 March: the measles, mumps and rubella dates say they rest on proposed rule P5', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01', ['S1-L4=2025-03-04'])} />);
+  const cells = Object.fromEntries(earliestCells(screen));
+  for (const antigen of ['measles', 'mumps', 'rubella']) expect(cells[antigen], antigen).toContain(`1 Apr 2025${P5_NOTE}`);
+  expect(cells.varicella).not.toContain('proposed');
+});
+
+test('hard-01 answered 4 March with P5 approved, and routine-01: no proposed-rule line', async () => {
+  const approved = render(
+    <Screen
+      caseId="hard-01"
+      payload={await payloadOf(
+        'hard-01',
+        ['S1-L4=2025-03-04'],
+        [{ item: { id: 'P5', version: 1 }, role: 'medical lead', basis: 'Synthetic sign-off', date: '2026-12-16', simulated: true }],
+      )}
+    />,
+  );
+  for (const [, text] of earliestCells(approved)) expect(text).not.toContain('proposed');
+  cleanup();
+  const routine = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  for (const [, text] of earliestCells(routine)) expect(text).not.toContain('proposed');
 });
