@@ -7,8 +7,8 @@ test('the page tells a phone to use its own width', async () => {
   expect(await readFile('web/index.html', 'utf8')).toContain('<meta name="viewport" content="width=device-width, initial-scale=1" />');
 });
 
-test('below 48rem the case columns stack, and long unbroken text wraps instead of widening the page', async () => {
+test('below 64rem the case columns stack, and long unbroken text wraps instead of widening the page', async () => {
   const css = await readFile('web/screen.css', 'utf8');
-  expect(css).toMatch(/@media \(max-width: 48rem\) \{[^@]*\.case \{\s*grid-template-columns: 1fr;/);
+  expect(css).toMatch(/@media \(max-width: 64rem\) \{[^@]*\.case \{\s*grid-template-columns: 1fr;/);
   expect(css).toMatch(/body \{[^}]*overflow-wrap: break-word;/);
 });

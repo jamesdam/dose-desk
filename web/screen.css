@@ -354,7 +354,7 @@ td .chips {
 }
 
 /* Spec 013 check 8: on a narrow screen Evidence, Steps and Assessment stack, in that order. */
-@media (max-width: 48rem) {
+@media (max-width: 64rem) {
   .case {
     grid-template-columns: 1fr;
   }
