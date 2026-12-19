@@ -91,7 +91,13 @@ test('a refused approval changes nothing and says so', async () => {
   // A basis holding a case's identity value is refused by the server (spec 009 check 4).
   fireEvent.change(basis, { target: { value: 'Checked with Quayut Quathu' } });
   fireEvent.submit(form);
-  expect(await findByText('Nothing changed. The approval was refused: it needs the role medical lead and a basis.', {}, { timeout: 20_000 })).toBeTruthy();
+  expect(
+    await findByText(
+      'Nothing changed. The approval was refused: check that the role is medical lead, and that the basis is filled in and names no patient.',
+      {},
+      { timeout: 20_000 },
+    ),
+  ).toBeTruthy();
   expect(within(container).queryByText(RECORD_NOTE)).toBeNull();
   expect(within(container).getByRole('status').textContent).toBe('');
   expect(container.querySelector('[data-path="totals.settled.count"]')!.textContent).toBe('81');

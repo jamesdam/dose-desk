@@ -306,7 +306,7 @@ function whyNotRecorded(error: unknown, basisLimit: number) {
   if (!(error instanceof Refused)) return 'The server could not be reached; try again.';
   if (error.code === 'basis_too_long') return `The basis is over ${basisLimit} characters.`;
   if (error.status === 413) return 'The request was too large.';
-  if (error.status === 400) return 'The approval was refused: it needs the role medical lead and a basis.';
+  if (error.status === 400) return 'The approval was refused: check that the role is medical lead, and that the basis is filled in and names no patient.';
   return 'The server could not record it; try again.';
 }
 
