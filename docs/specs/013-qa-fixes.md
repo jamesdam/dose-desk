@@ -141,6 +141,33 @@ The eight-worker retry exited 1: `Test Files 1 failed | 70 passed (71)`, `Tests 
 
 The serial retry in a private temporary directory exited 1: `Test Files 1 failed | 70 passed (71)`, `Tests 2 failed | 719 passed (721)`. Two recording-scan tests exceeded their five-second timeouts. The pre-commit check remains red, so the verification notes are uncommitted.
 
+### PRs A and B, on the running app
+
+Verified on 2026-12-19 at `origin/main` `416de4b` (all three PRs merged), with no `.env`, by two testers. They drove the app in a browser at 1440, about 900 and 390 px. Demo cases routine-01, hard-01 and lead-01 were tested, plus generated gen-022 (settled), gen-061 (held) and gen-177 (escalated), opened from the operations view.
+
+| Check | Result | What was seen |
+| --- | --- | --- |
+| 1 | PASS | hard-01: the card stays after Confirm. 4 Mar then 3 Apr changes every S1-L4 verdict, and Undo returns to needs review with no reload. After a failed request, the form returns to the saved answer. |
+| 2 | PASS | Both readings' outcomes ("Doesn't count, 21 days from S1-L3" and "Counts, 51 days from S1-L3") show before and after answering, each naming its line. |
+| 3 | PASS | After 4 Mar, the MMR plan rows read "1 Apr 2025 is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval." routine-01 shows none. |
+| 4 | PASS | Every case id in the operations view is a link. A generated case opens labelled "Read by code, no model. Excludes the simulated approvals made on the operations page." One navigation is on every screen, and the back button works. Unknown and path-like ids get one plain message with the navigation kept. |
+| 5 | PASS | After "I don't know": "Next step: ask a senior nurse to check the booklet. This case stays held for review until a date is confirmed." |
+| 8 | PASS, after the fixes below | The viewport tag is present, and the page width equals the window at 390 and 900 px. Before the fixes, the case columns were cramped at about 900 px and the clinic table clipped its Escalated column at 390 px. The case plan table still scrolls inside its card at 390 px (a follow-up, not a page scroll). |
+| 9 | PASS | The field says "At most 500 characters" and stops at 500. A 501-character basis sent by script is refused with "The basis is over 500 characters". 500 characters with no spaces wrap without widening the page. The 413 message can't be sent from the form and is covered by its unit test only. |
+| 10 | PASS | Server stopped: "could not be reached; try again" on both screens, keeping the last good state. A refused approval names the role, the basis and that it must name no patient. A double click records one approval. |
+| 11 | PASS | "219 cases wait for a person: needs review 159, escalated 60. Start with escalated." It becomes 189 after approving the waiting mapping. The overlap, escalated and settled explanations are shown. |
+| 12 | PASS | The first Tab is "Skip to approvals", and Enter moves focus to the approvals section. Each section is a labelled region with a heading. |
+| 13 | PASS | lead-01: "The plan does not use a parent's recollection. Ask the family for that clinic's record.", with each recollection listed. |
+| 14 | PASS | The R6 explanation ("If MMRV is chosen, it also gives varicella dose 1.") is on dose 2 rows only. |
+| 15 | PASS | The trace reads in words, e.g. "Priorix is read as measles, mumps, rubella", with the child's dates given. |
+| 16 | PASS | The header shows the visit date and date of birth. Rows read "Due before the visit date". |
+
+Small fixes made during this pass, in this PR:
+- a space between a line id and its antigens in an answer's outcome;
+- the case columns stack below 1024 px;
+- the clinic table fits three status columns at 390 px;
+- case ids stay on one line.
+
 ## Code review
 
 ### PR C
