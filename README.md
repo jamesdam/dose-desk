@@ -34,7 +34,7 @@ pnpm demo
 
 `pnpm eval` re-scores the 300 generated cases offline and writes [evals/results.md](evals/results.md).
 
-`pnpm cli assess <case>` and `pnpm cli quality [<case>]` print JSON for other tools. `assess` reads `data/cases` by default; for the generated cases add `--cases data/generated`, and replay the committed recordings with `DOSE_DESK_MODEL=small pnpm cli assess gen-037 --cases data/generated --recordings data/recordings`. Other options: `--approvals <file>`, `--answer S1-L<n>=YYYY-MM-DD` (or `"S1-L<n>=I don't know"`), `--travel S1-L<n>`, `--runs <dir>`. Bad input prints one line and exits 1.
+`pnpm --silent cli assess <case>` and `pnpm --silent cli quality [<case>]` print JSON for other tools; `--silent` leaves out pnpm's own lines, so an error is exactly one line on stderr. `assess` reads `data/cases` by default; for the generated cases add `--cases data/generated`, and replay the committed recordings with `DOSE_DESK_MODEL=small pnpm --silent cli assess gen-037 --cases data/generated --recordings data/recordings`. Other options: `--approvals <file>`, `--answer S1-L<n>=YYYY-MM-DD` (or `"S1-L<n>=I don't know"`), `--travel S1-L<n>`, `--runs <dir>`; `quality` takes only `--cases`. Bad input prints one line and exits 1; a usage mistake (a missing or extra argument, or an option the command doesn't take) prints one usage line and exits 2.
 
 ## What the evaluation shows
 
