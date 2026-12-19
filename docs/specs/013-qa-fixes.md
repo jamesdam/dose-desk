@@ -70,7 +70,7 @@ Test-first. The three tables edit different files; no group edits another's.
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| B1 | The case API serves generated cases by code from the two fixed roots; payload `reader`; response, masking, invariant 8 and no-recording tests (check 4) | B | | [ ] |
+| B1 | The case API serves generated cases by code from the two fixed roots; payload `reader`; response, masking, invariant 8 and no-recording tests (check 4) | B | `expected 404 to be 200` for `gen-001`; `reader` undefined on a demo payload | [x] |
 | B2 | Nav links on the case, ops and error screens; case ids as links (check 4) | B | | [ ] |
 | B3 | Viewport meta, stacked columns, wrapping (checks 8, 9 layout) | B | | [ ] |
 | B4 | Basis `maxlength`, limit text, fixed 400 at 501 (check 9) | B | | [ ] |

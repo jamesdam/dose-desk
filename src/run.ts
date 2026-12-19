@@ -114,3 +114,19 @@ export async function assessByCode(caseDir: string, inputs: Inputs): Promise<Ass
   const verified = verify({ entries }, lines, maskedLines, recollection);
   return verified.kind === 'verified' ? decide(verified, await readChild(join(caseDir, 'child.json')), inputs) : verified;
 }
+
+/** `assessByCode`, logging the run as `runCase` does (invariant 11): its outcome is logged even when it fails. */
+export async function runByCode(caseDir: string, inputs: Inputs, runs: string): Promise<Assessment> {
+  const booklet = await readFile(join(caseDir, 'booklet.txt'), 'utf8');
+  const child = await readChild(join(caseDir, 'child.json'));
+  const log = runLog(runs, basename(caseDir), await readIdentity(join(caseDir, 'identity.json')));
+  try {
+    log({ event: 'run_started', case: basename(caseDir), booklet: createHash('sha256').update(booklet).digest('hex'), child, ...inputs });
+    const assessment = await assessByCode(caseDir, inputs);
+    log({ event: 'run_finished', knowledge: KNOWLEDGE, assessment: summary(assessment) });
+    return assessment;
+  } catch (error) {
+    log({ event: 'run_failed', reason: 'error' });
+    throw error;
+  }
+}
