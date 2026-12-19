@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Refused } from './api.ts';
 
 /** Where "Skip to approvals" lands: the approvals section, which is on the page whether or not a mapping awaits one. */
 const APPROVALS = 'waiting';
@@ -32,4 +33,13 @@ export const Page = ({ skipToApprovals = false, children }: { skipToApprovals?: 
     <Nav />
     {children}
   </>
+);
+
+/** A page that could not load: the navigation stays, and the words say whether the server was out of reach, did not know the case, or failed. */
+export const Problem = ({ error, notFound, failed }: { error: unknown; notFound?: string; failed: string }) => (
+  <Page>
+    <p role="alert">
+      {error instanceof Refused ? (error.status === 404 && notFound !== undefined ? notFound : failed) : 'The server could not be reached; try again.'}
+    </p>
+  </Page>
 );

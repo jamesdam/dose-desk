@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import type { CaseList, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
-import { runOps, type Submitted } from './api.ts';
+import { Refused, runOps, type Submitted } from './api.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
 import { AWAITING, REASONS } from './format.ts';
 
@@ -296,13 +296,23 @@ function Time({ payload }: { payload: OpsPayload }) {
   );
 }
 
+/** What went wrong with an approval, from what the server said: unreachable, over the limit, too large, refused, or failed. */
+function whyNotRecorded(error: unknown, basisLimit: number) {
+  if (!(error instanceof Refused)) return 'The server could not be reached; try again.';
+  if (error.code === 'basis_too_long') return `The basis is over ${basisLimit} characters.`;
+  if (error.status === 413) return 'The request was too large.';
+  if (error.status === 400) return 'The approval was refused: it needs the role medical lead and a basis.';
+  return 'The server could not record it; try again.';
+}
+
 /** The operations view: what the S5a cases show across the clinics, and the mapping approvals a person makes there. */
 export function Ops({ initial }: { initial: OpsPayload }) {
   const [payload, setPayload] = useState(initial);
   // The approvals made on this page, sent whole with each rerun; the server dates them (spec 009, decision 3a).
   const [submitted, setSubmitted] = useState<readonly Submitted[]>([]);
   const [pending, setPending] = useState(false);
-  const [refused, setRefused] = useState(false);
+  // What to tell the person when the server did not record the approval; nothing changed on the page.
+  const [problem, setProblem] = useState('');
   const [announced, setAnnounced] = useState('');
   // The approved mapping's form, and the focus with it, leaves the page; focus goes to the record that replaces it.
   const approvalsHeading = useRef<HTMLHeadingElement>(null);
@@ -313,12 +323,12 @@ export function Ops({ initial }: { initial: OpsPayload }) {
       flushSync(() => {
         setPayload(rerun);
         setSubmitted([...submitted, approval]);
-        setRefused(false);
+        setProblem('');
         setAnnounced('Approval recorded, simulated. It is listed under Approvals with the cases it changed.');
       });
       approvalsHeading.current?.focus();
-    } catch {
-      setRefused(true);
+    } catch (error) {
+      setProblem(`Nothing changed. ${whyNotRecorded(error, payload.basisLimit)}`);
     } finally {
       setPending(false);
     }
@@ -331,7 +341,7 @@ export function Ops({ initial }: { initial: OpsPayload }) {
         <Held payload={payload} />
         <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)} />
         <p role="status">{announced}</p>
-        {refused && <p role="alert">The approval was refused, and nothing changed. Check the role and the basis.</p>}
+        {problem !== '' && <p role="alert">{problem}</p>}
         {payload.approvals[0] !== undefined && <Approved payload={payload} heading={approvalsHeading} />}
         <Problems payload={payload} />
         <Time payload={payload} />

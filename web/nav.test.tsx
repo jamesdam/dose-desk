@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import { Page } from './nav.tsx';
+import { Refused, Unreachable } from './api.ts';
+import { Page, Problem } from './nav.tsx';
 
 afterEach(cleanup);
 
@@ -37,4 +38,16 @@ test('the first Tab on the operations view reaches "Skip to approvals", and Ente
 test('a page without approvals has no skip link', () => {
   render(<Page>Nothing here.</Page>);
   expect(screen.queryByRole('link', { name: 'Skip to approvals' })).toBeNull();
+});
+
+// Spec 013 check 10: a page that fails to load keeps the navigation, says what happened, and never mentions a run log.
+test.each([
+  [new Unreachable(), 'The server could not be reached; try again.'],
+  [new Refused(404), 'Case gen-999 is not known. Check the case name.'],
+  [new Refused(500), 'The server could not assess case gen-999; try again.'],
+])('a case page that fails (%s) says so in plain words, under the navigation', (error, message) => {
+  render(<Problem error={error} notFound="Case gen-999 is not known. Check the case name." failed="The server could not assess case gen-999; try again." />);
+  expect(screen.getByRole('alert').textContent).toBe(message);
+  expect(screen.getByRole('link', { name: 'All cases' })).toBeTruthy();
+  expect(document.body.textContent).not.toContain('run log');
 });

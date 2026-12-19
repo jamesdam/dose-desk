@@ -74,7 +74,7 @@ Test-first. The three tables edit different files; no group edits another's.
 | B2 | Nav links on the case, ops and error screens; case ids as links (check 4) | B | `Cannot read properties of null (reading 'getAttribute')`: a case id on the operations view was not in a link; `Failed to resolve import "./nav.tsx"` for the page navigation; the case screen had no reader label (`expected 'AssessmentDoses on the record…' to contain 'Read by code, no model.…'`) | [x] |
 | B3 | Viewport meta, stacked columns, wrapping (checks 8, 9 layout) | B | | [ ] |
 | B4 | Basis `maxlength`, limit text, fixed 400 at 501 (check 9) | B | A basis of 501 characters was accepted (`expected 200 to deeply equal { status: 400, … basis_too_long }`); `expected -1 to be 500` for the field's `maxLength` | [x] |
-| B5 | Unreachable versus refused messages on ops and the page errors (check 10) | B | | [ ] |
+| B5 | Unreachable versus refused messages on ops and the page errors (check 10) | B | Unable to find `Nothing changed. The server could not be reached; try again.` (the old text named only role and basis); `Problem` was not exported by `./nav.tsx` | [x] |
 | B6 | Server waiting total, overlap note, plain words (check 11) | B | | [ ] |
 | B7 | Skip link first in tab order, landmarks (check 12) | B | `Failed to resolve import "./nav.tsx"`: no skip link before the navigation, no focus move to the approvals section | [x] |
 

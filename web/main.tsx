@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { assess, runOps } from './api.ts';
-import { Page } from './nav.tsx';
+import { Page, Problem } from './nav.tsx';
 import { Ops } from './ops.tsx';
 import { Screen } from './screen.tsx';
 
@@ -31,8 +31,8 @@ async function view() {
           <Ops initial={await runOps([])} />
         </Page>
       );
-    } catch {
-      return <Page>The operations view could not be computed. Ask for the run log.</Page>;
+    } catch (error) {
+      return <Problem error={error} failed="The server could not compute the operations view; try again." />;
     }
   }
   if (caseId === null)
@@ -47,8 +47,10 @@ async function view() {
         <Screen caseId={caseId} payload={await assess(caseId, [])} />
       </Page>
     );
-  } catch {
-    return <Page>Case {caseId} could not be assessed. Check the case name, or ask for the run log.</Page>;
+  } catch (error) {
+    return (
+      <Problem error={error} notFound={`Case ${caseId} is not known. Check the case name.`} failed={`The server could not assess case ${caseId}; try again.`} />
+    );
   }
 }
 

@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { opsApi } from '../src/server/ops.ts';
 import type { OpsPayload } from '../src/types.ts';
 import { expectEveryFactAtItsPath } from '../test/ops-paths.ts';
@@ -91,7 +91,7 @@ test('a refused approval changes nothing and says so', async () => {
   // A basis holding a case's identity value is refused by the server (spec 009 check 4).
   fireEvent.change(basis, { target: { value: 'Checked with Quayut Quathu' } });
   fireEvent.submit(form);
-  expect(await findByText('The approval was refused, and nothing changed. Check the role and the basis.', {}, { timeout: 20_000 })).toBeTruthy();
+  expect(await findByText('Nothing changed. The approval was refused: it needs the role medical lead and a basis.', {}, { timeout: 20_000 })).toBeTruthy();
   expect(within(container).queryByText(RECORD_NOTE)).toBeNull();
   expect(within(container).getByRole('status').textContent).toBe('');
   expect(container.querySelector('[data-path="totals.settled.count"]')!.textContent).toBe('81');
@@ -103,4 +103,34 @@ test('the basis field says "500 characters" and takes no more', () => {
   const { form, basis } = formOf(container);
   expect(basis.maxLength).toBe(500);
   expect(form.textContent).toContain('500 characters');
+});
+
+// Spec 013 check 10: what the server said decides the words, and none of them sends anyone to a run log.
+test.each([
+  ['it cannot be reached', () => Promise.reject(new TypeError('Failed to fetch')), 'Nothing changed. The server could not be reached; try again.'],
+  [
+    'it refuses a basis over the limit',
+    () => Promise.resolve(Response.json({ error: 'basis_too_long' }, { status: 400 })),
+    'Nothing changed. The basis is over 500 characters.',
+  ],
+  [
+    'it says the request was too large',
+    () => Promise.resolve(Response.json({ error: 'too_large' }, { status: 413 })),
+    'Nothing changed. The request was too large.',
+  ],
+  ['it fails', () => Promise.resolve(Response.json({ error: 'ops_failed' }, { status: 500 })), 'Nothing changed. The server could not record it; try again.'],
+])('when %s, an approval says nothing changed and why', async (_, reply, message) => {
+  const { container, findByRole } = render(<Ops initial={initial} />);
+  const { role, basis, form } = formOf(container);
+  fireEvent.change(role, { target: { value: 'medical lead' } });
+  fireEvent.change(basis, { target: { value: 'Same product as M-M-R II; synthetic sign-off' } });
+  const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(reply);
+  try {
+    fireEvent.submit(form);
+    const alert = await findByRole('alert');
+    expect(alert.textContent).toBe(message);
+    expect(container.textContent).not.toContain('run log');
+  } finally {
+    fetched.mockRestore();
+  }
 });
