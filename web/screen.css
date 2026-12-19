@@ -372,4 +372,9 @@ td .chips {
   .ops .status {
     white-space: normal;
   }
+
+  /* A case id such as gen-037 breaks at its hyphen otherwise. */
+  .ops td a {
+    white-space: nowrap;
+  }
 }
