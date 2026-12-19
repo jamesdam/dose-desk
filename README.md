@@ -32,6 +32,10 @@ pnpm demo
 
 `pnpm demo` prints the three scenes and writes them to [docs/demo.txt](docs/demo.txt). `pnpm ui` opens the same scenes on screen at the address it prints, where answers and the approval are changed live; add `?view=ops` for the operations view. `pnpm check` runs the typecheck, lint, format check and tests.
 
+`pnpm eval` re-scores the 300 generated cases offline and writes [evals/results.md](evals/results.md).
+
+`pnpm cli assess <case>` and `pnpm cli quality [<case>]` print JSON for other tools. `assess` reads `data/cases` by default; for the generated cases add `--cases data/generated`, and replay the committed recordings with `DOSE_DESK_MODEL=small pnpm cli assess gen-037 --cases data/generated --recordings data/recordings`. Other options: `--approvals <file>`, `--answer S1-L<n>=YYYY-MM-DD` (or `"S1-L<n>=I don't know"`), `--travel S1-L<n>`, `--runs <dir>`. Bad input prints one line and exits 1.
+
 ## What the evaluation shows
 
 [evals/results.md](evals/results.md) scores 300 synthetic cases against hand-labelled ground truth:

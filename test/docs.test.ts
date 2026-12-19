@@ -53,3 +53,10 @@ test("each scene's quoted line is a line of docs/demo.txt, so the README can't d
   expect(quoted).toHaveLength(3);
   expect(quoted.filter((line) => !transcript.includes(line))).toEqual([]);
 });
+
+// Spec 013 check 17: the commands a reader runs next are in "Run it", with the options a failed replay points to.
+test("README's Run it section gives the eval and CLI commands and says the CLI prints JSON", () => {
+  const section = readFileSync('README.md', 'utf8').split('## Run it')[1]!.split('\n## ')[0]!;
+  for (const command of ['pnpm eval', 'results.md', 'pnpm cli assess', 'pnpm cli quality', 'JSON', '--cases', '--recordings', 'DOSE_DESK_MODEL'])
+    expect(section, command).toContain(command);
+});

@@ -82,9 +82,9 @@ Test-first. The three tables edit different files; no group edits another's.
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| C1 | One-line replay-miss error with the recovery command, tested with `--cases data/generated` (check 6) | C | | [ ] |
-| C2 | One-line errors for all bad input; "not a real date" (check 7) | C | | [ ] |
-| C3 | README commands (check 17) | C | | [ ] |
+| C1 | One-line replay-miss error with the recovery command, tested with `--cases data/generated` (check 6) | C | Output was a 17-line stack trace (expected one line, `has no recording … DOSE_DESK_MODEL=small`) | [x] |
+| C2 | One-line errors for all bad input; "not a real date" (check 7) | C | Each of the 7 cases printed a 11 to 17 line trace (expected 1 line); `2025-02-31` said "expected YYYY-MM-DD", not "not a real date" | [x] |
+| C3 | README commands (check 17) | C | docs test: "expected the Run it section to contain 'pnpm eval'" | [x] |
 
 ## Spec review
 
