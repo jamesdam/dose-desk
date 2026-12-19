@@ -1,0 +1,162 @@
+# 013. QA fixes (P1 and P2)
+
+- **Issue:** (to be filed) · **Critical:** yes (response boundary: the generated-case route and the child dates in the payload; no rule, engine or masking change) · **Invariants:** 2, 3, 4, 6, 8 and 9 kept · **ADRs:** 0006, 0010
+- **Approved:** coordinator, delegated by project owner, 2026-12-19. Decisions: item 4 by code and labelled (decision 1); the response boundary as decision 2; item 16 server-supplied with age deferred; and the review decisions as recorded.
+
+Three testers drove the real app and reported 30 issues (a merged list; the 17 P1 and P2 items are here, P3 stays open). Plain CSS, native elements, no new dependency, no router: a link is a URL with query parameters, as `?view=ops` and `?case=` already are.
+
+## Decisions for the human
+
+1. **Item 4: how a generated case is assessed on the case screen.** By code, as the operations view reads it (`assessByCode`, masked case files only, no recording): the case screen names this baseline and says it excludes the simulated approvals made on the operations page, beside the assessment. Opened from a changed row, it shows the baseline, and the operations view labels its result as the simulation. The demo cases keep their replay path. **Recommend.** The alternative, replaying recordings, can disagree with the ops count.
+2. **Response boundary (critical).** The generated-case route resolves ids only from the two fixed case roots (`data/cases`, `data/generated`) by the existing directory allowlist; static serving stays confined to the web directory; the two dates come from validated `readChild`; the existing masked response and withheld-evidence path are reused; errors stay fixed.
+3. **Item 3: say it beside the date, no engine change.** `plan.ts` takes the later of the worlds' earliest dates, so P5 moves the date (hard-01: 11 Mar without P5, 1 Apr with it) though the dose's verdict is unchanged. The row reads: "1 Apr is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval." from the cited rule's own status and the row's approval references.
+4. **Item 14: engine or screen? Screen only.** `offer` in `src/decide/plan.ts` attaches R6 on purpose when MMRV would also give another row's dose 1. The screen uses the existing R6 flag as the trigger and the plan's dose 1 rows to name what the combined vaccine would give ("also varicella dose 1"), keeping R6's advice and consent text and rule reference. It does `hard-01` and `lead-01`, and a row without the flag shows nothing. No age, date or eligibility logic in the screen. The `offer` comment wording is left for the reviewer.
+5. **Item 16: the server says it.** The payload carries the validated visit date and, for each due row, its relation to the visit as a label the screen renders verbatim ("Due before the visit date", "Due on the visit date", "Due after the visit date"). Nothing in the screen compares dates. Age at visit is deferred: the calendar code only adds periods, so an age would be new date arithmetic.
+
+## Outcome and checks
+
+A nurse can change or undo an answer, sees what each answer does, and is told what to do when unsure. Anyone can move between the case list, a case and the operations view, and read both screens on a phone.
+
+| # | PR | Acceptance check (what a person sees or does) |
+| --- | --- | --- |
+| 1 | A | On `hard-01`, after Confirm on 4 Mar, the question stays with 4 Mar chosen. Choosing 3 Apr and confirming changes the verdict. "Undo answer" returns the case to "Needs review" with no reload. Confirm and Undo act on their own card's line, one request at a time; a refused request keeps the last successful answer and assessment. Same for 3 Apr and "I don't know". |
+| 2 | A | Next to the question, each answer lists its outcome and interval; on `hard-01` both the 21-day and 51-day outcomes show. The explanation shown when each answer was made is kept after answering, for either answer. If a later question remains, the latest payload's question is shown (a case with two successive questions: answering the first shows the second and keeps the first's explanation). |
+| 3 | A | After 4 Mar, the measles, mumps and rubella plan rows say beside the date: "1 Apr is the earliest date that works under both readings of proposed rule P5. P5 is awaiting approval." with the rule's status and source; an approved-only plan (`routine-01`) shows no such line. |
+| 4 | B | On the operations view every case id is a link. Opening a changed row's case (e.g. `gen-037`) shows its case screen with the baseline assessment, beside it "Read by code, no model. Excludes the simulated approvals made on the operations page", and links back to the operations view and the case list; the operations view labels its after-result as the simulation. Unknown ids show the same links. A generated case's response holds no unmasked name or id (a normal case and one with surviving identity fragments, which withholds evidence); it reads case files only and needs no recording; ids outside the two case roots, and any path outside the web directory, give the fixed errors. |
+| 5 | A | After "I don't know" the screen says: "Next step: ask a senior nurse to check the booklet. This case stays held for review until a date is confirmed." |
+| 6 | C | `pnpm --silent cli assess gen-037 --cases data/generated` (`--silent` leaves out pnpm's own lines) with the default settings prints one line naming the case and label and the recovery command, exit 1, no stack trace. Running the printed command prints the assessment as JSON. A bare `pnpm --silent cli assess gen-037` is the ordinary unknown-case error (check 7). |
+| 7 | C | Unknown case, missing `--approvals` file, `--answer S1-L9=2025-01-01` (names no entry), unknown option and unknown model label each print one plain line and exit 1 with no stack trace; a missing or extra argument, or an option the command doesn't take, prints one usage line and exits 2. `--answer S1-L4=31/02/2025` says the expected format is YYYY-MM-DD; `--answer S1-L4=2025-02-31` names the calendar error (not a real date). |
+| 8 | B | At 390 px the case screen shows Evidence, Steps and Assessment stacked, with no sideways page scroll, at a readable size; the operations view too. Both pages carry the viewport meta tag. |
+| 9 | B | The basis field says "500 characters" beside it and cannot be typed past 500. The server refuses 501 with a fixed, specific 400 and accepts 500 (native length counting). Long text with no spaces wraps at the limit and the page does not widen. A whole request over the byte cap is a 413 with its own message. |
+| 10 | A, B | With the server stopped, Confirm says "The answer was not saved. The server could not be reached; try again." and Approve says "Nothing changed. The server could not be reached; try again." A refused approval (400) names the basis and role, or the 500 limit; a 413 says the request was too large. Neither says "run log". |
+| 11 | B | The operations view opens with the server's total: "N cases wait for a person: needs review X, escalated Y; start with escalated". It says reasons can add up to more than the cases held (a possible duplicate can hold a case independently of rules). "Escalated": no assessment was made; a person reads the booklet. "Settled": no outstanding review in this assessment; the nurse still checks the record. |
+| 12 | B | The first Tab on the operations view, before the shared navigation, reaches "Skip to approvals"; Enter focuses the approvals section, also when no mapping is awaiting approval. The main sections are landmarks, each with a heading. |
+| 13 | A | On `lead-01` a note beside the plan says the parent recalls a dose (S2-L1) that the plan ignores, and to ask the family for that clinic's record. Cases with no recollection show no note. |
+| 14 | A | On `hard-01` after 4 Mar and on `lead-01`, the R6 flag on the dose 2 rows keeps R6's advice and consent text and rule reference, and adds "if MMRV is chosen, it also gives varicella dose 1", naming the dose 1 row. A row without the flag shows no such text. |
+| 15 | A | Opening a trace shows words: "Priorix is read as measles, mumps, rubella"; each rule with its one-line approved basis, and a proposed rule with its own status and source note; "Child's date of birth: 15 Jun 2023" and "Visit date: 20 May 2025" with values; citations kept; no `alias:` ids. |
+| 16 | A | The header shows the visit date and date of birth from the payload. Each due row carries the server's label: an earlier date reads "Due before the visit date", an equal date "Due on the visit date", a later date "Due after the visit date". Age at visit is not shown (deferred, decision 5). |
+| 17 | C | The README's "Run it" section gives `pnpm eval` (writes `evals/results.md`) and `pnpm cli assess` and `quality`, saying they print JSON for tools and name the options from check 6. |
+
+## Plan
+
+- **Approach:** each PR is a screen-by-screen edit with its own tests. The case screen keeps the first (unanswered) payload so the question, its readings and their outcomes stay on screen after an answer; Undo reruns with that line's answer removed. New words are built from payload fields (rules' approved basis, alternatives, plan rows, `child`), each with its `data-path`, so a displayed fact still cites its source.
+- **Order and files.** A first, then B rebased on A; C in parallel. No issues are filed (project owner's call).
+  - **A** owns the shared contracts: the case request helper and error contract (`web/api.ts`), the case payload (`child`, per-row visit label, in `src/types.ts` and `src/server/api.ts`), the case screen header and wordmark, trace wording, and the case tests and fixtures. Files: `web/screen.tsx`, `question.tsx`, `trace.tsx`, `limits.tsx`, `api.ts`, new `web/case.css`.
+  - **B** (after A) owns generated routing (`src/server/api.ts` case roots, `vite.config.ts`, `reader` in the payload), navigation (new `web/nav.tsx` rendered by `main.tsx`; it adds no second wordmark), the skip link placed first in tab order in `main.tsx`, `index.html`, `screen.css`, `ops.tsx`, `format.ts`, and the approval messages and limit in `src/server/ops.ts`. It edits no case-screen file.
+  - **C** (parallel) owns `src/cli.ts`, the date message in `src/decide/inputs.ts`, and `README.md`. The replay-miss message is made at the CLI boundary, not in `src/agent`.
+- **Reuse:** native `<details>`, `<fieldset>`, `<nav>`, `maxlength`, `@media`, `overflow-wrap`, `Intl` dates already used by `When`. `parseArgs` stays; one top-level error handler in `cli.ts` replaces the traces.
+- **New dependencies:** none.
+- **Size,** tests included: A about 450 (over the cap, so split before review into A1: items 1, 2, 5, 10's case message and the request contract, about 220; A2: 3, 13 to 16, about 230, after A1); B about 350; C about 150. B's code review goes to a stronger reviewer (response boundary).
+- **Out of scope:** a "send to senior nurse" action; a mobile design beyond stacked columns; the P3 items 18 to 30 (including the README's "opens" wording, the home page, the `?` shortcuts and the live region); an engine change; an age in years; filing issues; showing "11 Mar" as the date without P5.
+
+## Tasks
+
+Test-first. The three tables edit different files; no group edits another's.
+
+### PR A: case screen clarity
+
+| # | Task | Group | Red: failing assertion seen | Done |
+| --- | --- | --- | --- | --- |
+| A1 | The question stays after an answer; Undo answer; one request at a time; later questions shown (checks 1, 2, 5) | A | | [ ] |
+| A2 | Outcomes beside each answer, kept after answering (check 2) | A | | [ ] |
+| A3 | Proposed-rule line on the plan row, from the rule's own status (checks 3, 15) | A | | [ ] |
+| A4 | `child` and the per-row visit label in the payload; header and label (checks 15 values, 16) | A | | [ ] |
+| A5 | Trace in words (check 15) | A | | [ ] |
+| A6 | R6 wording on dose 2 rows (check 14) | A | | [ ] |
+| A7 | Lead note beside the plan (check 13) | A | | [ ] |
+| A8 | Rerun-failed message (check 10, case side) | A | | [ ] |
+
+### PR B: navigation, layout and errors
+
+| # | Task | Group | Red: failing assertion seen | Done |
+| --- | --- | --- | --- | --- |
+| B1 | The case API serves generated cases by code from the two fixed roots; payload `reader`; response, masking, invariant 8 and no-recording tests (check 4) | B | | [ ] |
+| B2 | Nav links on the case, ops and error screens; case ids as links (check 4) | B | | [ ] |
+| B3 | Viewport meta, stacked columns, wrapping (checks 8, 9 layout) | B | | [ ] |
+| B4 | Basis `maxlength`, limit text, fixed 400 at 501 (check 9) | B | | [ ] |
+| B5 | Unreachable versus refused messages on ops and the page errors (check 10) | B | | [ ] |
+| B6 | Server waiting total, overlap note, plain words (check 11) | B | | [ ] |
+| B7 | Skip link first in tab order, landmarks (check 12) | B | | [ ] |
+
+### PR C: CLI and README
+
+| # | Task | Group | Red: failing assertion seen | Done |
+| --- | --- | --- | --- | --- |
+| C1 | One-line replay-miss error with the recovery command, tested with `--cases data/generated` (check 6) | C | Output was a 17-line stack trace (expected one line, `has no recording … DOSE_DESK_MODEL=small`) | [x] |
+| C2 | One-line errors for all bad input; "not a real date" (check 7) | C | Each of the 7 cases printed a 11 to 17 line trace (expected 1 line); `2025-02-31` said "expected YYYY-MM-DD", not "not a real date" | [x] |
+| C3 | README commands (check 17) | C | docs test: "expected the Run it section to contain 'pnpm eval'" | [x] |
+
+## Spec review
+
+1. Item 3 understates P5: reworded beside the date from the rule's own status; check 15 keeps citations (decision 3, checks 3, 15).
+2. Item 16 compared dates in the screen: the server sends the visit date and a row label, rendered verbatim; age deferred (decision 5, check 16).
+3. Item 4 parity: the baseline is named, the exclusion of simulated approvals is stated beside the assessment, ops labels its result as the simulation (decision 1, check 4).
+4. Response boundary: fixed roots, confined static serving, validated `readChild`, masked and withheld paths, fixed errors, tests, invariant 8; marked critical (decision 2, check 4). No second spec review, since the fix is adopted in full.
+5. Successive questions: the latest payload's question always shows, explanations are kept, Confirm and Undo are per line and serialized (checks 1, 2).
+6. Item 14 covers `hard-01` and `lead-01` and a row without the flag, keyed on the R6 flag (decision 4, check 14).
+7. Limit and errors: 500 shown and tested at 500 and 501, 413 separate, unreachable versus refused, server total, "can add up", "Settled" reworded, skip link first (checks 9 to 12).
+8. CLI: the real reproduction is `--cases data/generated`, recovery command tested, impossible ISO date named (checks 6, 7).
+9. PR plan: A owns the shared contracts and case tests, B follows A, C is parallel; issues not filed by decision; line estimates include tests (Plan).
+
+## Verification
+
+### PR C
+
+Verified commit `0a63340` from a fresh clone with no `.env` and a clean environment containing only the shell path and home directory. Where the QA notes omitted argument values, used `missing.json`, `unknown`, and the line-9 date from check 7.
+
+| Check | Command | Exit | Application error line |
+| --- | --- | --- | --- |
+| 6, F1 | `pnpm cli assess gen-037 --cases data/generated` | 1 | `gen-037 has no recording for the hand-authored label; to replay the committed recordings, run: DOSE_DESK_MODEL=small pnpm cli assess gen-037 --cases data/generated --recordings data/recordings` |
+| F1 | `pnpm cli assess hard-01 --recordings data/recordings` | 1 | `hard-01 has no recording for the hand-authored label; to replay the committed recordings, run: DOSE_DESK_MODEL=small pnpm cli assess hard-01 --cases data/cases --recordings data/recordings` |
+| 6, 7 | `pnpm cli assess gen-037` | 1 | `unknown case gen-037: there is no data/cases/gen-037` |
+| 7, F2 | `pnpm cli assess nope-01` | 1 | `unknown case nope-01: there is no data/cases/nope-01` |
+| 7, F2 | `pnpm cli assess hard-01 --approvals missing.json` | 1 | `ENOENT: no such file or directory, open 'missing.json'` |
+| F2 | `pnpm cli assess hard-01 --answer garbage` | 1 | `--answer garbage: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"` |
+| 7, F2 | `pnpm cli assess hard-01 --answer S1-L9=2025-01-01` | 1 | `S1-L9 names no entry` |
+| 7, F2 | `pnpm cli assess hard-01 --bogus` | 1 | `Unknown option '--bogus'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--bogus"` |
+| 7, F2 | `DOSE_DESK_MODEL=unknown pnpm cli assess hard-01` | 1 | `DOSE_DESK_MODEL must be one of hand-authored, small, mid, large` |
+| 7, F2 | `pnpm cli assess hard-01 --answer S1-L4=31/02/2025` | 1 | `--answer S1-L4=31/02/2025: expected S1-L<n>=YYYY-MM-DD or "S1-L<n>=I don't know"` |
+| 7 | `pnpm cli assess hard-01 --answer S1-L4=2025-02-31` | 1 | `--answer S1-L4=2025-02-31: 2025-02-31 is not a real date` |
+
+**Checks 6 and 7: FAIL for the one-line requirement.** Every command above had empty stdout and four stderr lines: the script echo, `.env not found. Continuing without it.`, the application error shown above, and `[ELIFECYCLE] Command failed with exit code 1.` There were no stack traces. Both date messages passed the specified wording.
+
+**Printed recovery:** The exact `gen-037` command above exited 0 with 308 lines of valid JSON on stdout. The assessment contained `"kind": "assessed"`, three entries, four verdicts and four plan rows. The exact `hard-01` command above exited 1 with empty stdout and the same four-line stderr pattern. Its application error said `hard-01 has no recording for the small label` and repeated the same recovery command. The ordinary `pnpm cli assess hard-01` exited 0 with 445 lines of valid assessment JSON.
+
+**Check 17, F3: PASS for the new commands; FAIL for the stated one-line error behavior.** The generated example in the README is identical to the working recovery command. Successful CLI commands had the script echo and missing-`.env` notice on stderr.
+
+| Fresh-clone command | Exit | Output |
+| --- | --- | --- |
+| `pnpm install --frozen-lockfile` | 0 | Lockfile passed policy checks; install completed with a pending build-script approval notice. |
+| `pnpm demo` | 0 | Printed the three scenes in 53 lines; reproduced `docs/demo.txt` byte for byte. |
+| `pnpm eval` | 0 | Script echo only; reproduced `evals/results.md` byte for byte. |
+| `pnpm cli assess routine-01` | 0 | 376 lines of valid assessment JSON. |
+| `pnpm cli quality hard-01` | 0 | 15 lines of valid JSON with case and quality fields. |
+| `pnpm cli quality` | 0 | 46 lines of valid JSON containing an array of case quality reports. |
+
+`pnpm check` with default concurrency exited 1: `Test Files 2 failed | 69 passed (71)`, `Tests 2 failed | 719 passed (721)`. The demo test exceeded its five-second timeout, and the operations approval test did not find the confirmation text.
+
+The four-worker retry exited 1: `Test Files 2 failed | 69 passed (71)`, `Tests 4 failed | 717 passed (721)`. The generator timed out and its temporary-directory check found a remaining entry. Two recording-scan tests also timed out.
+
+The eight-worker retry exited 1: `Test Files 1 failed | 70 passed (71)`, `Tests 1 failed | 720 passed (721)`. One recording-scan test exceeded its five-second timeout.
+
+The serial retry in a private temporary directory exited 1: `Test Files 1 failed | 70 passed (71)`, `Tests 2 failed | 719 passed (721)`. Two recording-scan tests exceeded their five-second timeouts. The pre-commit check remains red, so the verification notes are uncommitted.
+
+## Code review
+
+### PR C
+
+Review (request changes, 3 findings) and the verifier's failures, resolved test-first:
+
+1. **Extra lines from the wrapper.** pnpm's script echo and lifecycle error are not ours, so the README and checks 6 and 7 use `pnpm --silent cli` (pnpm 12's `-s` does not silence them) and the regression tests run that entry point. The `.env not found` notice was node's own `--env-file-if-exists` flag; the script now preloads `src/load-env.ts`, which reads a `.env` only if there is one. Loading it inside `cli.ts` was tried and rejected: it broke the existing invariant that only the script reads `.env` (spec 005 check 3). Result: an error is one line on stderr with a non-zero exit.
+2. **Replay miss.** Handled after the normal case checks and the failed-run log: the CLI catches the agent's miss, so an empty case directory reports its missing booklet and the run is logged. The generated-case fallback is offered only under `data/generated` and only when it differs from the command that failed; it keeps `--cases`, `--approvals`, `--answer`, `--travel` and `--runs`, quotes paths, and is tested by running the printed command. A demo case with a wrong `--recordings` root gets a plain message. The request hash stays in the line, which the replay invariant tests read.
+3. **Other bad input.** Extra positionals, an unknown command, a missing case and assess options on `quality` print one usage line and exit 2; the README says so.
+
+The verifier's `pnpm check` failures were load, not defects: the demo test, the operations approval test and the recording-scan tests timed out or missed text at load average about 55, each passing alone. One failure was real, from the first attempt at item 1 (the `.env` invariant above), and is fixed. `VITEST_MAX_WORKERS=3 pnpm check` passes: 71 files, 729 tests.
+
+
+Re-review (request changes, 4 findings):
+
+1. **Tests read the checkout's `.env`.** The CLI tests now run the documented script in a temporary project with no `.env`: its script points at this checkout's source and its `data` is a link to the committed data, so relative paths in the printed recovery command still resolve. The direct-entry isolation test is kept.
+2. **A `.env` that is a directory.** Not adopted: too unlikely to guard against; an absent file is already optional.
+3. **Recovery for a case outside the generated directory.** A case id holding a path separator or `..` is a usage error (exit 2, one line) before any file is read, which closes the outside-directory case; tested with `../cases/hard-01`.
+4. **Missing option value.** A parse error for an option with no value now prints the usage line and exits 2; an unknown option still exits 1.
