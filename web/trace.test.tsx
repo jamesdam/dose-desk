@@ -173,6 +173,8 @@ const TRAVELLED: CasePayload = {
     { key: { id: 'R7', version: 1 }, status: 'approved', sources: [], approval: SIGNED },
   ],
   approvals: [],
+  child: { dob: '2023-06-15', visit: '2025-05-20' },
+  dueRelations: [],
 };
 
 test('a split verdict with two rules and a travel line: the travel chip, and both rules on every reading chip', () => {

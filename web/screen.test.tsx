@@ -65,7 +65,7 @@ const confirmedOf = (verdicts: Assessed['verdicts'], line: string) =>
   verdicts.flatMap(({ because }, at) => (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ ...answer, at, a }] : []))).slice(0, 1);
 
 /** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
-function expectedTables({ assessment, knowledge, approvals }: CasePayload) {
+function expectedTables({ assessment, knowledge, approvals, dueRelations }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
   const wording = (id: string, version: number) => {
     const item = knowledge.find(({ key }) => key.id === id && key.version === version);
@@ -97,7 +97,9 @@ function expectedTables({ assessment, knowledge, approvals }: CasePayload) {
       row.antigen,
       LABEL[row.status],
       'dose' in row ? `Dose ${row.dose}` : '',
-      'earliest' in row ? day(row.earliest) + proposed(row.because.rules, day(row.earliest)) : '',
+      'earliest' in row
+        ? day(row.earliest) + (dueRelations.find(({ antigen }) => antigen === row.antigen)?.relation ?? '') + proposed(row.because.rules, day(row.earliest))
+        : '',
       ('vaccines' in row ? row.vaccines.join(', ') : '') +
         ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
     ]),
@@ -483,4 +485,30 @@ test('hard-01 answered 4 March with P5 approved, and routine-01: no proposed-rul
   cleanup();
   const routine = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
   for (const [, text] of earliestCells(routine)) expect(text).not.toContain('proposed');
+});
+
+// Spec 013 check 16: the header shows the visit and birth dates from the payload, and each due row the server's wording of
+// its date against the visit, as written: the screen compares no dates.
+test('the header shows the visit date and date of birth', async () => {
+  const screen = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01')} />);
+  const header = screen.container.querySelector('header')!;
+  expect(header.textContent).toContain('Visit date: 20 May 2025');
+  expect(header.textContent).toContain('Date of birth: 15 Jun 2023');
+});
+
+test("each due row shows the server's relation to the visit as written, whatever it is", async () => {
+  const payload = await payloadOf('hard-01', ['S1-L4=2025-03-04']);
+  const served: CasePayload = {
+    ...payload,
+    dueRelations: payload.dueRelations.map((due, at) => ({
+      ...due,
+      relation: (['Due before the visit date', 'Due on the visit date', 'Due after the visit date'] as const)[at % 3]!,
+    })),
+  };
+  const screen = render(<Screen caseId="hard-01" payload={served} />);
+  const cells = Object.fromEntries(earliestCells(screen));
+  expect(cells.measles).toContain('Due before the visit date');
+  expect(cells.mumps).toContain('Due on the visit date');
+  expect(cells.rubella).toContain('Due after the visit date');
+  expectEveryFactAtItsPath(screen.container, served);
 });

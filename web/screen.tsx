@@ -210,7 +210,7 @@ function proposedIn(because: PlanBecause, knowledge: readonly CitedItem[], appro
   });
 }
 
-function Plans({ assessment, knowledge, approvals, marking }: Rows) {
+function Plans({ assessment, knowledge, approvals, dueRelations, marking }: Rows & Pick<CasePayload, 'dueRelations'>) {
   return (
     <table>
       <caption>Catch-up plan</caption>
@@ -243,6 +243,14 @@ function Plans({ assessment, knowledge, approvals, marking }: Rows) {
               {'earliest' in plan && (
                 <>
                   <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />
+                  {dueRelations.map(
+                    ({ antigen, relation }, at) =>
+                      antigen === plan.antigen && (
+                        <p key={antigen} className="relation" data-path={`dueRelations.${at}.relation`}>
+                          {relation}
+                        </p>
+                      ),
+                  )}
                   {proposedIn(plan.because, knowledge, approvals).map(({ at, id }) => (
                     <p key={id} className="proposed">
                       <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} /> is the earliest date that works under both readings of proposed
@@ -268,13 +276,19 @@ function Plans({ assessment, knowledge, approvals, marking }: Rows) {
   );
 }
 
-function Result({ assessment, knowledge, approvals, marking }: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals'> & { marking: Marking }) {
+function Result({
+  assessment,
+  knowledge,
+  approvals,
+  dueRelations,
+  marking,
+}: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals' | 'dueRelations'> & { marking: Marking }) {
   if (assessment.kind === 'escalated') return <Escalation assessment={assessment} />;
   return (
     <>
       <Limits assessment={assessment} />
       <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
-      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} marking={marking} />
+      <Plans assessment={assessment} knowledge={knowledge} approvals={approvals} dueRelations={dueRelations} marking={marking} />
     </>
   );
 }
@@ -349,6 +363,12 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
           <b>Dose</b> Desk
         </p>
         <p>Case {caseId}</p>
+        <p>
+          Visit date: <When path="child.visit" value={shown.child.visit} />
+        </p>
+        <p>
+          Date of birth: <When path="child.dob" value={shown.child.dob} />
+        </p>
         <p className="limits">{LIMITS}</p>
       </header>
       <main className="case">
@@ -367,7 +387,7 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </section>
         <section aria-labelledby="assessment">
           <h2 id="assessment">Assessment</h2>
-          <Result assessment={shown.assessment} knowledge={shown.knowledge} approvals={shown.approvals} marking={marking} />
+          <Result assessment={shown.assessment} knowledge={shown.knowledge} approvals={shown.approvals} dueRelations={shown.dueRelations} marking={marking} />
         </section>
       </main>
     </>

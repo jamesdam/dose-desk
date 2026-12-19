@@ -261,6 +261,8 @@ const askingAbout = (line: 'S1-L4' | 'S1-L5'): CasePayload => ({
   },
   knowledge: [],
   approvals: [],
+  child: { dob: '2023-06-15', visit: '2025-05-20' },
+  dueRelations: [],
 });
 
 test('a second question keeps the first answer, starts unanswered and sends the whole set', async () => {

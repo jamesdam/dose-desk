@@ -30,7 +30,15 @@ const KNOWLEDGE: CasePayload['knowledge'] = [
   { key: { id: 'P5', version: 1 }, status: 'proposed', silence: 'NCIS silent: synthetic' },
   { key: { id: 'unsupported-product', version: 1 }, source: 'Synthetic policy' },
 ];
-const payloadOf = (assessment: Assessment): CasePayload => ({ sources: SOURCES, assessment, knowledge: KNOWLEDGE, approvals: [] });
+const CHILD = { dob: '2023-06-15', visit: '2025-05-20' } as const;
+const payloadOf = (assessment: Assessment): CasePayload => ({
+  sources: SOURCES,
+  assessment,
+  knowledge: KNOWLEDGE,
+  approvals: [],
+  child: CHILD,
+  dueRelations: [],
+});
 const assessmentText = (container: HTMLElement) => within(container).getByRole('region', { name: 'Assessment' }).textContent;
 
 // Spec 006 check 9: an escalation's reason in plain words with its lines, never the reason's code.
