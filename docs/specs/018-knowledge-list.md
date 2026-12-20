@@ -33,10 +33,16 @@ A reader sees, on the operations view, every rule, product, name and policy with
 | --- | --- | --- | --- | --- |
 | 1 | `proposes` on every proposed rule, naming its thresholds | A | `.toMatch() expects to receive a string, but got undefined` | [x] |
 | 2 | The payload's knowledge list (check 1) | A | `TypeError: Cannot read properties of undefined (reading 'map')` | [x] |
-| 3 | Rule card note and Knowledge section (check 3) | B | | [ ] |
+| 3 | Rule card note and Knowledge section (check 3) | B | `expected 'Proposed rule awaiting approval: P4 v…' to contain 'NCIS silent: …'`; `Unable to find an accessible element with the role "region" and name "Knowledge"` | [x] |
 
 ## Spec review
 
 ## Verification
+
+| # | Evidence | Result |
+| --- | --- | --- |
+| 1 | `test/ops/payload.test.ts`: 24 items, each once (12 rules, 3 products, 6 names, 3 policies); held counts equal the awaiting cards' (P1 14, P3 13, P4 34, MMR-II 30, Prioriks 12, Varivaks 18; P2 and P5 hold none, since no case turns on them alone); approved items hold none; R3 is v2 citing Q6; P4 cites F4; Prioriks is marked the model's. | pass |
+| 2 | `test/knowledge/rules.test.ts`: each of P1–P5 says what it would decide, and the text names its 28 days, 4 days, 12 months and R2, R4. | pass |
+| 3 | `web/ops.test.tsx`: the P4 card shows its silence, its proposal and F4; the Knowledge section has a row per item with version and basis; the existing invariant 2 test covers every new value. Looked at in the browser at 1280 and 390 px wide. | pass |
 
 ## Code review

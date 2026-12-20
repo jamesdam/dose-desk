@@ -10,7 +10,14 @@ const sources: readonly [Citation] = [{ ref: 'Q5', quote: '2-dose series at leas
 const approval = { role: 'medical lead', basis: 'Fixture basis', date: '2026-12-17', simulated: true } as const;
 
 export const approved = { key, appliesTo: 'both', status: 'approved', sources, approval, thresholdText: ['4 weeks'] } satisfies Rule;
-export const proposed: Rule = { key, appliesTo: 'past dose', status: 'proposed', silence: 'NCIS silent: fixture gap', precedents: ['F1'], proposes: 'Fixture proposal' };
+export const proposed: Rule = {
+  key,
+  appliesTo: 'past dose',
+  status: 'proposed',
+  silence: 'NCIS silent: fixture gap',
+  precedents: ['F1'],
+  proposes: 'Fixture proposal',
+};
 export const filed: Table<'X1', Rule> = { X1: approved };
 
 // @ts-expect-error an approved item needs an approval
