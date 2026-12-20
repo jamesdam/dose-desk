@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock, FlaskConical, Info } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock, FlaskConical, Info, LoaderCircle } from 'lucide-react';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import type { CaseList, CaseStatus, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
@@ -305,7 +305,13 @@ function ApproveForm({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" size="lg" className="focus-visible:ring-offset-2" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
-          Approve
+          {pending ? (
+            <>
+              <LoaderCircle aria-hidden className="animate-spin" /> Approving…
+            </>
+          ) : (
+            'Approve'
+          )}
         </Button>
         {missing && (
           <p id={help} className={NOTE}>
