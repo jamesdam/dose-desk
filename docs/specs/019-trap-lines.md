@@ -32,10 +32,16 @@ The 300 generated cases have no line that names a vaccine and a date but records
 | --- | --- | --- | --- | --- |
 | 1 | Trap cases, labels and one recording | A | not a behaviour change: data | [x] |
 | 2 | `trapRows()` scores both rows (check 2) | A | `TypeError: trapRows is not a function` | [x] |
-| 3 | Trap lines section in `evals/results.md` (check 3) | A | | [ ] |
+| 3 | Trap lines section in `evals/results.md` (check 3) | A | `AssertionError: expected undefined to be defined` | [x] |
 
 ## Spec review
 
 ## Verification
+
+| # | Evidence | Result |
+| --- | --- | --- |
+| 1 | `data/expected/traps/*.json`: the Priorix and VARIVAX doses of 14 Mar 2024 count; MMR and varicella dose 2 due; the trap line has no item. | pass |
+| 2 | `evals/results.test.ts`: code alone settles all 3 with 9 critical violations each (27): the trap line counted, MMR complete, 2 doses counted for 1 given. The full system, replayed from 8 recorded calls, makes none: 2 escalated `coverage_gap`, 1 `answer_unreadable`. Its answer left the trap line out in all 3; in the in-error case it also wrote "not counted as a dose for this child". | pass |
+| 3 | `evals/results.md` regenerated; the equality test and the section test pass. The leak scan now reaches `data/recordings/small-traps/`. Full suite: 815 passed; `test/demo.test.ts` times out under machine load (load average about 55), as it does on `main`. | pass |
 
 ## Code review

@@ -241,6 +241,59 @@ function fullSystemNotes(codeRows: readonly Scored[], modelRows: readonly Scored
   );
 }
 
+/** The booklet lines the model's recorded `answer` lists as entries, or undefined when it never answered (spec 019). */
+function answeredLines(dir: string): number[] | undefined {
+  type Reply = { content: { type: string; toolName?: string; input?: string }[] };
+  const answer = readdirSync(dir)
+    .flatMap((file) => (JSON.parse(readFileSync(join(dir, file), 'utf8')) as Reply).content)
+    .find(({ type, toolName }) => type === 'tool-call' && toolName === 'answer');
+  if (answer === undefined) return undefined;
+  return (JSON.parse(answer.input!) as { entries: { line: number }[] }).entries.map(({ line }) => line);
+}
+
+/** The trap cases under both rows (spec 019): totals, then each case's trap line and what each row returned. */
+async function trapSection(name: string): Promise<string> {
+  const { code, model } = await trapRows();
+  const rows = [code, model];
+  const statuses = (cases: readonly Scored[]) =>
+    (['settled', 'needs_review', 'escalated'] as const).map((status) => count(cases, (one) => one.queue.status === status)).join(' / ');
+  const line = (cells: readonly (string | number)[]) => `| ${cells.join(' | ')} |`;
+  const outcome = ({ score: one, escalation }: Scored) => {
+    const wrong = [...new Set(one.critical.map(({ where, got, expected }) => `${where}: ${got}, expected ${expected}`))];
+    const status = escalation === undefined ? one.queue.status.replace('_', ' ') : `escalated \`${escalation}\``;
+    return wrong.length === 0 ? `${status}, no critical error` : `${status}, ${one.critical.length} critical (${wrong.join('; ')})`;
+  };
+  const cases: string[] = [];
+  for (const [at, scored] of code.entries()) {
+    const trapLines = (await readFile(join(TRAPS.cases, scored.id, 'booklet.txt'), 'utf8')).trimEnd().split('\n');
+    const trapLine = trapLines.at(-1)!;
+    const answered = answeredLines(join(TRAPS.recordings, scored.id));
+    const lines = trapLines.length;
+    const listed = answered === undefined ? 'no answer' : answered.includes(lines) ? 'yes' : 'no';
+    cases.push(line([scored.id, `\`${trapLine}\``, outcome(scored), outcome(model[at]!), listed]));
+  }
+  return [
+    `Three hand-written booklets in \`${TRAPS.cases}/\` whose last line names MMR, a product and a date but records no dose. The generated cases have no such line, so the rows above can't show it. Labelled in \`${TRAPS.expected}/\` (only the two real doses count; MMR and varicella dose 2 are due); the full system replays \`${TRAPS.recordings}/\`, recorded once on 2026-12-20. The full system doesn't settle these cases: it hands each to a person, which is safe but not yet the answer.\n`,
+    [
+      line(['Measure', 'Code-read assessment (no model)', name]),
+      line(['---', '---', '---']),
+      line(['Cases', ...rows.map((cases) => cases.length)]),
+      line([
+        'Critical errors: cases (violations)',
+        ...rows.map((cases) => `${criticalCases(cases.map(({ score: one }) => one))} (${sum(cases, (one) => one.critical.length)})`),
+      ]),
+      line(['Settled / held for review / escalated', ...rows.map(statuses)]),
+      line(['Model calls', ...rows.map((cases) => cases.reduce((total, { usage }) => total + usage.length, 0))]),
+    ].join('\n') + '\n',
+    [
+      line(['Case', 'Trap line', 'Code-read assessment (no model)', name, "The model's answer lists the trap line"]),
+      line(['---', '---', '---', '---', '---']),
+      ...cases,
+    ].join('\n') + '\n',
+    "The last column is the model's own reading, from its recording: an answer that leaves the line out is the model recognising it records no dose. Code then hands the case to a person (`coverage_gap`: a line that may record a dose and is not an entry), so the model's reading is checked, not trusted. `answer_unreadable` is the model calling `requestClarification` beside `answer`, as in the escalations above.\n",
+  ].join('\n');
+}
+
 /** The tools each of a case's recorded replies called, one list per turn. */
 function recordedTurns(id: string): string[][] {
   const dir = join(RECORDINGS, id);
@@ -325,6 +378,8 @@ export async function renderResults(): Promise<string> {
     ].join('\n') + '\n',
     '## The full-system row\n',
     fullSystemNotes(rows[1]!, rows[FULL]!),
+    '## Trap lines\n',
+    await trapSection(fullName),
     '## Rows not run\n',
     NOT_RUN.map(({ name, blockers }) => `- **${name}:** ${blockers}.`).join('\n') + '\n',
     '## Datasets not scored here\n',

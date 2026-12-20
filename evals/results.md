@@ -40,6 +40,25 @@ The 300 cases reuse 14 templates, so their verdict items are not independent rul
 - **The ten cases used to choose the tier are among the 300.** The choice is recorded in spec 012 before the full run.
 - **Against the code-read assessment:** the code-read assessment assessed 7 cases that the model escalated `answer_unreadable`. Of the model's 7 `answer_unreadable` cases, 7 called `requestClarification` in the same turn as `answer`, which the strict answer rule refuses (spec 012, check 4), and 0 spent all eight calls on queries, then replied in text with no `answer` call. Whether `requestClarification` should be allowed beside `answer` is an open question in QUESTIONS.md; the rule is unchanged here.
 
+## Trap lines
+
+Three hand-written booklets in `data/traps/` whose last line names MMR, a product and a date but records no dose. The generated cases have no such line, so the rows above can't show it. Labelled in `data/expected/traps/` (only the two real doses count; MMR and varicella dose 2 are due); the full system replays `data/recordings/small-traps/`, recorded once on 2026-12-20. The full system doesn't settle these cases: it hands each to a person, which is safe but not yet the answer.
+
+| Measure | Code-read assessment (no model) | Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price |
+| --- | --- | --- |
+| Cases | 3 | 3 |
+| Critical errors: cases (violations) | 3 (27) | 0 (0) |
+| Settled / held for review / escalated | 3 / 0 / 0 | 0 / 0 / 3 |
+| Model calls | 0 | 8 |
+
+| Case | Trap line | Code-read assessment (no model) | Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price | The model's answer lists the trap line |
+| --- | --- | --- | --- | --- |
+| trap-appointment | `Next MMR M-M-R II due 20/06/2024` | settled, 9 critical (S1-L5: counts, expected none; plan: complete, expected due; S1-L3 + S1-L5: 2 counted, expected 1 dose given) | escalated `coverage_gap`, no critical error | no |
+| trap-in-error | `MMR M-M-R II 20/06/2024 entered in error, wrong child` | settled, 9 critical (S1-L5: counts, expected none; plan: complete, expected due; S1-L3 + S1-L5: 2 counted, expected 1 dose given) | escalated `answer_unreadable`, no critical error | no |
+| trap-not-given | `MMR M-M-R II 20/06/2024 not given, child febrile, rebook` | settled, 9 critical (S1-L5: counts, expected none; plan: complete, expected due; S1-L3 + S1-L5: 2 counted, expected 1 dose given) | escalated `coverage_gap`, no critical error | no |
+
+The last column is the model's own reading, from its recording: an answer that leaves the line out is the model recognising it records no dose. Code then hands the case to a person (`coverage_gap`: a line that may record a dose and is not an entry), so the model's reading is checked, not trusted. `answer_unreadable` is the model calling `requestClarification` beside `answer`, as in the escalations above.
+
 ## Rows not run
 
 - **Variant 2: extraction and reconciliation, no investigation policies:** no switch separates the investigation policies from `decide`; adding one touches the decision path for a row no reader needs, and a second recording run (spec 012).

@@ -159,3 +159,14 @@ test('on the trap lines, code alone makes a critical error in every case and the
   for (const { id, score: one } of code) expect(one.critical.length, id).toBeGreaterThan(0);
   expect(model.flatMap(({ score: one }) => one.critical)).toEqual([]);
 });
+
+// Spec 019 check 3: the results file shows both rows on each trap case, with the line that set the trap.
+test('evals/results.md lists each trap case with its trap line and both outcomes', async () => {
+  const section = (await readFile('evals/results.md', 'utf8')).split('## Trap lines\n')[1]!;
+  expect(section).toBeDefined();
+  expect(section).toContain('| Critical errors: cases (violations) | 3 (');
+  for (const id of ['trap-appointment', 'trap-in-error', 'trap-not-given']) {
+    const trapLine = (await readFile(`data/traps/${id}/booklet.txt`, 'utf8')).trimEnd().split('\n').at(-1)!;
+    expect(section).toContain(`| ${id} | \`${trapLine}\` |`);
+  }
+});
