@@ -133,6 +133,17 @@ test('the view opens with the served total of cases waiting, split by status, an
   expect(first.querySelector('[data-path="waiting"]')!.textContent).toBe(String(served.waiting));
 });
 
+// With no case escalated, the advice points to the reason that holds the most cases: the first one served.
+test('with none escalated, the view says to start with the first held reason served', () => {
+  expect(payload.totals.escalated.count).toBe(0);
+  const { getByRole } = render(<Ops initial={payload} />);
+  const first = within(getByRole('main')).getAllByRole('paragraph')[0]!;
+  expect(first.textContent).toBe(
+    `${payload.waiting} cases wait for a person: needs review ${payload.totals.needs_review.count}, escalated 0. Start with: Possible same dose, for a person to confirm.`,
+  );
+  expect(first.textContent).not.toContain('Start with escalated');
+});
+
 test('the reasons note says they can add up to more than the cases held, and Escalated and Settled are explained', () => {
   const { getByRole } = render(<Ops initial={payload} />);
   expect(getByRole('region', { name: 'Why cases are held' }).textContent).toContain(
