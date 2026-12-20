@@ -32,10 +32,20 @@ The case screen, the home page and the operations view look like a finished shad
 
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
-| 1 | PR A: foundation, shell, home | A | | [ ] |
+| 1 | PR A: foundation, shell, home | A | None: no behaviour changes. The shell and home are restyled; `web/nav.test.tsx` (links, wordmark, skip link, alert text) and the layout and focus tests pass unchanged | [x] |
 | 2 | PR B: case screen | B | | [ ] |
 | 3 | PR C: operations view | C | | [ ] |
 
 ## Verification
+
+### PR A
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | `pnpm typecheck`; `pnpm eslint . --ignore-pattern '.local/**'`; `pnpm format:check`; `VITEST_MAX_WORKERS=3 pnpm test`: 73 files, 783 tests passed. No test changed | Pass |
+| 3 | Status variants on `Badge` (`web/components/ui/badge.tsx`) with DESIGN.md's text and tint pairs and border styles (dashed, dotted, 2 px, double); the screens adopt them in PRs B and C | Ready |
+| 4 | Real browser at 1280 and 390 px: home, `hard-01`, the operations view and an unknown case. Home and shell restyled; the case screen and the operations view look as before (screen.css in a layer between Tailwind's reset and utilities, the browser's own styles restored under `.legacy`). Keyboard: the skip link is still the first Tab stop on the operations view; nav links and the wordmark show a 2 px brand ring; nav targets are 40 px tall. No sideways scroll at 390 px | Pass |
+| 5 | Every request the pages made went to the dev server alone; `vite build` emits the 12 woff2 files with the CSS. Fonts are served from `node_modules` only because the CSS imports them: an unrelated `/@fs/` file there, and the case files, still get the fixed 403 | Pass |
+| 6 | Pinned exactly, licences MIT, ISC, Apache-2.0 (`class-variance-authority`) and OFL-1.1 (the fonts); listed in QUESTIONS.md and ADR 0010 | Pass |
 
 ## Code review
