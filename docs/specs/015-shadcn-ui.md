@@ -33,7 +33,7 @@ The case screen, the home page and the operations view look like a finished shad
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
 | 1 | PR A: foundation, shell, home | A | None: no behaviour changes. The shell and home are restyled; `web/nav.test.tsx` (links, wordmark, skip link, alert text) and the layout and focus tests pass unchanged | [x] |
-| 2 | PR B: case screen | B | | [ ] |
+| 2 | PR B: case screen | B | None: no behaviour changes. The case screen is restyled; the screen, question, trace and limits tests and the layout and focus tests pass unchanged | [x] |
 | 3 | PR C: operations view | C | | [ ] |
 
 ## Verification
@@ -47,5 +47,16 @@ The case screen, the home page and the operations view look like a finished shad
 | 4 | Real browser at 1280 and 390 px: home, `hard-01`, the operations view and an unknown case. Home and shell restyled; the case screen and the operations view look as before (screen.css in a layer between Tailwind's reset and utilities, the browser's own styles restored under `.legacy`). Keyboard: the skip link is still the first Tab stop on the operations view; nav links and the wordmark show a 2 px brand ring; nav targets are 40 px tall. No sideways scroll at 390 px | Pass |
 | 5 | Every request the pages made went to the dev server alone; `vite build` emits the 12 woff2 files with the CSS. Fonts are served from `node_modules` only because the CSS imports them: an unrelated `/@fs/` file there, and the case files, still get the fixed 403 | Pass |
 | 6 | Pinned exactly, licences MIT, ISC, Apache-2.0 (`class-variance-authority`) and OFL-1.1 (the fonts); listed in QUESTIONS.md and ADR 0010 | Pass |
+
+### PR B
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | `pnpm typecheck`; `pnpm eslint . --ignore-pattern '.local/**'`; `pnpm format:check`; `VITEST_MAX_WORKERS=3 pnpm test`: 73 files, 783 tests passed. No test changed. One full run under heavy machine load had one test fail and passed on the rerun; no timeout was raised | Pass |
+| 2 | Every `data-path`, region name, caption, label and text is kept; the invariant 2 tests (`web/screen.test.tsx`, `web/question.test.tsx`) pass unchanged | Pass |
+| 3 | Statuses are `Badge` variants with DESIGN.md's icon, word, colours and border style, on the case screen and, through the shared label, the operations view; the `.status` rules left screen.css | Pass |
+| 4 | Real browser at 1280 and 390 px: `routine-01`, `hard-01` (before answering, a why-trace open, answered 4 March, 3 April and "I don't know", undone), `lead-01` and `gen-004`. No sideways scroll on the page or inside a table at either width; the operations view's clinic table still fits 390 px. The page has an h1 (the case) and a tab title such as `hard-01 · Dose Desk`. Keyboard: Tab goes wordmark, nav, then the first radio; arrow keys move the answer; the chosen tile shows a 2 px brand ring, and Confirm a 2 px ring | Pass |
+
+The `.case` grid and the global element rules stay in screen.css: spec 013's layout and focus tests read them there, and the operations view still uses them under `.legacy`. The case screen overrides them with utilities; whoever removes screen.css moves those two tests' rules with it.
 
 ## Code review
