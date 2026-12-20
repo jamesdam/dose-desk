@@ -354,7 +354,11 @@ function Waiting({
               </Cases>
             </div>
             {/* Only a mapping is approved here; rules stay with the medical lead's review (spec 009). */}
-            {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} limit={payload.basisLimit} pending={pending} onApprove={onApprove} />}
+            {awaiting.kind === 'mapping' ? (
+              <ApproveForm item={awaiting.item} limit={payload.basisLimit} pending={pending} onApprove={onApprove} />
+            ) : (
+              <p className={cn(NOTE, 'mt-3')}>A proposed rule waits for the medical lead's review; it cannot be approved on this demo screen.</p>
+            )}
           </li>
         ))}
       </ul>

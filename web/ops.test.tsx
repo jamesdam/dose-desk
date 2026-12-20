@@ -94,6 +94,15 @@ test('items waiting for approval: a rule says it is proposed and has no form', (
   expect(within(waiting).getByText('alias:MMR-II').closest('li')!.textContent).toContain('Proposed, not yet approved');
 });
 
+// QA item O-2: a proposed rule says why it has no form, so a reader does not look for one.
+test('a proposed rule waiting for approval says it is for the medical lead and cannot be approved here', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const p4 = within(getByRole('region', { name: 'Waiting for approval' }))
+    .getByText('P4')
+    .closest('li')!;
+  expect(p4.textContent).toContain("A proposed rule waits for the medical lead's review; it cannot be approved on this demo screen.");
+});
+
 test('time: each assumption and the total are tagged illustrative', () => {
   const { getByRole } = render(<Ops initial={payload} />);
   const time = getByRole('region', { name: 'Estimated nurse time' });
