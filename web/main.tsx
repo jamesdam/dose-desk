@@ -12,7 +12,7 @@ const DEMO_CASES = [
   {
     id: 'routine-01',
     icon: ListChecks,
-    about: "A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan names the dose due.",
+    about: "A three-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan names the dose due.",
   },
   {
     id: 'hard-01',
