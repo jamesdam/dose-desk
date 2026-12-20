@@ -97,12 +97,4 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
-
-  /*
-   * Inside a screen not yet moved, every element takes the browser's own styles again instead of Tailwind's reset, so
-   * screen.css styles it as before. Goes with screen.css when PRs B and C remove it.
-   */
-  .legacy :where(*) {
-    all: revert-layer;
-  }
 }
