@@ -10,6 +10,8 @@ It answers three questions a clinic asks:
 
 **How it stays safe:** the AI reads the booklet and points at the evidence; versioned rules, each citing its source, decide; the nurse confirms. When it is unsure, it asks one question instead of guessing.
 
+**How it gets better:** the AI model proposes what the rules don't know yet, with its reason and the lines it read; the medical lead approves it; the next run settles the cases it held. On the 300 generated cases the model proposed that `Prioriks` is Priorix and `Varivaks` is VARIVAX, and left alone the lookalikes it was tested on (an MMRV brand, an unknown brand). Approving both names moves 30 cases from held to settled, 125 to 155, and nothing is applied until a person approves ([spec 017](docs/specs/017-model-proposals.md)).
+
 **The evidence:** 0 critical errors on 300 synthetic cases scored against hand-labelled answers. A critical error is a confident verdict that is wrong. A case ends *settled* (decided, nothing left for a person) or *held* (waiting for a person on purpose: a possible duplicate dose, a brand name or rule awaiting the medical lead's approval, or an open date question). A case is *escalated* when it is handed to a person whole, with nothing decided.
 
 | Row in the [evaluation](evals/results.md) | Critical errors | Settled | Held | Escalated |
@@ -33,9 +35,11 @@ In scenes 1 and 2, the model step is replayed from hand-written model replies, n
 
    ![The case screen for hard-01: the nurse answers 4 March (doesn't count), then 3 April (counts), then I don't know (needs review), and code decides the case again each time](docs/screenshots/case-hard-01-answers.gif)
 
-3. **Operations view**, question 3. A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and a simulated approval of one brand mapping (`alias:MMR-II`) that moves 30 cases to settled.<br>`30 cases moved, ? Needs review → ✓ Settled:`
+3. **Operations view**, question 3. A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and simulated approvals of brand names. `alias:MMR-II` was proposed by hand and moves 30 cases to settled; `alias:Prioriks` and `alias:Varivaks` were proposed by the AI model, which says so on their cards with its reason and a line it read.<br>`30 cases moved, ? Needs review → ✓ Settled:`
 
-   ![The operations view: the medical lead's simulated approval of alias:MMR-II, and the 30 cases it moves to settled](docs/screenshots/ops-approval.gif)
+   ![The approval card for alias:Prioriks: proposed by the AI model, reads as Priorix, the model's reason and a booklet line it read](docs/screenshots/ops-model-proposal.png)
+
+   ![The operations view: the medical lead approves the AI model's proposed name alias:Prioriks, and the 12 cases it held move to settled](docs/screenshots/ops-approval.gif)
 
 ## Run it
 
