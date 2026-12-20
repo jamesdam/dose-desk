@@ -1,8 +1,6 @@
 # Dose Desk
 
-An assistant that helps clinic nurses verify overseas vaccination records against Singapore's National Childhood Immunisation Schedule and plan catch-up doses.
-
-Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fictional customer and synthetic data. Its design has an agent point at evidence in messy, conflicting records while deterministic, versioned rules decide what the schedule allows; the demo shows that boundary and the rules at work, not a model's quality.
+Dose Desk helps clinic nurses check a child's overseas vaccination booklet against Singapore's National Childhood Immunisation Schedule (NCIS): which doses count, and what to give next.
 
 It answers three questions a clinic asks:
 
@@ -10,7 +8,18 @@ It answers three questions a clinic asks:
 2. When the record is ambiguous or conflicting, what can we conclude, and what one question would settle it?
 3. Across our 20 clinics, why are cases held, and which fix pays off first?
 
-**Start here (10 minutes):** the [brief](docs/brief.md), then `pnpm demo` (below), the [architecture](docs/ARCHITECTURE.md) and its trust boundaries, the [evaluation](evals/results.md), and [ADR 0001](docs/adr/0001-model-points-code-decides.md): the model points, code decides.
+**How it stays safe:** the AI reads the booklet and points at the evidence; versioned rules, each citing its source, decide; the nurse confirms. When it is unsure, it asks one question instead of guessing.
+
+**The evidence:** 0 critical errors on 300 synthetic cases scored against hand-labelled answers. A critical error is a confident verdict that is wrong. A case ends *settled* (decided, nothing left for a person) or *held* (waiting for a person on purpose: a possible duplicate dose, a brand name or rule awaiting the medical lead's approval, or an open date question). A case is *escalated* when it is handed to a person whole, with nothing decided.
+
+| Row in the [evaluation](evals/results.md) | Critical errors | Settled | Held | Escalated |
+| --- | --- | --- | --- | --- |
+| Code-read assessment (no model): code reads every booklet line | 0 | 125 | 175 | 0 |
+| Full system (variant 3): the AI reads, code decides | 0 | 124 | 171 | 5 |
+
+Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fictional customer and synthetic data. The demo replays hand-written AI replies, so it shows the rules and the safety boundary at work, not how good a model is.
+
+**Start here (10 minutes):** the [brief](docs/brief.md), then `pnpm demo` (below), the [architecture](docs/ARCHITECTURE.md) and its trust boundaries, the [evaluation](evals/results.md), and the [founding decision](docs/adr/0001-model-points-code-decides.md): the AI points, code decides.
 
 ## The demo in three scenes
 
@@ -50,9 +59,13 @@ pnpm demo
 
 > Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.
 
-Variant 1 is rules on a structured record built from the ground truth, with no model. In the code-read assessment, no model, 125 of 300 cases were settled, 0 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). A held case waits for a person on purpose: a possible duplicate dose, a brand name or rule awaiting the medical lead's approval, or an open date question. The 300 cases reuse 14 templates, so they are not 300 independent examples. The booklets mix three date formats (`22/09/2025`, `2025-09-22`, `22.09.2025`); [spec 014](docs/specs/014-date-formats.md) taught the parser the last two, which had escalated 60 cases whole ([a German booklet, read](docs/screenshots/case-gen-004-iso-dates.png)).
+- **Variant 1, a perfect record.** Variant 1 is rules on a structured record built from the ground truth, with no model.
+- **Code-read assessment, no model: 0 escalated.** In the code-read assessment, no model, 125 of 300 cases were settled, 0 escalated whole and the rest held for review, with no critical error (a wrong confident verdict).
+- **Full system, with the model: 5 escalated.** The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run. It assessed 295 of 300 cases and escalated 5 whole, with 0 critical errors, in 998 model calls costing about $0.50 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300.
 
-The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run. It assessed 295 of 300 cases and escalated 5 whole, with 0 critical errors, in 998 model calls costing about $0.50 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300. The code-read assessment assessed 5 cases that the model escalated as unreadable answers: in 5 of the model's 5 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
+The 300 cases reuse 14 templates, so they are not 300 independent examples. The booklets mix three date formats (`22/09/2025`, `2025-09-22`, `22.09.2025`); [spec 014](docs/specs/014-date-formats.md) taught the parser the last two, which had escalated 60 cases whole ([a German booklet, read](docs/screenshots/case-gen-004-iso-dates.png)).
+
+The two rows differ in escalations because the code-read assessment assessed 5 cases that the model escalated as unreadable answers: in 5 of the model's 5 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
 
 ## Invariants
 
