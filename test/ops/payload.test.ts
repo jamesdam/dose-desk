@@ -123,3 +123,19 @@ test('the waiting total is the cases that need review plus those escalated', () 
   expect(ops.waiting).toBe(ops.totals.needs_review.count + ops.totals.escalated.count);
   expect(ops.waiting).toBe(175);
 });
+
+// Spec 017 check 4: a name the model proposed shows who proposed it, what it reads as, its reason and the lines it read.
+test('a mapping the model proposed carries its product, reason and evidence; a curated one carries none', async () => {
+  const proposals = JSON.parse(await readFile('src/knowledge/model-proposals.json', 'utf8')) as { text: string; reason: string; evidence: unknown[] }[];
+  const prioriks = proposals.find((proposal) => proposal.text === 'Prioriks')!;
+  const awaiting = ops.awaiting.find((item) => item.item.id === 'alias:Prioriks')!;
+  expect(awaiting.proposal).toEqual({
+    by: 'model',
+    product: 'Priorix',
+    antigens: ['measles', 'mumps', 'rubella'],
+    reason: prioriks.reason,
+    evidence: prioriks.evidence,
+    lines: prioriks.evidence.length,
+  });
+  expect(ops.awaiting.find((item) => item.item.id === 'alias:MMR-II')!.proposal).toBeUndefined();
+});

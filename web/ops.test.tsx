@@ -162,3 +162,18 @@ test('the reasons note says they can add up to more than the cases held, and Esc
   expect(clinics).toContain('An escalated case was not assessed: a person reads the booklet.');
   expect(clinics).toContain('A settled case has no review outstanding in this assessment; the nurse still checks the record.');
 });
+
+// Spec 017 check 4: the medical lead sees that the model proposed the name, what it reads as, why, and where it was read.
+test("a name the model proposed says so on its card, with the model's reason and a line it read", () => {
+  const { container } = render(<Ops initial={payload} />);
+  const awaiting = payload.awaiting.find((item) => item.item.id === 'alias:Prioriks')!;
+  const card = [...container.querySelectorAll('#waiting ~ ul > li')].find((li) => li.textContent!.includes('alias:Prioriks'))!;
+  const text = card.textContent!.replace(/\s+/g, ' ');
+  expect(text).toContain('Proposed by the AI model');
+  expect(text).toContain('Reads as Priorix (measles, mumps, rubella)');
+  expect(text).toContain(awaiting.proposal!.reason);
+  expect(text).toContain(awaiting.proposal!.evidence[0]!.text);
+  expect(within(card as HTMLElement).getByRole('button', { name: 'Approve' })).toBeTruthy();
+  const mmrII = [...container.querySelectorAll('#waiting ~ ul > li')].find((li) => li.textContent!.includes('alias:MMR-II'))!;
+  expect(mmrII.textContent).not.toContain('Proposed by the AI model');
+});

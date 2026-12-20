@@ -40,8 +40,8 @@ The operations view shows the model's proposals for unknown product names, with 
 | 2 | Proposal verification: the rejections (check 2) | A | `Cannot find module '../../src/agent/propose.ts'` | [x] |
 | 3 | Proposal step: masked, leak-scanned, logged, recorded calls; `pnpm propose` | B | same run as task 2 | [x] |
 | 4 | Record proposals; re-record affected cases; regenerate eval | C | written after recording: replay test passes; before recording it had no recordings to replay | [x] |
-| 5 | Operations view: origin, reason and evidence on the approval card | D | | [ ] |
-| 6 | README, brief, screenshots | D | | [ ] |
+| 5 | Operations view: origin, reason and evidence on the approval card | D | `test/ops/payload.test.ts`: `expected undefined` for the Prioriks proposal; `web/ops.test.tsx`: no "Proposed by the AI model" text | [x] |
+| 6 | README, brief, screenshots | D | `test/docs.test.ts`: the README linked `ops-model-proposal.png` before it existed | [x] |
 
 ## Spec review
 
@@ -52,7 +52,8 @@ The operations view shows the model's proposals for unknown product names, with 
 | 1 | `pnpm propose` recorded 30 lines: 29 proposals, 1 unreadable (a reply fenced in a code block, refused by the strict reader). Two names: `Prioriks` → Priorix (11 lines), `Varivaks` → VARIVAX (18 lines). `evals/propose.test.ts` replays the step and equals the committed file; no booklet line in `data/` names two products. | pass |
 | 2 | `test/agent/propose.test.ts`: no product, outside the catalogue, not in the line, part of a word, prose, an existing name. | pass |
 | 3 | Same file: one call per unknown line, wire body holds no identity value, one recording, log `model_call` then `proposal`; the leak scan over committed recordings reaches `data/recordings/small-proposals/`. | pass |
-| 4 | All 300 code-read assessments diffed against the pre-017 tag: 30 differ, all only by the new `awaitingApproval` on the Prioriks and Varivaks entries; totals 125 / 175 / 0 unchanged. | pass |
+| 4 | All 300 code-read assessments diffed against the pre-017 tag: 30 differ, all only by the new `awaitingApproval` on the Prioriks and Varivaks entries; totals 125 / 175 / 0 unchanged. The operations view shows each card "Proposed by the AI model" with the product, reason and an example line (`web/ops.test.tsx`; the MMR-II card shows none); `docs/screenshots/ops-model-proposal.png`. | pass |
+| 5 | `test/ops/rerun.test.ts`: approving `alias:Prioriks` as medical lead moves exactly the 12 cases it alone held to settled (125 → 137); the recording `docs/screenshots/ops-approval.gif` shows the same 12. Reload clearing approvals is unchanged (ADR 0011). | pass |
 | 6 | The 30 affected cases recorded again (no failures). Full system: critical errors 0, settled 124, held 169, escalated 7 (5 before: gen-046 and gen-175 now also call `requestClarification` beside `answer`; both are truly held). 961 calls, $0.49. | pass |
 
 ## Code review

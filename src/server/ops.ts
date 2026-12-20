@@ -8,7 +8,7 @@ import { leaks } from '../agent/mask.ts';
 import { qualityOf } from '../data/quality.ts';
 import { approvalsFrom } from '../decide/approvals.ts';
 import { InputError } from '../decide/inputs.ts';
-import { ALIASES } from '../knowledge/products.ts';
+import { ALIASES, PRODUCTS, type Alias } from '../knowledge/products.ts';
 import { assessByCode, readIdentity } from '../run.ts';
 import { bodyOf, declaresJson, TooLarge } from './api.ts';
 import type { ApprovalRecord, Assessment, CaseList, CaseStatus, HeldReason, IsoDate, KnowledgeRef, OpsPayload, Quality } from '../types.ts';
@@ -63,6 +63,16 @@ function reasonsOf(assessment: Assessment): HeldReason[] {
 const TIES = ['escalated', 'possible_same_dose', 'mapping', 'unknown_product', 'rule', 'date_question'];
 const tieOrder = (held: HeldReason) =>
   held.reason === 'awaiting_approval' ? `${TIES.indexOf(held.kind)} ${held.item.id}` : `${Math.max(0, TIES.indexOf(held.reason))} ${held.reason}`;
+
+/** What the model said when it proposed a name, for the medical lead to weigh; a curated name has none. */
+function proposalOf(item: KnowledgeRef) {
+  const aliases: readonly Alias[] = Object.values(ALIASES);
+  const alias = aliases.find(({ key }) => key.id === item.id);
+  if (alias?.proposal === undefined) return {};
+  const { reason, evidence } = alias.proposal;
+  const product = PRODUCTS[alias.product.id];
+  return { proposal: { by: 'model' as const, product: product.key.id, antigens: product.antigens, reason, evidence, lines: evidence.length } };
+}
 
 const listOf = <Item = string>(cases: readonly Item[]) => ({ count: cases.length, cases });
 
@@ -121,7 +131,7 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
     byClinic: [...new Set(index.map((row) => row.clinic))].sort().map((clinic) => ({ clinic, ...byStatus((one) => one.row.clinic === clinic) })),
     totals,
     held,
-    awaiting: held.filter((reason) => reason.reason === 'awaiting_approval'),
+    awaiting: held.filter((reason) => reason.reason === 'awaiting_approval').map((reason) => ({ ...reason, ...proposalOf(reason.item) })),
     recordProblems: PROBLEMS.map((field) => ({ field, ...idsWhere((one) => one.quality[field].length > 0) })),
     time: {
       assumptions: STATUSES.map((status) => ({ status, minutes: MINUTES[status], source: 'assumption' })),
