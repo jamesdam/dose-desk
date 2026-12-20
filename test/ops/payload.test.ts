@@ -95,6 +95,11 @@ test("the time total is each status's count times its assumed minutes", () => {
   expect(ops.time.total.minutes).toBe(125 * 5 + 175 * 20 + 0 * 30);
 });
 
+// The total in hours, rounded to the nearest hour, so the view shows an estimate a reader can take in and computes nothing.
+test('the time total is also served in whole hours', () => {
+  expect(ops.time.total.hours).toBe(Math.round(4125 / 60));
+});
+
 // Code review of spec 009 PR A1, finding 3: index.json is checked at the boundary, so a bad visit or an empty list fails
 // loudly instead of becoming the view's period.
 test('an index with a visit that is no calendar date, or with no cases, is refused', async () => {

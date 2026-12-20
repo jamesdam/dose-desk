@@ -217,7 +217,8 @@ export type CasePayload = {
   readonly dueRelations: readonly { readonly antigen: Antigen; readonly relation: VisitRelation }[];
 };
 
-export type VisitRelation = 'Due before the visit date' | 'Due on the visit date' | 'Due after the visit date';
+export type VisitRelation =
+  'Can be given at this visit (due since this date)' | 'Can be given at this visit (due from this date)' | 'Not yet due at this visit';
 
 /** A row of docs/ncis-extract.md, which holds each source's document, section, URL and date. */
 export type Ref = `Q${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11}` | 'L1' | 'L2' | 'L3';
@@ -287,7 +288,12 @@ export type OpsPayload = {
   readonly recordProblems: readonly ({ readonly field: Exclude<keyof Quality, 'case'> } & CaseList)[];
   readonly time: {
     readonly assumptions: readonly { readonly status: CaseStatus; readonly minutes: number; readonly source: 'assumption' }[];
-    readonly total: { readonly minutes: number; readonly terms: readonly { readonly status: CaseStatus; readonly count: number; readonly minutes: number }[] };
+    readonly total: {
+      readonly minutes: number;
+      /** The minutes rounded to the nearest hour, for the view to show as an estimate. */
+      readonly hours: number;
+      readonly terms: readonly { readonly status: CaseStatus; readonly count: number; readonly minutes: number }[];
+    };
   };
   /** The cases whose status the approvals moved, against the same cases with no approvals. */
   readonly changes: {

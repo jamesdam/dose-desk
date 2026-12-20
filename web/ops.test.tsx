@@ -57,7 +57,7 @@ test('the header names the period, the clinics and the code reader', () => {
   expect(header.textContent).toContain('30 Nov 2026');
   expect(header.textContent).toContain('20 clinics');
   expect(header.textContent).toContain(
-    'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings of the generated cases are for the evaluation only.',
+    'Assessed by the rules alone, without the AI model: every booklet line that may record a dose is taken as an entry. The AI model reads these cases only for the evaluation.',
   );
 });
 
@@ -111,6 +111,15 @@ test('time: each assumption and the total are tagged illustrative', () => {
   expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(125 * 5 + 175 * 20 + 0 * 30));
 });
 
+test('the estimated nurse time leads with the served hours, the minutes kept in the sum', () => {
+  const { getByRole, container } = render(<Ops initial={payload} />);
+  const card = within(getByRole('main')).getAllByText('Estimated nurse time')[0]!.closest('div')!.parentElement!;
+  expect(card.textContent).toContain('about 69 hours');
+  expect(card.textContent).not.toContain('minutes');
+  expect(getByRole('region', { name: 'Estimated nurse time' }).textContent).toContain('= 4125 minutes, about 69 hours');
+  expect(container.querySelectorAll('[data-path="time.total.hours"]')).toHaveLength(2);
+});
+
 // Spec 013 check 4: a case id on the operations view opens that case's screen.
 test('every case id the view names, in a count or in a changed row, links to its case screen', () => {
   const { container } = render(<Ops initial={distinctNumbers(payload)} />);
@@ -131,6 +140,17 @@ test('the view opens with the served total of cases waiting, split by status, an
     `${served.waiting} cases wait for a person: needs review ${served.totals.needs_review.count}, escalated ${served.totals.escalated.count}. Start with escalated.`,
   );
   expect(first.querySelector('[data-path="waiting"]')!.textContent).toBe(String(served.waiting));
+});
+
+// With no case escalated, the advice points to the reason that holds the most cases: the first one served.
+test('with none escalated, the view says to start with the first held reason served', () => {
+  expect(payload.totals.escalated.count).toBe(0);
+  const { getByRole } = render(<Ops initial={payload} />);
+  const first = within(getByRole('main')).getAllByRole('paragraph')[0]!;
+  expect(first.textContent).toBe(
+    `${payload.waiting} cases wait for a person: needs review ${payload.totals.needs_review.count}, escalated 0. Start with: Possible same dose, for a person to confirm.`,
+  );
+  expect(first.textContent).not.toContain('Start with escalated');
 });
 
 test('the reasons note says they can add up to more than the cases held, and Escalated and Settled are explained', () => {

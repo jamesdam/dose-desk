@@ -47,3 +47,6 @@ export const REASONS: Record<Exclude<HeldReason['reason'], 'awaiting_approval'>,
 };
 
 export const AWAITING = { mapping: 'Product name awaiting approval:', rule: 'Proposed rule awaiting approval:' } as const;
+
+/** A line id in words, for where it stands alone as a citation: `S1-L3` is "Booklet line 3". */
+export const lineName = (line: string) => `${line.startsWith('S2') ? "Parent's recollection" : 'Booklet'} line ${line.split('-L')[1]}`;

@@ -17,7 +17,7 @@ import { cn } from './lib/utils.ts';
 // number comes with the case ids it counts (invariant 2).
 
 const READERS: Record<OpsPayload['reader'], string> = {
-  code: 'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings of the generated cases are for the evaluation only.',
+  code: 'Assessed by the rules alone, without the AI model: every booklet line that may record a dose is taken as an entry. The AI model reads these cases only for the evaluation.',
 };
 
 const STATUS_RULE =
@@ -141,8 +141,8 @@ function Summary({ payload }: { payload: OpsPayload }) {
           <Clock aria-hidden className="size-4 text-primary" /> Estimated nurse time
         </div>
         <div className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
-          <Fact path="time.total.minutes" value={String(payload.time.total.minutes)} />
-          <span className="ml-1.5 text-sm font-normal text-muted-foreground">minutes</span>
+          <span className="text-sm font-normal text-muted-foreground">about</span> <Fact path="time.total.hours" value={String(payload.time.total.hours)} />{' '}
+          <span className="text-sm font-normal text-muted-foreground">hours</span>
         </div>
         <Badge variant="outline" className={TAG}>
           assumption, illustrative
@@ -212,6 +212,30 @@ function ByClinic({ payload }: { payload: OpsPayload }) {
   );
 }
 
+/** Why the served held reason at `at` holds its cases, in words. */
+const Reason = ({ held, at }: { held: OpsPayload['held'][number]; at: number }) =>
+  held.reason === 'awaiting_approval' ? (
+    <>
+      {AWAITING[held.kind]} <Item path={`held.${at}.item`} item={held.item} />
+    </>
+  ) : (
+    REASONS[held.reason]
+  );
+
+/** Where to start: escalated cases first, as they were not assessed; otherwise the reason served first, which holds the most cases. */
+function Advice({ payload }: { payload: OpsPayload }) {
+  if (payload.totals.escalated.count > 0) return ' Start with escalated.';
+  const [top] = payload.held;
+  return (
+    top && (
+      <>
+        {' '}
+        Start with: <Reason held={top} at={0} />.
+      </>
+    )
+  );
+}
+
 function Held({ payload }: { payload: OpsPayload }) {
   return (
     <Panel id="held" title="Why cases are held">
@@ -223,13 +247,7 @@ function Held({ payload }: { payload: OpsPayload }) {
           <li key={at}>
             <Cases path={`held.${at}`} list={held}>
               <span className="min-w-0 flex-1 text-sm">
-                {held.reason === 'awaiting_approval' ? (
-                  <>
-                    {AWAITING[held.kind]} <Item path={`held.${at}.item`} item={held.item} />
-                  </>
-                ) : (
-                  REASONS[held.reason]
-                )}
+                <Reason held={held} at={at} />
               </span>
               {/* The bar is the served count over the served cases waiting: a picture of two served numbers, not a count. */}
               <span aria-hidden className="order-last ml-5.5 block h-2 basis-full overflow-hidden rounded-full bg-muted">
@@ -470,7 +488,7 @@ function Time({ payload }: { payload: OpsPayload }) {
           ))}{' '}
           ={' '}
           <strong className="font-semibold">
-            <Fact path="time.total.minutes" value={String(total.minutes)} /> minutes
+            <Fact path="time.total.minutes" value={String(total.minutes)} /> minutes, about <Fact path="time.total.hours" value={String(total.hours)} /> hours
           </strong>{' '}
           <span className="mt-1 block text-xs text-muted-foreground">Illustrative: built from the assumptions above</span>
         </p>
@@ -525,7 +543,8 @@ export function Ops({ initial }: { initial: OpsPayload }) {
             <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person
           </strong>
           : needs review <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
-          <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />. Start with escalated.
+          <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />.
+          <Advice payload={payload} />
         </p>
         <Summary payload={payload} />
         <ByClinic payload={payload} />

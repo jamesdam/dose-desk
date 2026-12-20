@@ -110,6 +110,7 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
     .sort((a, b) => b.count - a.count || (tieOrder(a) < tieOrder(b) ? -1 : 1));
   const totals = byStatus(() => true);
   const visits = index.map((row) => row.visit).sort();
+  const minutes = STATUSES.reduce((sum, status) => sum + totals[status].count * MINUTES[status], 0);
   return {
     reader: 'code',
     basisLimit: BASIS_LIMIT,
@@ -125,7 +126,8 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
     time: {
       assumptions: STATUSES.map((status) => ({ status, minutes: MINUTES[status], source: 'assumption' })),
       total: {
-        minutes: STATUSES.reduce((sum, status) => sum + totals[status].count * MINUTES[status], 0),
+        minutes,
+        hours: Math.round(minutes / 60),
         terms: STATUSES.map((status) => ({ status, count: totals[status].count, minutes: MINUTES[status] })),
       },
     },

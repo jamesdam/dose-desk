@@ -545,14 +545,16 @@ test("each due row shows the server's relation to the visit as written, whatever
     ...payload,
     dueRelations: payload.dueRelations.map((due, at) => ({
       ...due,
-      relation: (['Due before the visit date', 'Due on the visit date', 'Due after the visit date'] as const)[at % 3]!,
+      relation: (['Can be given at this visit (due since this date)', 'Can be given at this visit (due from this date)', 'Not yet due at this visit'] as const)[
+        at % 3
+      ]!,
     })),
   };
   const screen = render(<Screen caseId="hard-01" payload={served} />);
   const cells = Object.fromEntries(earliestCells(screen));
-  expect(cells.measles).toContain('Due before the visit date');
-  expect(cells.mumps).toContain('Due on the visit date');
-  expect(cells.rubella).toContain('Due after the visit date');
+  expect(cells.measles).toContain('Can be given at this visit (due since this date)');
+  expect(cells.mumps).toContain('Can be given at this visit (due from this date)');
+  expect(cells.rubella).toContain('Not yet due at this visit');
   expectEveryFactAtItsPath(screen.container, served);
 });
 
@@ -607,8 +609,26 @@ test.each(['hard-01', 'routine-01'])('%s has no recollection and shows no note a
 test('a generated case is labelled as read by code, without the operations page approvals; a demo case carries no such label', async () => {
   const demo = await payloadOf('routine-01');
   const generated: CasePayload = { ...demo, reader: 'code' };
-  const label = 'Read by code, no model. Excludes the simulated approvals made on the operations page.';
+  const label = 'Assessed by the rules alone, without the AI model. Simulated approvals made on the operations page are not included.';
   expect(render(<Screen caseId="gen-001" payload={generated} />).getByRole('region', { name: 'Assessment' }).textContent).toContain(label);
   cleanup();
-  expect(render(<Screen caseId="routine-01" payload={demo} />).container.textContent).not.toContain('Read by code');
+  expect(render(<Screen caseId="routine-01" payload={demo} />).container.textContent).not.toContain('Assessed by the rules alone');
+});
+
+// ADR 0007: the booklet is served masked; the screen shows each masked value as a quiet "hidden" mark, and says why once.
+test('a masked value in the booklet shows as "hidden", explained once under the Booklet heading', async () => {
+  const screen = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  const evidence = screen.getByRole('region', { name: 'Evidence' });
+  expect(evidence.textContent).toContain('Names and IDs are hidden from the AI model.');
+  expect(evidence.textContent).not.toContain('[REDACTED]');
+  const identity = evidence.querySelector('[id="S1-L1"]')!;
+  const marks = within(identity as HTMLElement).getAllByTitle('Hidden from the AI model');
+  expect(marks.map((mark) => mark.textContent)).toEqual(['hidden', 'hidden']);
+});
+
+// A line id is a citation; standing alone, as a gutter or a chip, it says what it cites when pointed at.
+test('a line id in the evidence gutter and in a trace chip names its booklet line', async () => {
+  const screen = render(<Screen caseId="routine-01" payload={await payloadOf('routine-01')} />);
+  expect(screen.getByRole('region', { name: 'Evidence' }).querySelector('[id="S1-L3"] [title]')!.getAttribute('title')).toBe('Booklet line 3');
+  expect(screen.container.querySelector('a[href="#S1-L3"]')!.getAttribute('title')).toBe('Booklet line 3');
 });
