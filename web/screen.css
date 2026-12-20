@@ -105,30 +105,6 @@ summary {
   cursor: pointer;
 }
 
-details h4 {
-  margin: 0.5rem 0 0.25rem;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
-
-td .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.chips > li {
-  padding: 0 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  font-size: 0.85rem;
-}
-
-.chips a {
-  color: var(--brand);
-  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-}
-
 /* DESIGN.md "Question": a card in the steps, large radios, "I don't know" equal in weight. */
 .question fieldset {
   border: 1px solid var(--line);
