@@ -105,95 +105,11 @@ summary {
   cursor: pointer;
 }
 
-/* Spec 009: the operations view, a column of plain sections. */
-.ops {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
-  max-width: 72rem;
-}
-
-.ops table {
-  border-collapse: collapse;
-}
-
-.ops th,
-.ops td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.25rem 0.75rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.ops summary {
-  cursor: pointer;
-}
-
-.case-ids {
-  columns: 6 7rem;
-  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-  font-size: 0.85rem;
-}
-
-.tag,
-.assumption {
-  color: var(--ink-muted);
-}
-
-.tag {
-  font-size: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  padding: 0 0.3rem;
-}
-
-.ops-header {
-  flex-wrap: wrap;
-}
-
-.ops form {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 32rem;
-  margin: 0.5rem 0 1rem;
-}
-
-.ops form label {
-  display: grid;
-  gap: 0.25rem;
-}
-
-.ops form button {
-  justify-self: start;
-}
-
-/* The live region stays in the page so the approval is announced, but takes no grid gap while empty. */
-.ops > [role='status']:empty {
-  margin-top: -1rem;
 }
 
 /* Spec 013 check 8: on a narrow screen Evidence, Steps and Assessment stack, in that order. */
 @media (max-width: 64rem) {
   .case {
     grid-template-columns: 1fr;
-  }
-
-  /* The clinic table's three status columns, Escalated last, must fit 390 px without a sideways scroll inside the section. */
-  .ops th,
-  .ops td {
-    padding: 0.25rem 0.25rem;
-  }
-
-  .ops section {
-    padding-inline: 0.5rem;
-  }
-
-  .ops .status {
-    white-space: normal;
-  }
-
-  /* A case id such as gen-037 breaks at its hyphen otherwise. */
-  .ops td a {
-    white-space: nowrap;
   }
 }

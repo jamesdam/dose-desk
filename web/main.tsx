@@ -72,9 +72,7 @@ async function view() {
     try {
       return (
         <Page skipToApprovals>
-          <div className="legacy">
-            <Ops initial={await runOps([])} />
-          </div>
+          <Ops initial={await runOps([])} />
         </Page>
       );
     } catch (error) {

@@ -1,9 +1,17 @@
-import { useId, useRef, useState, type Ref } from 'react';
+import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock, FlaskConical, Info } from 'lucide-react';
+import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
-import type { CaseList, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
+import type { CaseList, CaseStatus, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
 import { Refused, runOps, type Submitted } from './api.ts';
-import { Fact, StatusLabel, When } from './fact.tsx';
-import { AWAITING, REASONS } from './format.ts';
+import { Alert, AlertDescription } from './components/ui/alert.tsx';
+import { Badge } from './components/ui/badge.tsx';
+import { Button } from './components/ui/button.tsx';
+import { Label } from './components/ui/label.tsx';
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './components/ui/table.tsx';
+import { Textarea } from './components/ui/textarea.tsx';
+import { Fact, When } from './fact.tsx';
+import { AWAITING, REASONS, shown } from './format.ts';
+import { cn } from './lib/utils.ts';
 
 // Spec 009: the operations view renders the payload only. It counts nothing and computes no date, status or rule; each
 // number comes with the case ids it counts (invariant 2).
@@ -25,16 +33,66 @@ const PROBLEMS: Record<Exclude<keyof Quality, 'case'>, string> = {
   leads: 'Parent recollection (a lead, not a dose)',
 };
 
-/** A count that opens to the case ids it counts. */
-const Cases = ({ path, list }: { path: string; list: CaseList }) => (
-  <details>
-    <summary>
-      <Fact path={`${path}.count`} value={String(list.count)} />
+/** The stat card's top edge in its status colour, beside the badge that names it. */
+const ACCENT: Record<CaseStatus, string> = {
+  settled: 'border-t-counts',
+  needs_review: 'border-t-needs-review',
+  escalated: 'border-t-unsupported',
+};
+
+const PANEL = 'min-w-0 overflow-visible rounded-xl border bg-card p-4 text-card-foreground shadow-sm md:p-6';
+const TITLE = 'text-lg font-semibold tracking-tight normal-case';
+const NOTE = 'text-sm text-muted-foreground';
+const TAG = 'border-dashed font-normal text-muted-foreground';
+
+/** A case status as DESIGN.md's badge: colour, border style, icon and word together. */
+const StatusBadge = ({ path, status }: { path: string; status: CaseStatus }) => (
+  <Badge variant={status} data-path={path}>
+    {shown(status)}
+  </Badge>
+);
+
+/** A titled section of the view, as a card; its heading names the region. */
+function Panel({
+  id,
+  title,
+  heading,
+  className,
+  children,
+}: {
+  id: string;
+  title: string;
+  heading?: Ref<HTMLHeadingElement>;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className={cn(PANEL, className)}>
+      <h2 id={id} ref={heading} tabIndex={heading === undefined ? undefined : -1} className={TITLE}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** A count that opens to the case ids it counts; what it counts, if given, sits in the summary with it. */
+const Cases = ({ path, list, children }: { path: string; list: CaseList; children?: ReactNode }) => (
+  <details className="group">
+    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1.5 rounded-sm [&::-webkit-details-marker]:hidden">
+      <ChevronRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+      {children}
+      <span className="font-medium tabular-nums">
+        <Fact path={`${path}.count`} value={String(list.count)} />
+      </span>
     </summary>
-    <ul className="case-ids">
+    <ul className="mt-2 flex max-w-md flex-wrap gap-1.5 whitespace-normal">
       {list.cases.map((id, index) => (
         <li key={id}>
-          <a href={`?case=${id}`}>
+          <a
+            className="inline-block rounded-md border bg-background px-1.5 py-0.5 font-mono text-xs whitespace-nowrap text-primary hover:bg-accent"
+            href={`?case=${id}`}
+          >
             <Fact path={`${path}.cases.${index}`} value={id} />
           </a>
         </li>
@@ -44,96 +102,147 @@ const Cases = ({ path, list }: { path: string; list: CaseList }) => (
 );
 
 const Item = ({ path, item }: { path: string; item: KnowledgeRef }) => (
-  <code>
+  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">
     <Fact path={`${path}.id`} value={item.id} /> v<Fact path={`${path}.version`} value={String(item.version)} />
   </code>
 );
 
 function Header({ payload }: { payload: OpsPayload }) {
   return (
-    <header className="ops-header">
-      <p>
-        Operations · <When path="period.from" value={payload.period.from} /> to <When path="period.to" value={payload.period.to} /> ·{' '}
+    <header className="static mx-auto block max-w-6xl border-0 bg-transparent px-4 pt-8 pb-6">
+      <h1 className="text-2xl font-semibold tracking-tight">Operations</h1>
+      <p className="mt-1 text-muted-foreground">
+        <When path="period.from" value={payload.period.from} /> to <When path="period.to" value={payload.period.to} /> ·{' '}
         <Fact path="clinics" value={String(payload.clinics)} /> clinics
       </p>
-      <p className="limits">{READERS[payload.reader]}</p>
+      <p className="mt-3 flex max-w-3xl gap-2 text-sm text-muted-foreground">
+        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span>{READERS[payload.reader]}</span>
+      </p>
     </header>
+  );
+}
+
+/** The served totals by status, and the served estimate of nurse time, as stat cards. */
+function Summary({ payload }: { payload: OpsPayload }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      {payload.time.assumptions.map(({ status }, index) => (
+        <div key={status} className={cn('grid content-start gap-3 rounded-xl border border-t-4 bg-card p-4 shadow-sm md:p-5', ACCENT[status])}>
+          <StatusBadge path={`time.assumptions.${index}.status`} status={status} />
+          <div className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
+            <Fact path={`totals.${status}.count`} value={String(payload.totals[status].count)} />
+            <span className="ml-1.5 text-sm font-normal text-muted-foreground">cases</span>
+          </div>
+        </div>
+      ))}
+      <div className="grid content-start gap-3 rounded-xl border border-t-4 border-t-primary bg-card p-4 shadow-sm md:p-5">
+        <div className="flex items-center gap-1.5 text-sm font-medium">
+          <Clock aria-hidden className="size-4 text-primary" /> Estimated nurse time
+        </div>
+        <div className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
+          <Fact path="time.total.minutes" value={String(payload.time.total.minutes)} />
+          <span className="ml-1.5 text-sm font-normal text-muted-foreground">minutes</span>
+        </div>
+        <Badge variant="outline" className={TAG}>
+          assumption, illustrative
+        </Badge>
+      </div>
+    </div>
   );
 }
 
 function ByClinic({ payload }: { payload: OpsPayload }) {
   const statuses = payload.time.assumptions;
   return (
-    <section aria-labelledby="by-clinic">
-      <h2 id="by-clinic">Cases by clinic</h2>
-      <p>Each number opens the case ids it counts.</p>
-      <p>
+    <Panel id="by-clinic" title="Cases by clinic">
+      <p className={cn(NOTE, 'mt-1')}>Each number opens the case ids it counts.</p>
+      <p className={cn(NOTE, 'mt-1 max-w-3xl')}>
         An escalated case was not assessed: a person reads the booklet. A settled case has no review outstanding in this assessment; the nurse still checks the
         record.
       </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Clinic</th>
+      {/* Fixed columns, so opening a count does not shift the others. */}
+      <Table className="mt-4 mb-0 table-fixed [&_td]:align-top [&_th]:align-top">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col" className="w-22 md:w-40">
+              Clinic
+            </TableHead>
             {statuses.map(({ status }, index) => (
-              <th scope="col" key={status}>
-                <StatusLabel path={`time.assumptions.${index}.status`} status={status} />
-              </th>
+              <TableHead scope="col" key={status}>
+                {/* At 390 px the three badges wrap inside their columns rather than scroll the table sideways. */}
+                <span className="max-sm:[&>*]:rounded-md max-sm:[&>*]:whitespace-normal">
+                  <StatusBadge path={`time.assumptions.${index}.status`} status={status} />
+                </span>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {payload.byClinic.map((row, at) => (
-            <tr key={row.clinic}>
-              <th scope="row">
+            <TableRow key={row.clinic}>
+              <TableHead scope="row" className="h-auto py-2 font-mono">
                 <Fact path={`byClinic.${at}.clinic`} value={row.clinic} />
-              </th>
+              </TableHead>
               {statuses.map(({ status }) => (
-                <td key={status}>
+                <TableCell key={status}>
                   <Cases path={`byClinic.${at}.${status}`} list={row[status]} />
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">All clinics</th>
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableHead scope="row" className="h-auto py-2">
+              All clinics
+            </TableHead>
             {statuses.map(({ status }) => (
-              <td key={status}>
+              <TableCell key={status}>
                 <Cases path={`totals.${status}`} list={payload.totals[status]} />
-              </td>
+              </TableCell>
             ))}
-          </tr>
-        </tfoot>
-      </table>
-      <p className="assumption">
-        <strong>Assumption:</strong> {STATUS_RULE}
+          </TableRow>
+        </TableFooter>
+      </Table>
+      <p className={cn(NOTE, 'mt-4 max-w-3xl')}>
+        <strong className="font-medium text-foreground">Assumption:</strong> {STATUS_RULE}
       </p>
-    </section>
+    </Panel>
   );
 }
 
 function Held({ payload }: { payload: OpsPayload }) {
   return (
-    <section aria-labelledby="held">
-      <h2 id="held">Why cases are held</h2>
-      <p>One case can have several reasons, and a possible duplicate can hold a case on its own, so the reasons can add up to more than the cases held.</p>
-      <ol>
+    <Panel id="held" title="Why cases are held">
+      <p className={cn(NOTE, 'mt-1')}>
+        One case can have several reasons, and a possible duplicate can hold a case on its own, so the reasons can add up to more than the cases held.
+      </p>
+      <ol className="mt-4 grid gap-4">
         {payload.held.map((held, at) => (
           <li key={at}>
-            {held.reason === 'awaiting_approval' ? (
-              <>
-                {AWAITING[held.kind]} <Item path={`held.${at}.item`} item={held.item} />
-              </>
-            ) : (
-              REASONS[held.reason]
-            )}
-            <Cases path={`held.${at}`} list={held} />
+            <Cases path={`held.${at}`} list={held}>
+              <span className="min-w-0 flex-1 text-sm">
+                {held.reason === 'awaiting_approval' ? (
+                  <>
+                    {AWAITING[held.kind]} <Item path={`held.${at}.item`} item={held.item} />
+                  </>
+                ) : (
+                  REASONS[held.reason]
+                )}
+              </span>
+              {/* The bar is the served count over the served cases waiting: a picture of two served numbers, not a count. */}
+              <span aria-hidden className="order-last ml-5.5 block h-2 basis-full overflow-hidden rounded-full bg-muted">
+                <span className="block h-full rounded-full bg-primary/70" style={{ width: `${(held.count / payload.waiting) * 100}%` }} />
+              </span>
+            </Cases>
           </li>
         ))}
       </ol>
-    </section>
+      <p className={cn(NOTE, 'mt-4')}>
+        Each bar is the reason's share of the <Fact path="waiting" value={String(payload.waiting)} /> cases waiting.
+      </p>
+    </Panel>
   );
 }
 
@@ -151,53 +260,99 @@ function ApproveForm({
 }) {
   const [role, setRole] = useState('');
   const [basis, setBasis] = useState('');
+  const roleField = useId();
+  const basisField = useId();
   const help = useId();
   const limit = useId();
   const missing = role === '' || basis.trim() === '';
   return (
     <form
+      className="mt-4 grid gap-4 border-t pt-4"
       onSubmit={(event) => {
         event.preventDefault();
         onApprove({ item, role, basis });
       }}
     >
-      <label>
-        Approver role{' '}
-        <select value={role} onChange={(event) => setRole(event.target.value)}>
-          <option value="">Choose a role</option>
-          <option value="medical lead">medical lead</option>
-        </select>
-      </label>
-      <label>
-        Basis <textarea value={basis} onChange={(event) => setBasis(event.target.value)} rows={2} maxLength={basisLimit} aria-describedby={limit} />
-      </label>
-      <span id={limit} className="limits">
-        At most <Fact path="basisLimit" value={String(basisLimit)} /> characters
-      </span>
-      <button type="submit" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
-        Approve
-      </button>
-      {missing && <p id={help}>Give a basis and the approver role to approve.</p>}
+      <div className="grid gap-2">
+        <Label htmlFor={roleField}>Approver role</Label>
+        <div className="relative">
+          <select
+            id={roleField}
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            className="h-10 w-full appearance-none rounded-md border border-input bg-background pr-9 pl-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="">Choose a role</option>
+            <option value="medical lead">medical lead</option>
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        </div>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor={basisField}>Basis</Label>
+        <Textarea
+          id={basisField}
+          value={basis}
+          onChange={(event) => setBasis(event.target.value)}
+          rows={2}
+          maxLength={basisLimit}
+          aria-describedby={limit}
+          className="bg-background"
+        />
+        <span id={limit} className="text-xs text-muted-foreground">
+          At most <Fact path="basisLimit" value={String(basisLimit)} /> characters
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" size="lg" className="focus-visible:ring-offset-2" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
+          Approve
+        </Button>
+        {missing && (
+          <p id={help} className={NOTE}>
+            Give a basis and the approver role to approve.
+          </p>
+        )}
+      </div>
     </form>
   );
 }
 
-function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending: boolean; onApprove: (approval: Submitted) => void }) {
+function Waiting({
+  payload,
+  pending,
+  onApprove,
+  children,
+}: {
+  payload: OpsPayload;
+  pending: boolean;
+  onApprove: (approval: Submitted) => void;
+  children: ReactNode;
+}) {
   return (
-    <section aria-labelledby="waiting">
-      <h2 id="waiting" tabIndex={-1}>
+    <section aria-labelledby="waiting" className={PANEL}>
+      <h2 id="waiting" tabIndex={-1} className={TITLE}>
         Waiting for approval
       </h2>
-      <ul>
+      <ul className="mt-4 grid gap-4">
         {payload.awaiting.map((awaiting, at) => (
-          <li key={awaiting.item.id}>
-            {AWAITING[awaiting.kind]} <Item path={`awaiting.${at}.item`} item={awaiting.item} /> <span className="tag">Proposed, not yet approved</span>
-            <Cases path={`awaiting.${at}`} list={awaiting} />
+          <li key={awaiting.item.id} className="rounded-lg border bg-muted/30 p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">{AWAITING[awaiting.kind]}</span> <Item path={`awaiting.${at}.item`} item={awaiting.item} />{' '}
+              <Badge variant="outline" className={TAG}>
+                Proposed, not yet approved
+              </Badge>
+            </div>
+            <div className="mt-3 text-sm">
+              <Cases path={`awaiting.${at}`} list={awaiting}>
+                <span className="text-muted-foreground">Cases it holds</span>
+              </Cases>
+            </div>
             {/* Only a mapping is approved here; rules stay with the medical lead's review (spec 009). */}
             {awaiting.kind === 'mapping' && <ApproveForm item={awaiting.item} limit={payload.basisLimit} pending={pending} onApprove={onApprove} />}
           </li>
         ))}
       </ul>
+      {children}
     </section>
   );
 }
@@ -205,99 +360,112 @@ function Waiting({ payload, pending, onApprove }: { payload: OpsPayload; pending
 /** The records the server ran with, as it dated them, and the cases they moved. */
 function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTMLHeadingElement> }) {
   return (
-    <section aria-labelledby="approved">
-      <h2 id="approved" ref={heading} tabIndex={-1}>
-        Approvals
-      </h2>
-      <ul>
+    <Panel id="approved" title="Approvals" heading={heading}>
+      <ul className="mt-4 grid gap-3">
         {payload.approvals.map((approval, at) => (
-          <li key={approval.item.id}>
-            <Item path={`approvals.${at}.item`} item={approval.item} /> approved by <Fact path={`approvals.${at}.role`} value={approval.role} /> on{' '}
-            <When path={`approvals.${at}.date`} value={approval.date} />: <Fact path={`approvals.${at}.basis`} value={approval.basis} />
-            <p className="tag">Simulated approval. Kept on this page only: a reload clears it. No rule or product file changes.</p>
+          <li key={approval.item.id} className="grid gap-2 rounded-lg border bg-muted/30 p-4 text-sm">
+            <span>
+              <Item path={`approvals.${at}.item`} item={approval.item} /> approved by <Fact path={`approvals.${at}.role`} value={approval.role} /> on{' '}
+              <When path={`approvals.${at}.date`} value={approval.date} />: <Fact path={`approvals.${at}.basis`} value={approval.basis} />
+            </span>
+            <p className="flex w-fit items-start gap-1.5 rounded-md border border-dashed bg-background px-2 py-1 text-xs text-muted-foreground">
+              <FlaskConical aria-hidden className="mt-px size-3.5 shrink-0" />
+              Simulated approval. Kept on this page only: a reload clears it. No rule or product file changes.
+            </p>
           </li>
         ))}
       </ul>
-      <table>
-        <caption>Cases the approval changed</caption>
-        <thead>
-          <tr>
-            <th scope="col">Case</th>
-            <th scope="col">Clinic</th>
-            <th scope="col">Before</th>
-            <th scope="col">After the simulated approval</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table className="mt-4 mb-0 caption-top">
+        <TableCaption className="mt-0 mb-2 text-left font-medium text-foreground">Cases the approval changed</TableCaption>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead scope="col">Case</TableHead>
+            <TableHead scope="col">Clinic</TableHead>
+            <TableHead scope="col">Before</TableHead>
+            <TableHead scope="col" className="whitespace-normal">
+              After the simulated approval
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {payload.changes.cases.map((change, at) => (
-            <tr key={change.case}>
-              <td>
-                <a href={`?case=${change.case}`}>
+            <TableRow key={change.case}>
+              <TableCell>
+                <a className="font-mono text-primary underline-offset-4 hover:underline" href={`?case=${change.case}`}>
                   <Fact path={`changes.cases.${at}.case`} value={change.case} />
                 </a>
-              </td>
-              <td>
+              </TableCell>
+              <TableCell className="font-mono">
                 <Fact path={`changes.cases.${at}.clinic`} value={change.clinic} />
-              </td>
-              <td>
-                <StatusLabel path={`changes.cases.${at}.before`} status={change.before} />
-              </td>
-              <td>
-                <StatusLabel path={`changes.cases.${at}.after`} status={change.after} />
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell>
+                <StatusBadge path={`changes.cases.${at}.before`} status={change.before} />
+              </TableCell>
+              <TableCell>
+                <StatusBadge path={`changes.cases.${at}.after`} status={change.after} />
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-      <p>
+        </TableBody>
+      </Table>
+      <p className={cn(NOTE, 'mt-4')}>
         <Fact path="changes.count" value={String(payload.changes.count)} /> cases changed.
       </p>
-    </section>
+    </Panel>
   );
 }
 
 function Problems({ payload }: { payload: OpsPayload }) {
   return (
-    <section aria-labelledby="problems">
-      <h2 id="problems">Record problems</h2>
-      <p>A case can have several; not all hold a case.</p>
-      <ul>
+    <Panel id="problems" title="Record problems">
+      <p className={cn(NOTE, 'mt-1')}>A case can have several; not all hold a case.</p>
+      <ul className="mt-4 divide-y">
         {payload.recordProblems.map((problem, at) => (
-          <li key={problem.field}>
-            {PROBLEMS[problem.field]}
-            <Cases path={`recordProblems.${at}`} list={problem} />
+          <li key={problem.field} className="py-2.5 text-sm">
+            <Cases path={`recordProblems.${at}`} list={problem}>
+              <span className="flex-1">{PROBLEMS[problem.field]}</span>
+            </Cases>
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }
 
 function Time({ payload }: { payload: OpsPayload }) {
   const { assumptions, total } = payload.time;
   return (
-    <section aria-labelledby="time">
-      <h2 id="time">Estimated nurse time</h2>
-      <ul>
-        {assumptions.map((assumption, at) => (
-          <li key={assumption.status}>
-            <StatusLabel path={`time.assumptions.${at}.status`} status={assumption.status} />:{' '}
-            <Fact path={`time.assumptions.${at}.minutes`} value={String(assumption.minutes)} /> minutes a case{' '}
-            <span className="tag">Assumption, illustrative</span>
-          </li>
-        ))}
-      </ul>
-      <p>
-        {total.terms.map((term, at) => (
-          <span key={term.status}>
-            {at > 0 && ' + '}
-            <Fact path={`time.total.terms.${at}.count`} value={String(term.count)} /> ×{' '}
-            <Fact path={`time.total.terms.${at}.minutes`} value={String(term.minutes)} />
-          </span>
-        ))}{' '}
-        = <Fact path="time.total.minutes" value={String(total.minutes)} /> minutes <span className="tag">Illustrative: built from the assumptions above</span>
-      </p>
-    </section>
+    <Panel id="time" title="Estimated nurse time">
+      <div className="mt-4 grid items-center gap-4 lg:grid-cols-2 lg:gap-8">
+        <ul className="divide-y">
+          {assumptions.map((assumption, at) => (
+            <li key={assumption.status} className="flex flex-wrap items-center gap-2 py-2.5 text-sm">
+              <StatusBadge path={`time.assumptions.${at}.status`} status={assumption.status} />
+              <span className="flex-1 whitespace-nowrap">
+                <Fact path={`time.assumptions.${at}.minutes`} value={String(assumption.minutes)} /> minutes a case
+              </span>
+              <Badge variant="outline" className={TAG}>
+                Assumption, illustrative
+              </Badge>
+            </li>
+          ))}
+        </ul>
+        <p className="rounded-lg bg-muted/50 p-4 text-sm tabular-nums">
+          {total.terms.map((term, at) => (
+            <span key={term.status}>
+              {at > 0 && ' + '}
+              <Fact path={`time.total.terms.${at}.count`} value={String(term.count)} /> ×{' '}
+              <Fact path={`time.total.terms.${at}.minutes`} value={String(term.minutes)} />
+            </span>
+          ))}{' '}
+          ={' '}
+          <strong className="font-semibold">
+            <Fact path="time.total.minutes" value={String(total.minutes)} /> minutes
+          </strong>{' '}
+          <span className="mt-1 block text-xs text-muted-foreground">Illustrative: built from the assumptions above</span>
+        </p>
+      </div>
+    </Panel>
   );
 }
 
@@ -341,19 +509,40 @@ export function Ops({ initial }: { initial: OpsPayload }) {
   return (
     <>
       <Header payload={payload} />
-      <main className="ops">
-        <p>
-          <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person: needs review{' '}
-          <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
+      <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-16">
+        <p className="text-base">
+          <strong className="font-semibold">
+            <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person
+          </strong>
+          : needs review <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
           <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />. Start with escalated.
         </p>
+        <Summary payload={payload} />
         <ByClinic payload={payload} />
-        <Held payload={payload} />
-        <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)} />
-        <p role="status">{announced}</p>
-        {problem !== '' && <p role="alert">{problem}</p>}
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="grid gap-6">
+            <Held payload={payload} />
+            <Problems payload={payload} />
+          </div>
+          <Waiting payload={payload} pending={pending} onApprove={(approval) => void approve(approval)}>
+            {/* Always in the page, so the result is announced when it arrives. */}
+            <div role="status">
+              {announced !== '' && (
+                <Alert role="none" className="mt-4 border-counts/40 bg-counts-tint text-counts">
+                  <CircleCheck />
+                  <AlertDescription className="text-counts">{announced}</AlertDescription>
+                </Alert>
+              )}
+            </div>
+            {problem !== '' && (
+              <Alert variant="destructive" className="mt-4">
+                <CircleAlert />
+                <AlertDescription>{problem}</AlertDescription>
+              </Alert>
+            )}
+          </Waiting>
+        </div>
         {payload.approvals[0] !== undefined && <Approved payload={payload} heading={approvalsHeading} />}
-        <Problems payload={payload} />
         <Time payload={payload} />
       </main>
     </>
