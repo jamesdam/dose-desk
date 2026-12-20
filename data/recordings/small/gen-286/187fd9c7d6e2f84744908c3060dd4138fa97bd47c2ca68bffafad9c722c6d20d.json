@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3183,
+      "noCache": 3183,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 697,
+      "text": 697,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01My9wktNfhCEwDAU8u8MYxT",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Prioriks 23/10/2026 Lot EL757V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records one vaccine dose, S1-L3: \\\"ROR Prioriks 23/10/2026 Lot EL757V\\\". The alias \\\"Prioriks\\\" resolves only as a proposed, unconfirmed alias for Priorix (measles, mumps, rubella), so the product identification should be verified against the vaccine packaging or lot record. The date 23/10/2026 should also be checked, since it may be a mistyped or future date. A clarification request was logged for S1-L3. The parent's recall (S2-L1) of another MMR dose given abroad is not a recorded dose; it is listed as a lead to follow up, with the foreign clinic's record to be requested. No possible duplicates were identified among booklet lines, since the only other dose is the recalled one, which is not a booklet entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

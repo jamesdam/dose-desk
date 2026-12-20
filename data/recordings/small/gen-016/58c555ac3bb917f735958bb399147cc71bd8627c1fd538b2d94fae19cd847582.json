@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2613,
+      "noCache": 2613,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 399,
+      "text": 399,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PhtSiwrRKVvx3Txmx87P6v",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product alias \\\"Prioriks\\\" resolves only with status \\\"proposed\\\" (alias:Prioriks v1, mapped to Priorix, measles/mumps/rubella). Please confirm the product name and that the date 31/10/2026 is correct, since it may be a future date.\"}"
+    }
+  ]
+}

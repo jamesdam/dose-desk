@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 263,
+      "noCache": 263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 252,
+      "text": 252,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"\\\"Prioriks\\\" is a misspelling of the Priorix brand, and \\\"ROR\\\" is the French antigen abbreviation for measles, mumps and rubella, which matches Priorix's antigens.\"}"
+    }
+  ]
+}

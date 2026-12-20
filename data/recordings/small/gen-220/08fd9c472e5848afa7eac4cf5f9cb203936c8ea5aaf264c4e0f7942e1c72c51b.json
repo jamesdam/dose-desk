@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2624,
+      "noCache": 2624,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 481,
+      "text": 481,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CRNWFrVV1kmMMRxJCfyids",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 31/10/2026 Lot OQ616X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient header and S1-L2 is the title \\\"Impfpass\\\"; neither records a dose. S1-L3 records one dose: MMR \\\"Prioriks\\\", dated 31/10/2026, lot OQ616X. The product name resolves only through a proposed, unconfirmed alias (\\\"alias:Prioriks\\\", version 1) to Priorix, which covers measles, mumps and rubella. I could not confirm the product from the booklet alone, so I logged a clarification for S1-L3 asking someone to confirm the product name and the date, since 31/10/2026 may be a typo. No S2 (parent recall) lines are present, so there are no leads. There are no possible duplicates, as only one dose is recorded.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

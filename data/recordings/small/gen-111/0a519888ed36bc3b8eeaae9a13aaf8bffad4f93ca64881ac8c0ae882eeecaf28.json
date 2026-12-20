@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2620,
+      "noCache": 2620,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 669,
+      "text": 669,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XXiVNYvPkGVNkzrJYxC7v1",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 17/09/2026 Lot XA614A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose, on S1-L3: varicella, recorded as \\\"Varivaks\\\" on 17/09/2026, lot XA614A. \\\"Varivaks\\\" resolves to the product VARIVAX (varicella antigen), but that alias is only proposed, not confirmed, so the product name should be checked against the vaccine stock or the nurse's records. S1-L1 and S1-L2 are the patient identifier (redacted) and the booklet title, not doses. S2 (the parent recall) is empty, so there are no recalled doses to follow up. No possible duplicates were found, since only one dose is recorded. I did not check the date against the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

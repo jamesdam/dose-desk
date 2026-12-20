@@ -90,10 +90,10 @@ test('the table names its rows as decided, says they do not compare, and reports
   expect(fresh).toContain(
     'Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.',
   );
-  expect(fresh).toContain('| Model calls | 0 | 0 | 998 | not run |');
+  expect(fresh).toContain('| Model calls | 0 | 0 | 961 | not run |');
   expect(fresh).toMatch(/^\| Tokens in \/ out \| 0 \/ 0 \| 0 \/ 0 \| [\d,]+ \/ [\d,]+ \| not run \|$/m);
   expect(fresh).toContain(
-    '| Processing time | not measured | not measured | median 8.0 s, 90th percentile 11.8 s per case, measured once at recording | not run |',
+    '| Processing time | not measured | not measured | median 7.6 s, 90th percentile 11.5 s per case, measured once at recording | not run |',
   );
   expect(fresh).toMatch(/^\| Cost \| not measured \| not measured \| \$\d+\.\d{2} in all, list-price estimate \| not run \|$/m);
   expect(fresh.endsWith('\n') && !fresh.endsWith('\n\n')).toBe(true);

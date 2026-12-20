@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 264,
+      "noCache": 264,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 215,
+      "text": 215,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Varivaks\", \"product\": \"VARIVAX\", \"reason\": \"Varivaks is a transliteration of VARIVAX, and the antigen word Varicela matches VARIVAX's varicella content.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2763,
+      "noCache": 2763,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 385,
+      "text": 385,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PWm3VbLQS5zSodkpZcFXf4",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Prioriks 14/10/2026 Lot WT562H\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, \\\"SRP Prioriks 14/10/2026 Lot WT562H\\\". The alias \\\"Prioriks\\\" resolves only to a proposed (not confirmed) alias for Priorix, which covers measles, mumps and rubella, so the product identity needs confirmation. The date 14/10/2026 may be in the future and should be verified. A clarification was logged for S1-L3. The S2 recollection of a vaccine before a family trip is not a recorded dose, so it is listed as a lead only, to follow up with the family.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

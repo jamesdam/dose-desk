@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 264,
+      "noCache": 264,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 320,
+      "text": 320,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Varivaks\", \"product\": \"VARIVAX\", \"reason\": \"Varivaks is a transliteration of the brand VARIVAX (varicella vaccine, with 'Varicela' as the Spanish antigen word), so it is most likely the same product.\"}"
+    }
+  ]
+}

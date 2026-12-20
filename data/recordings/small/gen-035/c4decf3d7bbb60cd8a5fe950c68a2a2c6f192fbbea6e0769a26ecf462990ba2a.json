@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3300,
+      "noCache": 3300,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 665,
+      "text": 665,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LJADcc4gNJBYiBKRoPe6tX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Prioriks 31/10/2026 Lot IB098X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"ROR Prioriks 31/10/2026 Lot IB098X\\\". The alias \\\"Prioriks\\\" resolves only to a proposed (unconfirmed) mapping to Priorix, which covers measles, mumps and rubella. I kept the entry as written and did not treat the product name as confirmed. The date 31/10/2026 may be a future or mistyped date, so it needs checking against the actual vaccination date. S1-L1 (name and ID, redacted) and S1-L2 (title) are not doses. S2 (parent recall) is empty, so there are no leads. I raised a clarification on S1-L3 about the product name and the date. No possible duplicates were found, since there is only one dose line.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2625,
+      "noCache": 2625,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 641,
+      "text": 641,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LXxQ5uGrZGPtbhmVtke6Jg",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 19/09/2026 Lot ZL962V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one line that records a vaccine dose: S1-L3, varicella, product written as \\\"Varivaks\\\", dated 19/09/2026, lot ZL962V. The alias resolves to VARIVAX (varicella antigen), but the alias status is \\\"proposed\\\", not confirmed, so the product name should be checked against the vaccine product list. The date, 19/09/2026, is a future date relative to typical record dates and should be verified against the dose date actually given. S1-L1 (patient identifiers, redacted) and S1-L2 (title) are not doses. No S2 (recall) lines exist, so there are no leads. No possible duplicates were found, since only one dose is recorded. I did not run the schedule evaluation, so this entry makes no verdict on whether the dose meets schedule requirements.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

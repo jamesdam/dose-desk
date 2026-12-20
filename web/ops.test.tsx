@@ -78,7 +78,7 @@ test('why cases are held, ranked as served, and the record problems, unranked, w
   const reasons = within(held)
     .getAllByRole('listitem')
     .filter((item) => item.parentElement?.closest('section') === held && !item.closest('details'));
-  expect(reasons.map((item) => item.querySelector('summary [data-path$=".count"]')!.textContent)).toEqual(['60', '34', '30', '30', '14', '13', '10']);
+  expect(reasons.map((item) => item.querySelector('summary [data-path$=".count"]')!.textContent)).toEqual(['60', '34', '30', '18', '14', '13', '12', '10']);
   expect(reasons[0]!.textContent).toContain('Possible same dose, for a person to confirm');
   const problems = getByRole('region', { name: 'Record problems' });
   expect(problems.textContent).toContain('A case can have several; not all hold a case.');

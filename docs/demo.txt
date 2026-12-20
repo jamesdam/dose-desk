@@ -37,9 +37,10 @@ Why cases are held:
   Possible same dose, for a person to confirm: 60
   Proposed rule awaiting approval: P4: 34
   Product name awaiting approval: alias:MMR-II: 30
-  Unknown product, nothing to approve: 30
+  Product name awaiting approval: alias:Varivaks: 18
   Proposed rule awaiting approval: P1: 14
   Proposed rule awaiting approval: P3: 13
+  Product name awaiting approval: alias:Prioriks: 12
   A date question is open: 10
 Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 4125 minutes in all
 Simulated approval by the medical lead: alias:MMR-II, "Same product as M-M-R II; synthetic sign-off"

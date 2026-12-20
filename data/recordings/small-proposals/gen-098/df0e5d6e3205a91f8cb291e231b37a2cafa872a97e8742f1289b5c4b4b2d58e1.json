@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 263,
+      "noCache": 263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 247,
+      "text": 247,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"\\\"Prioriks\\\" is a likely misspelling of Priorix, and the \\\"SRP\\\" prefix indicates the measles, mumps, and rubella combination that Priorix contains.\"}"
+    }
+  ]
+}

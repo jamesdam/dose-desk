@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2788,
+      "noCache": 2788,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 474,
+      "text": 474,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KXH2NUHGxTe5m2Tys7qbvU",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Prioriks 31/10/2026\"}], \"leads\": [], \"narrative\": \"The booklet has one vaccine dose line, S1-L3: \\\"SRP Prioriks 31/10/2026\\\". The alias \\\"Prioriks\\\" resolves only with status \\\"proposed\\\" (alias:Prioriks v1), mapping to Priorix, which covers measles, mumps and rubella. Because the alias is not confirmed, the product identity should be checked against the vaccine catalogue. The date 31/10/2026 may be a future date, so please confirm it as well. I logged a clarification request on S1-L3. No recalled (S2) doses exist, so there are no leads. There is only one dose line, so there are no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

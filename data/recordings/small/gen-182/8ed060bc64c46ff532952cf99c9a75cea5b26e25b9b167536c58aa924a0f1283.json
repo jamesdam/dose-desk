@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2701,
+      "noCache": 2701,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 756,
+      "text": 756,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BUNViwBaYqSMB3NsHNf6nX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 20/10/2026 Lot ZE402Q\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records one MMR dose: S1-L3, \\\"MMR Prioriks 20/10/2026 Lot ZE402Q\\\". The alias \\\"Prioriks\\\" resolves to Priorix (measles, mumps, rubella), but the alias status is \\\"proposed\\\" rather than confirmed, so the product identification should be checked against the vaccine record. The date is recorded as 20/10/2026 and I have not verified it against today's date. S2-L1 is a parent's recollection of another MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to follow up (for example, by requesting the overseas clinic record) and not as an entry. No possible duplicates were found, because there is only one booklet dose. The schedule was not evaluated.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

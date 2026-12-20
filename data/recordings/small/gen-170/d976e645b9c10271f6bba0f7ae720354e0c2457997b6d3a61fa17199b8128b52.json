@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2846,
+      "noCache": 2846,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 510,
+      "text": 510,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KCA8T5cEtqHA9Txka9f6u3",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 27/10/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 27/10/2026\\\". The alias \\\"Prioriks\\\" resolves to Priorix (measles, mumps, rubella) but with status \\\"proposed\\\", not confirmed, so the product mapping needs checking. I flagged S1-L3 for clarification; the date should also be checked against the booklet. The mother's recollection (S2-L1) of another MMR dose given abroad is not a recorded dose. It is listed as a lead to follow up, with no entry in the booklet. No possible duplicates: there is only one booklet dose, so no pairs to compare.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2463,
+      "noCache": 2463,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 459,
+      "text": 459,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015S9RZkdwEn95mBrwNbvT5D",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product written as \\\"Prioriks\\\" resolves only through a proposed (unconfirmed) alias to Priorix (measles, mumps, rubella). Please confirm the product name and check that the date 31/10/2026 is correct.\"}"
+    }
+  ]
+}

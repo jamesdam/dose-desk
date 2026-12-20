@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 265,
+      "noCache": 265,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 231,
+      "text": 231,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Varivaks\", \"product\": \"VARIVAX\", \"reason\": \"\\\"Varivaks\\\" is a Cyrillic-style transliteration of the varicella brand VARIVAX, and the line also says \\\"Varicela\\\", which matches VARIVAX's antigen.\"}"
+    }
+  ]
+}

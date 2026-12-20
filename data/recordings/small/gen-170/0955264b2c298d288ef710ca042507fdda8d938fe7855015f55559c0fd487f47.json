@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2667,
+      "noCache": 2667,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 432,
+      "text": 432,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MXGqF7Ra78v676GLofSKnc",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The alias \\\"Prioriks\\\" resolves only to status \\\"proposed\\\" (product Priorix, MMR: measles, mumps, rubella), so the brand mapping is not confirmed. The date 27/10/2026 should also be checked against the booklet, since it may be a future date or a typo.\"}"
+    }
+  ]
+}

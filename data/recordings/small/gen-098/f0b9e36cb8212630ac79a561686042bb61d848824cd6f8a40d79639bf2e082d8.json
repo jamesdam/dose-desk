@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2595,
+      "noCache": 2595,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 411,
+      "text": 411,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Y96pCZ7RyQBdVshVaci7G5",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The alias \\\"SRP Prioriks\\\" resolves only to a proposed (unconfirmed) alias for Priorix (measles, mumps, rubella). Please confirm the product. The date 14/10/2026 may also be a future date; please verify it.\"}"
+    }
+  ]
+}

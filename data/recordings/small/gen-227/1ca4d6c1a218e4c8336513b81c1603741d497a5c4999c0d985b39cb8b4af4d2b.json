@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2701,
+      "noCache": 2701,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 841,
+      "text": 841,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HrGJtJLTV59GezsA2gSp7j",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivaks 17/09/2026 Lot FM870M\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, varicella vaccine (Varivaks, lot FM870M, dated 17/09/2026). The alias \\\"Varivaks\\\" resolves to product VARIVAX (antigen: varicella), but the alias status is \\\"proposed\\\", not confirmed, so the product mapping should be checked before it is relied on. S1-L1 and S1-L2 are header lines and record no dose. The S2 line is a parent's recollection of an MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to follow up (for example, obtain the foreign clinic record) and is not entered as a dose. No other booklet dose lines exist, so no possible duplicate pairs were found.\"}"
+    }
+  ]
+}

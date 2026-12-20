@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2711,
+      "noCache": 2711,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 556,
+      "text": 556,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TiorhB4dUUVPXPVYAQR7Gv",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 20/10/2026 Lot FT578P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose: line 3, MMR Prioriks, dated 20/10/2026, lot FT578P. \\\"Prioriks\\\" resolves to the product Priorix (measles, mumps, rubella), but the alias is in \\\"proposed\\\" status, not confirmed, so the product name should be checked against the vaccine stock or label. The date is in the future relative to a typical record date and should be verified. The S2 source (parent recall) is empty, so there are no recalled doses to follow up. No possible duplicates were found, since there is only one dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

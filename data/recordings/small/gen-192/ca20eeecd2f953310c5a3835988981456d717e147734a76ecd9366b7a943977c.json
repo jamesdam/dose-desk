@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2701,
+      "noCache": 2701,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 868,
+      "text": 868,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01F6EwKtnMfdiUXgvT2ziZLy",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivaks 23/09/2026 Lot XN423N\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records one vaccine dose: a varicella dose on line S1-L3, Varivaks, dated 23/09/2026, lot XN423N. \\\"Varivaks\\\" resolves to the VARIVAX product (varicella antigen), but that alias is only marked \\\"proposed\\\", so the product mapping should be confirmed. The date 23/09/2026 should also be checked against today's date, since it may be a typo or a future date. S1-L1 and S1-L2 are header lines with no dose. The parent's recollection (S2-L1) of an MMR dose given abroad is not a recorded dose, so it is listed as a lead to follow up, not as an entry. No possible duplicates were found, since there is only one recorded dose.\"}"
+    }
+  ]
+}

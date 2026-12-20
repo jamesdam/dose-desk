@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 267,
+      "noCache": 267,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 271,
+      "text": 271,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Varivaks\", \"product\": \"VARIVAX\", \"reason\": \"\\\"Varivaks\\\" is a transliteration of the VARIVAX brand name, and \\\"Cacar air\\\" (chickenpox) confirms the varicella antigen.\"}"
+    }
+  ]
+}

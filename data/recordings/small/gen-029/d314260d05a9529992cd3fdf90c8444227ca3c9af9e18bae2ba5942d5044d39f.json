@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2695,
+      "noCache": 2695,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 376,
+      "text": 376,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014HCBnVMDDbTbDRS2tEr2Wk",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product alias \\\"Varivaks\\\" resolves only with status \\\"proposed\\\" (VARIVAX, varicella), not a confirmed mapping. Please confirm the product name and that the date 15/09/2026 is correct, since it may be a future date.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2685,
+      "noCache": 2685,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 707,
+      "text": 707,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019Mq78Egy1c1DaJUPnZRwu3",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 28/10/2026\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 28/10/2026\\\". The alias \\\"MMR Prioriks\\\" resolves to Priorix (measles, mumps, rubella), but its alias status is \\\"proposed\\\" (alias:Prioriks, version 1), not confirmed, so the product identification should be checked against the vaccine stock or label. The date 28/10/2026 is recorded as written; I did not verify it against the current date, so please confirm it is not a future-dated entry. S1-L1 and S1-L2 are header lines (name/ID, \\\"Rekod imunisasi\\\") and record no dose. S2 (parent recall) is empty, so there are no recalled doses to follow up. No possible duplicates were found, since only one dose line exists.\"}"
+    }
+  ]
+}

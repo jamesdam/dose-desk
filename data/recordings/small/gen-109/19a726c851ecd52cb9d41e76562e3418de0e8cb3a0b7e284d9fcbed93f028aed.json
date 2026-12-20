@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2605,
+      "noCache": 2605,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 348,
+      "text": 348,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YVCYbKDCZ1fqmJu7zExFQr",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product name \\\"Varivaks\\\" resolves only to a proposed alias (VARIVAX, varicella), not a confirmed one. Please verify the product and that the date 15/09/2026 is correct.\"}"
+    }
+  ]
+}

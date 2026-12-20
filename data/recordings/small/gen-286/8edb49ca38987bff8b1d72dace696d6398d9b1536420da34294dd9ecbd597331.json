@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3013,
+      "noCache": 3013,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 209,
+      "text": 209,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016StNTsvnU65jGuW4cT2UUq",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The alias \\\"Prioriks\\\" resolves only as a proposed (unconfirmed) alias for Priorix (measles, mumps, rubella). The date 23/10/2026 should be checked against the actual administration date, since it may be a future or mistyped date.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2687,
+      "noCache": 2687,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 656,
+      "text": 656,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01V5XohWZ9VY9VUYZEmjEtQD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivaks 20/09/2026 Lot SI387C\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, a varicella dose recorded as \\\"Varivaks\\\", dated 20/09/2026, lot SI387C. The alias \\\"Varivaks\\\" resolves to the product VARIVAX (antigen: varicella), but the alias status is \\\"proposed\\\", not confirmed, so the product mapping should be checked by a person. S1-L1 and S1-L2 are header lines (name/ID and title) and record no dose. S2 (parent recall) is empty, so there are no recalled doses to follow up. No possible duplicate pairs exist, since there is only one dose line. The schedule was not evaluated, so no verdict on schedule compliance is given.\"}"
+    }
+  ]
+}

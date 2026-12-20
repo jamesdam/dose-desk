@@ -15,7 +15,7 @@ It answers three questions a clinic asks:
 | Row in the [evaluation](evals/results.md) | Critical errors | Settled | Held | Escalated |
 | --- | --- | --- | --- | --- |
 | Code-read assessment (no model): code reads every booklet line | 0 | 125 | 175 | 0 |
-| Full system (variant 3): the AI reads, code decides | 0 | 124 | 171 | 5 |
+| Full system (variant 3): the AI reads, code decides | 0 | 124 | 169 | 7 |
 
 Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fictional customer and synthetic data. The demo replays hand-written AI replies, so it shows the rules and the safety boundary at work, not how good a model is.
 
@@ -61,11 +61,11 @@ pnpm demo
 
 - **Variant 1, a perfect record.** Variant 1 is rules on a structured record built from the ground truth, with no model.
 - **Code-read assessment, no model: 0 escalated.** In the code-read assessment, no model, 125 of 300 cases were settled, 0 escalated whole and the rest held for review, with no critical error (a wrong confident verdict).
-- **Full system, with the model: 5 escalated.** The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run. It assessed 295 of 300 cases and escalated 5 whole, with 0 critical errors, in 998 model calls costing about $0.50 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300.
+- **Full system, with the model: 7 escalated.** The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run, with the 30 cases [spec 017](docs/specs/017-model-proposals.md) changed recorded again. It assessed 293 of 300 cases and escalated 7 whole, with 0 critical errors, in 961 model calls costing about $0.49 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300.
 
 The 300 cases reuse 14 templates, so they are not 300 independent examples. The booklets mix three date formats (`22/09/2025`, `2025-09-22`, `22.09.2025`); [spec 014](docs/specs/014-date-formats.md) taught the parser the last two, which had escalated 60 cases whole ([a German booklet, read](docs/screenshots/case-gen-004-iso-dates.png)).
 
-The two rows differ in escalations because the code-read assessment assessed 5 cases that the model escalated as unreadable answers: in 5 of the model's 5 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
+The two rows differ in escalations because the code-read assessment assessed 7 cases that the model escalated as unreadable answers: in 7 of the model's 7 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
 
 ## Invariants
 

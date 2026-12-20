@@ -51,7 +51,7 @@ test('a mapping approval is dated by the server in Singapore time, marked simula
 test.each([
   ['a blank basis', { ...MMR_II, basis: '  ' }],
   ['another role', { ...MMR_II, role: 'senior nurse' }],
-  ['an unknown item', { ...MMR_II, item: { id: 'alias:Prioriks', version: 1 } }],
+  ['an unknown item', { ...MMR_II, item: { id: 'alias:Zentivax', version: 1 } }],
   ['an approved item', { ...MMR_II, item: { id: 'alias:Priorix', version: 1 } }],
   ['a stale version', { ...MMR_II, item: { id: 'alias:MMR-II', version: 2 } }],
   ['a proposed rule', { ...MMR_II, item: { id: 'P4', version: 1 } }],

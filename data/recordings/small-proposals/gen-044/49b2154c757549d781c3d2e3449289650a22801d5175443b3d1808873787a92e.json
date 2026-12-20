@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 263,
+      "noCache": 263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 219,
+      "text": 219,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"'Prioriks' is a likely misspelling of the table's product Priorix, and the 'MMR' prefix matches its measles, mumps and rubella antigens, so it is a proposed match for the medical lead to review.\"}"
+    }
+  ]
+}

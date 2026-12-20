@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2819,
+      "noCache": 2819,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 490,
+      "text": 490,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PV6QFfesevyLxvrfVyq1V2",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Prioriks 30/10/2026 Lot WU666A\"}], \"leads\": [], \"narrative\": \"The booklet has one vaccine dose, S1-L3: \\\"ROR Prioriks 30/10/2026 Lot WU666A\\\". The product alias \\\"ROR Prioriks\\\" resolves to Priorix (measles, mumps, rubella), but its alias status is \\\"proposed\\\", not confirmed, so the product mapping needs verification. The date 30/10/2026 should also be checked, since it may be mistyped or in the future. No S2 recalled doses were present, and no possible duplicates were found. A clarification request was logged for S1-L3. Lines S1-L1 and S1-L2 are header and identification lines, not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

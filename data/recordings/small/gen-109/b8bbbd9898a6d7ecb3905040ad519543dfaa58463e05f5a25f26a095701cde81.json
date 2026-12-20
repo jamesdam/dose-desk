@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2757,
+      "noCache": 2757,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 460,
+      "text": 460,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Bw8u8eK1D8Rixgfv2qtnGy",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivaks 15/09/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. Line 1 is the patient's name and ID (redacted), and line 2 is the heading \\\"Carnet de vaccination\\\". Line 3 records one varicella dose: \\\"Varicelle Varivaks 15/09/2026\\\". The product alias \\\"Varivaks\\\" resolves to VARIVAX (varicella), but its status is only \\\"proposed\\\", not confirmed, so the product identification should be checked. The date 15/09/2026 should also be verified, since I did not check it against the current date. I logged a clarification request for S1-L3. No recalled doses (S2) are present, and no possible duplicates were found because there is only one dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}
