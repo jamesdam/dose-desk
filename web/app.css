@@ -1,6 +1,6 @@
 /*
- * The one stylesheet entry. The screens not yet moved to shadcn/ui (spec 015 PRs B and C) keep screen.css in a layer of
- * its own, after Tailwind's base and before its utilities: it still beats the reset, and a utility still beats it.
+ * The one stylesheet entry. screen.css keeps the few element rules spec 013's tests read there, in a layer of its own
+ * after Tailwind's base and before its utilities: it still beats the reset, and a utility still beats it.
  */
 @layer theme, base, legacy, components, utilities;
 
@@ -9,43 +9,44 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import './screen.css' layer(legacy);
 
-/* DESIGN.md tokens under shadcn/ui's names: the stone neutrals, and the brand teal as primary and focus ring. */
+/* DESIGN.md tokens under shadcn/ui's names: zinc neutrals on a faintly cool ground, and one teal for action and focus. */
 :root {
   --radius: 0.625rem;
-  --background: #fafaf9;
-  --foreground: #1c1917;
+  --background: #f7f8f8;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #1c1917;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #0f5f6b;
+  --popover-foreground: #18181b;
+  --primary: #0f766e;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f4;
-  --secondary-foreground: #1c1917;
-  --muted: #f5f5f4;
-  --muted-foreground: #57534e;
-  --accent: #f5f5f4;
-  --accent-foreground: #1c1917;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #d6d3d1;
-  --input: #d6d3d1;
-  --ring: #0f5f6b;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #5f5f6a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #0f766e;
 
-  /* DESIGN.md status colours: text on tint, each pair at least 4.5:1. */
-  --status-counts: #166534;
-  --status-counts-tint: #dcfce7;
-  --status-does-not-count: #5b21b6;
-  --status-does-not-count-tint: #ede9fe;
-  --status-needs-review: #854d0e;
-  --status-needs-review-tint: #fef9c3;
-  --status-unsupported: #44403c;
-  --status-unsupported-tint: #e7e5e4;
-  --status-extraneous: #44403c;
-  --status-extraneous-tint: #f5f5f4;
-  --status-due: #0f5f6b;
-  --status-due-tint: #e0f2f1;
-  --status-undecided: #57534e;
+  /* DESIGN.md status colours: text on tint, each pair at least 4.5:1; the ring is the text colour, faint. */
+  --status-counts: #047857;
+  --status-counts-tint: #ecfdf5;
+  --status-does-not-count: #6d28d9;
+  --status-does-not-count-tint: #f5f3ff;
+  --status-needs-review: #92400e;
+  --status-needs-review-tint: #fef3c7;
+  --status-unsupported: #52525b;
+  --status-unsupported-tint: #f4f4f5;
+  --status-extraneous: #3f3f46;
+  --status-extraneous-tint: #ffffff;
+  --status-due: #0f766e;
+  --status-due-tint: #f0fdfa;
+  --status-undecided: #52525b;
   --status-undecided-tint: #ffffff;
+  --status-escalated: #334155;
+  --status-escalated-tint: #f1f5f9;
 }
 
 @theme inline {
@@ -55,6 +56,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --shadow-card: 0 1px 2px 0 rgb(24 24 27 / 0.04), 0 1px 3px 0 rgb(24 24 27 / 0.03);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -69,7 +71,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -87,6 +88,8 @@
   --color-due-tint: var(--status-due-tint);
   --color-undecided: var(--status-undecided);
   --color-undecided-tint: var(--status-undecided-tint);
+  --color-escalated: var(--status-escalated);
+  --color-escalated-tint: var(--status-escalated-tint);
 }
 
 @layer base {
@@ -95,6 +98,12 @@
   }
 
   body {
-    @apply bg-background font-sans text-foreground antialiased;
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+    /* Inter's single-storey a and open digits read calmer at small sizes. */
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  ::selection {
+    @apply bg-primary/15 text-foreground;
   }
 }

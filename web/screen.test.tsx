@@ -65,12 +65,8 @@ const confirmedOf = (verdicts: Assessed['verdicts'], line: string) =>
   verdicts.flatMap(({ because }, at) => (because.answers ?? []).flatMap((answer, a) => (answer.line === line ? [{ ...answer, at, a }] : []))).slice(0, 1);
 
 /** Each table's cells as the payload says they read, by line and antigen, independent of the screen's own paths. */
-function expectedTables({ assessment, knowledge, dueRelations }: CasePayload) {
+function expectedTables({ assessment, dueRelations }: CasePayload) {
   const { entries, verdicts, plan } = assessment as Assessed;
-  const wording = (id: string, version: number) => {
-    const item = knowledge.find(({ key }) => key.id === id && key.version === version);
-    return item && 'approval' in item ? item.approval.basis : '';
-  };
   return {
     entries: entries.map((entry) => [
       entry.line,
@@ -90,7 +86,8 @@ function expectedTables({ assessment, knowledge, dueRelations }: CasePayload) {
       'dose' in row ? `Dose ${row.dose}` : '',
       'earliest' in row ? day(row.earliest) + (dueRelations.find(({ antigen }) => antigen === row.antigen)?.relation ?? '') : '',
       ('vaccines' in row ? row.vaccines.join(', ') : '') +
-        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}. ${wording(id, version)}`).join('') : ''),
+        // A row names its flags; their wording is shown once, under the table.
+        ('flags' in row ? row.flags.map(({ id, version }) => `Flag: ${id} v${version}`).join('') : ''),
     ]),
   };
 }
@@ -470,9 +467,18 @@ test('withheld evidence says so and shows no line', async () => {
   expect(screen.queryByText('MMR Priorix 11 Feb 2025')).toBeNull();
 });
 
-// Review B-F1: a plan row shows each flag the engine set, with its id and version and the rule's approved wording,
-// beside the vaccines it qualifies; a row with no flag shows none.
+// Review B-F1: a plan row shows each flag the engine set, with its id and version, beside the vaccines it qualifies; a row
+// with no flag shows none. Spec 016: the rule's approved wording is shown once per plan, under the table, and each flagged
+// row's marker links to it.
 const R6_WORDING = 'NCIS: MMRV planned as dose 1 at 12-47 months is flagged for clinical advice and consent';
+
+/** The plan's flag notes, and the plan table's own text with its why-traces left out. */
+const planFlags = (screen: ReturnType<typeof render>) => {
+  const table = screen.getByRole('table', { name: 'Catch-up plan' }).cloneNode(true) as Element;
+  table.querySelectorAll('details').forEach((trace) => trace.remove());
+  const notes = within(screen.getByRole('region', { name: 'Assessment' })).getByRole('list', { name: 'Flags on this plan' });
+  return { notes: [...notes.querySelectorAll('li')].map((note) => note.textContent), table: table.textContent! };
+};
 
 test.each([
   ['lead-01', []],
@@ -486,8 +492,12 @@ test.each([
   for (const row of rows) {
     const vaccines = row.querySelectorAll('td')[3]!;
     expect(vaccines.textContent).toContain('MMRV');
-    expect(vaccines.textContent).toContain(`Flag: R6 v1. ${R6_WORDING}`);
+    const marker = within(vaccines as HTMLElement).getByRole('link', { name: 'Flag: R6 v1' });
+    expect(document.getElementById(marker.getAttribute('href')!.slice(1))!.textContent).toBe(`Flag: R6 v1. ${R6_WORDING}`);
   }
+  const { notes, table } = planFlags(screen);
+  expect(notes).toEqual([`Flag: R6 v1. ${R6_WORDING}`]);
+  expect(table).not.toContain(R6_WORDING);
 });
 
 test('routine-01: the varicella row, which the engine flags with nothing, shows no flag', async () => {
@@ -572,10 +582,11 @@ test.each([
       .map((row) => [row.querySelector('th')!.textContent, row.querySelectorAll('td')[3]!.textContent!]),
   );
   for (const antigen of ['measles', 'mumps', 'rubella']) {
-    expect(vaccines[antigen], antigen).toContain(`Flag: R6 v1. ${R6_WORDING} If MMRV is chosen, it also gives varicella dose 1.`);
+    expect(vaccines[antigen], antigen).toContain('Flag: R6 v1 If MMRV is chosen, it also gives varicella dose 1.');
   }
-  expect(vaccines.varicella).toContain(`Flag: R6 v1. ${R6_WORDING}`);
+  expect(vaccines.varicella).toContain('Flag: R6 v1');
   expect(vaccines.varicella).not.toContain('If MMRV is chosen');
+  expect(planFlags(screen).notes).toEqual([`Flag: R6 v1. ${R6_WORDING}`]);
 });
 
 // Spec 013 check 13 (review 2 F2): each recollection the plan ignores shows in its own masked wording, so a recall and an

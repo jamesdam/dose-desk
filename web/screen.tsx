@@ -1,4 +1,4 @@
-import { ClipboardCheck, FileText, Info, ListChecks, type LucideIcon } from 'lucide-react';
+import { Cake, CalendarDays, ClipboardCheck, FileText, Flag, Info, ListChecks, MessageSquareQuote, type LucideIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import type {
   ApprovalRecord,
@@ -54,23 +54,26 @@ const Masked = ({ text }: { text: string }) =>
     </span>
   ));
 
-const SUBHEADING = 'mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase';
+const SUBHEADING = 'text-[0.8125rem] font-semibold tracking-tight';
 
 function Lines({ source, lines, marked }: { source: 'S1' | 'S2'; lines: readonly (Line | RecollectionLine)[]; marked: Marked }) {
   return (
-    <ol className="divide-y overflow-hidden rounded-md border font-mono text-sm">
+    <ol className="divide-y divide-border/70 overflow-hidden rounded-lg border bg-card font-mono text-[0.8125rem]">
       {lines.map((line, index) => (
         <li
           key={line.id}
           id={line.id}
           aria-current={marked.has(line.id) || undefined}
           // DESIGN.md source spans: a marked line has a 2 px brand underline on a tint, never yellow.
-          className="flex scroll-mt-24 gap-2.5 px-2.5 py-1.5 aria-[current=true]:bg-due-tint aria-[current=true]:[&>code]:underline aria-[current=true]:[&>code]:decoration-primary aria-[current=true]:[&>code]:decoration-2 aria-[current=true]:[&>code]:underline-offset-4"
+          className="flex scroll-mt-28 transition-colors duration-150 aria-[current=true]:bg-due-tint aria-[current=true]:[&>code]:underline aria-[current=true]:[&>code]:decoration-primary aria-[current=true]:[&>code]:decoration-2 aria-[current=true]:[&>code]:underline-offset-4 aria-[current=true]:[&>span]:font-semibold aria-[current=true]:[&>span]:text-primary motion-reduce:transition-none"
         >
-          <span title={lineName(line.id)} className="w-10 shrink-0 text-xs leading-5 text-muted-foreground select-none">
+          <span
+            title={lineName(line.id)}
+            className="w-15 shrink-0 border-r border-border/70 bg-muted/40 px-2 py-2 text-[0.6875rem] leading-5 whitespace-nowrap text-muted-foreground tabular-nums select-none"
+          >
             {line.id}
           </span>{' '}
-          <code className="min-w-0 leading-5" data-path={`sources.${source}.${index}.text`}>
+          <code className="min-w-0 px-3 py-2 leading-5" data-path={`sources.${source}.${index}.text`}>
             <Masked text={line.text} />
           </code>
         </li>
@@ -82,17 +85,21 @@ function Lines({ source, lines, marked }: { source: 'S1' | 'S2'; lines: readonly
 function Evidence({ sources, marked }: Pick<CasePayload, 'sources'> & { marked: Marked }) {
   if ('withheld' in sources) return <p className="text-muted-foreground">Evidence withheld: an identity value was found.</p>;
   return (
-    <>
-      <h3 className={SUBHEADING}>Booklet</h3>
-      <p className="mb-2 text-sm text-muted-foreground">Names and IDs are hidden from the AI model.</p>
-      <Lines source="S1" lines={sources.S1} marked={marked} />
+    <div className="grid gap-5">
+      <div className="grid gap-2">
+        <div>
+          <h3 className={SUBHEADING}>Booklet</h3>
+          <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">Names and IDs are hidden from the AI model.</p>
+        </div>
+        <Lines source="S1" lines={sources.S1} marked={marked} />
+      </div>
       {sources.S2 && (
-        <>
-          <h3 className={cn(SUBHEADING, 'mt-5')}>Parent's recollection</h3>
+        <div className="grid gap-2">
+          <h3 className={SUBHEADING}>Parent's recollection</h3>
           <Lines source="S2" lines={sources.S2} marked={marked} />
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -117,7 +124,7 @@ function Steps({ payload, answers, asked, pending, failures, onConfirm, onUndo }
   const lines = [...new Set([...asked.keys(), ...current])];
   return (
     <>
-      <ol className="list-decimal space-y-1.5 ps-5 marker:text-muted-foreground">
+      <ol className="grid gap-2.5 leading-5 [counter-reset:step] [&>li]:relative [&>li]:ps-8 [&>li]:[counter-increment:step] [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-0 [&>li]:before:grid [&>li]:before:size-5 [&>li]:before:place-items-center [&>li]:before:rounded-full [&>li]:before:bg-muted [&>li]:before:text-[0.6875rem] [&>li]:before:font-semibold [&>li]:before:text-muted-foreground [&>li]:before:ring-1 [&>li]:before:ring-border [&>li]:before:content-[counter(step)] [&>li]:before:ring-inset">
         <li>
           Read the booklet: entries{' '}
           {assessment.entries.map((entry, at) => (
@@ -162,7 +169,7 @@ function Confirmed({ assessment, line }: { assessment: Extract<Assessment, { kin
   );
   return (
     settled && (
-      <span className="mt-1 block text-sm font-medium">
+      <span className="mt-1.5 flex w-fit items-center gap-1 rounded-md bg-due-tint px-1.5 py-0.5 text-xs font-medium text-due ring-1 ring-due/20 ring-inset">
         {' '}
         Confirmed <When path={settled.path} value={settled.answer.reading} />
       </span>
@@ -171,91 +178,126 @@ function Confirmed({ assessment, line }: { assessment: Extract<Assessment, { kin
 }
 
 // shadcn/ui's Table, with the caption as the table's title and cells that wrap and align to the top of their row.
+// shadcn/ui's Table in a bordered frame: the caption is the frame's title bar, the column heads a muted band.
+const FRAME = 'overflow-hidden rounded-lg border bg-card';
 const TABLE =
-  'caption-top max-lg:text-sm lg:text-[0.9375rem] [&_th]:max-lg:px-1 [&_td]:max-lg:px-1 mb-0 [&_thead_th]:max-lg:whitespace-normal [&_[data-slot=badge]]:whitespace-nowrap';
-const CAPTION = 'mt-0 mb-2 text-left text-base font-semibold text-foreground';
+  'caption-top max-sm:text-[0.8125rem] [&_th]:max-lg:px-2 [&_td]:max-lg:px-2 [&_th]:max-sm:px-1 [&_td]:max-sm:px-1 [&_tr>*:first-child]:max-sm:ps-2.5 [&_thead_th]:max-lg:whitespace-normal [&_[data-slot=badge]]:whitespace-nowrap [&_thead_tr]:bg-muted/50 [&_thead_th]:h-9 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted-foreground';
+const CAPTION = 'm-0 border-b px-3 py-2.5 text-left text-sm font-semibold text-foreground';
 const ROW = 'hover:bg-transparent';
-const ROW_HEAD = 'h-auto py-2.5 align-top font-medium';
-const LINE = cn(ROW_HEAD, 'font-mono text-sm');
-const CELL = 'py-2.5 align-top whitespace-normal';
+const ROW_HEAD = 'h-auto px-3 py-3 align-top font-medium';
+const LINE = cn(ROW_HEAD, 'font-mono text-[0.8125rem] text-muted-foreground');
+const CELL = 'px-3 py-3 align-top whitespace-normal';
 
 type Rows = Pick<CasePayload, 'knowledge' | 'approvals' | 'child'> & { assessment: Extract<Assessment, { kind: 'assessed' }>; marking: Marking };
 
 function Verdicts({ assessment, knowledge, approvals, child, marking }: Rows) {
   return (
-    <Table className={TABLE}>
-      <TableCaption className={CAPTION}>Doses on the record</TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">Line</TableHead>
-          <TableHead scope="col">Product</TableHead>
-          <TableHead scope="col">Date as read</TableHead>
-          <TableHead scope="col">Status per antigen</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {assessment.entries.map((entry, index) => (
-          <TableRow key={entry.line} className={ROW}>
-            <TableHead scope="row" className={LINE}>
-              {entry.line}
-            </TableHead>
-            <TableCell className={CELL}>{'product' in entry ? entry.product.id : entry.policy.id}</TableCell>
-            <TableCell className={CELL}>
-              {entry.readings.map((reading, at) => (
-                <span key={reading}>
-                  {at > 0 && ' or '}
-                  <When path={`assessment.entries.${index}.readings.${at}`} value={reading} />
-                </span>
-              ))}
-              <Confirmed assessment={assessment} line={entry.line} />
-            </TableCell>
-            <TableCell className={CELL}>
-              <ul className="grid gap-1.5">
-                {'status' in entry && (
-                  <li>
-                    <StatusLabel path={`assessment.entries.${index}.status`} status={entry.status} />
-                  </li>
-                )}
-                {assessment.verdicts.map(
-                  (verdict, at) =>
-                    verdict.line === entry.line && (
-                      <li key={verdict.antigen}>
-                        <Trace
-                          summary={
-                            <>
-                              {verdict.antigen} <StatusLabel path={`assessment.verdicts.${at}.status`} status={verdict.status} />
-                            </>
-                          }
-                          path={`assessment.verdicts.${at}`}
-                          because={verdict.because}
-                          alternatives={verdict.status === 'needs_review' ? verdict.alternatives : []}
-                          antigens={'antigens' in entry ? entry.antigens : []}
-                          knowledge={knowledge}
-                          approvals={approvals}
-                          child={child}
-                          row={verdictRow(verdict)}
-                          marking={marking}
-                        />
-                      </li>
-                    ),
-                )}
-              </ul>
-            </TableCell>
+    <div className={FRAME}>
+      <Table className={TABLE}>
+        <TableCaption className={CAPTION}>Doses on the record</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Line</TableHead>
+            <TableHead scope="col">Product</TableHead>
+            <TableHead scope="col">Date as read</TableHead>
+            <TableHead scope="col">Status per antigen</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {assessment.entries.map((entry, index) => (
+            <TableRow key={entry.line} className={ROW}>
+              <TableHead scope="row" className={LINE}>
+                {entry.line}
+              </TableHead>
+              <TableCell className={CELL}>{'product' in entry ? entry.product.id : entry.policy.id}</TableCell>
+              <TableCell className={CELL}>
+                {entry.readings.map((reading, at) => (
+                  <span key={reading}>
+                    {at > 0 && ' or '}
+                    <When path={`assessment.entries.${index}.readings.${at}`} value={reading} />
+                  </span>
+                ))}
+                <Confirmed assessment={assessment} line={entry.line} />
+              </TableCell>
+              <TableCell className={CELL}>
+                <ul className="grid gap-2">
+                  {'status' in entry && (
+                    <li>
+                      <StatusLabel path={`assessment.entries.${index}.status`} status={entry.status} />
+                    </li>
+                  )}
+                  {assessment.verdicts.map(
+                    (verdict, at) =>
+                      verdict.line === entry.line && (
+                        <li key={verdict.antigen}>
+                          <Trace
+                            summary={
+                              <>
+                                <span className="inline-block lg:min-w-16">{verdict.antigen}</span>{' '}
+                                <StatusLabel path={`assessment.verdicts.${at}.status`} status={verdict.status} />
+                              </>
+                            }
+                            path={`assessment.verdicts.${at}`}
+                            because={verdict.because}
+                            alternatives={verdict.status === 'needs_review' ? verdict.alternatives : []}
+                            antigens={'antigens' in entry ? entry.antigens : []}
+                            knowledge={knowledge}
+                            approvals={approvals}
+                            child={child}
+                            row={verdictRow(verdict)}
+                            marking={marking}
+                          />
+                        </li>
+                      ),
+                  )}
+                </ul>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }
 
-/** A flag the engine set on a plan row: the rule's id and version, and the wording it was approved with. */
-function Flag({ flag, knowledge }: { flag: KnowledgeRef; knowledge: readonly CitedItem[] }) {
-  const at = knowledge.findIndex(({ key }) => key.id === flag.id && key.version === flag.version);
-  const item = knowledge[at];
+const flagId = ({ id, version }: KnowledgeRef) => `flag-${id}-v${version}`;
+
+/** A flag the engine set on a plan row, as the row shows it: the rule's id and version, linking to its wording under the table. */
+const FlagMarker = ({ flag }: { flag: KnowledgeRef }) => (
+  <a
+    href={`#${flagId(flag)}`}
+    className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground ring-1 ring-border ring-inset hover:bg-accent hover:ring-input"
+  >
+    <Flag aria-hidden className="size-3 text-muted-foreground" />
+    Flag: {flag.id} v{flag.version}
+  </a>
+);
+
+/**
+ * Each rule that flags a plan row, with the wording it was approved with, once for the whole plan: the same sentence on
+ * every row it flags would bury the rows (spec 016).
+ */
+function FlagNotes({ plan, knowledge }: { plan: readonly Plan[]; knowledge: readonly CitedItem[] }) {
+  const flags = [...new Map(plan.flatMap((row) => ('flags' in row ? row.flags : [])).map((flag) => [flagId(flag), flag])).values()];
+  if (flags.length === 0) return null;
   return (
-    <span className="text-muted-foreground">
-      Flag: {flag.id} v{flag.version}. {item && 'approval' in item && <span data-path={`knowledge.${at}.approval.basis`}>{item.approval.basis}</span>}
-    </span>
+    <ul aria-label="Flags on this plan" className="grid gap-1.5 border-t bg-muted/30 px-3 py-2.5 text-[0.8125rem] text-muted-foreground">
+      {flags.map((flag) => {
+        const at = knowledge.findIndex(({ key }) => key.id === flag.id && key.version === flag.version);
+        const item = knowledge[at];
+        return (
+          <li key={flagId(flag)} id={flagId(flag)} className="flex scroll-mt-28 items-start gap-1.5">
+            <Flag aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              <span className="font-medium text-foreground">
+                Flag: {flag.id} v{flag.version}.
+              </span>{' '}
+              {item && 'approval' in item && <span data-path={`knowledge.${at}.approval.basis`}>{item.approval.basis}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -280,71 +322,75 @@ function AlsoDoseOne({ plans }: { plans: readonly Plan[] }) {
 
 function Plans({ assessment, knowledge, approvals, child, dueRelations, marking }: Rows & Pick<CasePayload, 'dueRelations'>) {
   return (
-    <Table className={TABLE}>
-      <TableCaption className={CAPTION}>Catch-up plan</TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">Antigen</TableHead>
-          <TableHead scope="col">Status</TableHead>
-          <TableHead scope="col">Next dose</TableHead>
-          <TableHead scope="col">Earliest</TableHead>
-          <TableHead scope="col">Vaccines</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {assessment.plan.map((plan, index) => (
-          <TableRow key={plan.antigen} className={ROW}>
-            <TableHead scope="row" className={ROW_HEAD}>
-              {plan.antigen}
-            </TableHead>
-            <TableCell className={CELL}>
-              <Trace
-                summary={<StatusLabel path={`assessment.plan.${index}.status`} status={plan.status} />}
-                path={`assessment.plan.${index}`}
-                because={plan.because}
-                knowledge={knowledge}
-                approvals={approvals}
-                child={child}
-                row={planRow(plan)}
-                marking={marking}
-              />
-            </TableCell>
-            <TableCell className={cn(CELL, 'whitespace-nowrap')}>{'dose' in plan && `Dose ${plan.dose}`}</TableCell>
-            <TableCell className={CELL}>
-              {'earliest' in plan && (
-                <>
-                  <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />
-                  {dueRelations.map(
-                    ({ antigen, relation }, at) =>
-                      antigen === plan.antigen && (
-                        <p key={antigen} className="mt-1 text-sm text-muted-foreground" data-path={`dueRelations.${at}.relation`}>
-                          {relation}
-                        </p>
-                      ),
-                  )}
-                  {proposedIn(plan.because, knowledge, approvals).map(({ at, id }) => (
-                    <p key={id} className="proposed mt-1 text-sm text-muted-foreground">
-                      <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} /> is the earliest date that works under both readings of proposed
-                      rule <span data-path={`knowledge.${at}.key.id`}>{id}</span>. <span data-path={`knowledge.${at}.key.id`}>{id}</span> is awaiting approval.
+    <div className={FRAME}>
+      <Table className={TABLE}>
+        <TableCaption className={CAPTION}>Catch-up plan</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">Antigen</TableHead>
+            <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col">Next dose</TableHead>
+            <TableHead scope="col">Earliest</TableHead>
+            <TableHead scope="col">Vaccines</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {assessment.plan.map((plan, index) => (
+            <TableRow key={plan.antigen} className={ROW}>
+              <TableHead scope="row" className={ROW_HEAD}>
+                {plan.antigen}
+              </TableHead>
+              <TableCell className={CELL}>
+                <Trace
+                  summary={<StatusLabel path={`assessment.plan.${index}.status`} status={plan.status} />}
+                  path={`assessment.plan.${index}`}
+                  because={plan.because}
+                  knowledge={knowledge}
+                  approvals={approvals}
+                  child={child}
+                  row={planRow(plan)}
+                  marking={marking}
+                />
+              </TableCell>
+              <TableCell className={cn(CELL, 'whitespace-nowrap')}>{'dose' in plan && `Dose ${plan.dose}`}</TableCell>
+              <TableCell className={CELL}>
+                {'earliest' in plan && (
+                  <>
+                    <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />
+                    {dueRelations.map(
+                      ({ antigen, relation }, at) =>
+                        antigen === plan.antigen && (
+                          <p key={antigen} className="mt-1 text-sm text-muted-foreground" data-path={`dueRelations.${at}.relation`}>
+                            {relation}
+                          </p>
+                        ),
+                    )}
+                    {proposedIn(plan.because, knowledge, approvals).map(({ at, id }) => (
+                      <p key={id} className="proposed mt-1 text-sm text-muted-foreground">
+                        <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} /> is the earliest date that works under both readings of
+                        proposed rule <span data-path={`knowledge.${at}.key.id`}>{id}</span>. <span data-path={`knowledge.${at}.key.id`}>{id}</span> is awaiting
+                        approval.
+                      </p>
+                    ))}
+                  </>
+                )}
+              </TableCell>
+              <TableCell className={CELL}>
+                {'vaccines' in plan && plan.vaccines.join(', ')}
+                {'flags' in plan &&
+                  plan.flags.map((flag) => (
+                    <p key={flag.id} className="mt-1.5 text-sm">
+                      <FlagMarker flag={flag} />
+                      {flag.id === CONSENT_RULE && plan.dose !== 1 && <AlsoDoseOne plans={assessment.plan} />}
                     </p>
                   ))}
-                </>
-              )}
-            </TableCell>
-            <TableCell className={CELL}>
-              {'vaccines' in plan && plan.vaccines.join(', ')}
-              {'flags' in plan &&
-                plan.flags.map((flag) => (
-                  <p key={flag.id} className="mt-1 text-sm">
-                    <Flag flag={flag} knowledge={knowledge} />
-                    {flag.id === CONSENT_RULE && plan.dose !== 1 && <AlsoDoseOne plans={assessment.plan} />}
-                  </p>
-                ))}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <FlagNotes plan={assessment.plan} knowledge={knowledge} />
+    </div>
   );
 }
 
@@ -352,9 +398,12 @@ function Plans({ assessment, knowledge, approvals, child, dueRelations, marking 
 function Recollections({ leads, sources }: { leads: readonly string[]; sources: CasePayload['sources'] }) {
   const lines = 'withheld' in sources ? [] : (sources.S2 ?? []);
   return (
-    <div className="lead-note rounded-md border border-dashed bg-muted/40 p-3 text-sm">
-      <p className="font-medium">The plan does not use a parent's recollection. Ask the family for that clinic's record.</p>
-      <ul className="mt-1.5 grid gap-1 text-muted-foreground">
+    <div className="lead-note rounded-lg border border-dashed border-input bg-card p-3.5">
+      <p className="flex items-start gap-2 font-medium">
+        <MessageSquareQuote aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        The plan does not use a parent's recollection. Ask the family for that clinic's record.
+      </p>
+      <ul className="mt-1.5 grid gap-1 ps-6 text-muted-foreground">
         {leads.map((lead) => {
           const at = lines.findIndex(({ id }) => id === lead);
           return (
@@ -387,7 +436,7 @@ function Result({
 }: Pick<CasePayload, 'assessment' | 'knowledge' | 'approvals' | 'child' | 'dueRelations' | 'sources'> & { marking: Marking }) {
   if (assessment.kind === 'escalated') return <Escalation assessment={assessment} />;
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-5">
       <Limits assessment={assessment} />
       <Verdicts assessment={assessment} knowledge={knowledge} approvals={approvals} child={child} marking={marking} />
       {assessment.leads && <Recollections leads={assessment.leads} sources={sources} />}
@@ -404,19 +453,28 @@ function linesOf(assessment: Assessment, open: ReadonlySet<string>): LineId[] {
   );
 }
 
-const FACT = 'text-sm text-muted-foreground [&>time]:font-medium [&>time]:text-foreground';
+const FACT = 'flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground [&>time]:font-medium [&>time]:text-foreground [&>time]:tabular-nums';
+const FACT_ICON = 'size-3.5 shrink-0';
 
 /** One of the screen's three columns: a card that is a region named by its heading. */
-function Column({ id, title, icon: Icon, children }: { id: string; title: string; icon: LucideIcon; children: ReactNode }) {
+function Column({ id, title, icon: Icon, primary = false, children }: { id: string; title: string; icon: LucideIcon; primary?: boolean; children: ReactNode }) {
   return (
-    <Card role="region" aria-labelledby={id} className="min-w-0 gap-4 py-5">
-      <CardHeader className="px-3 lg:px-4">
-        <h2 id={id} className="flex items-center gap-2 text-base font-semibold tracking-normal normal-case">
-          <Icon className="size-4 text-primary" aria-hidden />
+    <Card role="region" aria-labelledby={id} className="min-w-0 gap-0 py-0 shadow-card">
+      <CardHeader className="flex items-center gap-2.5 border-b px-3 py-3 sm:px-4 [.border-b]:pb-3">
+        <span
+          aria-hidden
+          className={cn(
+            'grid size-7 place-items-center rounded-md ring-1 ring-inset',
+            primary ? 'bg-primary/10 text-primary ring-primary/15' : 'bg-muted text-muted-foreground ring-border',
+          )}
+        >
+          <Icon className="size-4" />
+        </span>
+        <h2 id={id} className="text-sm font-semibold tracking-tight">
           {title}
         </h2>
       </CardHeader>
-      <CardContent className="px-3 lg:px-4">{children}</CardContent>
+      <CardContent className="px-2 py-3 sm:p-4">{children}</CardContent>
     </Card>
   );
 }
@@ -482,29 +540,34 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
   const marked = new Set([...linesOf(shown.assessment, open), ...(pointed ? [pointed] : [])]);
   return (
     <>
-      <header className="z-10 flex max-lg:static lg:sticky lg:top-0 flex-wrap items-center gap-x-6 gap-y-2 border-b bg-card px-4 py-2.5">
-        <h1 className="text-lg font-semibold tracking-tight">
-          Case <span className="font-mono">{caseId}</span>
-        </h1>
-        <p className={FACT}>
-          Visit date: <When path="child.visit" value={shown.child.visit} />
-        </p>
-        <p className={FACT}>
-          Date of birth: <When path="child.dob" value={shown.child.dob} />
-        </p>
-        <p className="flex items-center gap-2 rounded-md bg-muted px-2.5 py-1 text-sm text-muted-foreground lg:ml-auto">
-          <Info className="size-4 shrink-0" aria-hidden />
-          {LIMITS}
-        </p>
+      <header className="z-10 border-b bg-card/95 px-4 py-3 backdrop-blur-sm max-lg:static lg:sticky lg:top-0 lg:px-6">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <h1 className="text-lg font-semibold tracking-tight">
+            Case <span className="font-mono text-[1.0625rem] font-medium">{caseId}</span>
+          </h1>
+          <span aria-hidden className="hidden h-5 w-px bg-border sm:block" />
+          <p className={FACT}>
+            <CalendarDays aria-hidden className={FACT_ICON} />
+            Visit date: <When path="child.visit" value={shown.child.visit} />
+          </p>
+          <p className={FACT}>
+            <Cake aria-hidden className={FACT_ICON} />
+            Date of birth: <When path="child.dob" value={shown.child.dob} />
+          </p>
+          <p className="flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-1.5 text-[0.8125rem] text-muted-foreground lg:ml-auto">
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            {LIMITS}
+          </p>
+        </div>
       </header>
-      <main className="case items-start max-lg:px-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1.95fr)]">
+      <main className="case items-start gap-3 p-2 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_minmax(0,1.95fr)] lg:gap-5 lg:p-6">
         <Column id="evidence" title="Evidence" icon={FileText}>
           <Evidence sources={shown.sources} marked={marked} />
         </Column>
-        <Column id="steps" title="Steps" icon={ListChecks}>
+        <Column id="steps" title="Steps" icon={ListChecks} primary>
           <Steps payload={shown} answers={answers} asked={asked} pending={rerun === 'pending'} failures={failures} onConfirm={confirm} onUndo={undo} />
           {(rerun === 'refused' || rerun === 'unreachable') && (
-            <Alert className="mt-4 border-needs-review/40 bg-needs-review-tint">
+            <Alert className="mt-4 border-needs-review/25 bg-needs-review-tint text-needs-review">
               <Info />
               <AlertDescription className="text-foreground">
                 The answer was not saved. {rerun === 'unreachable' ? 'The server could not be reached' : 'The server could not assess it'}; try again.
@@ -514,7 +577,8 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </Column>
         <Column id="assessment" title="Assessment" icon={ClipboardCheck}>
           {shown.reader === 'code' && (
-            <p className="mb-4 text-sm text-muted-foreground">
+            <p className="mb-4 flex items-start gap-2 text-[0.8125rem] text-muted-foreground">
+              <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
               Assessed by the rules alone, without the AI model. Simulated approvals made on the operations page are not included.
             </p>
           )}
