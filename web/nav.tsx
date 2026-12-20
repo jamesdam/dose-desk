@@ -18,7 +18,7 @@ function Nav() {
   return (
     <div className="border-b bg-card">
       <nav className="flex h-14 items-center gap-1 px-4 lg:px-6" aria-label="Dose Desk">
-        <a className="mr-3 flex items-center gap-2.5 rounded-md text-[0.9375rem] tracking-tight" href="/">
+        <a className="mr-3 flex h-10 items-center gap-2.5 rounded-md text-[0.9375rem] tracking-tight" href="/">
           <span aria-hidden className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground shadow-sm">
             <ClipboardCheck className="size-4" strokeWidth={2.25} />
           </span>

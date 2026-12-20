@@ -337,7 +337,7 @@ function ApproveForm({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="lg" className="focus-visible:ring-offset-2" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
+        <Button type="submit" size="lg" disabled={missing || pending} aria-describedby={missing ? help : undefined}>
           {pending ? (
             <>
               <LoaderCircle aria-hidden className="animate-spin" /> Approving…
