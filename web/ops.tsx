@@ -313,7 +313,7 @@ function ApproveForm({
             id={roleField}
             value={role}
             onChange={(event) => setRole(event.target.value)}
-            className="h-10 w-full appearance-none rounded-md border border-input bg-background pr-9 pl-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 w-full appearance-none rounded-md border border-input bg-card pr-9 pl-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20"
           >
             <option value="">Choose a role</option>
             <option value="medical lead">medical lead</option>
@@ -330,7 +330,7 @@ function ApproveForm({
           rows={2}
           maxLength={basisLimit}
           aria-describedby={limit}
-          className="bg-background"
+          className="bg-card"
         />
         <span id={limit} className="text-xs text-muted-foreground">
           At most <Fact path="basisLimit" value={String(basisLimit)} /> characters

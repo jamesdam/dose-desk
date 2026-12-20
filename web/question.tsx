@@ -74,7 +74,7 @@ export function QuestionForm({
 }) {
   const effects = effectsOf(asked, question);
   return (
-    <Card className="mt-5 gap-0 overflow-hidden border-primary/35 py-0 shadow-md ring-4 shadow-primary/5 ring-primary/[0.06]">
+    <Card className="mt-5 gap-0 overflow-hidden border-primary/30 py-0 shadow-sm">
       <form
         className="question p-4 lg:p-5"
         // A different answer sent, or a failed rerun, is a new form: the radios show the saved answer and an undone one leaves none chosen.
@@ -94,7 +94,7 @@ export function QuestionForm({
               // DESIGN.md "Question": large native radios, each answer an equal target, "I don't know" included.
               <label
                 key={answer}
-                className="grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 rounded-lg border bg-card px-3.5 py-3 text-[0.9375rem] font-medium shadow-xs transition-[background-color,border-color,box-shadow] duration-150 hover:border-input hover:bg-muted/40 has-checked:border-primary has-checked:bg-due-tint has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none [&>.effect]:col-start-2 [&>.effect]:text-[0.8125rem] [&>.effect]:leading-6 [&>.effect]:font-normal [&>.effect]:text-muted-foreground"
+                className="grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 rounded-lg border bg-card px-3.5 py-3 text-[0.9375rem] font-medium shadow-xs transition-[background-color,border-color,box-shadow] duration-150 hover:border-input hover:bg-muted/40 has-checked:border-primary has-checked:bg-primary/[0.04] has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/20 motion-reduce:transition-none [&>.effect]:col-start-2 [&>.effect]:text-[0.8125rem] [&>.effect]:leading-6 [&>.effect]:font-normal [&>.effect]:text-muted-foreground"
               >
                 <input
                   type="radio"
@@ -102,7 +102,7 @@ export function QuestionForm({
                   value={answer}
                   required
                   defaultChecked={answer === sent}
-                  className="size-[1.125rem] accent-primary outline-none"
+                  className="size-4 shrink-0 appearance-none rounded-full border border-input bg-card shadow-xs outline-none transition-[border-width,border-color] duration-150 checked:border-[5px] checked:border-primary motion-reduce:transition-none"
                 />{' '}
                 {isDate(answer) ? (
                   <When path={`${root}assessment.question.answers.${at}`} value={answer} />
