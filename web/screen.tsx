@@ -353,7 +353,7 @@ function Plans({ assessment, knowledge, approvals, child, dueRelations, marking 
                 />
               </TableCell>
               <TableCell className={cn(CELL, 'whitespace-nowrap')}>{'dose' in plan && `Dose ${plan.dose}`}</TableCell>
-              <TableCell className={CELL}>
+              <TableCell className={cn(CELL, 'min-w-26')}>
                 {'earliest' in plan && (
                   <>
                     <When path={`assessment.plan.${index}.earliest`} value={plan.earliest} />
