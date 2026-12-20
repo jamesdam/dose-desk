@@ -8,10 +8,25 @@ import { leaks } from '../agent/mask.ts';
 import { qualityOf } from '../data/quality.ts';
 import { approvalsFrom } from '../decide/approvals.ts';
 import { InputError } from '../decide/inputs.ts';
+import { POLICIES } from '../knowledge/policies.ts';
 import { ALIASES, PRODUCTS, type Alias } from '../knowledge/products.ts';
+import { RULES } from '../knowledge/rules.ts';
 import { assessByCode, readIdentity } from '../run.ts';
 import { bodyOf, declaresJson, TooLarge } from './api.ts';
-import type { ApprovalRecord, Assessment, CaseList, CaseStatus, HeldReason, IsoDate, KnowledgeRef, OpsPayload, Quality } from '../types.ts';
+import type {
+  ApprovalRecord,
+  Assessment,
+  CaseList,
+  CaseStatus,
+  HeldReason,
+  IsoDate,
+  KnowledgeEntry,
+  KnowledgeItem,
+  KnowledgeRef,
+  OpsPayload,
+  Quality,
+  Rule,
+} from '../types.ts';
 
 const STATUSES: readonly CaseStatus[] = ['settled', 'needs_review', 'escalated'];
 
@@ -74,6 +89,31 @@ function proposalOf(item: KnowledgeRef) {
   return { proposal: { by: 'model' as const, product: product.key.id, antigens: product.antigens, reason, evidence, lines: evidence.length } };
 }
 
+/** Every rule, product, name and policy, in the tables' order, each with the cases it holds while proposed (spec 018). */
+function knowledgeList(held: readonly (HeldReason & CaseList)[]): KnowledgeEntry[] {
+  const holds = (item: KnowledgeRef) =>
+    held.find((reason) => reason.reason === 'awaiting_approval' && reason.item.id === item.id && reason.item.version === item.version)?.count ?? 0;
+  const entry = (kind: KnowledgeEntry['kind'], item: KnowledgeItem): KnowledgeEntry =>
+    item.status === 'approved'
+      ? { item: item.key, kind, status: 'approved', note: item.approval.basis, cites: [...new Set(item.sources.map(({ ref }) => ref))], holds: holds(item.key) }
+      : { item: item.key, kind, status: 'proposed', note: item.silence, cites: [], holds: holds(item.key) };
+  const rules: readonly Rule[] = Object.values(RULES);
+  const aliases: readonly Alias[] = Object.values(ALIASES);
+  return [
+    ...rules.map((rule) => (rule.status === 'proposed' ? { ...entry('rule', rule), proposes: rule.proposes, cites: rule.precedents } : entry('rule', rule))),
+    ...Object.values(PRODUCTS).map((product) => entry('product', product)),
+    ...aliases.map((alias) => (alias.proposal === undefined ? entry('name', alias) : { ...entry('name', alias), by: alias.proposal.by })),
+    ...Object.values(POLICIES).map((policy): KnowledgeEntry => ({
+      item: policy.key,
+      kind: 'policy',
+      status: 'policy',
+      note: policy.source,
+      cites: [],
+      holds: 0,
+    })),
+  ];
+}
+
 const listOf = <Item = string>(cases: readonly Item[]) => ({ count: cases.length, cases });
 
 type Assessed = { readonly row: Row; readonly status: CaseStatus; readonly reasons: readonly HeldReason[]; readonly quality: Quality };
@@ -132,6 +172,7 @@ export async function opsPayload(submitted: readonly ApprovalRecord[], { cases }
     totals,
     held,
     awaiting: held.filter((reason) => reason.reason === 'awaiting_approval').map((reason) => ({ ...reason, ...proposalOf(reason.item) })),
+    knowledge: knowledgeList(held),
     recordProblems: PROBLEMS.map((field) => ({ field, ...idsWhere((one) => one.quality[field].length > 0) })),
     time: {
       assumptions: STATUSES.map((status) => ({ status, minutes: MINUTES[status], source: 'assumption' })),

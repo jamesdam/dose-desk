@@ -32,7 +32,7 @@ A reader sees, on the operations view, every rule, product, name and policy with
 | # | Task | Group | Red: failing assertion seen | Done |
 | --- | --- | --- | --- | --- |
 | 1 | `proposes` on every proposed rule, naming its thresholds | A | `.toMatch() expects to receive a string, but got undefined` | [x] |
-| 2 | The payload's knowledge list (check 1) | A | | [ ] |
+| 2 | The payload's knowledge list (check 1) | A | `TypeError: Cannot read properties of undefined (reading 'map')` | [x] |
 | 3 | Rule card note and Knowledge section (check 3) | B | | [ ] |
 
 ## Spec review
