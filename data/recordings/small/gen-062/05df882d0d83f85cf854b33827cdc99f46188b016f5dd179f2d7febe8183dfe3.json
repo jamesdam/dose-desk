@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2625,
+      "noCache": 2625,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 496,
+      "text": 496,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012NjaM9xrZs2f6e82zB9WyL",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product alias \\\"Varivaks\\\" did not resolve in the knowledge table, so product and antigen could not be confirmed. Please verify the product, the date 28/09/2026 and the lot ID288D against the vaccine record.\"}"
+    }
+  ]
+}

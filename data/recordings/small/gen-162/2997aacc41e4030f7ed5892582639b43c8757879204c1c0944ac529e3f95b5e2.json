@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 356,
-      "text": 356,
+      "total": 260,
+      "text": 260,
       "reasoning": 0
     }
   },
@@ -19,15 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01AezDoMwmEimWoxgFgjWvKu",
+      "toolCallId": "toolu_01L9uVHWVwg3U3RaaStQWktk",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Xcxt5g68LB3goPTckf8SK1",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix\"}"
+      "toolCallId": "toolu_012H3yGqjbMya5R8haFHetgw",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
     }
   ]
 }

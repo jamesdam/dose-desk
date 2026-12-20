@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3472,
+      "noCache": 3472,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 616,
+      "text": 616,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016qmgaeSxRN4Mk7tNLHQMXn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15 Apr 2026 Lot AO395D\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 15 Apr 2026 Lot DP200E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 14 Jun 2026 Lot EL584B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR (Priorix, measles/mumps/rubella) on 15 Apr 2026 (S1-L3), and two varicella (Varivax) doses on 15 Apr 2026 (S1-L4) and 14 Jun 2026 (S1-L5). Both product aliases resolved as approved. The two Varivax doses are about two months apart on different dates, and the duplicate check found no pairs that may be the same dose. No S2 recall was provided, so there are no leads. I did not apply the schedule rules, since their verdicts are for code alone; the schedule check is left to the nurse.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

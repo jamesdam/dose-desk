@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3542,
+      "noCache": 3542,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 354,
+      "text": 354,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DfMAZ1PZx6a2GNvVz8s37e",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"MMR Priorix entry has no lot number, and its date 08.08.2026 may be a future or planned date. Confirm whether the dose was given.\"}"
+    }
+  ]
+}

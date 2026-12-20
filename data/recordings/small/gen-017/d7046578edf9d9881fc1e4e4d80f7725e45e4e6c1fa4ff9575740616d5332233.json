@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3261,
+      "noCache": 3261,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 783,
+      "text": 783,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KnjBVetdzrA8YqsWqKPfur",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second varicella (Varivax) dose recorded 14 days after the first (S1-L3, 16 Sep 2026 to 30 Sep 2026). Approved schedule thresholds include 4 weeks (R2), 3 months for under 13 years (R3) and 4-8 weeks for 13-17 years (R4), all longer than 14 days. The child's age is not recorded, so the applicable minimum interval cannot be confirmed. Please check the dates and the interval with the clinic.\"}"
+    }
+  ]
+}

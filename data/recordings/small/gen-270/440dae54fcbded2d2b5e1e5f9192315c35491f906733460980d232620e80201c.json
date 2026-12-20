@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2859,
+      "noCache": 2859,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 848,
+      "text": 848,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AQHcvyL2cYCzk5S2ka3bms",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 08/10/2025 Lot EF205Y\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two recorded MMR-type doses (measles, mumps, rubella), both from approved products: S1-L3 Priorix dated 25/07/2025, and S1-L4 M-M-R II dated 08/10/2025 (lot EF205Y). Dates are read day/month/year, as the 25/07 entry shows, so S1-L4 is 8 October 2025. The tool also returned the reading 10 August 2025; the day-first reading is the one consistent with the rest of the record. The two lines are 75 days apart on that reading, and the duplicate check found no possible duplicate pair. No S2 (parent recall) lines were present, so there are no leads. Identifiers in S1-L1 were redacted and were not used.\"}"
+    }
+  ]
+}

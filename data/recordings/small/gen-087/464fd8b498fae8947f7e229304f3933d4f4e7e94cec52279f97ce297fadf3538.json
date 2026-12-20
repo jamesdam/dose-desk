@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3292,
+      "noCache": 3292,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 802,
+      "text": 802,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011RDFE3nQeFX88etd9d33cA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 24/12/2025 Lot JG388X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 24/12/2025 Lot UP542I\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 13/05/2026 Lot HA817E\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses. S1-L3 is Priorix (measles, mumps, rubella), dated 24/12/2025, lot JG388X. S1-L4 is Varivax (varicella), dated 24/12/2025, lot UP542I. S1-L5 is M-M-R II (measles, mumps, rubella), dated 13/05/2026, lot HA817E. S1-L3 and S1-L5 share antigens, but their dates and lots differ, so the tool flagged no possible duplicates. The father's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is listed as a lead to follow up, not as an entry. The name and ID on S1-L1 are redacted and were not used.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

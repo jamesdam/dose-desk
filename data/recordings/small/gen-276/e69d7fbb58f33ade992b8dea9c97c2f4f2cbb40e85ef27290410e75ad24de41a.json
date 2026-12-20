@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3494,
+      "noCache": 3494,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 553,
+      "text": 553,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GinBkRR4m8zXCAmjn7rbQs",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR Priorix dose recorded 14 days after the first (S1-L3, 10 Oct 2026). Approved schedule rule R2 sets a 4-week threshold; confirm whether this interval is acceptable or the date is wrong.\"}"
+    }
+  ]
+}

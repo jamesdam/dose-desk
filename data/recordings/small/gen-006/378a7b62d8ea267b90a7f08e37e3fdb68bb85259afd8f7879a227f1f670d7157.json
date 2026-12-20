@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3126,
+      "noCache": 3126,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 699,
+      "text": 699,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QkLtVUrtCMNvzVKqNTUFK3",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-04-21\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 2026-04-21 Lot CZ997G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 2026-06-20 Lot DF073V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines: MMR Priorix on 2026-04-21, and two Varivax varicella doses, on 2026-04-21 (lot CZ997G) and 2026-06-20 (lot DF073V). The two varicella doses are different dates and lots, so I found no possible duplicates. There is no S2 recall, so there are no leads. Lines S1-L1 and S1-L2 are the name and header, not doses. I did not assess whether the varicella interval meets schedule thresholds; the schedule rules are for code alone and I left that verdict out.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

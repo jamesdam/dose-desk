@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3419,
+      "noCache": 3419,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 821,
+      "text": 821,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LybQuFKKt1mPMJitgsD1zi",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Priorix (MMR) dose recorded 14 days after S1-L3 (13 Oct 2026). Confirm whether this is a separate dose or a duplicate entry, and check the interval against the applicable schedule rule. Also confirm the parent's report (S2-L1) of an MMR dose given abroad.\"}"
+    }
+  ]
+}

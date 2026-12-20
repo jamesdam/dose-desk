@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3044,
+      "noCache": 3044,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 723,
+      "text": 723,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W2bmwRWX5pCzFCQMp1uHyz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16.10.2026 Lot YM344S\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one vaccine dose, S1-L3: MMR Priorix dated 16.10.2026, lot YM344S. The alias \\\"MMR Priorix\\\" resolves to the approved product Priorix, which covers measles, mumps and rubella. Line 1 is the patient name and ID line (redacted), and line 2 is the heading \\\"Impfpass\\\"; neither is a dose. No recalled (S2) entries exist, so there are no follow-up leads. No possible duplicates were found, since there is only one dose. The date 16.10.2026 is later than typical record dates; please confirm it is the actual administration date and not a typo before relying on it. No schedule rule was applied because the record contains only one dose and no age information.\"}"
+    }
+  ]
+}

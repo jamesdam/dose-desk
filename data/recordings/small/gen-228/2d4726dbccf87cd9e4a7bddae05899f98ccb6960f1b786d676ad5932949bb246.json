@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2657,
+      "noCache": 2657,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 397,
+      "text": 397,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018BQrZtEw6AAg5XGESXfxTu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26 Jun 2026 Lot PM284J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 26 Jun 2026 Lot ME928C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two vaccine doses: MMR Priorix (measles, mumps, rubella) on 26 Jun 2026, lot PM284J, and Varicella Varivax (varicella) on 26 Jun 2026, lot ME928C. Both product aliases are approved. They cover different antigens, so they are not possible duplicates. No recalled doses (S2) were supplied.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -35,14 +35,14 @@ test('the payload names its reader, period and clinics, and every count is its l
   for (const list of lists) expect(list.count).toBe(list.cases.length);
 });
 
-test('the clinic lists partition the cases in index.json, and the totals are 81 settled, 159 held for review, 60 escalated', () => {
+test('the clinic lists partition the cases in index.json, and the totals are 125 settled, 175 held for review, 0 escalated', () => {
   expect(ops.byClinic.map((row) => row.clinic)).toEqual(sorted(new Set(index.map((row) => row.clinic))));
   const perClinic = ops.byClinic.flatMap((row) => [...row.settled.cases, ...row.needs_review.cases, ...row.escalated.cases]);
   expect(sorted(perClinic)).toEqual(sorted(index.map((row) => row.case)));
   for (const row of ops.byClinic)
     for (const id of [...row.settled.cases, ...row.needs_review.cases, ...row.escalated.cases])
       expect(index.find((entry) => entry.case === id)!.clinic).toBe(row.clinic);
-  expect([ops.totals.settled.count, ops.totals.needs_review.count, ops.totals.escalated.count]).toEqual([81, 159, 60]);
+  expect([ops.totals.settled.count, ops.totals.needs_review.count, ops.totals.escalated.count]).toEqual([125, 175, 0]);
   for (const status of ['settled', 'needs_review', 'escalated'] as const)
     expect(sorted(ops.totals[status].cases)).toEqual(sorted(ops.byClinic.flatMap((row) => row[status].cases)));
 });
@@ -51,14 +51,13 @@ test('every held case has a reason from its assessment, and no settled case has 
   const held = new Set([...ops.totals.needs_review.cases, ...ops.totals.escalated.cases]);
   expect(sorted(new Set(ops.held.flatMap((reason) => reason.cases)))).toEqual(sorted(held));
   expect(ops.held.map(({ cases, ...reason }) => ({ ...reason, count: cases.length }))).toEqual([
-    { reason: 'entry_unreadable', count: 60 },
     { reason: 'possible_same_dose', count: 60 },
+    { reason: 'awaiting_approval', item: { id: 'P4', version: 1 }, kind: 'rule', count: 34 },
     { reason: 'awaiting_approval', item: { id: 'alias:MMR-II', version: 1 }, kind: 'mapping', count: 30 },
     { reason: 'unknown_product', count: 30 },
-    { reason: 'awaiting_approval', item: { id: 'P4', version: 1 }, kind: 'rule', count: 27 },
+    { reason: 'awaiting_approval', item: { id: 'P1', version: 1 }, kind: 'rule', count: 14 },
+    { reason: 'awaiting_approval', item: { id: 'P3', version: 1 }, kind: 'rule', count: 13 },
     { reason: 'date_question', count: 10 },
-    { reason: 'awaiting_approval', item: { id: 'P1', version: 1 }, kind: 'rule', count: 9 },
-    { reason: 'awaiting_approval', item: { id: 'P3', version: 1 }, kind: 'rule', count: 9 },
   ]);
 });
 
@@ -68,10 +67,10 @@ test('the mapping awaiting approval holds exactly the cases whose quality report
   const named = quality.filter((record) => record.unknownProducts.some((product) => product.awaitingApproval?.id === 'alias:MMR-II'));
   expect(sorted(mapping.cases)).toEqual(sorted(named.map((record) => record.case)));
   expect(ops.awaiting.map(({ item, kind, count }) => ({ id: item.id, kind, count }))).toEqual([
+    { id: 'P4', kind: 'rule', count: 34 },
     { id: 'alias:MMR-II', kind: 'mapping', count: 30 },
-    { id: 'P4', kind: 'rule', count: 27 },
-    { id: 'P1', kind: 'rule', count: 9 },
-    { id: 'P3', kind: 'rule', count: 9 },
+    { id: 'P1', kind: 'rule', count: 14 },
+    { id: 'P3', kind: 'rule', count: 13 },
   ]);
 });
 
@@ -89,11 +88,11 @@ test("the time total is each status's count times its assumed minutes", () => {
     { status: 'escalated', minutes: 30, source: 'assumption' },
   ]);
   expect(ops.time.total.terms).toEqual([
-    { status: 'settled', count: 81, minutes: 5 },
-    { status: 'needs_review', count: 159, minutes: 20 },
-    { status: 'escalated', count: 60, minutes: 30 },
+    { status: 'settled', count: 125, minutes: 5 },
+    { status: 'needs_review', count: 175, minutes: 20 },
+    { status: 'escalated', count: 0, minutes: 30 },
   ]);
-  expect(ops.time.total.minutes).toBe(81 * 5 + 159 * 20 + 60 * 30);
+  expect(ops.time.total.minutes).toBe(125 * 5 + 175 * 20 + 0 * 30);
 });
 
 // Code review of spec 009 PR A1, finding 3: index.json is checked at the boundary, so a bad visit or an empty list fails
@@ -113,5 +112,5 @@ test('an index with a visit that is no calendar date, or with no cases, is refus
 // Spec 013 check 11: the total of cases waiting for a person is the server's, so the screen counts nothing.
 test('the waiting total is the cases that need review plus those escalated', () => {
   expect(ops.waiting).toBe(ops.totals.needs_review.count + ops.totals.escalated.count);
-  expect(ops.waiting).toBe(219);
+  expect(ops.waiting).toBe(175);
 });

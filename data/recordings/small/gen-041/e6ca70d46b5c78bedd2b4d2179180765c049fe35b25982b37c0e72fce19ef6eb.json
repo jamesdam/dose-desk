@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2828,
+      "noCache": 2828,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 519,
+      "text": 519,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01J2NuhDknshuiAieb5517nq",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-03-29 Lot MA076T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 2026-07-27 Lot UL828C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR doses. S1-L3 is Priorix on 2026-03-29 (Lot MA076T). S1-L4 is M-M-R II on 2026-07-27 (Lot UL828C). Both product aliases resolve to approved products covering measles, mumps and rubella. The two dates are 120 days apart, so they are separate doses, not a duplicate. The S2 recall source is empty, so there are no recalled doses to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

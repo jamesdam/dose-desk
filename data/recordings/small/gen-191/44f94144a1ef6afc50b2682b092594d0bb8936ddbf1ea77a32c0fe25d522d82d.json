@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3690,
+      "noCache": 3690,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1218,
+      "text": 1218,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018yWsQmEykZUtvKJh1b5H8Z",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 31 Dec 2025 Lot MG996J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 31 Dec 2025 Lot WZ090S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 20 May 2026 Lot BF287F\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: two MMR doses and one varicella dose. S1-L3 is MMR Priorix (approved alias) on 31 Dec 2025, lot MG996J. S1-L4 is Varivax (approved alias) on 31 Dec 2025, lot WZ090S. S1-L5 is MMR-II on 20 May 2026, lot BF287F. The MMR-II alias resolves to M-M-R II (measles, mumps, rubella), but that alias is still proposed, not approved, so its mapping should be confirmed before it is relied on. The two MMR entries (S1-L3 and S1-L5) have different dates and lots, and the duplicate check flagged no pairs, so they are recorded as separate doses. S2-L1 is a parent's recollection of a chickenpox vaccine given abroad. It is not a recorded dose, so it is listed as a lead to follow up, with no entry. I did not evaluate the record against the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

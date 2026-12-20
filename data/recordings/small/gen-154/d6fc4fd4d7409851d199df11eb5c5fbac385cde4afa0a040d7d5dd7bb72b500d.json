@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2634,
+      "noCache": 2634,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 492,
+      "text": 492,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XeZrHzvbzCf63Uoe5JRgUQ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 23 Jun 2026 Lot NA736E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 23 Jun 2026 Lot XV687Y\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses, both given on 23 Jun 2026: MMR Priorix (measles, mumps, rubella; lot NA736E) on line 3, and Varicella Varivax (varicella; lot XV687Y) on line 4. Both product aliases resolved as approved. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. The two doses share no antigen, so they are not possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

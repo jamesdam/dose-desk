@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2777,
+      "noCache": 2777,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 238,
+      "text": 238,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015Un53HZgqYKXfdGM2CSSuR",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    }
+  ]
+}

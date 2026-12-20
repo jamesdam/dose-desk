@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3443,
+      "noCache": 3443,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 609,
+      "text": 609,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01J5XDtFy8yhrddRZSKR5RQV",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 20 Apr 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 5 May 2026 Lot TQ887Q\"}], \"leads\": [], \"narrative\": \"The booklet records two doses, both approved products covering measles, mumps and rubella: Priorix on 20 Apr 2026 (S1-L3) and M-M-R II on 5 May 2026, lot TQ887Q (S1-L4). The two lines share antigens but their dates do not share a reading, so they are not listed as possible duplicates. There is no recalled (S2) material. The two doses are 15 days apart. I flagged S1-L4 for clarification because the interval is under the 4-week threshold in rule R2 (v1). I did not confirm whether R2 applies to this pair of doses, so this is a query for the nurse, not a finding of error.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

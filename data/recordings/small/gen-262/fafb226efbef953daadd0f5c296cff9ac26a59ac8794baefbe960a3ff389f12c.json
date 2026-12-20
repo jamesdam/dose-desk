@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3262,
+      "noCache": 3262,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1045,
+      "text": 1045,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GPKz7PfwqoAYzFRaWAYZWZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 28 Dec 2025 Lot JJ995B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 28 Dec 2025 Lot WN017Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 17 May 2026 Lot OH986Y\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three doses: Priorix (measles, mumps, rubella) on 28 Dec 2025, Varivax (varicella) on 28 Dec 2025, and MMR-II (measles, mumps, rubella) on 17 May 2026. Priorix and Varivax resolve to approved products. The alias \\\"ROR MMR-II\\\" resolves only to M-M-R II with status \\\"proposed\\\", not approved, so the product identity for S1-L5 should be confirmed. S1-L3 and S1-L5 share antigens, but their dates do not share a reading (Dec 2025 vs May 2026), so no possible duplicates were found. The grandmother's recall (S2-L1) is not a recorded dose; it is listed only as a lead to follow up, with no product, date, or lot. It may refer to a dose that is absent from the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

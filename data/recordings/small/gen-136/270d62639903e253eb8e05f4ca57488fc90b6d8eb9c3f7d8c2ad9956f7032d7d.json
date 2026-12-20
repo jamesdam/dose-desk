@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3226,
+      "noCache": 3226,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 508,
+      "text": 508,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016uAziwP4r1fA4j6L87eofe",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"Dose recorded without a lot number, and the date (15 Aug 2026) is later than the other two entries. Please confirm the date and lot against the source.\"}"
+    }
+  ]
+}

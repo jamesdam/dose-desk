@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3390,
+      "noCache": 3390,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 894,
+      "text": 894,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JSxtsQxseucfpFxPSuZv7P",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 18/12/2025 Lot JZ160R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 27/01/2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 16/06/2026 Lot DU477Y\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 16/06/2026 Lot KJ508G\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 18/12/2025, lot JZ160R; M-M-R II on 16/06/2026, lot DU477Y) and two varicella (Varivax) doses (27/01/2026 and 16/06/2026, lot KJ508G). The duplicate check found no pairs that may be the same dose, so none are listed. The two MMR doses and the two varicella doses are on different dates, with different lots for MMR, so they are recorded as separate doses. The father's recollection (S2-L1) of a chickenpox vaccine abroad is not a recorded dose; it is a lead to follow up, since it may or may not match the booklet's varicella entries. I did not judge schedule compliance: the schedule rules returned are either proposed or lack the age and interval context needed for these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

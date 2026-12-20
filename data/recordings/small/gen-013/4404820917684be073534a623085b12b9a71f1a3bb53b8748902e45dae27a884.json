@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 541,
-      "text": 541,
+      "total": 424,
+      "text": 424,
       "reasoning": 0
     }
   },
@@ -19,39 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01D985H3eur4yEuoZCtDQLzL",
+      "toolCallId": "toolu_01HnGYdEVnCbnYV6VHVLdiPz",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix\"}"
+      "input": "{\"text\": \"MMR Priorix; Cacar air Varivax; MMR M-M-R II\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01AcWFzdMSYgz726Rho7USe3",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Cacar air Varivax\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_016jJYwmvQm3fvcxiuwUqpno",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR M-M-R II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01ULMC71sD2K2Ff5XVLaSeUu",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_0169Gx96GBsyfYd2hSqyfw4o",
+      "toolCallId": "toolu_018hwxZ66nerAs8xA8EJT2v8",
       "toolName": "evaluateSchedule",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01TPdjGSKauWnNqMTsEESiwH",
-      "toolName": "getPatientRecords",
-      "input": "{}"
+      "toolCallId": "toolu_01WFfvVySm4eUPYnJ9yrsPEQ",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
     }
   ]
 }

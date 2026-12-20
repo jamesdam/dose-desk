@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2590,
+      "noCache": 2590,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 758,
+      "text": 758,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014qZSH2p2FFeDJ2x4fhvBia",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 22/10/2025 Lot KE407K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 22/10/2025 Lot KE407K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 22/10/2025 Lot LZ736V\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"SRP M-M-R II 21/12/2025 Lot EX436R\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varicela Varivax 21/12/2025 Lot PY995I\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five lines that record a vaccine dose, S1-L3 to S1-L7. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. S1-L3 and S1-L4 are identical (Priorix, 22/10/2025, Lot KE407K) and may be a double entry of one dose; both are kept as written and the pair is flagged for the nurse to confirm. The other three lines have different products or dates and do not look like duplicates. I did not run the schedule check, so these entries are not judged against the schedule.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

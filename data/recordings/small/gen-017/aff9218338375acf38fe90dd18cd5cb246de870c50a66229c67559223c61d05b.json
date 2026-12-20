@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3586,
+      "noCache": 3586,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 583,
+      "text": 583,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CBQWgs8zucv94izAbdoY8t",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 16 Sep 2026 Lot NN895Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 30 Sep 2026 Lot QK443A (Riverside Clinic)\"}], \"leads\": [], \"narrative\": \"The booklet records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): S1-L3 on 16 Sep 2026 (Lot NN895Y) and S1-L4 on 30 Sep 2026 (Lot QK443A, Riverside Clinic). They are 14 days apart. The approved schedule thresholds (R2: 4 weeks; R3: 3 months under 13 years; R4: 4-8 weeks at 13-17 years) are all longer than 14 days, but the patient's age is not recorded, so I cannot confirm whether the interval is too short. S1-L4 has been flagged for clarification with the clinic. No S2 recall lines were present. The two doses are different dates and lots, so they are not flagged as possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

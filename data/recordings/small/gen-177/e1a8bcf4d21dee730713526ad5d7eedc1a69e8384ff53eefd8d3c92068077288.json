@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3465,
+      "noCache": 3465,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 858,
+      "text": 858,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AnuLHjcsL6jwRaofHL5JCN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-09-29 Lot NJ399M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 2026-01-27 Lot KZ944R\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 2026-08-15 Lot RC483O\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records three MMR doses, each on a different date with a different lot number: Priorix on 2025-09-29 (lot NJ399M), M-M-R II on 2026-01-27 (lot KZ944R), and Priorix on 2026-08-15 (lot RC483O). Both product aliases resolved as approved, and each covers measles, mumps and rubella. The duplicate check found no pairs that could be the same dose. There are no recalled doses from S2 to follow up. I did not apply the schedule rules, since they are for code to decide and no verdict was requested. Please confirm the 2026-08-15 date: I could not check today's date, and if that date is in the future it is probably a recording error.\"}"
+    }
+  ]
+}

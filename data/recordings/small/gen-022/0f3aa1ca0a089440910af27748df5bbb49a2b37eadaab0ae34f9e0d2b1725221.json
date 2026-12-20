@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3004,
+      "noCache": 3004,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 217,
+      "text": 217,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LTjehsb1E3t9YmtRXSBoqc",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HDR6hUE3DCMSY1jPn92cix",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    }
+  ]
+}

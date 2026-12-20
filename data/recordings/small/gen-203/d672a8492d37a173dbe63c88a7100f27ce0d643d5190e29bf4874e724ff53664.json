@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3650,
+      "noCache": 3650,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 438,
+      "text": 438,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QPHRxZ9Yko7Ejb8LYsjHxg",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2948,
+      "noCache": 2948,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 523,
+      "text": 523,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HGAeeDGCJ96uW6usTyUKko",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 19 Apr 2026 Lot WB858L\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 17 Aug 2026 Lot YG380R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR doses. S1-L3 is Priorix on 19 Apr 2026, lot WB858L. S1-L4 is M-M-R II on 17 Aug 2026, lot YG380R. Both product aliases resolve to approved products covering measles, mumps and rubella. The two doses have different dates and different lot numbers, and the duplicate check flagged no pair, so they are recorded as separate doses. No parent recall (S2) was provided, so there are no leads. S1-L1 and S1-L2 are a patient header and a section title, not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

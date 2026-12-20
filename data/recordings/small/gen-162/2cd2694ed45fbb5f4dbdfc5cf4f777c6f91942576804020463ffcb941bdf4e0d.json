@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3508,
+      "noCache": 3508,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 551,
+      "text": 551,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ecnqi9qfjDUoy2aCwFwqFh",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Priorix (MMR) dose is recorded 14 days after S1-L3, which is shorter than the 4-week interval in rule R2. Confirm whether both doses were actually given and the interval is correct.\"}"
+    }
+  ]
+}

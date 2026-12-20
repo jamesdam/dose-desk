@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3115,
+      "noCache": 3115,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 525,
+      "text": 525,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013yxCV5jAdM5TrjEsPvGgTz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 2026-09-28\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 gives the patient name and ID, which are redacted. S1-L2 is the heading \\\"Rekod imunisasi\\\". S1-L3 records one varicella dose: \\\"Cacar air Varivax 2026-09-28\\\". The alias resolves as approved, to product VARIVAX with antigen varicella. This is the only dose line, so it gets one entry. The recall source (S2) is empty, so there are no recalled doses to follow up and no leads. No other line could be the same dose, so there are no possible duplicates.\"}"
+    }
+  ]
+}

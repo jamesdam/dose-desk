@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3276,
+      "noCache": 3276,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 672,
+      "text": 672,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JVGQGxANe777NatZRuvvcU",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29 Sep 2025 Lot PL178J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 29 Sep 2025 Lot AC002F\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 16 Feb 2026 Lot YL508Z\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 16 Feb 2026 Lot NM714F\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four lines recording vaccine doses: an SRP dose (Priorix) on 29 Sep 2025, a varicella dose (Varivax) on 29 Sep 2025, an SRP dose (M-M-R II) on 16 Feb 2026, and a varicella dose (Varivax) on 16 Feb 2026. Priorix and M-M-R II are both approved measles, mumps and rubella products; Varivax is an approved varicella product. The header lines S1-L1 and S1-L2 are not doses. No recalled (S2) doses were supplied, so there are no leads. The duplicate check found no pairs that may be the same dose, since each measles-containing dose is on a different date from the other and each varicella dose is on a different date as well.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

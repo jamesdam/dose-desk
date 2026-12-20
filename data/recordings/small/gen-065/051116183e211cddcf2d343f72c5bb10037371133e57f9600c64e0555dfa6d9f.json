@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3481,
+      "noCache": 3481,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 648,
+      "text": 648,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014XKh8QCUeJvvFBGVWUPDkH",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-04-19 Lot KO597F\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 2026-04-19 Lot AI018N\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 2026-06-18 Lot GT199V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 2026-04-19 (measles, mumps, rubella), and two Varivax (varicella) doses, on 2026-04-19 and 2026-06-18. The two Varivax doses have different dates and lot numbers, so they are recorded as separate doses 60 days apart. No possible duplicates were found among the three lines. No parent recall (S2) was provided, so there are no leads. The record has no date of birth, so I could not check the doses against the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

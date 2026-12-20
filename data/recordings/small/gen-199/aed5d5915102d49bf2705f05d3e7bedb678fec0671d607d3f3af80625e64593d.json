@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 500,
-      "text": 500,
+      "total": 467,
+      "text": 467,
       "reasoning": 0
     }
   },
@@ -19,21 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01SABpSzG1mqEnT1Gxoa8XjY",
+      "toolCallId": "toolu_01MMQUWvLpidKdun2aBTykp5",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CeLj42NMJfaDU4xxtQhpsR",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01GiVvzhLXRPyMmaTu7Zvq1Y",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
+      "toolCallId": "toolu_01DjjhmFftkkNY7Nztc99gAQ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017bdof1N7NJRrp9EwyB7w3J",
+      "toolCallId": "toolu_01BTiYpsV7UwkXRuFFm4b14y",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix 2026-04-17 Lot WH695U; Varicela Varivax 2026-04-17 Lot MR782U; Varicela Varivax 2026-06-16 Lot YJ385N\"}"
+      "input": "{\"text\": \"Varicela Varivax\"}"
     }
   ]
 }

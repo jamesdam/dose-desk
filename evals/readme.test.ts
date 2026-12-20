@@ -49,6 +49,6 @@ test("the README quotes the full-system row's name and figures as evals/results.
   expect(readme()).toContain(
     `assessed ${codeAssessed} cases that the model escalated as unreadable answers: in ${beside} of the model's ${unreadable} such cases it called \`requestClarification\``,
   );
-  expect(spent).toBe('1'); // the README says "the other"
+  expect(spent).toBe('0'); // the README names no case that spent its budget
   expect(readme()).not.toContain('no model recordings');
 });

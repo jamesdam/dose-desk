@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3010,
+      "noCache": 3010,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 615,
+      "text": 615,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JrnPiLD8EMZwJSYRyinQ5P",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2026-04-17 Lot WH695U\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 2026-04-17 Lot MR782U\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 2026-06-16 Lot YJ385N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines. S1-L3 is an SRP dose (Priorix, measles/mumps/rubella) given 2026-04-17. S1-L4 and S1-L5 are two Varivax (varicella) doses dated 2026-04-17 and 2026-06-16, with different lots. Both aliases resolved as approved. The two varicella lines have different dates and lots, so the tool found no possible duplicates. No recalled doses (S2) were provided, so there are no leads. Line S1-L1 (name/ID, redacted) and S1-L2 (title) are not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

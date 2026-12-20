@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3583,
+      "noCache": 3583,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 529,
+      "text": 529,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DPjNQhLDmei8Nx8nQZD9nC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 20.04.2026 Lot MN831N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 05.05.2026 Lot BZ568G\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two MMR doses, both from approved products covering measles, mumps and rubella: Priorix on 20.04.2026 (S1-L3) and M-M-R II on 05.05.2026 (S1-L4). The dates are 15 days apart, which is shorter than the 4-week threshold in approved rule R2. I flagged S1-L4 for clarification with a person; I did not change either entry. The two doses have different dates and products, so I did not treat them as the same dose. No parent recall (S2) was present, so there are no leads.\"}"
+    }
+  ]
+}

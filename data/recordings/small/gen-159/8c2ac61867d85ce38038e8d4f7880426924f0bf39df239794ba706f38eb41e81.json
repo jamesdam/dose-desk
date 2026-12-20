@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3053,
+      "noCache": 3053,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 733,
+      "text": 733,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011ZMwSRMbfcwGKmDB7jCh7P",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 24.04.2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 22.08.2026 Lot FH136C\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet records two doses, both approved measles-mumps-rubella products: Priorix on 24.04.2026 (S1-L3) and M-M-R II on 22.08.2026 (S1-L4, lot FH136C). They have different dates and the duplicate check found no pair, so they are listed as separate doses. The father's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose; it is recorded only as a lead to follow up, since no chickenpox vaccine appears in the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

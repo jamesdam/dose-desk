@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3367,
+      "noCache": 3367,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 651,
+      "text": 651,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ABwJmutu131YF8xah8bkdu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 15 Sep 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 29 Sep 2026 Lot SZ038T (Riverside Clinic)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax: S1-L3 on 15 Sep 2026 and S1-L4 on 29 Sep 2026 (lot SZ038T, Riverside Clinic). The two lines are 14 days apart, so they are not treated as the same dose; the duplicate check found no pairs. S2 (parent recall) is empty, so there are no recalled doses to follow up. The approved schedule rule R2 has a 4-week threshold, and the 14-day gap is shorter than that. I could not confirm from the rule table that R2 applies to varicella, so I logged S1-L4 for a nurse to clarify the spacing rather than deciding it. The dose number for each line is not written in the booklet.\"}"
+    }
+  ]
+}

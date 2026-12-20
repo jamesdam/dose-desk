@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3633,
+      "noCache": 3633,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1141,
+      "text": 1141,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XmhPQwdUa9xemHdmdHgTks",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Dec 2025 Lot YQ798E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 28 Dec 2025 Lot MX293N\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 17 May 2026 Lot VB066D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses, one entry each: S1-L3 (MMR, Priorix, 28 Dec 2025, lot YQ798E), S1-L4 (varicella, Varivax, 28 Dec 2025, lot MX293N) and S1-L5 (MMR, MMR-II, 17 May 2026, lot VB066D). S1-L1 and S1-L2 are header lines and were not entries. No recalled doses (S2) exist in this record, so there are no leads.\\n\\nS1-L3 and S1-L5 both name measles, mumps and rubella, but their dates are about five months apart, so they are recorded as two separate doses, not a duplicate. The tool found no possible duplicate pairs. The \\\"MMR-II\\\" alias resolved with status \\\"proposed\\\" (product M-M-R II), while \\\"Priorix\\\" and \\\"Varivax\\\" are approved. The S1-L5 product identity therefore rests on a proposed alias and should be confirmed against the vaccine stock or the label. I did not judge whether the doses meet the schedule; the schedule tool gives rules only.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

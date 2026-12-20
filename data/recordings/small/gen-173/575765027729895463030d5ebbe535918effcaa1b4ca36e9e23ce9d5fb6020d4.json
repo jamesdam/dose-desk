@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3011,
+      "noCache": 3011,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 758,
+      "text": 758,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01D5E1z25xCo72K9wwutV28o",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 2026-04-18 Lot WL644O\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 2026-04-18 Lot RA550Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 2026-06-17 Lot MP517U\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five lines. S1-L1 is the patient identifier and S1-L2 is the title, so neither is a dose. Three lines record doses. S1-L3 is a Priorix (measles, mumps, rubella) dose on 2026-04-18, lot WL644O. S1-L4 and S1-L5 are two Varivax (varicella) doses, on 2026-04-18 (lot RA550Q) and 2026-06-17 (lot MP517U). The two varicella doses fall on different dates with different lots, so they are recorded as separate doses and are not flagged as possible duplicates. The Priorix dose shares no antigen with the varicella doses. No S2 recall lines are present, so there are no leads. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

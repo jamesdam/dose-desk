@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3533,
+      "noCache": 3533,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1033,
+      "text": 1033,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016Lz2RQWRwBvtyPaUVYPcUz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-09-22\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 2026-01-20 Lot PH905F\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 2026-08-08 Lot NQ621H\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three MMR doses: Priorix on 2025-09-22 (S1-L3), M-M-R II on 2026-01-20 (S1-L4, lot PH905F), and Priorix on 2026-08-08 (S1-L5, lot NQ621H). Both products resolve as approved and cover measles, mumps and rubella. S1-L1 and S1-L2 are the patient header and the booklet title, so they are not doses. There is no parent-recalled source (S2 is empty), so there are no leads. The duplicate check found no pairs: the three dates do not share a reading, so they look like separate doses. I did not apply the schedule rules, because I was not asked for a verdict. The last dose is dated 2026-08-08; if that date is later than today, it should be checked against the record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

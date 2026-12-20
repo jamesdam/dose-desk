@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 363,
-      "text": 363,
+      "total": 221,
+      "text": 221,
       "reasoning": 0
     }
   },
@@ -19,27 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01YNz5q697S17nova8Wv1XTG",
+      "toolCallId": "toolu_01L7biNUDGuydRfTWq8uHqry",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01QHfwube1c9dG99uKxnu77L",
+      "toolCallId": "toolu_01HuBpzVfsqLVhN3L3CNygeP",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01BSjnWrg2hZBvue8JuHNCu8",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varivax\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01FXaCLNXbkjpyvXssPJEvtQ",
-      "toolName": "evaluateSchedule",
-      "input": "{}"
     }
   ]
 }

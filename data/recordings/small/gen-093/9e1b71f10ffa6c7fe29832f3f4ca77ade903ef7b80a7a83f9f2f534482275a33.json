@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2500,
+      "noCache": 2500,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 108,
+      "text": 108,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AetELgXhhNsaciepVoJSnx",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivaks\"}"
+    }
+  ]
+}

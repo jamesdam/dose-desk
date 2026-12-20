@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2928,
+      "noCache": 2928,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 663,
+      "text": 663,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NLUKN9FkHetfLN92tAvP2s",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Prioriks 14/10/2026 Lot WT562H\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"SRP Prioriks 14/10/2026 Lot WT562H\\\". The product name \\\"Prioriks\\\" did not resolve to any product or antigen in the knowledge table, under three query forms, so I could not confirm what vaccine it is. I logged a clarification request for S1-L3 asking someone to confirm the product name and the date. The entry is kept as written in the booklet. The S2 line is a grandmother's recollection of a vaccine before a family trip, not a recorded dose. It has no product, date or source in the booklet, so I listed it as a lead to follow up and did not count it as a dose. No possible duplicates were found, since there is only one booklet dose. S1-L1 and S1-L2 are header lines (name and title) and record no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

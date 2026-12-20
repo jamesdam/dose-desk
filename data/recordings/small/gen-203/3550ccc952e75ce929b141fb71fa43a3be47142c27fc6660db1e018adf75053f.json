@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3777,
+      "noCache": 3777,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 882,
+      "text": 882,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0116fSdBrtgrTabBEHVXnZqD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 16/12/2025 Lot MG699K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 25/01/2026 Lot ZZ192P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 14/06/2026 Lot JI228L\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 14/06/2026 Lot GA699K\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two ROR doses (Priorix on 16/12/2025 and M-M-R II on 14/06/2026) and two Varivax varicella doses (25/01/2026 and 14/06/2026). Each product alias resolved to an approved product with the expected antigens. No two entries share both an antigen and a date, so no pairs are flagged as possible duplicates. The mother's recollection (S2-L1) of an MMR dose abroad is not a recorded dose; it is listed as a lead to verify with the clinic abroad or the source documents, and it is not entered as a dose. I did not evaluate schedule timing against the rules, so no verdict is given on whether the doses meet the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

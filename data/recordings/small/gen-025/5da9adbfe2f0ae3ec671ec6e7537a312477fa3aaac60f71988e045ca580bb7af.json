@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3557,
+      "noCache": 3557,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 513,
+      "text": 513,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Q48wQQRhGHEW3A22yrKJEx",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15 Apr 2026 Lot KS077C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 30 Apr 2026 Lot AO171F\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two MMR doses, both with approved product aliases covering measles, mumps and rubella: Priorix on 15 Apr 2026 (S1-L3) and M-M-R II on 30 Apr 2026 (S1-L4). The dates are 15 days apart with different products and lots, so they are not flagged as the same dose. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. The 15-day interval between the two doses is referred to a person for clarification (S1-L4) against the applicable schedule rule; I did not judge its compliance.\"}"
+    }
+  ]
+}

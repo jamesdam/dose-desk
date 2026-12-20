@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3165,
+      "noCache": 3165,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 767,
+      "text": 767,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LEei75fh1hvXJHdYtF59RC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Dec 2025 Lot FB794A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 28 Dec 2025 Lot IG838X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 17 May 2026 Lot VL629E\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: S1-L3 MMR given as Priorix on 28 Dec 2025 (Priorix is an approved product covering measles, mumps and rubella); S1-L4 varicella given as Varivax on 28 Dec 2025 (approved, varicella); and S1-L5 MMR given as MM-R II on 17 May 2026. The MMR-II alias resolved to M-M-R II with status \\\"proposed\\\", not approved, so the product name for S1-L5 should be confirmed. No recalled (S2) doses were supplied, so there are no leads. S1-L3 and S1-L5 are both MMR but have different dates (28 Dec 2025 and 17 May 2026) and different lots, and the duplicate check found no matching pairs, so they are recorded as separate doses. The two MMR doses are about 4.5 months apart, which is consistent with a two-dose MMR series.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

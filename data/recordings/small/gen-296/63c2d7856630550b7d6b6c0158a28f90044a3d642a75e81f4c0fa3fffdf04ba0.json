@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2879,
+      "noCache": 2879,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 748,
+      "text": 748,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017YA2DqcKYD8BMXa2MnUEit",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2025-09-09 Lot KF696L\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 2025-09-09 Lot HW806H\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 2026-01-27 Lot KU992G\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 2026-01-27\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four dose lines. Priorix (L3) and M-M-R II (L5) are approved measles, mumps and rubella products; Varivax (L4 and L6) is an approved varicella product. The duplicate check found no pairs. L4 and L6 are both Varivax but have different dates (2025-09-09 and 2026-01-27), so they are separate doses. L6 has no lot number recorded, which the nurse may want to check against the vial or card. No parent-recalled (S2) doses were present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

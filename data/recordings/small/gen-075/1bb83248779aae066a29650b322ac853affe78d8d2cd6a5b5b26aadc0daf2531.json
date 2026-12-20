@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3600,
+      "noCache": 3600,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 738,
+      "text": 738,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01P9naubLv4JbgzRk9dZ4xSH",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 27/09/2025 Lot QE294D\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 27/09/2025 Lot QE294D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 25/01/2026 Lot MX136K\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"SRP Priorix 13/08/2026 Lot HS519B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four dose lines: L3, L4, L5 and L6. Priorix and M-M-R II are both approved products covering measles, mumps and rubella (MMR). No recalled (S2) doses were supplied, so there are no leads.\\n\\nLines L3 and L4 are identical (Priorix, 27/09/2025, lot QE294D). They may be a double entry of one dose rather than two doses. I have listed both as written and flagged the pair below for the nurse to confirm against the source card.\\n\\nLine L6 is dated 13/08/2026. I did not have the current date, so I could not check whether this date is in the future. The nurse should verify it.\\n\\nThe schedule rules were not applied to these doses. I did not assess whether the doses are age-appropriate or complete.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

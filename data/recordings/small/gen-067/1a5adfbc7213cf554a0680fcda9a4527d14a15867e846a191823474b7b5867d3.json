@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3217,
+      "noCache": 3217,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 689,
+      "text": 689,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Avq7PELQwo5pZRqPzLk4JJ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29.09.2025 Lot SR797I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 27.01.2026 Lot JH712M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 15.08.2026 Lot WD771O\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded MMR doses. Both products resolve to approved aliases: \\\"MMR Priorix\\\" maps to Priorix and \\\"MMR M-M-R II\\\" maps to M-M-R II, and both cover measles, mumps and rubella. No S2 recall lines exist, so there are no leads. A duplicate check across the three lines found no pairs that may be the same dose, because each has a different date and lot number. The schedule rules were listed but not applied, since verdicts are for code alone. Note that the third dose, 15.08.2026, is later than the other two; please confirm that this date is correct against the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

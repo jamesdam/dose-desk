@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3261,
+      "noCache": 3261,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 735,
+      "text": 735,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015CrcVAbKgrpWjpvRMFZitr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16 Dec 2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 16 Dec 2025 Lot KC981D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 5 May 2026 Lot NW784R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 16 Dec 2025 (L3), Varicella Varivax on 16 Dec 2025, lot KC981D (L4), and MMR MMR-II on 5 May 2026, lot NW784R (L5). Priorix and Varivax resolve to approved products. The alias \\\"MMR-II\\\" resolves to M-M-R II, but its alias status is \\\"proposed\\\", not approved, so that mapping needs confirmation. The two MMR doses (L3 and L5) are 140 days apart, which reads as a separate dose rather than a duplicate. The parent-recall source (S2) is empty, so there are no leads. No possible duplicates were found.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

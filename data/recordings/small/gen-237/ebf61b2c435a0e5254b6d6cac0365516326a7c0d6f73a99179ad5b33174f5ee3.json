@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2864,
+      "noCache": 2864,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 657,
+      "text": 657,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018QKphkwgoxTiRs68L2JAcP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 22 Sep 2025 Lot JT967U\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 20 Jan 2026 Lot JD687I\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR Priorix 8 Aug 2026 Lot DA664F\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three measles-mumps-rubella (ROR) dose lines, each with an approved product alias: Priorix (S1-L3, S1-L5) and M-M-R II (S1-L4). Each is recorded with its own date and lot number, so I listed them as three separate doses. No S2 recall lines are present, so there are no leads. The dates are 22 Sep 2025, 20 Jan 2026 and 8 Aug 2026 as written; I did not check them against today's date, so the nurse should confirm the 8 Aug 2026 date, since it is the latest one listed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3678,
+      "noCache": 3678,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 799,
+      "text": 799,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Wf33YqaF6TuH8kkotpihtz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 22.09.2025 Lot NC544J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 20.01.2026 Lot LR675E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 08.08.2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three MMR entries, each resolved to an approved product covering measles, mumps and rubella: S1-L3 (Priorix, 22.09.2025, lot NC544J), S1-L4 (M-M-R II, 20.01.2026, lot LR675E), and S1-L5 (Priorix, 08.08.2026, no lot number). The duplicate check found no pairs among these lines, so they are recorded as separate doses. S1-L5 has no lot number and its date may be a future or planned date. I logged a clarification request asking whether that dose was actually given. There are no S2 recall lines, so there are no leads. No schedule verdict is given here; the schedule rules are listed for code use only.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

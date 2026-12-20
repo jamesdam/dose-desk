@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2770,
+      "noCache": 2770,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 868,
+      "text": 868,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01P9jadhLBYt5qnQqbhwR1Ab",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 30/09/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 30 Sep 2025 Lot ZK913S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 28/01/2026 Lot QV042F\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"SRP Priorix 16/08/2026 Lot GE360D\"}], \"leads\": [], \"narrative\": \"The booklet records four MMR (measles, mumps, rubella) doses: Priorix on 30/09/2025 (S1-L3), Priorix on 30 Sep 2025 with lot ZK913S (S1-L4), M-M-R II on 28/01/2026 with lot QV042F (S1-L5), and Priorix on 16/08/2026 with lot GE360D (S1-L6). Both aliases resolved to approved products covering measles, mumps and rubella. S1-L3 and S1-L4 share the same product and the same date (30 September 2025), so they may be one dose recorded twice; S1-L4 is the only one of the two with a lot number. S1-L5 and S1-L6 have different dates and are treated as separate doses. No parent-recalled (S2) doses were reviewed, so there are no leads. Clinical schedule compliance was not assessed.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

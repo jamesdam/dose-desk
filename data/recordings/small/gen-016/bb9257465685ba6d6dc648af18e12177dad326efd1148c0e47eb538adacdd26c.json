@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 374,
-      "text": 374,
+      "total": 194,
+      "text": 194,
       "reasoning": 0
     }
   },
@@ -19,15 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01FYNk572MBn9EwjtKRoRkZj",
+      "toolCallId": "toolu_0131gq5VHaW3MwNyShMRfKR1",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01HoQvxQSD14sm4SVjpLmCU9",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Prioriks\"}"
+      "toolCallId": "toolu_01KvztYSyQpEkjfhznEitiKY",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     }
   ]
 }

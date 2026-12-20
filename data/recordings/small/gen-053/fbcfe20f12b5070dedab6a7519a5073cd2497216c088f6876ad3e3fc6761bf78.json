@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3240,
+      "noCache": 3240,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 218,
+      "text": 218,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01F4CQZ47KMhxc3swrffYdjj",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    }
+  ]
+}

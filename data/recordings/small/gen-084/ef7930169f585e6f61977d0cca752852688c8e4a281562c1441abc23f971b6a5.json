@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2617,
+      "noCache": 2617,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 562,
+      "text": 562,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TdEtQPTdNF8si12anv5a9u",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 20.10.2026 Lot CD183C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: MMR Priorix, dated 20.10.2026, lot CD183C. The alias resolves to the approved product Priorix, which covers measles, mumps and rubella. S2 (the parent's recall) is empty, so there are no recalled doses to follow up. S1-L1 and S1-L2 are a name/ID header and a title, not doses. No possible duplicates. The date is written as 20.10.2026; I did not check it against today's date, so the nurse should confirm it is not a typing error (for example, a future date).\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

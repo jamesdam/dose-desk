@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3028,
+      "noCache": 3028,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 710,
+      "text": 710,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W6km8MLexCduiBhPD24WLF",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 24 Dec 2025 Lot IX927J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 24 Dec 2025 Lot BS558I\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 13 May 2026 Lot OH268M\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded vaccine doses, one entry each: Priorix (measles, mumps, rubella) on 24 Dec 2025, Varivax (varicella) on 24 Dec 2025, and M-M-R II (measles, mumps, rubella) on 13 May 2026. The Priorix and M-M-R II entries share antigens, but their dates do not share a reading, so they are not flagged as possible duplicates. The parent-recall source (S2) is empty, so there are no leads to follow up. Lines S1-L1 and S1-L2 are header lines and not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

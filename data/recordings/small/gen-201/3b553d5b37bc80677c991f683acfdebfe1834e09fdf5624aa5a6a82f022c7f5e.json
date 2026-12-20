@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2909,
+      "noCache": 2909,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 697,
+      "text": 697,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01K7Uccyr85SUtZJ2J5Bxueq",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 30.09.2025 Lot YV650U\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 30.09.2025 Lot QI614K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 29.11.2025 Lot PG802O\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 29.11.2025 Lot SW849H\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four doses, all approved products: Priorix (measles, mumps, rubella) on 30.09.2025 and M-M-R II (measles, mumps, rubella) on 29.11.2025, and Varivax (varicella) on 30.09.2025 and 29.11.2025. No pairs were flagged as possible duplicates, since each dose has a different product or date. The father's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is listed as a lead to follow up, and it is not entered as a dose. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

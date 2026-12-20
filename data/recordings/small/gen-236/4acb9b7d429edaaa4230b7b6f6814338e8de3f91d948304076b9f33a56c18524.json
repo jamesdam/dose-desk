@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3627,
+      "noCache": 3627,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1119,
+      "text": 1119,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012G16jK6sAs5YPW26whBcXu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 19.12.2025 Lot KP486R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 28.01.2026 Lot ZI974Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 17.06.2026 Lot JI988A\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 17.06.2026\"}], \"leads\": [], \"narrative\": \"Four booklet (S1) lines record vaccine doses. Product aliases resolved as approved: Priorix (measles, mumps, rubella), M-M-R II (measles, mumps, rubella), and Varivax (varicella). No recalled (S2) doses were supplied, so there are no leads. The duplicate check returned no pairs. S1-L5 and S1-L6 share the date 17.06.2026, but they are different antigens (MMR and varicella), so they are not the same dose. S1-L3 and S1-L5 are both MMR but on different dates (19.12.2025 and 17.06.2026), so they are separate doses.\\n\\nCorrection to my earlier clarification request on S1-L6: I wrote that the line gives no product name. That was wrong. The line reads \\\"Varicella Varivax 17.06.2026\\\" and names Varivax. The only thing it lacks is a lot number, which is worth checking against the vaccine stock or vaccine record. Please disregard the earlier reason and treat this as a missing-lot check only.\\n\\nI did not judge schedule compliance. The schedule rules were returned without a date of birth, so I have no basis for an age-based verdict. The record is readable and I did not escalate.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

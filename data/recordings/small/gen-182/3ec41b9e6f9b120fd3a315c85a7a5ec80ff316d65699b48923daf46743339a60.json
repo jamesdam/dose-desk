@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2716,
+      "noCache": 2716,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 132,
+      "text": 132,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YakjqLAF2679ddXDJbLire",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Prioriks\"}"
+    }
+  ]
+}

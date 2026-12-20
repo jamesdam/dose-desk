@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 266,
-      "text": 266,
+      "total": 338,
+      "text": 338,
       "reasoning": 0
     }
   },
@@ -19,15 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01MMgDiX5e8QDTiZVTdAUB9p",
+      "toolCallId": "toolu_01VH5xFYnPEHR9yQtGvKUYRj",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Nx43kfhLwWKrjvcadQyeyG",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
+      "toolCallId": "toolu_017ht8A6eCVd62JtUms3xJSo",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix; Varivax; ROR MMR-II\"}"
     }
   ]
 }

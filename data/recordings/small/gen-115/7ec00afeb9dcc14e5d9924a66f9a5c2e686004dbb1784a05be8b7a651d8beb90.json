@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3037,
+      "noCache": 3037,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 589,
+      "text": 589,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019mmc4Dk18RgpTEcub7Wvd3",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 24 Apr 2026 Lot JL159J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 24 Apr 2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 23 Jun 2026 Lot VU420X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines. S1-L3 is an MMR dose (Priorix, measles/mumps/rubella) given 24 Apr 2026, lot JL159J. S1-L4 and S1-L5 are two varicella doses (Varivax) given 24 Apr 2026 and 23 Jun 2026. The two varicella lines have different dates and do not look like the same dose, so no possible duplicates were flagged. S1-L4 has no lot number written, which a nurse may want to check. No parent-recalled (S2) lines were present, so there are no leads. I did not run the schedule check.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

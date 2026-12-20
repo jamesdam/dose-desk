@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3375,
+      "noCache": 3375,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 698,
+      "text": 698,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016xwrpCi8ygZX6P4pSkaWhB",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR dose recorded 15 days after the first MMR dose (S1-L3, 15 Apr 2026). Please check the interval against the applicable schedule rule (R2 lists a 4-week threshold); the schedule tool gives no verdict on whether it applies to MMR.\"}"
+    }
+  ]
+}

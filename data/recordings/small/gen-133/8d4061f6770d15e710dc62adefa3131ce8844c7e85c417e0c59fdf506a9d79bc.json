@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2863,
+      "noCache": 2863,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 415,
+      "text": 415,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HSMAZBJM5An7TC3NbfHhzr",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"5\", \"reason\": \"The product name \\\"MMR-II\\\" resolves only to a proposed alias (M-M-R II), not an approved one. Confirm the product and lot before relying on this entry.\"}"
+    }
+  ]
+}

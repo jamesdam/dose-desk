@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2629,
+      "noCache": 2629,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 476,
+      "text": 476,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CXEqusabgBU1bfBUvkUiud",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 7 Jul 2026 Lot DO943S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 22 Jul 2026 Lot XE322I\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two dose lines. S1-L3 records a varicella dose (Varivax, 7 Jul 2026, lot DO943S). S1-L4 records an MMR dose (Priorix, 22 Jul 2026, lot XE322I). Both product aliases resolved to approved products with the expected antigens. The two doses have different antigens and dates, so they are not possible duplicates. There are no recalled (S2) entries, so there are no leads.\"}"
+    }
+  ]
+}

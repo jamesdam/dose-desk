@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3665,
+      "noCache": 3665,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 712,
+      "text": 712,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018R9RiUqg3xirstzYT7vivy",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 13 Oct 2026 Lot SA167P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 27 Oct 2026 Lot GB494C (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two MMR doses of Priorix: S1-L3 on 13 Oct 2026 (Lot SA167P) and S1-L4 on 27 Oct 2026 (Lot GB494C, Clinique des Lilas). They are 14 days apart and are different lot numbers, so they are not treated as a duplicate; the duplicate check found no pairs. The interval is shorter than the 4-week threshold in schedule rule R2. I have logged a clarification on S1-L4 so a person can confirm whether the second dose was given too early and whether R2 applies to MMR. The father's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is listed as a lead to follow up, with no entry in the booklet. The name and header lines (S1-L1, S1-L2) are not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

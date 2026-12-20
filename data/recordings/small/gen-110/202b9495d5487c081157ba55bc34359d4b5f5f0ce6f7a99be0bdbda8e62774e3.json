@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2990,
+      "noCache": 2990,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 756,
+      "text": 756,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TgdsMnkK6E7G7Bdfjamtoa",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2026 Lot YN778P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 30/04/2026 Lot ZG033C\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two MMR doses: Priorix on 15/04/2026 (lot YN778P) and M-M-R II on 30/04/2026 (lot ZG033C). Both products resolve to approved aliases covering measles, mumps and rubella. The duplicate check found no pair that may be the same dose, so both are kept as separate entries. The doses are 15 days apart, which the nurse may want to check against the schedule, but I did not run a schedule verdict. The parent recall (S2-L1) is not a recorded dose. It mentions a vaccine before a family trip, with no product, date or lot, so it is listed as a lead to follow up and not as an entry.\"}"
+    }
+  ]
+}

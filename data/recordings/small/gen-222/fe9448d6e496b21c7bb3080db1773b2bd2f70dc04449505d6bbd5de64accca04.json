@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3459,
+      "noCache": 3459,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 993,
+      "text": 993,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XYGtcbcreBRQUWTHQVVxC9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 28/12/2025 Lot PU543G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 28/12/2025 Lot PU543G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 28/12/2025 Lot FM718N\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"ROR M-M-R II 17/05/2026 Lot TF325P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Four record vaccine doses: Priorix (measles, mumps, rubella) on 28/12/2025 at lines 3 and 4, Varivax (varicella) on 28/12/2025 at line 5, and M-M-R II (measles, mumps, rubella) on 17/05/2026 at line 6. Lines 3 and 4 are identical in product, date and lot, so they may be one dose recorded twice; the booklet alone does not confirm this, so both are kept as entries and flagged as a possible duplicate. Line 6 has a different product, a later date and a different lot from lines 3 and 4, so it is not the same dose. There are no parent-recalled (S2) doses, so there are no leads. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

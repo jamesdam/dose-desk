@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3485,
+      "noCache": 3485,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 733,
+      "text": 733,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RcHPD7hWaC7q1zLe7NAT2D",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025 Lot TH564Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot VS050I\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet has two MMR doses, both from approved products that contain measles, mumps and rubella. S1-L3 is Priorix dated 25/07/2025 (25 July 2025). S1-L4 is M-M-R II dated 08/10/2025, which is ambiguous: read as DD/MM it is 8 October 2025 (75 days after the first dose), and read as MM/DD it is 10 August 2025 (16 days after). The booklet's other date (25/07/2025) uses DD/MM, so 8 October 2025 is the more consistent reading, but a clarification has been logged for S1-L4 to confirm the date. The 16-day reading would be shorter than the 4-week minimum interval, so the date matters. The two lines are not flagged as possible duplicates because the dates do not share a reading. No recalled doses (S2) were in the record, so there are no leads.\"}"
+    }
+  ]
+}

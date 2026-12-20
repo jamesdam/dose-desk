@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3247,
+      "noCache": 3247,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 701,
+      "text": 701,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018BomPvik74q4M1d1ReqZRb",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 28 Apr 2026 Lot HD615X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 13 May 2026 Lot TJ363J\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two vaccine doses, both measles-mumps-rubella (ROR), from approved aliases: Priorix (S1-L3, 28 Apr 2026, lot HD615X) and M-M-R II (S1-L4, 13 May 2026, lot TJ363J). The two doses are 15 days apart. They have different dates and products, so they are not flagged as possible duplicates. The schedule query returned an approved rule R2 with a 4-week threshold; I did not confirm that it applies to this pair, so the nurse should check whether the 15-day gap meets the required interval. No S2 (parent recall) lines were present, so there are no leads.\"}"
+    }
+  ]
+}

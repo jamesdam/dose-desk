@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 673,
-      "text": 673,
+      "total": 319,
+      "text": 319,
       "reasoning": 0
     }
   },
@@ -19,27 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01U1k6HnNKRMXBKuuso2ZBWG",
+      "toolCallId": "toolu_01K7yL2ArCLnH2sgADyVPXaV",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PMSxEaRgK3fVKx4pdeZ1P6",
       "toolName": "getPatientRecords",
       "input": "{}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01QrQnRv6Hm4yUNVV1KXmTAS",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"ROR Priorix\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01Hi1WjEpDKUaShd9AZrwVJP",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"ROR M-M-R II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01Y8Liiqhcm78cbW5C14Mvo2",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varicelle Varivax\"}"
     }
   ]
 }

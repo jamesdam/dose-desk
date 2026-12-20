@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3265,
+      "noCache": 3265,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 662,
+      "text": 662,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NDkcHZkB9YLWuVd6TD3gNp",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR dose recorded 15 days after the Priorix dose on S1-L3 (20 Apr 2026 to 5 May 2026). This is under the 4-week threshold in rule R2 (v1). Please confirm the interval and the dose sequence with the source record.\"}"
+    }
+  ]
+}

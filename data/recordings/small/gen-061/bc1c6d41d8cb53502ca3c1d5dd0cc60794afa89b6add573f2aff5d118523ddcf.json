@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3572,
+      "noCache": 3572,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 535,
+      "text": 535,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EEoM31xNcG2BVS3gU1tJP4",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot RO154H\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet has two MMR doses, each with its product resolved to measles, mumps and rubella antigens: Priorix on 25/07/2025 (S1-L3) and M-M-R II on S1-L4. The date on S1-L4 is ambiguous. Read as day/month, it is 8 October 2025, 75 days after the first dose. Read as month/day, it is 10 August 2025, 16 days after the first dose. This is flagged for clarification. The duplicate check found no pairs that may be the same dose. No recalled (S2) doses were supplied, so there are no leads. No schedule verdict is given here.\"}"
+    }
+  ]
+}

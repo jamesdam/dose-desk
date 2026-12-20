@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3543,
+      "noCache": 3543,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 748,
+      "text": 748,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01H4jnwgEv1e8EgVb1xaRidh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 15 Sep 2026 Lot CY805U\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 29 Sep 2026 Lot EL436U (Klinik Melati)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two varicella (Varivax) dose lines, S1-L3 on 15 Sep 2026 (Lot CY805U) and S1-L4 on 29 Sep 2026 (Lot EL436U, Klinik Melati). Both are recorded as separate doses, 14 days apart, and neither looks like a duplicate of the other since the dates differ. The recall source (S2) is empty, so there are no recalled-dose leads. The schedule table has an approved threshold of 4 weeks (rule R2), but I could not confirm from the rules that R2 governs varicella intervals, so I did not give a verdict. The 14-day interval is flagged for a person to clarify on S1-L4. Patient name and ID are redacted and were not used.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2591,
+      "noCache": 2591,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 357,
+      "text": 357,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HpesWX5DSc2A1qYVA77gSc",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivax 29 Sep 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: Varicella, Varivax, 29 Sep 2026. \\\"Varivax\\\" resolves to an approved alias for the product VARIVAX (version 1), antigen varicella. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. Only one dose line exists, so there are no possible duplicate pairs.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

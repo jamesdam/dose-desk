@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 286,
-      "text": 286,
+      "total": 374,
+      "text": 374,
       "reasoning": 0
     }
   },
@@ -19,13 +19,25 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01LXvuKVgwX8BKb1gQ3MUrTV",
+      "toolCallId": "toolu_013Gqg26sSsUfqgsT81fmCP3",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CcHUg5692DJmya2PsiiZgA",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JDx8HxiPcqtsyPen6W7TLJ",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varivax\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0177ojFjMYKxBqCzoQGq8SaZ",
+      "toolCallId": "toolu_018fidC154fpN4MipgtKCwjG",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Priorix\"}"
     }

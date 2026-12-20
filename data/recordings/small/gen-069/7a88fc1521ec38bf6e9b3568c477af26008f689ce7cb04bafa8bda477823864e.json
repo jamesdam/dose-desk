@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3924,
+      "noCache": 3924,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 884,
+      "text": 884,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FuSFJmeaPZscCCnptnCjf9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 31 Oct 2026 Lot SR812K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 14 Nov 2026 Lot WR123J (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two MMR (Priorix; measles, mumps, rubella) doses: 31 Oct 2026 (S1-L3, lot SR812K) and 14 Nov 2026 (S1-L4, lot WR123J, Clinique des Lilas). They are 14 days apart, which is shorter than the 4-week threshold in approved rule R2. I sent a clarification request on S1-L4 to confirm the dates and lots. The two entries have different dates and lots, so I did not treat them as a possible duplicate. The mother's recall (S2-L1) of another MMR dose abroad is not a recorded dose, so I did not enter it as one. It is listed as a lead to verify with the clinic abroad and add to the booklet only if documented.\"}"
+    }
+  ]
+}

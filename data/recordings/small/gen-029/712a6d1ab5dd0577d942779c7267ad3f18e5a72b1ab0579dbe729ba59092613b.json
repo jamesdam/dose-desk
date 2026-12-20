@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2785,
+      "noCache": 2785,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 685,
+      "text": 685,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018cfmdZHAKfznpECRqUNGXC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivaks 15/09/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose: line 3, a chickenpox (varicella) dose of Varivaks dated 15/09/2026. The alias lookup for \\\"Varivaks\\\" returned no match, so the product and antigen are taken from the booklet wording only and were not confirmed against the knowledge table. The date is recorded as written; I did not check it against today's date, so a nurse should confirm it is not a future date. The S2 line is a parent's recollection of a chickenpox vaccine given abroad. It is not a recorded dose, so it is listed as a lead to follow up (for example, by asking for foreign clinic records) and not as an entry. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

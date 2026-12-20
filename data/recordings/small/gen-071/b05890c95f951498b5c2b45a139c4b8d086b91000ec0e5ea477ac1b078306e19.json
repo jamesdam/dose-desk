@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3132,
+      "noCache": 3132,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1102,
+      "text": 1102,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JVvxYeQ9hrfHYHG8YvTSMb",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Apr 2026 Lot WF904Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 13 May 2026 Lot NJ241Q\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR doses. Both product names resolve to approved aliases (Priorix and M-M-R II), each covering measles, mumps and rubella. The doses are on different dates (28 Apr 2026 and 13 May 2026) and have different lot numbers, and the duplicate check found no overlap, so I treat them as two separate doses. The S2 recall source is empty, so there are no leads. The two doses are 15 days apart. The schedule table lists a 4-week threshold (R2), but it does not say whether that rule covers MMR, so I have not drawn a verdict on the interval. A nurse should check the spacing against the current MMR schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

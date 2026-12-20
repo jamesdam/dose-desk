@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3105,
+      "noCache": 3105,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 869,
+      "text": 869,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GDbu4yb3szkZmb55pGoRat",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 29.09.2025 Lot SQ910X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 27.01.2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR Priorix 15.08.2026 Lot ZU625U\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three MMR-type (measles, mumps, rubella) doses: Priorix on 29.09.2025 (S1-L3), M-M-R II on 27.01.2026 (S1-L4), and Priorix on 15.08.2026 (S1-L5). Both product aliases resolved as approved. The three lines were checked for possible duplicates and none were flagged; the dates differ and the products are different brands, so they appear to be separate doses. Note that S1-L5 is dated 15.08.2026, which may be later than today's date; please verify that date against the original booklet. S2-L1 is a parent's recollection of a chickenpox (varicella) vaccine given abroad. It is not a recorded dose and is not in the booklet, so it is listed only as a lead to follow up, for example by requesting foreign clinic records.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

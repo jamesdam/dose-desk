@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2717,
+      "noCache": 2717,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1007,
+      "text": 1007,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HgU5ocxv6fhXYJcicdtq82",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29.09.2025 Lot PX311X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 27.01.2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 15.08.2026 Lot KC393Q\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three MMR doses: Priorix on 29.09.2025 (lot PX311X), M-M-R II on 27.01.2026, and Priorix on 15.08.2026 (lot KC393Q). Both products are approved and cover measles, mumps and rubella. The duplicate check found no pairs, so these three dates are treated as separate doses. The parent's recall (S2-L1) of a chickenpox vaccine abroad is not in the booklet, so it is not recorded as a dose and is listed as a lead to follow up. The 15.08.2026 date is later than the other two; please confirm it against the actual date of administration.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

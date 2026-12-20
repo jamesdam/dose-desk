@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2620,
+      "noCache": 2620,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 484,
+      "text": 484,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0118CdYHFcrf9iUHNC6AdtrS",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 17 Sep 2026 Lot FP840R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. L1 is the patient header (name and ID redacted). L2 is the title \\\"Carnet de vaccination\\\". L3 records one varicella dose: Varivax, dated 17 Sep 2026, lot FP840R. The alias \\\"Varivax\\\" resolves to the approved product VARIVAX (version 1), which covers varicella. No recalled (S2) entries exist, so there are no leads. There are no possible duplicates. The dose date is 2026, so the nurse should confirm it is correct, since I have no reference for today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

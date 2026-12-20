@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3432,
+      "noCache": 3432,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 909,
+      "text": 909,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Hv2UXh86YnAnfTMSDS3EWc",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Oct 2026 Lot IY059V\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 11 Nov 2026 Lot AO740O (Riverside Clinic)\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR (Priorix) doses: S1-L3 on 28 Oct 2026 (lot IY059V) and S1-L4 on 11 Nov 2026 (lot AO740O, Riverside Clinic). Both doses are for measles, mumps and rubella. The two lines have different dates and lots, so they are recorded as separate doses and not flagged as possible duplicates. The gap between them is 14 days. The schedule table has a 4-week threshold (R2), but its scope is not stated in the output, so I have not judged whether this interval is a problem. The nurse should check it against the applicable schedule. No S2 recall was present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

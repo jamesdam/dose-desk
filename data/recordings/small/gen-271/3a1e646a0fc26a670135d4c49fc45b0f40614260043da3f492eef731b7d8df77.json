@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2680,
+      "noCache": 2680,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 344,
+      "text": 344,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XKmNnR6QJswMmCC7od2vjP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 14 Sep 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. Line 1 is the redacted name and ID, and line 2 is the heading \\\"Rekod imunisasi\\\". Line 3 records one dose: Varivax (varicella), dated 14 Sep 2026. The alias \\\"Varivax\\\" resolves to an approved product, VARIVAX, with the antigen varicella. There is one dose entry and no duplicate pairs. The parent-recall source (S2) is empty, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2930,
+      "noCache": 2930,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 333,
+      "text": 333,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015FyVEbPMcTaxryco3147ws",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 21/10/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 21/10/2026\\\". The product name \\\"MMR Prioriks\\\" did not resolve in the knowledge table, so its status, product and antigens are unconfirmed. The date 21/10/2026 is written as recorded and is in the future relative to typical booklet entries, so it may be a typo. I logged S1-L3 for clarification. S2 (parent recall) is empty, so there are no recalled doses to follow up. No possible duplicates, since there is only one dose line.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

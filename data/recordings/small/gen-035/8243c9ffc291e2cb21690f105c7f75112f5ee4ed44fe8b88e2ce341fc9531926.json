@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2560,
+      "noCache": 2560,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 217,
+      "text": 217,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018hKUbwBjsrB2vt2nqpGmC4",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Prioriks 31/10/2026 Lot IB098X\"}"
+    }
+  ]
+}

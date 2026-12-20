@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3362,
+      "noCache": 3362,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 934,
+      "text": 934,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014GpzzXgrxEXBwChQQuW4p3",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 21 Dec 2025 Lot GY306P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 30 Jan 2026 Lot NT615U\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 19 Jun 2026 Lot IL982W\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 19 Jun 2026 Lot YI992H\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, each with an approved product alias: two MMR doses (Priorix on 21 Dec 2025, M-M-R II on 19 Jun 2026; both cover measles, mumps and rubella) and two varicella doses (Varivax on 30 Jan 2026 and 19 Jun 2026). No parent-recalled entries (S2) were present, so there are no leads. The duplicate check found no pairs that share an antigen and a date reading, so no entries are flagged as possibly the same dose. The two MMR doses are about six months apart and the two varicella doses about four and a half months apart; I did not evaluate these against the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

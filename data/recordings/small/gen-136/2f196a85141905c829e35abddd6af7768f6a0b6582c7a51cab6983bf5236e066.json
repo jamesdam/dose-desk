@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 551,
-      "text": 551,
+      "total": 312,
+      "text": 312,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01LRyJu2dov8918eiKMNyvDZ",
+      "toolCallId": "toolu_01BQH68APVTAb1Ucx9pkHTsJ",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017u7wU7ciVhGhP66JpqZxP6",
+      "toolCallId": "toolu_01TSqs8wDm1zBvERyCmw2KLi",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP M-M-R II\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01UvVuWsWeh9DpsEp2QqY5Ev",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+      "toolCallId": "toolu_016aCTdKgP8osaTH4K6xiF8c",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     }
   ]
 }

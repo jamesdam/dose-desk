@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2662,
+      "noCache": 2662,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 270,
+      "text": 270,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R2mRiZ6yFqc9wiXyBg38aT",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicela\"}"
+    }
+  ]
+}

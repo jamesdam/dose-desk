@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3685,
+      "noCache": 3685,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 868,
+      "text": 868,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KxYVfGsQurw246cJrq1o4w",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26 Dec 2025 Lot DJ286Z\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 26 Dec 2025 Lot DV753L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 15 May 2026 Lot SP172B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded vaccine doses. S1-L3 is MMR (Priorix, measles/mumps/rubella) on 26 Dec 2025. S1-L4 is varicella (Varivax) on 26 Dec 2025. S1-L5 is MMR (M-M-R II) on 15 May 2026. Aliases resolved as approved products: Priorix to Priorix, Varivax to VARIVAX, M-M-R II to M-M-R II. The two MMR doses are about five months apart with different products and lots, so they are two separate doses, not a duplicate. The MMR and varicella doses on 26 Dec 2025 were given on the same day, which is a normal co-administration and not a duplicate. No recalled doses (S2) were supplied, so there are no leads. No schedule threshold was assessed, since the task asks only for dose entries and duplicate pairs. The record reads safely; no clarification or escalation is needed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2796,
+      "noCache": 2796,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 671,
+      "text": 671,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JZcXUZYz9sDwFhYZPFdZQP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 22 Oct 2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 22 Oct 2025 Lot HW391I\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 21 Dec 2025 Lot PN036H\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 21 Dec 2025 Lot CS253D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses: MMR and varicella (Cacar air Varivax) each given on 22 Oct 2025 and again on 21 Dec 2025. The two MMR doses and the two varicella doses fall on different dates, and the duplicate check flagged no pairs, so each is recorded as a separate dose. There are no S2 recall lines, so there are no leads to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

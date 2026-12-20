@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2625,
+      "noCache": 2625,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 423,
+      "text": 423,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R8ZVFV4th3W1jWasr4S3gw",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29 Oct 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, MMR Priorix on 29 Oct 2026. Priorix is an approved product (alias:Priorix, v1) covering measles, mumps and rubella. Lines S1-L1 (name and ID, redacted) and S1-L2 (heading) record no dose. The recall source (S2) is empty, so there are no recalled doses to follow up. No possible duplicates, since there is only one dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3306,
+      "noCache": 3306,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 194,
+      "text": 194,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MoZergC3RYvMzMdbDPsYLJ",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

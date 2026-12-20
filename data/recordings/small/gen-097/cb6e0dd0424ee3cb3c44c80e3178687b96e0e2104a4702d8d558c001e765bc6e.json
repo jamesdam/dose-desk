@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2624,
+      "noCache": 2624,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 217,
+      "text": 217,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Qmd7qnoyUkMpwnYEah9NkM",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Cacar air Varivaks\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018MgUuongoLsHYoz4UcggNd",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

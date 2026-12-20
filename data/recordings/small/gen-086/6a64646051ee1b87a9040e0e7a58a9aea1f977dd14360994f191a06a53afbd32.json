@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3657,
+      "noCache": 3657,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 603,
+      "text": 603,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01G35Vys5yLc3cafTgBLrt4Z",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 15 Apr 2026 Lot VJ196E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 15 Apr 2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 14 Jun 2026 Lot TU970D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: an SRP dose (Priorix, measles/mumps/rubella) on 15 Apr 2026, and two Varivax (varicella) doses on 15 Apr 2026 and 14 Jun 2026, 60 days apart. The two Varivax lines are separate doses, not duplicates, and the Priorix line shares no antigen with them. No duplicate pairs were flagged. The S1-L4 line has no lot number, which is recorded as written. No recalled (S2) doses were provided, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

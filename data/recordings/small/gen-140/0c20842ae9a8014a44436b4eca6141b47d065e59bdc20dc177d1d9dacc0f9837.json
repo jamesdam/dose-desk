@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2995,
+      "noCache": 2995,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 865,
+      "text": 865,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UmgNnAjdDQioJXCJJXvoGk",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 27/12/2025 Lot FW835E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 27 Dec 2025 Lot FW835E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 27/12/2025 Lot KP250J\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"SRP M-M-R II 16/05/2026 Lot RM743Z\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four lines that record vaccine doses. Priorix (MMR) is recorded on S1-L3 and S1-L4 with the same date (27/12/2025) and the same lot (FW835E); the two lines are written in different date formats and are very likely the same dose recorded twice. Varivax (varicella) on S1-L5 is a separate dose on the same date with a different lot (KP250J). M-M-R II on S1-L6 is dated 16/05/2026 with lot RM743Z; it is a different product and date from the others. Please check that 16/05/2026 is not a future date or a typo, since I did not verify today's date. No recalled (S2) entries were present, so there are no leads. S1-L1 and S1-L2 are header lines, not doses.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

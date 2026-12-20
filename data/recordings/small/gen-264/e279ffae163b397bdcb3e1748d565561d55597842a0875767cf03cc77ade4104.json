@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2964,
+      "noCache": 2964,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 947,
+      "text": 947,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017PBmwi21WTSvSXSYfCFNNh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 27.09.2025 Lot LB578X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 27.09.2025 Lot XP415B\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 26.11.2025 Lot YI812U\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 26.11.2025 Lot GP276N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses, on lines 3 to 6. Priorix (S1-L3) and M-M-R II (S1-L5) are both approved measles-mumps-rubella products, given on 27.09.2025 and 26.11.2025. Varivax (S1-L4 and S1-L6) is an approved varicella product, given on the same two dates. Each product and date pair is a separate dose, so none are duplicates: the two MMR doses and the two varicella doses are about two months apart. No parent-recalled (S2) lines exist, so there are no leads. Lines 1 and 2 are the header and contain no doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

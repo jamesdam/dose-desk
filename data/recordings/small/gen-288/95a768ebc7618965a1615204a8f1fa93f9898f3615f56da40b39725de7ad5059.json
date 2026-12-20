@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2915,
+      "noCache": 2915,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 898,
+      "text": 898,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DZbvtb4vN34JzUcHDrpoPr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024 Lot UF608A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 15/04/2024 Lot NO070L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot YW917O\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 09/11/2024 Lot EV225N\"}], \"leads\": [], \"narrative\": \"The booklet records four vaccine doses. Priorix (S1-L3) and M-M-R II (S1-L5) are both approved MMR products (measles, mumps, rubella), given 15/04/2024 and 25/07/2024. Varivax (S1-L4 and S1-L6) is an approved varicella product, given 15/04/2024 and 09/11/2024. The two MMR doses are about three months apart and the two varicella doses are about seven months apart, so each pair is a separate dose and none is flagged as a possible duplicate. No parent-recalled (S2) entries exist, so there are no leads. All four lines are approved aliases and I found no discrepancies.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3451,
+      "noCache": 3451,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 938,
+      "text": 938,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0167Ffi3PiWQ7uWgrQthX9tX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024 Lot OL157X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 15/04/2024 Lot ES884O\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot TH523P\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 09/11/2024 Lot CI769Q\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses. Line 3 is MMR Priorix on 15/04/2024 (Priorix resolves to measles, mumps and rubella). Line 4 is Varivax on 15/04/2024 (varicella). Line 5 is M-M-R II on 25/07/2024 (measles, mumps and rubella). Line 6 is Varivax on 09/11/2024 (varicella). The two MMR doses and the two varicella doses have different dates and different lot numbers, so the duplicate check found no likely duplicates. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. I did not assess the doses against the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

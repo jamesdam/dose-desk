@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3489,
+      "noCache": 3489,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 604,
+      "text": 604,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016CQ98Cevn7fgXXG81xVTpV",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR Priorix dose recorded 14 days after the first (S1-L3, 13 Oct 2026). This is shorter than the 4-week minimum in rule R2, which may or may not apply to MMR. Please check the interval and whether a dose was given too early.\"}"
+    }
+  ]
+}

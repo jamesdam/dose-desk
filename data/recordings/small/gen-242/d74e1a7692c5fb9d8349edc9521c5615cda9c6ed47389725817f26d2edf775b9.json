@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3292,
+      "noCache": 3292,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 969,
+      "text": 969,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TBhN1ptvt8tDhieW8ZWe7J",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 26 Sep 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 10 Oct 2026 Lot IZ553D (Centro de Salud Norte)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records two varicella doses, both given with the Varivax product (approved alias, product VARIVAX, antigen varicella): 26 Sep 2026 (S1-L3, no lot or site recorded) and 10 Oct 2026 (S1-L4, lot IZ553D, Centro de Salud Norte). They are 14 days apart. The duplicate check found no pair that may be the same dose, so both are listed as separate entries. S1-L1 (name and ID, redacted) and S1-L2 (the record title \\\"Impfpass\\\") are not doses. S2-L1 is a grandmother's recollection of an unspecified vaccine before a family trip. It is not a recorded dose, so it is listed only as a lead to follow up, with no product, date or antigen. The schedule rules were retrieved but not applied; the 14-day interval between the two varicella doses may be worth checking against the schedule by the nurse.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -43,8 +43,9 @@ test('recollection: gen-001 has a parent line, listed as a lead', async () => {
   expect(await recordOf('gen-001')).toEqual(only('gen-001', { leads: ['S2-L1'] }));
 });
 
-test('unparsed format: gen-004 writes ISO dates, which the parser does not read', async () => {
-  expect(await recordOf('gen-004')).toEqual(only('gen-004', { unreadDates: ['S1-L3', 'S1-L4', 'S1-L5'], missingLot: ['S1-L3'] }));
+// Spec 014: the inconsistent format S5a injects is now read, so it is no longer a record problem.
+test('inconsistent format: gen-004 writes ISO dates, which the parser reads, so only its missing lot is listed', async () => {
+  expect(await recordOf('gen-004')).toEqual(only('gen-004', { missingLot: ['S1-L3'] }));
 });
 
 test('a clean case in a parsed format, gen-010, lists nothing', async () => {

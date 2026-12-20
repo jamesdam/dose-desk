@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3139,
+      "noCache": 3139,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 865,
+      "text": 865,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01249U3pU6CdXo8Sx3pwUerp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 13 May 2026 Lot GP357B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 28 May 2026 Lot WE127Y\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two recorded MMR-type doses, both with approved product aliases covering measles, mumps and rubella: Priorix on 13 May 2026 (lot GP357B, S1-L3) and M-M-R II on 28 May 2026 (lot WE127Y, S1-L4). They have different dates and lots, and the duplicate check found no pair that may be the same dose. The two doses are 15 days apart. No recalled doses (S2) were in the record, so there are no leads. The schedule rules were not applied to these entries; the nurse should check the 15-day interval against the applicable schedule.\"}"
+    }
+  ]
+}

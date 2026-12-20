@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 335,
-      "text": 335,
+      "total": 394,
+      "text": 394,
       "reasoning": 0
     }
   },
@@ -19,21 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01GcC6sWN8HqutQMqLFNAHSE",
+      "toolCallId": "toolu_01GvUG1UZwrTcRvpWiFXXBdk",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_016y3LWFzhKn9bvNY3aGGh26",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_016bYqTLAd6DrNp38BvNdian",
+      "toolCallId": "toolu_017QhvhoNjbLj6UsA6rT749B",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix; Varivax; MMR-II\"}"
+      "input": "{\"text\": \"MMR Priorix; Cacar air Varivax; MMR MMR-II\"}"
     }
   ]
 }

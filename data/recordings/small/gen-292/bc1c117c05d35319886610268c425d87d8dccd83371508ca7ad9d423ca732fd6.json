@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3770,
+      "noCache": 3770,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1190,
+      "text": 1190,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015xpzaPUrRJdVioFmCTRh3M",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14/01/2026 Lot TK197Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 23/02/2026 Lot LI166L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 13/07/2026\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 13/07/2026 Lot HH280B\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix dated 14/01/2026, lot TK197Q; M-M-R II dated 13/07/2026, no lot number recorded) and two varicella doses (Varivax dated 23/02/2026, lot LI166L; Varivax dated 13/07/2026, lot HH280B). Product aliases resolved to approved products with the expected antigens (MMR for measles, mumps and rubella; Varivax for varicella). The mother's recollection (S2-L1) of an additional MMR dose given abroad is not a recorded dose; it is listed as a lead to follow up, with no date, lot or clinic named. The two MMR doses are on different dates and the duplicate check found no pairs sharing an antigen and a date reading, so no possible duplicates are listed. The M-M-R II entry (S1-L5) lacks a lot number and should be checked against the vaccination source. The schedule rules were not applied to any verdict; the approved thresholds were noted but no timing judgement is made here.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

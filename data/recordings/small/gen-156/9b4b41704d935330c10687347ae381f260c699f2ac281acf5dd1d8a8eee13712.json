@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2690,
+      "noCache": 2690,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 465,
+      "text": 465,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QgTnGCWVboPQUTQXqf8DZR",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product alias \\\"MMR Prioriks\\\" did not resolve in the knowledge table, so the product and antigens could not be confirmed. Please verify the product name and that the date 28/10/2026 is correct.\"}"
+    }
+  ]
+}

@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 439,
-      "text": 439,
+      "total": 437,
+      "text": 437,
       "reasoning": 0
     }
   },
@@ -19,27 +19,33 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0158s9nRyKjafWsSTWvQcJyJ",
+      "toolCallId": "toolu_015v2vRoHD9Qhh6SmZjEL316",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012ph93MjKGxJ92hjVWfdWY3",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NsGdobMW2aVq6Qtv5dTnok",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01JcmzaEiEKNvLR6Lk97zAFA",
+      "toolCallId": "toolu_016Jk5njxFaASvpqkk4Jz9Du",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varicelle Varivax\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01E1SoixvWdK6KZuoL7mbscm",
+      "toolCallId": "toolu_01WPoC6YW73ja3XsJXV2cKWA",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR MMR-II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01HWmDHrUzrb6jgyhMBkmEE2",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
     }
   ]
 }

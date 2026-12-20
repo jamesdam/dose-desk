@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3277,
+      "noCache": 3277,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 866,
+      "text": 866,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0171vmjZM6kBBVxJtsrYDPRZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 15 Sep 2026 Lot VK121R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 29 Sep 2026 Lot PU764M (Centro de Salud Norte)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): 15 Sep 2026 (lot VK121R) and 29 Sep 2026 (lot PU764M, Centro de Salud Norte). They are 14 days apart. The duplicate check found no possible duplicate between them, since they are separate doses with different lot numbers. The schedule rules were listed, but I did not apply a verdict on the 14-day interval because the rule wording did not clearly confirm which rule covers varicella spacing; a nurse should check that against the current schedule. The parent's recall (S2-L1) of an MMR dose abroad is not in the booklet, so it is recorded as a lead to follow up, not as a dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

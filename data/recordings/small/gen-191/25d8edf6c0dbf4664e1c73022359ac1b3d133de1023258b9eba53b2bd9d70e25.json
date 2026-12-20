@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 335,
-      "text": 335,
+      "total": 466,
+      "text": 466,
       "reasoning": 0
     }
   },
@@ -19,15 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_015sHnbdkZoc8MzAgENc3weD",
+      "toolCallId": "toolu_01Jc6iWnmqtsTNyWJAsoWLzq",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01A2t8vD6PQdNCxVRtGtgRCt",
+      "toolCallId": "toolu_015BogHEcukBgLtm3NRG9TMM",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019PgBfKMZmoj918CnsbifAr",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; Varizellen Varivax; MMR MMR-II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LyHKqpqv7UpVyQoQNbUn4y",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
     }
   ]
 }

@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 359,
-      "text": 359,
+      "total": 559,
+      "text": 559,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017Qg3jDNpRj8XmxAZZ1Rdac",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix; SRP M-M-R II\"}"
+      "toolCallId": "toolu_01WEeHGbeHLwcfoKgw2ix1oy",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_011PgM8CFktxEkRveCCnzJL3",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+      "toolCallId": "toolu_018mXC7bSZgGJzrEJieGimsQ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix 16 Apr 2026 Lot VV988Z\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019RRqdRWhFCNea8goKDZu6k",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP M-M-R II 14 Aug 2026 Lot ZV153R\"}"
     }
   ]
 }

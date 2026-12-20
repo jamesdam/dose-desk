@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3189,
+      "noCache": 3189,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 437,
+      "text": 437,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DZNPsAkJuPUDmhmQmghP6Q",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"The product alias \\\"MMR-II\\\" resolves only to a proposed status, not an approved one (mapped to M-M-R II). Confirm the product name and that the dose was given on 17 May 2026.\"}"
+    }
+  ]
+}

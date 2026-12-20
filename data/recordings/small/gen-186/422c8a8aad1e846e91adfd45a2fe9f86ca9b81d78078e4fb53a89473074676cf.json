@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3366,
+      "noCache": 3366,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 618,
+      "text": 618,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TmRhUYt9hX3mczaXz3YWfv",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Oct 2026 Lot LU798E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 28 Oct 2026 Lot QA032A (Clinique des Lilas)\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR (Priorix) doses: S1-L3 on 14 Oct 2026 (Lot LU798E) and S1-L4 on 28 Oct 2026 (Lot QA032A, Clinique des Lilas). They are 14 days apart. Approved schedule rule R2 gives a 4-week threshold, so the interval appears shorter than the rule expects. I flagged S1-L4 for a person to clarify the dates and whether the dose counts; I did not change either entry. No recalled (S2) doses exist in this record, so there are no leads. The two entries are different dates, so I do not list them as possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

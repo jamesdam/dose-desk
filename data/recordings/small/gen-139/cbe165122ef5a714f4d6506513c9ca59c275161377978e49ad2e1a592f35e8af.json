@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2844,
+      "noCache": 2844,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 790,
+      "text": 790,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0121hpYeP3m5Vj4QwQKjZiFB",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30 Dec 2025 Lot ET067C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 30 Dec 2025\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 19 May 2026 Lot IX270Z\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 30 Dec 2025 (S1-L3), Varicella Varivax on 30 Dec 2025 (S1-L4), and MMR-II on 19 May 2026 (S1-L5). Priorix and Varivax aliases are approved. The MMR-II alias is recorded with status \\\"proposed\\\" in the knowledge table, so its product match should be confirmed. The two MMR doses have different dates, and the duplicate check found no pairs, so I did not list any possible duplicates. The mother's recall (S2-L1) of another MMR dose at a clinic abroad is not a recorded dose. It is listed as a lead to follow up, with the abroad clinic's record requested if available.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2611,
+      "noCache": 2611,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 224,
+      "text": 224,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011JMm4vLpJpajNxbVU1sTkf",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Prioriks\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KPenmEdxdzWJWZ7s9ZaC2Q",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

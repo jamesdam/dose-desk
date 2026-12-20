@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3206,
+      "noCache": 3206,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 805,
+      "text": 805,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GPH24BBbvoSPN4Qmh3WEna",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 22 Sep 2025 Lot FU480T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 20 Jan 2026 Lot CU458C\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 8 Aug 2026 Lot AF272M\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three MMR dose lines. Each resolves to an approved product with measles, mumps and rubella antigens: S1-L3 and S1-L5 to Priorix, and S1-L4 to M-M-R II. The findPossibleDuplicates check found no pairs, because the three dates are different and do not share a reading. No parent-recalled (S2) lines exist, so there are no leads. I did not check the dates against the child's date of birth, because the record does not give one. S1-L5 is dated 8 Aug 2026, which may be later than today's date; please confirm it, since I could not check the current date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

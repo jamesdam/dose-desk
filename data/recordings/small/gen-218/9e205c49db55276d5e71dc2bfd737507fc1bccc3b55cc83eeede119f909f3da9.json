@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2687,
+      "noCache": 2687,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 679,
+      "text": 679,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EZTF2ooaGhf8q7PRy1e7hM",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivaks 23/09/2026 Lot QX751T\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, varicella vaccine (Varivaks), dated 23/09/2026, lot QX751T. The alias lookup returned no resolution for \\\"Varivaks\\\", so the product and antigen are taken from the line text only. Please check that this date is correct, since it is later than typical record dates. S1-L1 (name/ID, redacted) and S1-L2 (heading) are not doses. S2-L1 is a parent's recollection of an unspecified vaccine before a trip; it is not a recorded dose, so it is listed as a lead to follow up, not as an entry. No possible duplicates were found, since there is only one booklet dose.\"}"
+    }
+  ]
+}

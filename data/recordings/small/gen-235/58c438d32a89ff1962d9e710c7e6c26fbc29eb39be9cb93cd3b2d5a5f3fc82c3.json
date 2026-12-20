@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2994,
+      "noCache": 2994,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 665,
+      "text": 665,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UQFRsiTMNw1Pg568eyus6q",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 23 Apr 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 23 Apr 2026 Lot QK112A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 22 Jun 2026 Lot TZ185O\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 23 Apr 2026 (measles, mumps, rubella), and two Varivax (varicella) doses, on 23 Apr 2026 and 22 Jun 2026. Both product aliases resolved as approved. The two Varivax doses fall on different dates, so they are separate doses, and the duplicate check found no pairs. S2 (the parent recall) is empty, so there are no leads to follow up. Lines S1-L1 (name/ID) and S1-L2 (booklet title) are not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

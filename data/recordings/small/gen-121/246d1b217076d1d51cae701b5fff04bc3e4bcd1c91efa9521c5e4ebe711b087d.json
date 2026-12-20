@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 391,
-      "text": 391,
+      "total": 597,
+      "text": 597,
       "reasoning": 0
     }
   },
@@ -19,27 +19,33 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01EtZNeSi1N7gWV2PSHUNrYZ",
+      "toolCallId": "toolu_0118A9K98VgtVXJPKtvrMfNj",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_012uRumBPYDW6QSpP3YgDC87",
+      "toolCallId": "toolu_01JjiqhFCvhUjqqvF2kkn46d",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Rh7Ti7mfrAVfL1n9ZgVN9p",
+      "toolCallId": "toolu_01Sccr6v8MowHoYRSVJUNcML",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01SaiP9aPsCEHXguepUZUFrX",
+      "toolCallId": "toolu_01W64sVuGLoPf87ChAkrvUVN",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NqX7DS5VZUjZ59Cs2U54Bo",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
     }
   ]
 }

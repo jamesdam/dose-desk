@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3204,
+      "noCache": 3204,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 436,
+      "text": 436,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EZRbfUC8TzyJMy6H4DxVMb",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"5\", \"reason\": \"MMR dose entry has no lot number and its date (08.08.2026) may be a future or planned date; confirm whether it was given.\"}"
+    }
+  ]
+}

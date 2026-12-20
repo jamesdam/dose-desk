@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2640,
+      "noCache": 2640,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 461,
+      "text": 461,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EzbY69UpUHNqbWci38zJdQ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 10 Oct 2026 Lot RA497E\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. Line S1-L1 is the patient name and ID (redacted), and S1-L2 is the heading \\\"Rekod imunisasi\\\". Only S1-L3 records a vaccine dose: Varivax (varicella, chickenpox vaccine), dated 10 Oct 2026, lot RA497E. The alias \\\"Varivax\\\" resolves to an approved product (VARIVAX, version 1) with the antigen varicella. There are no S2 recalls, so there are no leads, and no other dose lines, so there are no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

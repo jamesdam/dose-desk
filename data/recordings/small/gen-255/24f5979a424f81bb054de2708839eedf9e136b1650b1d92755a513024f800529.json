@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3280,
+      "noCache": 3280,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1040,
+      "text": 1040,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XZHwF9PKt67Z4yk4ZVsDDB",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Varivax dose recorded 14 days after the first (S1-L3). Confirm the interval and that both doses were given; the schedule rule threshold is 4 weeks.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01N9oHr6PpuMJm1HYovMh271",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 10 Oct 2026 Lot EA618A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 24 Oct 2026 Lot VJ028U (Riverside Clinic)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two varicella doses, both with the Varivax product (approved alias, antigen: varicella). Dose 1: 10 Oct 2026, lot EA618A (S1-L3). Dose 2: 24 Oct 2026, lot VJ028U, Riverside Clinic (S1-L4). The two doses are 14 days apart. The approved schedule rule R2 lists a 4-week threshold, so the interval looks shorter than that threshold; I flagged S1-L4 for a person to clarify rather than deciding its validity. The check found no possible duplicates, since the lines have different lots and the dates are distinct. No S2 (parent recall) lines are present, so there are no leads. The record is readable; the S1-L1 header holds redacted identifiers only, which I left out. I did not check today's date, so I cannot say whether the 2026 dates are in the past.\"}"
+    }
+  ]
+}

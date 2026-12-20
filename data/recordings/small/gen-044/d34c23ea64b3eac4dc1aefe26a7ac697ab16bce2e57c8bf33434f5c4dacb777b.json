@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2789,
+      "noCache": 2789,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 622,
+      "text": 622,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EGffCnhjvnmhXrbcUQpwzX",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 20/10/2026 Lot FT578P\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 20/10/2026 Lot FT578P\\\". Lines S1-L1 (name and ID, redacted) and S1-L2 (\\\"Impfpass\\\", a heading) are not doses. The recalled-history source (S2) is empty, so there are no leads. The alias \\\"MMR Prioriks\\\" did not resolve in the knowledge table, so I could not confirm the product or its antigens. The date 20/10/2026 is also unverified: it may be a typo or a future date. I logged a clarification request for S1-L3 on both points. Please check the product name, lot and date against the physical vaccine record before relying on this entry. No possible duplicates, since there is only one dose line.\"}"
+    }
+  ]
+}

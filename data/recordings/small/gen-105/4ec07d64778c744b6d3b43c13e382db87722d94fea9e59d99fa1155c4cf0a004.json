@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2725,
+      "noCache": 2725,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 584,
+      "text": 584,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016aTvg1VubHEmw2pgN67GsR",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2026-04-19 Lot GN243K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 2026-08-17 Lot NC540L\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two recorded measles-mumps-rubella (SRP) doses. S1-L3 is Priorix, dated 2026-04-19, lot GN243K. S1-L4 is M-M-R II, dated 2026-08-17, lot NC540L. Both product aliases resolve to approved products covering measles, mumps and rubella. The two doses are four months apart with different lots, and the duplicate check found no pair that may be the same dose. No parent-recalled (S2) entries exist, so there are no leads.\"}"
+    }
+  ]
+}

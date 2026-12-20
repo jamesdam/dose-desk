@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2634,
+      "noCache": 2634,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 546,
+      "text": 546,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HUgRRU53BobVibya7RGeVQ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 31 Jul 2026 Lot KA603E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 15 Aug 2026 Lot QA122E\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has four lines. Lines 1 and 2 are the patient header and the record title. Two lines record vaccine doses: S1-L3, Varivax (varicella) on 31 Jul 2026, lot KA603E; and S1-L4, Priorix (measles, mumps, rubella) on 15 Aug 2026, lot QA122E. Both product aliases resolved as approved. The two doses cover different antigens, so they are not possible duplicates. There are no recalled (S2) lines, so there are no leads. I did not evaluate the schedule.\"}"
+    }
+  ]
+}

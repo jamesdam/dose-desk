@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3112,
+      "noCache": 3112,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 748,
+      "text": 748,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QV7jHfaLqNMJ71yPbKmSJZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27/03/2026 Lot UA581G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 25/07/2026 Lot NT476A\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two MMR doses: Priorix on 27/03/2026 (lot UA581G) and M-M-R II on 25/07/2026 (lot NT476A). Both products resolve to approved aliases covering measles, mumps and rubella. The dates are 120 days apart with different lots, so they are two separate doses, not a duplicate. The mother's recall (S2-L1) of another MMR dose abroad is not a recorded dose; it is listed as a lead to follow up, with no entry made for it.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

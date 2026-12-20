@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 418,
-      "text": 418,
+      "total": 261,
+      "text": 261,
       "reasoning": 0
     }
   },
@@ -19,13 +19,19 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01S7j5hKCQUZVd1YY54uRS51",
+      "toolCallId": "toolu_019pRcvTExzSQEQ63AoeLFWX",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_014AHH39qDBShnCGpLY6Cg4e",
+      "toolCallId": "toolu_01CpTzxi1X4dYWbYgdB4bijs",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014ZZE1B1xSZy95FjUKGiyPP",
       "toolName": "getPatientRecords",
       "input": "{}"
     }

@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 493,
-      "text": 493,
+      "total": 421,
+      "text": 421,
       "reasoning": 0
     }
   },
@@ -19,21 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01ETCRfWP3dXLgACkQbssunc",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01EDpkMd7BJznEn2AZG9MrVY",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01UxjppBPcbYRpPrRiZb6NQw",
+      "toolCallId": "toolu_01QNybwt8v3ooWjd6gQVmuvq",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix 27 Dec 2025 Lot BY028E; Varizellen Varivax 27 Dec 2025 Lot XC324X; MMR MMR-II 16 May 2026\"}"
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KHZyuy6p8Fi3y57KnMo7mW",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B3M829nxDuUkBFQuc5tcBk",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR-II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CEQDfqorZfLCeii2eoMLMW",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
     }
   ]
 }

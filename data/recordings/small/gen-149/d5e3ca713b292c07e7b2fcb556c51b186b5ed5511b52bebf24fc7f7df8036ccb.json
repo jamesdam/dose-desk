@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3313,
+      "noCache": 3313,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 702,
+      "text": 702,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0154YzaYF7UQvC815qhJJFcD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 15/04/2024\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 15/04/2024 Lot CR430X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 25/07/2024 Lot YF841L\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 09/11/2024 Lot HP123Z\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, one per line 3 to 6. Priorix (measles, mumps, rubella) on 15/04/2024; Varivax (varicella) on 15/04/2024 with lot CR430X; M-M-R II (measles, mumps, rubella) on 25/07/2024 with lot YF841L; and Varivax on 09/11/2024 with lot HP123Z. All four products resolved to approved entries. No possible duplicates were found. Lines 3 and 4 share a date but have different antigens, so they are separate doses. Lines 4 and 6 are the same product on different dates, so they are also separate doses. There are no recalled doses (S2) in the record, so there are no leads. Line 1 (patient name and ID, redacted) and line 2 (title) record no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

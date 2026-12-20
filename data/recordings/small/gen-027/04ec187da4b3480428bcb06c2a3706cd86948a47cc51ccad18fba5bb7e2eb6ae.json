@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 292,
-      "text": 292,
+      "total": 235,
+      "text": 235,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017KhPjdxMC1HLcUkjoXqKEL",
+      "toolCallId": "toolu_01H2FvwLdxdpwZ8QwaMomdgD",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01V8EDNUSfDV66Ed74Td8yPw",
+      "toolCallId": "toolu_018ixtbKE51xXgAdnv1NbcTJ",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017zyWeC5mgZ3FAuCYGsf7s1",
+      "toolCallId": "toolu_01U4uCGKmqwkxesKdRjtWgdx",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix 29 Oct 2026\"}"
+      "input": "{\"text\": \"MMR Priorix\"}"
     }
   ]
 }

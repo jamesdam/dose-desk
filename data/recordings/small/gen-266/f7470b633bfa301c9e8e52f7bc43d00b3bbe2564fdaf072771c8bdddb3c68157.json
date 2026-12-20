@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2725,
+      "noCache": 2725,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 631,
+      "text": 631,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018EdbVqj2a4ikyestpB5QJr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 26.03.2026 Lot CF975T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 26.03.2026 Lot HZ529S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicela Varivax 25.05.2026 Lot UY411Y\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: one SRP (measles, mumps, rubella) dose from Priorix on 26.03.2026, and two varicella doses from Varivax, on 26.03.2026 and 25.05.2026. The alias lookups resolved all three to approved products. No pairs share an antigen and a date, so no possible duplicates were found. The mother's recollection (S2-L1) of another MMR dose given abroad is not a recorded dose, so it is listed as a lead to follow up and not as an entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

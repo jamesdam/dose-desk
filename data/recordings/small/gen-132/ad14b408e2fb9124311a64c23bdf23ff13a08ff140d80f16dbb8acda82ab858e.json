@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3281,
+      "noCache": 3281,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 897,
+      "text": 897,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Vk6fP1JLbNZjXV1oyRoANs",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 22/09/2025 Lot XP634M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 22 Sep 2025 Lot XP634M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 20/01/2026 Lot VJ136M\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR Priorix 08/08/2026 Lot DW462F\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four MMR dose lines. Priorix and M-M-R II are both approved products covering measles, mumps and rubella. Lines S1-L3 and S1-L4 have the same date (22 September 2025) and the same lot (XP634M), so they are probably one dose recorded twice. The other two lines, S1-L5 (M-M-R II, 20/01/2026, lot VJ136M) and S1-L6 (Priorix, 08/08/2026, lot DW462F), have different dates and lots and are not duplicates of each other or of the first dose. No recalled (S2) entries exist, so there are no leads. I did not check the dose dates against the schedule rules, because the schedule thresholds are about age and the record does not give the child's date of birth. S1-L6 is dated 08/08/2026, which may be later than today; please check that date against the booklet itself.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

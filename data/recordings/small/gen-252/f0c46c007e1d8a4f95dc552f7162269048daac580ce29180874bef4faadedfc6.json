@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3203,
+      "noCache": 3203,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 706,
+      "text": 706,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016Kw9nz3VgpvZFUU7uAMXXh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 24 Dec 2025 Lot MO305D\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 24 Dec 2025 Lot JX860P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 13 May 2026 Lot DT259F\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: an MMR-type dose (Priorix, measles/mumps/rubella) on 24 Dec 2025 (S1-L3), a varicella dose (Varivax) on 24 Dec 2025 (S1-L4), and an MMR-type dose (M-M-R II) on 13 May 2026 (S1-L5). All three product aliases resolved to approved products. The two MMR doses share antigens but their dates do not share a reading (Dec 2025 vs May 2026), so no possible duplicates were found. No recalled (S2) doses are on file, so there are no leads. The S1-L1 and S1-L2 lines are a header and patient identifier, not doses. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

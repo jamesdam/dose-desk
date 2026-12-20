@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2801,
+      "noCache": 2801,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 337,
+      "text": 337,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015aAUnKUap6RRJrdvyjdSqL",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Prioriks 26/10/2026\"}"
+    }
+  ]
+}

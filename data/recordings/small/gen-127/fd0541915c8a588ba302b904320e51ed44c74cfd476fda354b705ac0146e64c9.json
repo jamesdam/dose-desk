@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3246,
+      "noCache": 3246,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 737,
+      "text": 737,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016wjKvudnr7BXzcA65KKxsT",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second varicella dose (Varivax, 28 Sep 2026) is 14 days after the first (14 Sep 2026). The approved schedule rule R2 has a 4-week threshold, but its scope to varicella and the patient's date of birth are not in the record, so no verdict is given. Please confirm the interval and the patient's age at each dose.\"}"
+    }
+  ]
+}

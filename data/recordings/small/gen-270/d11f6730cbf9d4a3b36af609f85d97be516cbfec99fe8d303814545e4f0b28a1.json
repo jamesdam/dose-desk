@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 573,
-      "text": 573,
+      "total": 415,
+      "text": 415,
       "reasoning": 0
     }
   },
@@ -19,19 +19,19 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01MgmTdR6sD4KK1DE4unVdQ1",
+      "toolCallId": "toolu_01MpdoWyDLPjuUABBwMXXSEJ",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"Priorix\"}"
+      "input": "{\"text\": \"SRP Priorix 25/07/2025\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_011duAHXPzqEGHMTcCHqCvX8",
+      "toolCallId": "toolu_013jF3pnwqzUnK5goPDC9ZPF",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"M-M-R II\"}"
+      "input": "{\"text\": \"SRP M-M-R II 08/10/2025 Lot EF205Y\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01DYqKA77jXsbKcfQXwhTBQ7",
+      "toolCallId": "toolu_01McjK5W93ZP4NHE3yjAtQkS",
       "toolName": "compareEvidence",
       "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
     }

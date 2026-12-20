@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2551,
+      "noCache": 2551,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 200,
+      "text": 200,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0143ASMEFeU7VkZB529wzo5A",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicella Varivaks 20/09/2026 Lot SI387C\"}"
+    }
+  ]
+}

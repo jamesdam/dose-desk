@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3667,
+      "noCache": 3667,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 635,
+      "text": 635,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KjvX5JVWKZbRKJ1pvCUb2k",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 15 Sep 2026 Lot SA123O\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 29 Sep 2026 (Clinique des Lilas)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two varicella doses (Varivax, approved alias, antigen: varicella): S1-L3 on 15 Sep 2026 (Lot SA123O) and S1-L4 on 29 Sep 2026 (Clinique des Lilas). They have different dates and the duplicate check flagged no pair, so they are recorded as two separate doses. No recalled doses (S2) were provided. Review needed: the two doses are 14 days apart. That is shorter than the 4-week threshold (R2) and the 4-8 week minimum for ages 13-17 (R4). The patient's age is not in the record, so the applicable rule cannot be confirmed. A clarification note has been logged on S1-L4 for a person to check the dates and interval. No record-reading problem was found, so nothing was escalated.\"}"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3011,
+      "noCache": 3011,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 875,
+      "text": 875,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VaG5NR2DxskGK6ChyFkJ3g",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016GAZfBuVXYqZfSKRVeg9NE",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L6\", \"reason\": \"Varicella dose dated 17.06.2026 has no product name as written on the line and no lot number; it shares a date with S1-L5 (MMR). Confirm the product and lot against the vaccine record.\"}"
+    }
+  ]
+}

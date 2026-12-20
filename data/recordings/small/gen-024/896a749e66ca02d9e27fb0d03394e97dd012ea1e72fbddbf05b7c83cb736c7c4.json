@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2600,
+      "noCache": 2600,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 444,
+      "text": 444,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CNaEMxs4hHfgxRXYzy6PzZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 2026-09-27\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 holds the patient's name and ID, which are redacted, and S1-L2 is the title \\\"Carnet de vaccination\\\". Only S1-L3 records a vaccine dose: a varicella dose, Varivax, dated 2026-09-27. The alias \\\"Varivax\\\" resolves to an approved product, VARIVAX (version 1), with the antigen varicella. No recalled (S2) sources exist for this case, so there are no leads. There is only one dose, so no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

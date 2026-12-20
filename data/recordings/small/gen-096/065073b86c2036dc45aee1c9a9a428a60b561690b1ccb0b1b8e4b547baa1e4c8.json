@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2831,
+      "noCache": 2831,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 503,
+      "text": 503,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YDjWbXQWPK9DdqJe5sZtoW",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 2026-07-07 Lot OT816W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 2026-07-22\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded vaccine doses. S1-L3 is a varicella dose (Varivax, approved alias, product VARIVAX, antigen varicella) dated 2026-07-07, lot OT816W. S1-L4 is an MMR dose (Priorix, approved alias, product Priorix, antigens measles, mumps, rubella) dated 2026-07-22. The two doses share no antigen, so they are not possible duplicates. There are no S2 parent recollections in the record, so there are no leads. S1-L1 and S1-L2 are header lines, not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

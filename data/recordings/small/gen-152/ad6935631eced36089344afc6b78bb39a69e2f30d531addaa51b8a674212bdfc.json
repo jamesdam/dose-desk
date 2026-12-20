@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 300,
-      "text": 300,
+      "total": 358,
+      "text": 358,
       "reasoning": 0
     }
   },
@@ -19,15 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01AZ1reL2STKiFTFoxmQyzSu",
+      "toolCallId": "toolu_014E7RrEDHC2UML5vJT2XCcS",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Ap72AMCDfQNn3XBzuwjW71",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+      "toolCallId": "toolu_01DGzceBmLSQLZa6H2vLnngP",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
     }
   ]
 }

@@ -111,7 +111,7 @@ test('a refused approval changes nothing and says so', async () => {
   ).toBeTruthy();
   expect(within(container).queryByText(RECORD_NOTE)).toBeNull();
   expect(within(container).getByRole('status').textContent).toBe('');
-  expect(container.querySelector('[data-path="totals.settled.count"]')!.textContent).toBe('81');
+  expect(container.querySelector('[data-path="totals.settled.count"]')!.textContent).toBe('125');
 }, 40_000);
 
 // Spec 013 check 9: the field names its limit, and the browser stops typing at it; long unbroken text wraps in the CSS.

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2631,
+      "noCache": 2631,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 622,
+      "text": 622,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011eo7yrd22qfHgjvZeVEuHW",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivaks 20/09/2026 Lot SI387C\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient name and ID, which are redacted. S1-L2 is the heading \\\"Immunisation record\\\". S1-L3 is the only line that records a vaccine dose: a varicella dose, product written as \\\"Varivaks\\\", dated 20/09/2026, lot SI387C. The product-alias lookup returned no match for \\\"Varivaks\\\", so I could not confirm the product from the knowledge table; I have recorded the line as written. The dose date is in the future relative to a typical record, so the nurse should check it against the physical card. No recalled doses (S2) exist in this record, so there are no leads. There are no possible duplicates, since only one dose is recorded.\"}"
+    }
+  ]
+}

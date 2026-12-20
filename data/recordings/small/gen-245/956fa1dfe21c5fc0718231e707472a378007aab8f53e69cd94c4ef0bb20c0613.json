@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3493,
+      "noCache": 3493,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 706,
+      "text": 706,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SKStd17xDWemhGrNEfRnpr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025 Lot KH269C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot KL257G\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two MMR doses, both from approved products (Priorix and M-M-R II, each covering measles, mumps and rubella). The tool found no possible duplicate between them: they have different dates and lot numbers. No recalled (S2) doses were available, so there are no leads.\\n\\nThe date on S1-L4 is ambiguous. \\\"08/10/2025\\\" reads as 8 October 2025 in day/month order, matching the format of S1-L3, or as 10 August 2025 in month/day order. The interval from the first dose is 75 days or 16 days respectively. I logged a clarification request for S1-L4 and kept the date exactly as written. I did not apply any schedule rule, because the schedule tool gives thresholds only and the interval depends on which reading is correct.\"}"
+    }
+  ]
+}

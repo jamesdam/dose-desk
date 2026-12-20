@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3162,
+      "noCache": 3162,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 648,
+      "text": 648,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019HRDqpViGQ2ZbkWMDB72QN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 15/04/2024 Lot YV783S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 15/04/2024 Lot BO634B\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 25/07/2024 Lot IZ381H\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 09/11/2024 Lot QB007V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all from approved products: Priorix (measles, mumps, rubella) on 15/04/2024 (S1-L3), Varivax (varicella) on 15/04/2024 (S1-L4), M-M-R II (measles, mumps, rubella) on 25/07/2024 (S1-L5), and Varivax on 09/11/2024 (S1-L6). Priorix and M-M-R II share antigens but their dates do not match, and the two Varivax doses are on different dates, so no possible duplicates were found. No recalled (S2) doses were provided, so there are no leads. The schedule was not evaluated in this review.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 587,
-      "text": 587,
+      "total": 443,
+      "text": 443,
       "reasoning": 0
     }
   },
@@ -19,33 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01PpmG5rRzwxVJG4rUSdaSMf",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix\"}"
+      "toolCallId": "toolu_01PsKR2qfqNMcv9k2ittTAqt",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01AVGd96PwSy2gS5GYeYg1HU",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP M-M-R II\"}"
+      "toolCallId": "toolu_016AygF5zzVeVivLuDkYhGCF",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01KLH4ZHBketLya8f4VNUFdQ",
+      "toolCallId": "toolu_01Xom3zQvf7YbrMMtDgqSMro",
       "toolName": "evaluateSchedule",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01XBx4GXVfTFd7KcnDRpdNEA",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01HZ2ZQA1UEkePuZCqMDWXej",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
+      "toolCallId": "toolu_01MQ2NFTJLaQtnb3KKMSUbHp",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix; SRP M-M-R II\"}"
     }
   ]
 }

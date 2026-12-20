@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2744,
+      "noCache": 2744,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 836,
+      "text": 836,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016XTUxCQSTuzo3bVMFKPVp2",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14/04/2026 Lot BP269T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 14/04/2026 Lot TN622A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 13/06/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five lines. Lines 1, 2 are identifiers and a heading, so they carry no dose. Three dose lines were found: S1-L3 records MMR (Priorix, approved alias, antigens measles, mumps, rubella) on 14/04/2026. S1-L4 and S1-L5 both record Varivax (varicella, approved alias) on 14/04/2026 and 13/06/2026. The two Varivax lines have different dates, so the duplicate check found no pairs and they are recorded as separate doses. No parent-recalled (S2) entries exist, so there are no leads. Lot numbers appear only on S1-L3 and S1-L4; S1-L5 has no lot number, which is noted but does not change the record. Schedule rules were not evaluated.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

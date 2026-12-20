@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3237,
+      "noCache": 3237,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 602,
+      "text": 602,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014tpFE7pKSiU6zEAgh8DYoP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot VR639B\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR doses. S1-L3 is MMR Priorix on 25 July 2025. S1-L4 is MMR M-M-R II, lot VR639B, dated \\\"08/10/2025\\\". Both products are approved and contain measles, mumps and rubella. The S2 recall booklet is empty, so there are no recalled doses to follow up.\\n\\nThe date on S1-L4 is ambiguous. Read as DD/MM it is 8 October 2025, 75 days after S1-L3, so two separate doses. Read as MM/DD it is 10 August 2025, 16 days after S1-L3, so it may be the same dose recorded twice. I have flagged the line for clarification and listed the pair as a possible duplicate until the date is confirmed. Both entries are reported as written.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

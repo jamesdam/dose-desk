@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2612,
+      "noCache": 2612,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 430,
+      "text": 430,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Eq1jbkRx7YjBt1R1u3awP7",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product alias \\\"Prioriks\\\" did not resolve in the knowledge table, so the product and antigens are unconfirmed. The date 31/10/2026 should also be checked against the dose date in the booklet.\"}"
+    }
+  ]
+}

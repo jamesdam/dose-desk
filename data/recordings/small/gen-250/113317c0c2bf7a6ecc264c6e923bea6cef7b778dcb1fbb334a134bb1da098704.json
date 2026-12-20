@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3320,
+      "noCache": 3320,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1037,
+      "text": 1037,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FA3XRuPnct4hCFBthQNYTf",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 15 Sep 2026 Lot BS450Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 29 Sep 2026 Lot OF164V (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): S1-L3 on 15 Sep 2026 (lot BS450Y) and S1-L4 on 29 Sep 2026 (lot OF164V, Clinique des Lilas). They have different lot numbers and dates 14 days apart, and the duplicate check found no possible duplicate, so both are kept as separate doses. The interval of 14 days is shorter than the 4-week threshold in approved rule R2; I did not apply schedule verdicts myself, so this should be checked by a nurse against the schedule. S2-L1 is a parent's recollection of an MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to follow up, not as an entry. No MMR dose appears in the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

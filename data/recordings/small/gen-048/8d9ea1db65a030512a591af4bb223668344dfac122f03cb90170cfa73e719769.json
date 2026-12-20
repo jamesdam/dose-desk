@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2576,
+      "noCache": 2576,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 198,
+      "text": 198,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HfpzLrR42LnXAeCuhNf2Cc",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Prioriks\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GcMoBmrbSzRsi5yD9TAemz",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2471,
+      "noCache": 2471,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 347,
+      "text": 347,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017MeqkJZv8A9U8TkthzLJax",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix; Varivax; M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DB8zhfr8JWtjDjQRZSttaj",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
+    }
+  ]
+}

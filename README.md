@@ -4,21 +4,29 @@ An assistant that helps clinic nurses verify overseas vaccination records agains
 
 Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fictional customer and synthetic data. Its design has an agent point at evidence in messy, conflicting records while deterministic, versioned rules decide what the schedule allows; the demo shows that boundary and the rules at work, not a model's quality.
 
+It answers three questions a clinic asks:
+
+1. Which of this child's overseas doses count, and what is due today?
+2. When the record is ambiguous or conflicting, what can we conclude, and what one question would settle it?
+3. Across our 20 clinics, why are cases held, and which fix pays off first?
+
+**Start here (10 minutes):** the [brief](docs/brief.md), then `pnpm demo` (below), the [architecture](docs/ARCHITECTURE.md) and its trust boundaries, the [evaluation](evals/results.md), and [ADR 0001](docs/adr/0001-model-points-code-decides.md): the model points, code decides.
+
 ## The demo in three scenes
 
 In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one replay per run, whose only call is the final answer. Scene 3 reads every case by code, with no model; model recordings of the generated cases are for the evaluation only. The whole tour is in [docs/demo.txt](docs/demo.txt).
 
-1. **Routine** (`routine-01`). A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
+1. **Routine** (`routine-01`), question 1. A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
 
    ![The case screen for routine-01: three doses that count, and the plan with the trace behind varicella's due date open](docs/screenshots/case-routine-01.png)
 
-2. **Hard case** (`hard-01`). The booklet writes MMR dose 2 as `03/04/2025`. Read as 4 March it is 21 days after dose 1 and doesn't count; read as 3 April it is 51 days after and counts. Dose Desk asks one question, and code decides the case again with each answer, "I don't know" included.<br>`read as 4 Mar 2025: 21 days after S1-L3, ⊘ Doesn't count`
+2. **Hard case** (`hard-01`), question 2. The booklet writes MMR dose 2 as `03/04/2025`. Read as 4 March it is 21 days after dose 1 and doesn't count; read as 3 April it is 51 days after and counts. Dose Desk asks one question, and code decides the case again with each answer, "I don't know" included.<br>`read as 4 Mar 2025: 21 days after S1-L3, ⊘ Doesn't count`
 
-   ![The case screen for hard-01: dose 2 needs review, with the trace of both readings open and the question waiting for an answer](docs/screenshots/case-hard-01.png)
+   ![The case screen for hard-01: the nurse answers 4 March (doesn't count), then 3 April (counts), then I don't know (needs review), and code decides the case again each time](docs/screenshots/case-hard-01-answers.gif)
 
-3. **Operations view.** A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and a simulated approval of one brand mapping (`alias:MMR-II`) that moves 30 cases to settled.<br>`30 cases moved, ? Needs review → ✓ Settled:`
+3. **Operations view**, question 3. A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and a simulated approval of one brand mapping (`alias:MMR-II`) that moves 30 cases to settled.<br>`30 cases moved, ? Needs review → ✓ Settled:`
 
-   ![The operations view after the approval](docs/screenshots/ops-after-approval.png)
+   ![The operations view: the medical lead's simulated approval of alias:MMR-II, and the 30 cases it moves to settled](docs/screenshots/ops-approval.gif)
 
 ## Run it
 
@@ -42,9 +50,9 @@ pnpm demo
 
 > Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.
 
-Variant 1 is rules on a structured record built from the ground truth, with no model. In the code-read assessment, no model, 81 of 300 cases were settled, 60 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). The 300 cases reuse 14 templates, so they are not 300 independent examples.
+Variant 1 is rules on a structured record built from the ground truth, with no model. In the code-read assessment, no model, 125 of 300 cases were settled, 0 escalated whole and the rest held for review, with no critical error (a wrong confident verdict). A held case waits for a person on purpose: a possible duplicate dose, a brand name or rule awaiting the medical lead's approval, or an open date question. The 300 cases reuse 14 templates, so they are not 300 independent examples. The booklets mix three date formats (`22/09/2025`, `2025-09-22`, `22.09.2025`); [spec 014](docs/specs/014-date-formats.md) taught the parser the last two, which had escalated 60 cases whole ([a German booklet, read](docs/screenshots/case-gen-004-iso-dates.png)).
 
-The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run. It assessed 232 of 300 cases and escalated 68 whole, with 0 critical errors, in 974 model calls costing about $0.49 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300. The code-read assessment assessed 8 cases that the model escalated as unreadable answers: in 10 of the model's 11 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses, and the other spent its eight calls without answering. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
+The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run. It assessed 295 of 300 cases and escalated 5 whole, with 0 critical errors, in 998 model calls costing about $0.50 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300. The code-read assessment assessed 5 cases that the model escalated as unreadable answers: in 5 of the model's 5 such cases it called `requestClarification` in the same turn as its final answer, which the strict answer rule refuses. Whether to allow that is an open question in [QUESTIONS.md](QUESTIONS.md). Variant 2 was not run: no switch separates the investigation policies from the decision code, and adding one would touch the decision path for a row no reader needs.
 
 ## Invariants
 

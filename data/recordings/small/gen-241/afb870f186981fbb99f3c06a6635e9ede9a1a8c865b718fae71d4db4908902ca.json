@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3310,
+      "noCache": 3310,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 552,
+      "text": 552,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EdJPgHwcQ5eaUwFRmmg5fi",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR Priorix dose is dated 28 Oct 2026, 14 days after the first dose on 14 Oct 2026 (S1-L3). This is shorter than the 4-week threshold in rule R2. Please check the dates and the dose interval.\"}"
+    }
+  ]
+}

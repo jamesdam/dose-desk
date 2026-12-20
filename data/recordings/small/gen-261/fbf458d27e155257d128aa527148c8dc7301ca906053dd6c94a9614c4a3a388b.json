@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3394,
+      "noCache": 3394,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 728,
+      "text": 728,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0115a8cjKmGu2ztGczdnLBLV",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"MMR (Priorix) dose dated 24 Oct 2026 is 14 days after the dose on S1-L3 (10 Oct 2026). That is less than the 4-week threshold in schedule rule R2, so please confirm whether the interval is acceptable or whether the dose needs review.\"}"
+    }
+  ]
+}

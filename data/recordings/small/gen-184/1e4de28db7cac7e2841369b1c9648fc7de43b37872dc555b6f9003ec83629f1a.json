@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2834,
+      "noCache": 2834,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 558,
+      "text": 558,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PHX7P22Me1mSMT42vDwSnx",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 2026-07-13 Lot PM098H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 2026-07-28 Lot FV596O\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two vaccine doses. S1-L3 is a varicella dose (Varivax, approved alias, product VARIVAX, antigen varicella), dated 2026-07-13, lot PM098H. S1-L4 is an MMR dose (Priorix, approved alias, product Priorix, antigens measles, mumps, rubella), dated 2026-07-28, lot FV596O. The two lines share no antigen, so no possible duplicates. S1-L1 (name and ID, redacted) and S1-L2 (title \\\"Impfpass\\\") are not doses. S2 (parent recall) is empty, so there are no leads. I did not check the schedule rules; this record has no schedule verdict in the answer.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2995,
+      "noCache": 2995,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 998,
+      "text": 998,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DXKqyv6cMfxXpDMJ6tQ1pp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 01/01/2026 Lot ZD104S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 1 Jan 2026 Lot ZD104S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 01/01/2026 Lot QK234I\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 21/05/2026 Lot YF400B\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded doses. No recalled doses (S2) are present, so there are no leads. S1-L3 and S1-L4 both record MMR Priorix on 1 January 2026 with lot ZD104S, written in two date formats; they are probably the same dose entered twice. S1-L5 is Varivax (varicella), dated 1 January 2026, lot QK234I. S1-L6 is M-M-R II dated 21 May 2026, lot YF400B; it shares measles, mumps and rubella with the Priorix doses but has a different date and lot, so it is not treated as a duplicate.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

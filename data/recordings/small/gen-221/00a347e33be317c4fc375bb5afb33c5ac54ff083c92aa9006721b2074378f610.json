@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3689,
+      "noCache": 3689,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 800,
+      "text": 800,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WBgPQd8EF8FtQoTvM9G8BA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 15/04/2024 Lot TD265V\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot QE837V\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 09/11/2024 Lot HJ440L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 15/04/2024, M-M-R II on 25/07/2024) and two Varivax varicella doses (15/04/2024 and 09/11/2024). All four are approved products, and each line is a separate dose. The duplicate check found no pairs: the two MMR doses are about three months apart, and the two varicella doses are about seven months apart. The Priorix and Varivax doses on 15/04/2024 share a date but cover different antigens, so they are not duplicates. There are no parent-recalled (S2) entries, so there are no leads to follow up. No clarification was needed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

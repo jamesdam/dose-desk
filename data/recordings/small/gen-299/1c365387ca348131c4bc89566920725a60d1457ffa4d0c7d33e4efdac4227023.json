@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2796,
+      "noCache": 2796,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 741,
+      "text": 741,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016KxUqoirsdrCc7DuouLzLC",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-09-09 Lot BF431F\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 2025-09-09\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2026-01-27 Lot TG875Z\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 2026-01-27 Lot XQ081D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses: two MMR doses (S1-L3 on 2025-09-09, Priorix, lot BF431F; S1-L5 on 2026-01-27, M-M-R II, lot TG875Z) and two varicella doses (S1-L4 on 2025-09-09, Varivax, no lot recorded; S1-L6 on 2026-01-27, Varivax, lot XQ081D). Each vaccine has two dates four months apart, which reads as two separate doses rather than a repeated entry. The duplicate check found no pairs that may be the same dose. No parent-recalled (S2) doses were present, so there are no leads. Line S1-L4 has no lot number recorded. The schedule was not checked against these dates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

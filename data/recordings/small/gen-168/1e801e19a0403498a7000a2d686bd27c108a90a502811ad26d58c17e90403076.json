@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3654,
+      "noCache": 3654,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 902,
+      "text": 902,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ENFqTBGh9Z8DpPD9swh2vu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 1 Jan 2026 Lot OD006M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 1 Jan 2026 Lot PA438U\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 21 May 2026 Lot WW415G\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses: Priorix (measles, mumps, rubella) on 1 Jan 2026 (S1-L3), Varivax (varicella) on 1 Jan 2026 (S1-L4), and MMR-II (measles, mumps, rubella) on 21 May 2026 (S1-L5). S1-L3 and S1-L5 share antigens, but their dates are 140 days apart, so they are not treated as the same dose. No S2 recall lines are present, so there are no leads. The record has no date of birth, so I could not check doses against the age-based schedule rules. The MMR-II alias resolved with status \\\"proposed\\\" rather than \\\"approved\\\"; the product match to M-M-R II should be confirmed by a person.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3578,
+      "noCache": 3578,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 858,
+      "text": 858,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01G6vACiNtpcJKvLodEhxSTm",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 10 Oct 2026 Lot TT266H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 24 Oct 2026 Lot DW936Z (Klinik Melati)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two MMR doses (Priorix, covering measles, mumps and rubella): one on 10 Oct 2026 (S1-L3, lot TT266H) and one on 24 Oct 2026 (S1-L4, lot DW936Z, Klinik Melati). They have different lots and dates 14 days apart, so I treat them as two separate doses rather than a duplicate. The interval is 14 days, which is shorter than the 4-week threshold in approved schedule rule R2. I logged a clarification request for S1-L4 so a person can confirm whether the interval is acceptable. The record has no S2 (parent recall) lines, so there are no recalled doses to follow up. Name and ID are redacted and were not used.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

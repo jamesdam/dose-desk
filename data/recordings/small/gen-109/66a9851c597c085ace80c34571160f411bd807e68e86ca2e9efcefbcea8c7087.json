@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2627,
+      "noCache": 2627,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 183,
+      "text": 183,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DG77ADVjYYS6L4fXWF7ZmM",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicelle Varivaks 15/09/2026\"}"
+    }
+  ]
+}

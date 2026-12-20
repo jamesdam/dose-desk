@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3410,
+      "noCache": 3410,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 587,
+      "text": 587,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ltnc8gFnAb2eGt4H7Xcvvz",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR dose recorded 15 days after the first MMR dose (S1-L3, 20.04.2026, Priorix). That is shorter than the 4-week threshold in rule R2. Please confirm the interval and whether the dose is valid or needs review.\"}"
+    }
+  ]
+}

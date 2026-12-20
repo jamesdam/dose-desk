@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2937,
+      "noCache": 2937,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 811,
+      "text": 811,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MYAgvmRBJktDCHcbyVEGXB",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 30 Dec 2025 Lot WA597A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 30 Dec 2025 Lot SG827E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 19 May 2026 Lot VM233V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: S1-L3 Priorix (measles, mumps, rubella) on 30 Dec 2025; S1-L4 Varivax (varicella) on 30 Dec 2025; and S1-L5 MMR-II (measles, mumps, rubella) on 19 May 2026. Priorix and Varivax are approved aliases. The MMR-II alias is only \\\"proposed\\\" in the knowledge table (version 1), so its mapping to M-M-R II is provisional and should be confirmed. S1-L3 and S1-L5 both cover measles, mumps and rubella, but they have different dates and lots, so they are not treated as the same dose. S2 (parent recall) is empty, so there are no recalled doses to follow up. No possible duplicates were flagged. Schedule rules were not checked.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

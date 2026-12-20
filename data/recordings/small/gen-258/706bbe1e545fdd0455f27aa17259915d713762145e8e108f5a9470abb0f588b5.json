@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2905,
+      "noCache": 2905,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 664,
+      "text": 664,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DHYmD222rn9LnfQF3xZ8WN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 27/12/2025 Lot OG685J\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 27/12/2025 Lot IH693X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 16/05/2026 Lot GN345L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses, one per line 3 to 5. Lines 1 and 2 are the header and title, not doses. Priorix (S1-L3) and M-M-R II (S1-L5) are both approved products covering measles, mumps and rubella. Varivax (S1-L4) is approved and covers varicella. The two MMR-type doses are dated 27/12/2025 and 16/05/2026, about four and a half months apart, so they are separate doses and not duplicates. The duplicate check found no possible duplicate pairs. No recalled (S2) entries exist, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

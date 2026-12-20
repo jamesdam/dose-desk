@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 296,
-      "text": 296,
+      "total": 493,
+      "text": 493,
       "reasoning": 0
     }
   },
@@ -19,19 +19,37 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01TiUPgSv1qyzRpt6cExE5Lc",
-      "toolName": "getPatientRecords",
-      "input": "{}"
+      "toolCallId": "toolu_01PmtkLS37UYLUeuuq9arZxX",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_019rRXnyFJVcLUuUT9iRPo3b",
+      "toolCallId": "toolu_014CiUq9wh2ttMVEhuUMT3Xc",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XqxF8gjq6giUXRbHAZbkPv",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix; MMR M-M-R II; Cacar air Varivax\"}"
+      "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01VLndZdHnzxJ3aht75GX1NY",
+      "toolCallId": "toolu_013Fb5b7R6zaodhm5ath7f6G",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UqpZTSXkfkc9qQuCMbJt3c",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BjcPfmLwEsJJhWJLhM7MrP",
       "toolName": "evaluateSchedule",
       "input": "{}"
     }

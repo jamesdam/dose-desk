@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 445,
-      "text": 445,
+      "total": 413,
+      "text": 413,
       "reasoning": 0
     }
   },
@@ -19,25 +19,19 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01BcBLHvC23yjFxCFsuB4Sb9",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
+      "toolCallId": "toolu_011D1UkxJFD9wfhyxBhVESQy",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; Varicella Varivax; MMR M-M-R II\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01CXX9mZR2dQkSpYE8w3ysXf",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01MvHMCoWYSmx1UaZf3F6Mms",
+      "toolCallId": "toolu_015XbUoYSo6tg3QFFPJ2gNq3",
       "toolName": "evaluateSchedule",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01UVA3pJa9X1Ag1zD7MxkRAR",
+      "toolCallId": "toolu_01Ve8Syyvs7qtbEe4hX3Uz41",
       "toolName": "findPossibleDuplicates",
       "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
     }

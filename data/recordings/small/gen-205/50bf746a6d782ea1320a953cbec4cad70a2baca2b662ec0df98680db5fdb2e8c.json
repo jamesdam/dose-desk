@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3227,
+      "noCache": 3227,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 886,
+      "text": 886,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PYZjke4fX26WHwkW6t95cv",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 16 Dec 2025 Lot QH032M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 16 Dec 2025 Lot SP618M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 5 May 2026 Lot LV271G\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records three vaccine doses: an MMR-type dose (Priorix, 16 Dec 2025, lot QH032M), a varicella dose (Varivax, 16 Dec 2025, lot SP618M), and an MMR-type dose (MMR-II, 5 May 2026, lot LV271G). The Priorix and MMR-II lines share measles, mumps and rubella antigens, but their dates are about five months apart, so no possible duplicate was flagged. The alias \\\"MMR-II\\\" resolves with status \\\"proposed\\\" rather than \\\"approved\\\", so its product mapping to M-M-R II should be confirmed. The mother's recall (S2-L1) of another MMR dose given abroad is not a recorded dose; it is a lead to follow up, ideally by obtaining the foreign clinic's record. No schedule evaluation was run.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

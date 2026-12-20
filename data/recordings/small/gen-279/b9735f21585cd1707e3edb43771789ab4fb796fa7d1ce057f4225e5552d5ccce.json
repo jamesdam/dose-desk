@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3325,
+      "noCache": 3325,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1201,
+      "text": 1201,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QhB9YzCk17ZzBEfpRF15oD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26/12/2025 Lot EI419M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 26 Dec 2025 Lot EI419M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 26/12/2025 Lot KK484Q\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 15/05/2026 Lot FD835O\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four lines that record a vaccine dose: L3 and L4 are MMR Priorix, L5 is Varicella Varivax, and L6 is MMR M-M-R II. There are no parent-recalled (S2) lines, so there are no leads.\\n\\nS1-L3 and S1-L4 look like the same dose written twice. They have the same product, the same lot (EI419M) and the same date (26 December 2025), with the date written in different formats. I have not counted them as two doses. Please confirm with the booklet or the clinic that this is one dose.\\n\\nS1-L6 is also MMR, but it has a different lot (FD835O) and a different date (15/05/2026). It is not a duplicate of L3/L4 on the record. It may be a second MMR dose, so please check it against the schedule.\\n\\nI did not check these doses against the schedule rules. The schedule tool's verdicts are for code alone, and I did not assess compliance.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

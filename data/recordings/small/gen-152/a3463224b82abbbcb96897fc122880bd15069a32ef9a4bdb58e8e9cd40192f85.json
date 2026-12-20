@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3357,
+      "noCache": 3357,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 487,
+      "text": 487,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B5AGTESLgMomNwhgN48DAr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 16 Oct 2026 Lot YM573Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 30 Oct 2026 (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet records two Priorix (measles, mumps, rubella) doses: S1-L3 on 16 Oct 2026 (lot YM573Y) and S1-L4 on 30 Oct 2026 (Clinique des Lilas). They are 14 days apart. The approved schedule rule R2 sets a 4-week threshold, so the second dose looks too early; I logged a clarification request on S1-L4 and did not treat the interval as valid. The tool found no possible duplicate between the two doses, since they are on different dates. The mother's recall (S2-L1) of an MMR dose abroad is not a recorded dose, so it is a lead to follow up and is not entered as a dose. The lead does not name a date or clinic.\"}"
+    }
+  ]
+}

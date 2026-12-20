@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3030,
+      "noCache": 3030,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1328,
+      "text": 1328,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012VvbZ7dKSbHHNq5UUsJ322",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 30/12/2025 Lot FQ645X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 30 Dec 2025 Lot FQ645X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 30/12/2025 Lot MJ964E\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"ROR M-M-R II 19/05/2026 Lot YD545C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Four record vaccine doses: Priorix (measles, mumps, rubella) on 30/12/2025 twice (S1-L3 and S1-L4), Varivax (varicella) on 30/12/2025 (S1-L5), and M-M-R II (measles, mumps, rubella) on 19/05/2026 (S1-L6). All four aliases resolved as approved. S1-L1 and S1-L2 are the patient header and title. No parent recall (S2) was provided, so there are no leads.\\n\\nS1-L3 and S1-L4 have the same product, date, and lot (FQ645X), written in two formats. They are probably one dose recorded twice, so they are listed as a possible duplicate. Both entries are kept because they are separate lines in the booklet. The nurse should check the paper booklet before treating them as two doses.\\n\\nS1-L6 is a different product from S1-L3 and S1-L4, with a different date and lot, so it is not treated as a duplicate. It has the same antigens as Priorix, so if it is a second MMR dose, the interval from 30/12/2025 should be checked against the schedule. I did not run the schedule evaluation, so no schedule verdict is given here.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

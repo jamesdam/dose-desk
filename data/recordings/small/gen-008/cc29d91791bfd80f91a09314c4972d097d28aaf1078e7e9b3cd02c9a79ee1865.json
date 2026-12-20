@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2973,
+      "noCache": 2973,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 907,
+      "text": 907,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BeuDvxWY8eZnotG5fbXwLV",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 01/01/2026 Lot IJ684G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 1 Jan 2026 Lot IJ684G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 01/01/2026\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"ROR M-M-R II 21/05/2026 Lot JL070A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Lines 1 and 2 are the patient header and title. Lines 3 to 6 each record a vaccine dose, and all four are entered. Priorix (L3 and L4) and Varivax (L5) and M-M-R II (L6) are approved aliases. Priorix covers measles, mumps and rubella, Varivax covers varicella, and M-M-R II covers measles, mumps and rubella. No recalled (S2) material is present, so there are no leads.\\n\\nL3 and L4 are probably the same dose. They have the same product, the same lot IJ684G and the same date written two ways (01/01/2026 and 1 Jan 2026). Both are kept as separate entries, and the pair is listed as a possible duplicate for review. L6 is a different product, lot and date (21/05/2026), so it is a separate dose. It shares antigens with L3 and L4, but the dates differ, so it is not flagged as a duplicate.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

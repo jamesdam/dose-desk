@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 374,
-      "text": 374,
+      "total": 451,
+      "text": 451,
       "reasoning": 0
     }
   },
@@ -19,13 +19,13 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01KwczrZdqL3HJtS3f6FcJjM",
+      "toolCallId": "toolu_016bhFXepq4fVEtBQ5CQrbVp",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix; Varivax; MMR M-M-R II\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01FtGUoFPkndQ2Ph32W8hfrA",
+      "toolCallId": "toolu_01L22Da9woChCjKye4UWmt7W",
       "toolName": "findPossibleDuplicates",
       "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
     }

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2730,
+      "noCache": 2730,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 513,
+      "text": 513,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013WshBKLpQggWJuLohD6Uv4",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 15 Apr 2026 Lot GS563Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 13 Aug 2026 Lot HM656X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded measles-mumps-rubella doses. S1-L3 is SRP Priorix, 15 Apr 2026, lot GS563Y. S1-L4 is SRP M-M-R II, 13 Aug 2026, lot HM656X. Both aliases resolve to approved products covering measles, mumps and rubella. The dates are four months apart and the lots differ, so the two lines are not flagged as possible duplicates. No recalled doses (S2) were in the record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

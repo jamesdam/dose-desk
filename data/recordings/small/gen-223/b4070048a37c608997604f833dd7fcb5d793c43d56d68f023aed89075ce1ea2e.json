@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3256,
+      "noCache": 3256,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 811,
+      "text": 811,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Stg6hDjv54dDzb8Uirv6Ry",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 30 Sep 2025 Lot QY864N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 30 Sep 2025 Lot YT037O\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 29 Nov 2025 Lot YX433S\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 29 Nov 2025\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses. S1-L3 is a measles-mumps-rubella dose (Priorix, 30 Sep 2025). S1-L4 is a varicella dose (Varivax, 30 Sep 2025). S1-L5 is a measles-mumps-rubella dose (M-M-R II, 29 Nov 2025). S1-L6 is a varicella dose (Varivax, 29 Nov 2025), with no lot number recorded. The two Varivax lines and the two ROR lines each share an antigen but have different dates, so I found no possible duplicates. S2 is not present, so there are no recalled doses to follow up. The record is readable, and I did not check it against the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

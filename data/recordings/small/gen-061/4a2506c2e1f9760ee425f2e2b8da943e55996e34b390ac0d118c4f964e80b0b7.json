@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3275,
+      "noCache": 3275,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 836,
+      "text": 836,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011me6qf7wRTQK5VpySQrkmH",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HchfJyScbGXBFSSWbxjHui",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Date 08/10/2025 is ambiguous: 8 October 2025 (75 days after the Priorix dose on S1-L3) or 10 August 2025 (16 days after it). Confirm the date and whether the two MMR doses are separate.\"}"
+    }
+  ]
+}

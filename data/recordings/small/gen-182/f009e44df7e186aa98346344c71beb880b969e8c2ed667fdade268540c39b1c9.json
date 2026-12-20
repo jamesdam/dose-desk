@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3370,
+      "noCache": 3370,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 633,
+      "text": 633,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016VR4tn5bK1nv1oXvWtJv3t",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 20/10/2026 Lot ZE402Q\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records one vaccine dose: S1-L3, \\\"MMR Prioriks 20/10/2026 Lot ZE402Q\\\". The alias \\\"MMR Prioriks\\\" did not resolve in the knowledge table, so the product and its antigen coverage are unconfirmed. I logged S1-L3 for clarification. The S2 recall (the mother says another MMR dose was given at a clinic abroad) is not a recorded dose, so it is listed as a lead to follow up, not as an entry. No possible duplicates were identified, because only one booklet dose exists to compare.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

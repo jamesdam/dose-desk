@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 445,
-      "text": 445,
+      "total": 352,
+      "text": 352,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01KfoV5ud7LWGgP9gMiEom9f",
+      "toolCallId": "toolu_015AkCtn1kaQvrxTB2chWUry",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019zuCYBbdtT2wLG1TC4mTwr",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017zhX4HT8EnsW5cavVr7Zr8",
+      "toolCallId": "toolu_01LXXVU4nRd2uRXkggbryafX",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR M-M-R II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01Ga6eAhgtxCshmHoqZqg4qw",
-      "toolName": "compareEvidence",
-      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
     }
   ]
 }

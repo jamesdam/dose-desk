@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3190,
+      "noCache": 3190,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 636,
+      "text": 636,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AqDdSJp6v2YtpHZWoCnjjS",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 2025-09-27 Lot HC548A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 2026-01-25 Lot WI772D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR Priorix 2026-08-13 Lot SV130K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three MMR/ROR dose records, on lines 3, 4 and 5. Each one resolves to an approved product covering measles, mumps and rubella. The recall source (S2) is empty, so there are no recalled doses to follow up. The three dates (2025-09-27, 2026-01-25, 2026-08-13) and lot numbers differ, so no pairs are flagged as possible duplicates. Schedule verdicts were not applied; the schedule rules available are for code only. Note that the most recent dose is dated 2026-08-13, which the nurse may want to check against today's date, since I did not verify the current date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}
