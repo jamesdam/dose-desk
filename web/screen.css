@@ -1,17 +1,6 @@
-/* DESIGN.md tokens. */
+/* The element rules spec 013's layout and focus tests read here; everything else is a utility in the components. */
 :root {
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --ink: #1c1917;
-  --ink-muted: #57534e;
-  --line: #d6d3d1;
-  --brand: #0f5f6b;
-  font:
-    15px/1.5 'Inter Variable',
-    system-ui,
-    sans-serif;
-  color: var(--ink);
-  background: var(--bg);
+  --brand: var(--primary);
 }
 
 body {
@@ -20,89 +9,15 @@ body {
   overflow-wrap: break-word;
 }
 
-header {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: 0.5rem 1rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
-header p {
-  margin: 0;
-}
-
-.limits {
-  color: var(--ink-muted);
-}
-
 .case {
   display: grid;
   grid-template-columns: 1fr 1fr 1.5fr;
-  gap: 1rem;
-  padding: 1rem;
-}
-
-section {
-  min-width: 0;
-  overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 0 1rem 1rem;
-}
-
-h2 {
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-code,
-.id {
-  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-}
-
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 1rem;
-}
-
-caption {
-  text-align: left;
-  font-weight: 600;
-}
-
-th,
-td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid var(--line);
-}
-
-td ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
 /* DESIGN.md: a visible 2 px focus ring on whatever takes keyboard focus. */
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-}
-
-td p {
-  margin: 0.25rem 0 0;
-}
-
-summary {
-  cursor: pointer;
 }
 
 /* Spec 013 check 8: on a narrow screen Evidence, Steps and Assessment stack, in that order. */

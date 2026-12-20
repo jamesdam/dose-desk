@@ -9,8 +9,8 @@ import { Button } from './components/ui/button.tsx';
 import { Label } from './components/ui/label.tsx';
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './components/ui/table.tsx';
 import { Textarea } from './components/ui/textarea.tsx';
-import { Fact, When } from './fact.tsx';
-import { AWAITING, REASONS, shown } from './format.ts';
+import { Fact, StatusLabel, When } from './fact.tsx';
+import { AWAITING, REASONS } from './format.ts';
 import { cn } from './lib/utils.ts';
 
 // Spec 009: the operations view renders the payload only. It counts nothing and computes no date, status or rule; each
@@ -46,11 +46,7 @@ const NOTE = 'text-sm text-muted-foreground';
 const TAG = 'border-dashed font-normal text-muted-foreground';
 
 /** A case status as DESIGN.md's badge: colour, border style, icon and word together. */
-const StatusBadge = ({ path, status }: { path: string; status: CaseStatus }) => (
-  <Badge variant={status} data-path={path}>
-    {shown(status)}
-  </Badge>
-);
+const StatusBadge = ({ path, status }: { path: string; status: CaseStatus }) => <StatusLabel path={path} status={status} />;
 
 /** A titled section of the view, as a card; its heading names the region. */
 function Panel({
