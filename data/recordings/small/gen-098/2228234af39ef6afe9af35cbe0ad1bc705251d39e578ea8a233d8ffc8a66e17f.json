@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 325,
-      "text": 325,
+      "total": 313,
+      "text": 313,
       "reasoning": 0
     }
   },
@@ -19,13 +19,13 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01JWwibUyFXnisxsgCY7anEu",
+      "toolCallId": "toolu_01KQk8mB2q8RXMvSvxxVs2Qz",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP Prioriks\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01TJJyaU8mVW4Dc3f2fAY3b9",
+      "toolCallId": "toolu_011NRmZqttHPmyTd51Hk5XbP",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     }

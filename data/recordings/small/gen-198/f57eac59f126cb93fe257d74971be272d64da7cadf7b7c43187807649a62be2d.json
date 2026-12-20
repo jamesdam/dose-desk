@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2697,
+      "noCache": 2697,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 547,
+      "text": 547,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VdF3ktWHJV31FYKNJZkvHT",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivaks 26/09/2026 Lot MF775N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient name and ID (redacted), and S1-L2 is the heading \\\"Rekod imunisasi\\\". S1-L3 is the only vaccine dose: varicella, product written as \\\"Varivaks\\\", dated 26/09/2026, lot MF775N. The alias \\\"Varivaks\\\" resolved to product VARIVAX (varicella) but with status \\\"proposed\\\", not confirmed, so the product mapping should be checked against the vaccine stock list. The date 26/09/2026 is later than a typical booklet entry, so the nurse should confirm it is correct. The S2 recall source is empty, so there are no recalled doses to follow up. No possible duplicates were found, since there is only one dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

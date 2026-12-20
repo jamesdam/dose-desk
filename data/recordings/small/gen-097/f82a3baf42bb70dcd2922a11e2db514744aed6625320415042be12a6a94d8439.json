@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2665,
+      "noCache": 2665,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 491,
+      "text": 491,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014aaVXCojZtYuAtpGcCkFZA",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The alias \\\"Varivaks\\\" resolves only to a proposed (unconfirmed) mapping to VARIVAX v1 (varicella). Please confirm the product, and confirm the date 28/09/2026 is correct.\"}"
+    }
+  ]
+}

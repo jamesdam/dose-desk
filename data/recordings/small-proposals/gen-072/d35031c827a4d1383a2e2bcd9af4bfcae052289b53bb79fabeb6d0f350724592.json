@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 256,
+      "noCache": 256,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 273,
+      "text": 273,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Varivaks\", \"product\": \"VARIVAX\", \"reason\": \"\\\"Varivaks\\\" is a transliteration of the VARIVAX varicella vaccine brand name, and the accompanying \\\"Varicela\\\" confirms the varicella antigen.\"}"
+    }
+  ]
+}

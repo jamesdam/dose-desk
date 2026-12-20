@@ -54,23 +54,27 @@ test('every held case has a reason from its assessment, and no settled case has 
     { reason: 'possible_same_dose', count: 60 },
     { reason: 'awaiting_approval', item: { id: 'P4', version: 1 }, kind: 'rule', count: 34 },
     { reason: 'awaiting_approval', item: { id: 'alias:MMR-II', version: 1 }, kind: 'mapping', count: 30 },
-    { reason: 'unknown_product', count: 30 },
+    { reason: 'awaiting_approval', item: { id: 'alias:Varivaks', version: 1 }, kind: 'mapping', count: 18 },
     { reason: 'awaiting_approval', item: { id: 'P1', version: 1 }, kind: 'rule', count: 14 },
     { reason: 'awaiting_approval', item: { id: 'P3', version: 1 }, kind: 'rule', count: 13 },
+    { reason: 'awaiting_approval', item: { id: 'alias:Prioriks', version: 1 }, kind: 'mapping', count: 12 },
     { reason: 'date_question', count: 10 },
   ]);
 });
 
-test('the mapping awaiting approval holds exactly the cases whose quality report names it, and rules come from assessments', () => {
-  const mapping = ops.awaiting.find((item) => item.kind === 'mapping')!;
-  expect(mapping.item).toEqual({ id: 'alias:MMR-II', version: 1 });
-  const named = quality.filter((record) => record.unknownProducts.some((product) => product.awaitingApproval?.id === 'alias:MMR-II'));
-  expect(sorted(mapping.cases)).toEqual(sorted(named.map((record) => record.case)));
+// Spec 017: the model's proposed names (Varivaks, Prioriks) wait for approval as MMR-II does.
+test('each mapping awaiting approval holds exactly the cases whose quality report names it, and rules come from assessments', () => {
+  for (const mapping of ops.awaiting.filter((item) => item.kind === 'mapping')) {
+    const named = quality.filter((record) => record.unknownProducts.some((product) => product.awaitingApproval?.id === mapping.item.id));
+    expect(sorted(mapping.cases), mapping.item.id).toEqual(sorted(named.map((record) => record.case)));
+  }
   expect(ops.awaiting.map(({ item, kind, count }) => ({ id: item.id, kind, count }))).toEqual([
     { id: 'P4', kind: 'rule', count: 34 },
     { id: 'alias:MMR-II', kind: 'mapping', count: 30 },
+    { id: 'alias:Varivaks', kind: 'mapping', count: 18 },
     { id: 'P1', kind: 'rule', count: 14 },
     { id: 'P3', kind: 'rule', count: 13 },
+    { id: 'alias:Prioriks', kind: 'mapping', count: 12 },
   ]);
 });
 

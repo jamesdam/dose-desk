@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2625,
+      "noCache": 2625,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 523,
+      "text": 523,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TAyLUDWj4irfR5fynqfLPv",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product alias \\\"ROR Prioriks\\\" has status \\\"proposed\\\" (alias:Prioriks v1, mapped to Priorix: measles, mumps, rubella), so the mapping is not confirmed. The dose date 30/10/2026 should also be checked against the actual vaccination date, since it may be a future or mistyped date.\"}"
+    }
+  ]
+}

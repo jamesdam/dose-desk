@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 263,
+      "noCache": 263,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 218,
+      "text": 218,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "```json\n{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"\\\"Prioriks\\\" is a misspelling of the table's Priorix brand, and the \\\"ROR\\\" antigen label (measles, mumps, rubella) matches Priorix's antigens.\"}\n```"
+    }
+  ]
+}

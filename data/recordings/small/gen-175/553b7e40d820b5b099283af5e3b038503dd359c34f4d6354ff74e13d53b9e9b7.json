@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2757,
+      "noCache": 2757,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 855,
+      "text": 855,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SpuozuXiv1gyc5mPRrF8cq",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product alias \\\"Prioriks\\\" resolves only to a proposed mapping (Priorix, measles/mumps/rubella), not a confirmed one. The date 26/10/2026 should be checked against the actual dose date, since it may be a typo or a future date.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Bc7SSBYqgTMuCk3MvuYMhB",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 26/10/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, \\\"MMR Prioriks 26/10/2026\\\". The alias \\\"Prioriks\\\" resolves to Priorix (measles, mumps, rubella), but its mapping is only \\\"proposed\\\", so the product identification is not confirmed. The date 26/10/2026 is also unverified and needs checking. A clarification has been logged for S1-L3. S2-L1 is a grandmother's recollection of an unnamed vaccine before a family trip. It is not a recorded dose, so it is listed as a lead only, to be followed up with the family and the booklet. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

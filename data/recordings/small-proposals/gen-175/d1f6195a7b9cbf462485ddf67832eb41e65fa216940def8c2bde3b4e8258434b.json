@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 255,
+      "noCache": 255,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 268,
+      "text": 268,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"\\\"Prioriks\\\" is a close spelling variant of Priorix, and the \\\"MMR\\\" antigen label on the line matches Priorix's measles, mumps, and rubella content.\"}"
+    }
+  ]
+}

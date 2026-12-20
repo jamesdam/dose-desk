@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2764,
+      "noCache": 2764,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 463,
+      "text": 463,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016i5KmToe85qGzt7coBUpH9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 21/10/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the name and ID, which are redacted. S1-L2 is the heading \\\"Impfpass\\\". S1-L3 records one vaccine dose: \\\"MMR Prioriks 21/10/2026\\\". The alias \\\"Prioriks\\\" resolves to Priorix (measles, mumps, rubella), but its status is only \\\"proposed\\\", not confirmed, so the product identification is uncertain. The date 21/10/2026 should be checked against the actual administration date, since I could not verify it. I logged a clarification request for S1-L3. No recalled doses (S2) are present, so there are no leads. Only one dose is recorded, so there are no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

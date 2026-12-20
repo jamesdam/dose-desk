@@ -35,6 +35,8 @@ export type LogEvent =
   | { readonly event: 'run_failed'; readonly reason: 'error' }
   /** One line per operations request (spec 009): the cases are read by code, so there is no model call to log. */
   | { readonly event: 'ops_run'; readonly reader: 'code'; readonly approvals: readonly ApprovalRecord[]; readonly cases: number }
+  /** Spec 017: what code made of the model's proposal for one line; the outcome holds the model's own words. */
+  | { readonly event: 'proposal'; readonly line: LineId; readonly outcome: unknown }
   | { readonly event: 'redacted'; readonly of: string }
   | { readonly event: 'run_finished'; readonly knowledge: readonly KnowledgeRef[]; readonly assessment: unknown; readonly narrative?: string }
   | { readonly event: 'failed'; readonly reason: Failure; readonly mode: Mode; readonly model: string; readonly hash: string; readonly latencyMs: number };
@@ -58,6 +60,8 @@ function outsideValues(event: LogEvent): unknown {
       return [event.tool, event.input, event.output];
     case 'run_finished':
       return event.narrative;
+    case 'proposal':
+      return event.outcome;
     default:
       return undefined;
   }

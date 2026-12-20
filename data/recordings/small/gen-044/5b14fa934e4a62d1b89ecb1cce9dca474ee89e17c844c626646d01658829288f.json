@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 231,
-      "text": 231,
+      "total": 460,
+      "text": 460,
       "reasoning": 0
     }
   },
@@ -19,15 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_016YdiNknqYqc3evjDdnXNgN",
+      "toolCallId": "toolu_01X1EG33uihMkws3AFV4ckWX",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NYBovpJa2jSQ2uPSptnrwA",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01FkWbuYxQWHPJdkPEiUWchK",
+      "toolCallId": "toolu_01WUDPok6Sk9S7g4eQ2fg66e",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014if76kRvkbXFMro7PoAmDh",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Prioriks\"}"
     }
   ]
 }

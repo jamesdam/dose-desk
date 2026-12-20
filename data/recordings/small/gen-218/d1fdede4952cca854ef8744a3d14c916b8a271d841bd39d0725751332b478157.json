@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 174,
-      "text": 174,
+      "total": 317,
+      "text": 317,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017TYy3HVJ4AReDUmK1oAv1Z",
+      "toolCallId": "toolu_01LkjekbpoKWqYfJJgTwBC6o",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_018aqPrByagRtCQxhEnabi4q",
+      "toolCallId": "toolu_019PLRqggmKv3fZ1KWFp6Prg",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013CDzaDXyMPhUkzcJKizL5y",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varizellen Varivaks 23/09/2026 Lot QX751T\"}"
     }
   ]
 }

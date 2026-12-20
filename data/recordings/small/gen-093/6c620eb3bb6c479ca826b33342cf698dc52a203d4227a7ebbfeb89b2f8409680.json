@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2642,
+      "noCache": 2642,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 534,
+      "text": 534,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01S4MLACoDcHF49in3znTEW9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivaks 21/09/2026 Lot ZQ637N\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one vaccine dose: S1-L3, varicella (Cacar air) given as Varivaks dated 21/09/2026, lot ZQ637N. The alias \\\"Varivaks\\\" resolves to product VARIVAX (varicella), but its alias status is \\\"proposed\\\" rather than confirmed, so the product mapping should be checked against the product list. S1-L1 and S1-L2 are the name/ID header and a title, not doses. The recall source (S2) is empty, so there are no leads. No possible duplicates, since there is only one dose line.\"}"
+    }
+  ]
+}

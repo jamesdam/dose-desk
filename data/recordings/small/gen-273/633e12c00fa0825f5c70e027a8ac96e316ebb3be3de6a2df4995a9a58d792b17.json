@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2681,
+      "noCache": 2681,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 599,
+      "text": 599,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NvPMA8T3rzuQmS1vUAZ9Se",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivaks 14/09/2026 Lot ML503I\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, varicella, product Varivaks, dated 14/09/2026, lot ML503I. The alias \\\"Varivaks\\\" resolves to VARIVAX (varicella) with status \\\"proposed\\\", not confirmed, so the product match should be checked by a person. S1-L1 (name and ID, redacted) and S1-L2 (heading) are not doses. S2-L1 is a parent's recollection of a chickenpox vaccine given abroad. It is not a recorded dose, so it is listed as a lead to follow up, not an entry. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

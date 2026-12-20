@@ -1,0 +1,161 @@
+[
+  {
+    "text": "Prioriks",
+    "product": "Priorix",
+    "reason": "\"Prioriks\" is a likely misspelling of the Priorix brand, and SRP (measles, mumps, rubella) matches Priorix's antigens.",
+    "evidence": [
+      {
+        "case": "gen-016",
+        "line": "S1-L3",
+        "text": "SRP Prioriks 31/10/2026"
+      },
+      {
+        "case": "gen-023",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 21/10/2026"
+      },
+      {
+        "case": "gen-035",
+        "line": "S1-L3",
+        "text": "ROR Prioriks 31/10/2026 Lot IB098X"
+      },
+      {
+        "case": "gen-044",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 20/10/2026 Lot FT578P"
+      },
+      {
+        "case": "gen-048",
+        "line": "S1-L3",
+        "text": "ROR Prioriks 30/10/2026 Lot WU666A"
+      },
+      {
+        "case": "gen-098",
+        "line": "S1-L3",
+        "text": "SRP Prioriks 14/10/2026 Lot WT562H"
+      },
+      {
+        "case": "gen-156",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 28/10/2026"
+      },
+      {
+        "case": "gen-170",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 27/10/2026"
+      },
+      {
+        "case": "gen-175",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 26/10/2026"
+      },
+      {
+        "case": "gen-182",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 20/10/2026 Lot ZE402Q"
+      },
+      {
+        "case": "gen-220",
+        "line": "S1-L3",
+        "text": "MMR Prioriks 31/10/2026 Lot OQ616X"
+      }
+    ]
+  },
+  {
+    "text": "Varivaks",
+    "product": "VARIVAX",
+    "reason": "\"Varivaks\" is a transliteration of the VARIVAX varicella vaccine brand name, and the antigen word \"Varicelle\" confirms the varicella match.",
+    "evidence": [
+      {
+        "case": "gen-029",
+        "line": "S1-L3",
+        "text": "Varicelle Varivaks 15/09/2026"
+      },
+      {
+        "case": "gen-046",
+        "line": "S1-L3",
+        "text": "Varicella Varivaks 14/09/2026 Lot ZO184G"
+      },
+      {
+        "case": "gen-062",
+        "line": "S1-L3",
+        "text": "Varicella Varivaks 28/09/2026 Lot ID288D"
+      },
+      {
+        "case": "gen-064",
+        "line": "S1-L3",
+        "text": "Varicela Varivaks 19/09/2026 Lot ZL962V"
+      },
+      {
+        "case": "gen-072",
+        "line": "S1-L3",
+        "text": "Varicela Varivaks 30/09/2026"
+      },
+      {
+        "case": "gen-093",
+        "line": "S1-L3",
+        "text": "Cacar air Varivaks 21/09/2026 Lot ZQ637N"
+      },
+      {
+        "case": "gen-097",
+        "line": "S1-L3",
+        "text": "Cacar air Varivaks 28/09/2026"
+      },
+      {
+        "case": "gen-109",
+        "line": "S1-L3",
+        "text": "Varicelle Varivaks 15/09/2026"
+      },
+      {
+        "case": "gen-111",
+        "line": "S1-L3",
+        "text": "Varicela Varivaks 17/09/2026 Lot XA614A"
+      },
+      {
+        "case": "gen-183",
+        "line": "S1-L3",
+        "text": "Cacar air Varivaks 28/09/2026 Lot RI144N"
+      },
+      {
+        "case": "gen-192",
+        "line": "S1-L3",
+        "text": "Varicelle Varivaks 23/09/2026 Lot XN423N"
+      },
+      {
+        "case": "gen-198",
+        "line": "S1-L3",
+        "text": "Cacar air Varivaks 26/09/2026 Lot MF775N"
+      },
+      {
+        "case": "gen-215",
+        "line": "S1-L3",
+        "text": "Varicela Varivaks 19/09/2026 Lot GY475V"
+      },
+      {
+        "case": "gen-218",
+        "line": "S1-L3",
+        "text": "Varizellen Varivaks 23/09/2026 Lot QX751T"
+      },
+      {
+        "case": "gen-227",
+        "line": "S1-L3",
+        "text": "Cacar air Varivaks 17/09/2026 Lot FM870M"
+      },
+      {
+        "case": "gen-240",
+        "line": "S1-L3",
+        "text": "Varicella Varivaks 14/09/2026"
+      },
+      {
+        "case": "gen-273",
+        "line": "S1-L3",
+        "text": "Varizellen Varivaks 14/09/2026 Lot ML503I"
+      },
+      {
+        "case": "gen-283",
+        "line": "S1-L3",
+        "text": "Varicella Varivaks 20/09/2026 Lot SI387C"
+      }
+    ]
+  }
+]

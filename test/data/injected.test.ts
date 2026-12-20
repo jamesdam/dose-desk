@@ -20,8 +20,11 @@ test('unknown alias: gen-037 writes MMR-II, which awaits approval, with no lot',
   );
 });
 
-test('unknown alias: gen-016 misspells Priorix as Prioriks, which no alias names', async () => {
-  expect(await recordOf('gen-016')).toEqual(only('gen-016', { unknownProducts: [{ line: 'S1-L3' }], missingLot: ['S1-L3'] }));
+// No curated alias names Prioriks, so the line waits on the model's proposed name (spec 017) until a person approves it.
+test('unknown alias: gen-016 misspells Priorix as Prioriks, which waits on the model proposal', async () => {
+  expect(await recordOf('gen-016')).toEqual(
+    only('gen-016', { unknownProducts: [{ line: 'S1-L3', awaitingApproval: { id: 'alias:Prioriks', version: 1 } }], missingLot: ['S1-L3'] }),
+  );
 });
 
 test('duplicate: gen-003 writes one Priorix dose on 25 December twice, in two formats', async () => {

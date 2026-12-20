@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 264,
+      "noCache": 264,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 233,
+      "text": 233,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"\\\"Prioriks\\\" is a likely misspelling or transliteration of the Priorix brand, and the MMR wording matches its measles, mumps, and rubella antigens.\"}"
+    }
+  ]
+}

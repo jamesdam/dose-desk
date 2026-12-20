@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2495,
+      "noCache": 2495,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 179,
+      "text": 179,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011jc9eESUDCNkzhRu67C94z",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Prioriks\"}"
+    }
+  ]
+}

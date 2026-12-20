@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 294,
-      "text": 294,
+      "total": 322,
+      "text": 322,
       "reasoning": 0
     }
   },
@@ -19,19 +19,13 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01CwgepfN7B6QQVhUhpCLvwo",
+      "toolCallId": "toolu_01QowxTTQo3qE2ksonLd8xoQ",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_014RF7nXEZgfek37zupuWQWR",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01UvcBm7oAn5zEiy1XMjzHqE",
+      "toolCallId": "toolu_013KXNEn83SwcYSvgT6gU8BE",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varivaks\"}"
     }

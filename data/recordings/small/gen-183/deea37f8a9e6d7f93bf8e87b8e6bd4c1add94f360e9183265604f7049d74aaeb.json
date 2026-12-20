@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2823,
+      "noCache": 2823,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 554,
+      "text": 554,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CLBtHpipiEMuiUjuniE6zB",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivaks 28/09/2026 Lot RI144N\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one recorded dose: line S1-L3, a varicella vaccine recorded as \\\"Varivaks\\\", dated 28/09/2026, lot RI144N. The alias \\\"Varivaks\\\" resolves to VARIVAX (varicella) but its status is \\\"proposed\\\", not confirmed, so the product name should be checked against the vial or lot RI144N. I logged a clarification for S1-L3. Lines S1-L1 and S1-L2 are the patient header and the record title, not doses. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so it is listed as a lead to follow up, with no entry. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

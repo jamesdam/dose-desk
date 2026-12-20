@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2838,
+      "noCache": 2838,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 578,
+      "text": 578,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WCKSgnUtyS9CRpUjBoFSsn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 30/09/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, varicella, \\\"Varivaks\\\", dated 30/09/2026. The alias \\\"Varivaks\\\" resolves to VARIVAX (varicella) but with status \\\"proposed\\\", not confirmed, so the product match should be verified. The date is recorded as 30/09/2026 and should be checked against the administration date. S1-L1 and S1-L2 are header lines (name/ID, booklet title) and not doses. S2-L1 is a grandmother's recollection of a vaccine before a trip; it is not a recorded dose, so it is listed as a lead to follow up, with no matching booklet dose. No possible duplicates were found. A clarification note was logged for S1-L3.\"}"
+    }
+  ]
+}

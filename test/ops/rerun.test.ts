@@ -40,12 +40,13 @@ test('approving alias:MMR-II settles exactly the 30 cases that waited on it, and
   const after = payloadOf(await ops([MMR_II]));
   expect([after.totals.settled.count, after.totals.needs_review.count, after.totals.escalated.count]).toEqual([155, 145, 0]);
   expect(after.changes.count).toBe(30);
-  const waited = before.awaiting.find((item) => item.kind === 'mapping')!.cases;
+  const waited = before.awaiting.find((item) => item.item.id === 'alias:MMR-II')!.cases;
   expect(after.changes.cases.map((change) => change.case)).toEqual(waited);
   const index = JSON.parse(await readFile('data/generated/index.json', 'utf8')) as { case: string; clinic: string }[];
   for (const change of after.changes.cases)
     expect(change).toEqual({ case: change.case, clinic: index.find((row) => row.case === change.case)!.clinic, before: 'needs_review', after: 'settled' });
-  expect(after.awaiting.filter((item) => item.kind === 'mapping')).toEqual([]);
+  // Only the model's proposed names (spec 017) still wait.
+  expect(after.awaiting.filter((item) => item.kind === 'mapping').map((item) => item.item.id)).toEqual(['alias:Varivaks', 'alias:Prioriks']);
   const held = [...after.totals.needs_review.cases, ...after.totals.escalated.cases].sort();
   expect([...new Set(after.held.flatMap((reason) => reason.cases))].sort()).toEqual(held);
 }, 30_000);

@@ -1,6 +1,6 @@
 {
   "label": "small",
-  "measured": "once, at recording, 2026-12-20; historical, not re-measured by replay",
+  "measured": "once, at recording, 2026-12-20, the 30 cases spec 017 changed recorded again that day; historical, not re-measured by replay",
   "price": {
     "currency": "USD",
     "unit": "per million tokens",
@@ -10,10 +10,10 @@
     "kind": "list price"
   },
   "cases": 300,
-  "calls": 998,
+  "calls": 961,
   "latencyMsPerCase": {
-    "median": 8015,
-    "p90": 11774,
+    "median": 7594,
+    "p90": 11451,
     "method": "nearest rank over each case's summed call latency, escalated cases included"
   }
 }

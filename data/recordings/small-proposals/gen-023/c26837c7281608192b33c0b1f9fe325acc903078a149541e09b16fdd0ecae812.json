@@ -1,0 +1,25 @@
+{
+  "finishReason": {
+    "unified": "stop",
+    "raw": "stop"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 255,
+      "noCache": 255,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 253,
+      "text": 253,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"text\": \"Prioriks\", \"product\": \"Priorix\", \"reason\": \"\\\"Prioriks\\\" is a near-spelling variant of the Priorix brand name, and the MMR antigen label is consistent with Priorix's measles, mumps and rubella content.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2448,
+      "noCache": 2448,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 629,
+      "text": 629,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015s9gvChvnC4jYiTxo9Kpva",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivaks 14/09/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. Lines 1 and 2 are the name/ID header and the title, so they record no dose. Line 3 records one varicella dose, dated 14/09/2026. \\\"Varivaks\\\" resolves to the VARIVAX product (varicella antigen), but the alias mapping is still marked \\\"proposed\\\" rather than confirmed, so the product name should be checked against the vaccine stock or booklet before it is relied on. No S2 recall lines exist, so there are no leads. No possible duplicates were found, since there is only one dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}
