@@ -545,14 +545,16 @@ test("each due row shows the server's relation to the visit as written, whatever
     ...payload,
     dueRelations: payload.dueRelations.map((due, at) => ({
       ...due,
-      relation: (['Due before the visit date', 'Due on the visit date', 'Due after the visit date'] as const)[at % 3]!,
+      relation: (['Can be given at this visit (due since this date)', 'Can be given at this visit (due from this date)', 'Not yet due at this visit'] as const)[
+        at % 3
+      ]!,
     })),
   };
   const screen = render(<Screen caseId="hard-01" payload={served} />);
   const cells = Object.fromEntries(earliestCells(screen));
-  expect(cells.measles).toContain('Due before the visit date');
-  expect(cells.mumps).toContain('Due on the visit date');
-  expect(cells.rubella).toContain('Due after the visit date');
+  expect(cells.measles).toContain('Can be given at this visit (due since this date)');
+  expect(cells.mumps).toContain('Can be given at this visit (due from this date)');
+  expect(cells.rubella).toContain('Not yet due at this visit');
   expectEveryFactAtItsPath(screen.container, served);
 });
 

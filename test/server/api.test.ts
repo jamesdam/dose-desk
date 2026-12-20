@@ -139,7 +139,9 @@ test("the payload holds the child dates and each due row's relation to the visit
   const { assess } = await api();
   const payload = (await (await assess('hard-01', ['S1-L4=2025-03-04'])).json()) as { child: unknown; dueRelations: unknown };
   expect(payload.child).toEqual({ dob: '2023-06-15', visit: '2026-11-18' });
-  expect(payload.dueRelations).toEqual(['measles', 'mumps', 'rubella', 'varicella'].map((antigen) => ({ antigen, relation: 'Due before the visit date' })));
+  expect(payload.dueRelations).toEqual(
+    ['measles', 'mumps', 'rubella', 'varicella'].map((antigen) => ({ antigen, relation: 'Can be given at this visit (due since this date)' })),
+  );
 });
 
 // A booklet's dates can't pass the visit, so the equal and later cases are checked on plan rows directly.
@@ -161,9 +163,9 @@ test('a due row dated before, on or after the visit reads so', () => {
     { ...due('varicella', '2025-03-20'), status: 'complete' } as Plan,
   ];
   expect(dueRelations(rows, '2025-03-20')).toEqual([
-    { antigen: 'measles', relation: 'Due before the visit date' },
-    { antigen: 'mumps', relation: 'Due on the visit date' },
-    { antigen: 'rubella', relation: 'Due after the visit date' },
+    { antigen: 'measles', relation: 'Can be given at this visit (due since this date)' },
+    { antigen: 'mumps', relation: 'Can be given at this visit (due from this date)' },
+    { antigen: 'rubella', relation: 'Not yet due at this visit' },
   ]);
 });
 

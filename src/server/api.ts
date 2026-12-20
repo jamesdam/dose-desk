@@ -73,7 +73,11 @@ export function dueRelations(rows: readonly Plan[], visit: IsoDate): CasePayload
   return rows.flatMap((plan) => {
     if (plan.status !== 'due') return [];
     const relation: VisitRelation =
-      plan.earliest < visit ? 'Due before the visit date' : plan.earliest === visit ? 'Due on the visit date' : 'Due after the visit date';
+      plan.earliest < visit
+        ? 'Can be given at this visit (due since this date)'
+        : plan.earliest === visit
+          ? 'Can be given at this visit (due from this date)'
+          : 'Not yet due at this visit';
     return [{ antigen: plan.antigen, relation }];
   });
 }
