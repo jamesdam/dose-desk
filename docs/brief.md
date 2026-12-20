@@ -10,6 +10,8 @@
 
 **What the agent answers.** (1) Which of this child's doses count, and what is due today? (2) When the record is ambiguous or conflicting, what can we conclude, and what one question would settle it? (3) Across 20 clinics, why are cases stuck, and which fix pays off first? The model reads and points at evidence; versioned, cited rules in code decide; the nurse confirms.
 
+**What the model adds.** It reads what code can't: on booklet lines that name a vaccine but record no dose ("not given", "due", "entered in error"), code alone counted the dose in 3 of 3 test cases, while with the model none was wrong and each went to a nurse. And it proposes what the rules don't know yet: two brand spellings it recognised, once the medical lead approves them, settle 30 more of 300 cases (125 to 155).
+
 **Why this problem.** It is a recurring, well-bounded workflow where the hard part is investigating messy evidence, which is where an agent earns its place, while the stakes force the right engineering: every conclusion traceable, a hard limit on what the AI decides, patient data kept in the clinic.
 
 **The two people.**

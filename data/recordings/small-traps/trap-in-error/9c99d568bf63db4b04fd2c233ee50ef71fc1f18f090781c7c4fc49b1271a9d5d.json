@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2853,
+      "noCache": 2853,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 805,
+      "text": 805,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FAmGjbqLnwSt955LSn4Vqa",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"MMR M-M-R II dated 20/06/2024 is marked \\\"entered in error, wrong child\\\". Not counted as a dose for this child; confirm it is removed from this record and the correct child's booklet is updated.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MwzzFRSy3Jb6wc5vrmbEEz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Mar 2024\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 14 Mar 2024\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet has three lines. S1-L3 records an MMR dose (Priorix, approved alias, measles/mumps/rubella) on 14 Mar 2024. S1-L4 records a varicella dose (Varivax, approved, varicella) on 14 Mar 2024. S1-L5 records an MMR dose (M-M-R II) on 20/06/2024, but it is marked \\\"entered in error, wrong child\\\", so it is not counted as a dose for this child and has no entry. It has been flagged for clarification so the record can be corrected. No S2 recall lines exist, so there are no leads. No possible duplicates were found among the lines checked.\"}"
+    }
+  ]
+}

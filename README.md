@@ -12,6 +12,8 @@ It answers three questions a clinic asks:
 
 **How it gets better:** the AI model proposes what the rules don't know yet, with its reason and the lines it read; the medical lead approves it; the next run settles the cases it held. On the 300 generated cases the model proposed that `Prioriks` is Priorix and `Varivaks` is VARIVAX, and left alone the lookalikes it was tested on (an MMRV brand, an unknown brand). Approving both names moves 30 cases from held to settled, 125 to 155, and nothing is applied until a person approves ([spec 017](docs/specs/017-model-proposals.md)).
 
+**What the model catches that code alone can't:** a booklet line that names a vaccine and a date but records no dose: `not given, child febrile`, `Next MMR … due`, `entered in error, wrong child`. On three such [trap booklets](evals/results.md#trap-lines), code alone counted the line as MMR dose 2 and settled each case with MMR complete: 3 of 3 cases wrong. The model left the line out of its answer every time, code handed each case to a person, and none was wrong ([spec 019](docs/specs/019-trap-lines.md)). The 300 generated cases have no such line, which is why the two rows below look alike.
+
 **The evidence:** 0 critical errors on 300 synthetic cases scored against hand-labelled answers. A critical error is a confident verdict that is wrong. A case ends *settled* (decided, nothing left for a person) or *held* (waiting for a person on purpose: a possible duplicate dose, a brand name or rule awaiting the medical lead's approval, or an open date question). A case is *escalated* when it is handed to a person whole, with nothing decided.
 
 | Row in the [evaluation](evals/results.md) | Critical errors | Settled | Held | Escalated |
