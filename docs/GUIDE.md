@@ -22,6 +22,8 @@ pnpm demo    # or: the same three scenes as text, in the terminal
 
 The home page lists three demo cases and the operations view. Every screen uses synthetic data.
 
+![The home page: three demo cases, routine-01, hard-01 and lead-01, and the operations view](screenshots/home.png)
+
 **`routine-01`: a routine booklet.** Three columns:
 
 - **Evidence:** the booklet, with names and IDs hidden from the AI model.
@@ -30,13 +32,19 @@ The home page lists three demo cases and the operations view. Every screen uses 
 
 Click any status, such as *Counts* or *Due*, to open its trace: the line it came from, the product, and the rule with its version and source. *Notice:* every fact on screen points to where it came from.
 
+![routine-01: the booklet with names hidden, the steps, and the assessment with the trace behind varicella's due date open](screenshots/case-routine-01.png)
+
 **`hard-01`: a date that reads two ways.** Booklet line 4 says `03/04/2025`.
 
 - *Steps* says the verdict turns on that date. Before you answer, it shows what each answer would mean: 4 March is 21 days after dose 1, so the dose *doesn't count*; 3 April is 51 days, so it *counts*.
 - Pick an answer and press **Confirm**. Code decides the case again, with no model call. *I don't know* keeps the dose under review.
 - *Notice:* it never picks a reading for you.
 
+![hard-01: the question about line 4, each answer showing what it would mean, and the trace of the dose that needs review](screenshots/case-hard-01-why.png)
+
 **`lead-01`: a parent's recollection.** The mother says a second MMR was given elsewhere. It shows as *Lead, not a dose*, and the plan still has MMR dose 2 due, with "Ask the family for that clinic's record". *Notice:* hearsay never becomes a dose.
+
+![lead-01: the mother's statement shown as a lead, not a dose, and MMR dose 2 still due](screenshots/case-lead-01.png)
 
 **Operations view: a month across 20 clinics.** Read it top to bottom:
 
@@ -46,8 +54,18 @@ Click any status, such as *Counts* or *Due*, to open its trace: the line it came
    - Open the `alias:Prioriks` card. It is marked *Proposed by the AI model*, and says it reads as Priorix, with the model's reason and a booklet line it read.
    - **Approve** stays greyed out until you choose *medical lead* and type a basis. Approve: the 12 cases it held move to settled, listed under **Approvals**, and **Estimated nurse time** drops.
    - Approvals add up: Varivaks, then MMR-II, take settled from 125 to 185. A reload clears them, because approvals are simulated and kept on the page only.
+
+   <img src="screenshots/ops-model-proposal.png" width="480" alt="The alias:Prioriks card: proposed by the AI model, reads as Priorix, the model's reason and a booklet line it read, and Approve greyed out until a role and basis are given">
+
+   ![After approving alias:Prioriks: the approval record and the 12 cases it moved from needs review to settled](screenshots/ops-after-approval.png)
+
 4. **Proposed rule cards**, such as P4. Each says what the schedule is silent on and what the rule would decide. You can't approve a rule on screen: a clinical rule stays with the medical lead's own review.
+
+   <img src="screenshots/ops-rule-card.png" width="480" alt="The P4 card: what the schedule is silent on, what P4 would decide, its precedent, and the 34 cases it holds">
+
 5. **Knowledge**, at the bottom: every rule, product, name and policy, with its version, status, source and the cases it holds.
+
+   ![The Knowledge section: schedule rules R1 to R7 approved with their sources, and proposed rules with what each would decide](screenshots/ops-knowledge.png)
 
 ## 3. The evidence (5 minutes)
 
