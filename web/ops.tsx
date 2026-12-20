@@ -1,4 +1,17 @@
-import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock, FlaskConical, Info, LoaderCircle } from 'lucide-react';
+import {
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  FlaskConical,
+  Inbox,
+  Info,
+  LoaderCircle,
+  Stamp,
+} from 'lucide-react';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
 import type { CaseList, CaseStatus, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
@@ -9,7 +22,7 @@ import { Button } from './components/ui/button.tsx';
 import { Label } from './components/ui/label.tsx';
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './components/ui/table.tsx';
 import { Textarea } from './components/ui/textarea.tsx';
-import { Fact, StatusLabel, When } from './fact.tsx';
+import { Fact, StatusLabel, StatusWord, When } from './fact.tsx';
 import { AWAITING, REASONS } from './format.ts';
 import { cn } from './lib/utils.ts';
 
@@ -33,17 +46,17 @@ const PROBLEMS: Record<Exclude<keyof Quality, 'case'>, string> = {
   leads: 'Parent recollection (a lead, not a dose)',
 };
 
-/** The stat card's top edge in its status colour, beside the badge that names it. */
-const ACCENT: Record<CaseStatus, string> = {
-  settled: 'border-t-counts',
-  needs_review: 'border-t-needs-review',
-  escalated: 'border-t-unsupported',
-};
-
-const PANEL = 'min-w-0 overflow-visible rounded-xl border bg-card p-4 text-card-foreground shadow-sm md:p-6';
-const TITLE = 'text-lg font-semibold tracking-tight normal-case';
-const NOTE = 'text-sm text-muted-foreground';
-const TAG = 'border-dashed font-normal text-muted-foreground';
+const PANEL = 'min-w-0 rounded-xl border bg-card p-3 sm:p-4 text-card-foreground shadow-card md:p-6';
+const TITLE = 'text-base font-semibold tracking-tight';
+const NOTE = 'text-[0.8125rem] leading-relaxed text-muted-foreground';
+const TAG = 'border-dashed border-input font-normal text-muted-foreground';
+const CARD = 'grid content-start gap-2 rounded-xl border bg-card p-4 shadow-card md:p-5';
+const VALUE = 'text-3xl font-semibold tracking-tight tabular-nums';
+const UNIT = 'text-[0.8125rem] font-normal tracking-normal text-muted-foreground';
+// shadcn/ui's Table in a bordered frame, its column heads a muted band, as on the case screen.
+const FRAME = 'mt-4 overflow-hidden rounded-lg border';
+const HEADS =
+  '[&_thead_tr]:bg-muted/50 [&_thead_th]:h-9 [&_thead_th]:text-xs [&_thead_th]:font-medium [&_thead_th]:text-muted-foreground [&_thead_th]:align-middle [&_td]:px-3 [&_th]:px-3 max-sm:[&_td]:px-2 max-sm:[&_th]:px-2';
 
 /** A case status as DESIGN.md's badge: colour, border style, icon and word together. */
 const StatusBadge = ({ path, status }: { path: string; status: CaseStatus }) => <StatusLabel path={path} status={status} />;
@@ -98,21 +111,28 @@ const Cases = ({ path, list, children }: { path: string; list: CaseList; childre
 );
 
 const Item = ({ path, item }: { path: string; item: KnowledgeRef }) => (
-  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">
+  <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.8125rem] ring-1 ring-border ring-inset">
     <Fact path={`${path}.id`} value={item.id} /> v<Fact path={`${path}.version`} value={String(item.version)} />
   </code>
 );
 
 function Header({ payload }: { payload: OpsPayload }) {
   return (
-    <header className="static mx-auto block max-w-6xl border-0 bg-transparent px-4 pt-8 pb-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Operations</h1>
-      <p className="mt-1 text-muted-foreground">
-        <When path="period.from" value={payload.period.from} /> to <When path="period.to" value={payload.period.to} /> ·{' '}
-        <Fact path="clinics" value={String(payload.clinics)} /> clinics
+    <header className="mx-auto max-w-6xl px-4 pt-8 pb-6 lg:px-6 lg:pt-10">
+      <h1 className="text-2xl font-semibold tracking-tight lg:text-[1.75rem]">Operations</h1>
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9375rem] text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <CalendarDays aria-hidden className="size-4" />
+          <When path="period.from" value={payload.period.from} /> to <When path="period.to" value={payload.period.to} />
+        </span>
+        <span aria-hidden>·</span>
+        <span className="flex items-center gap-1.5">
+          <Building2 aria-hidden className="size-4" />
+          <Fact path="clinics" value={String(payload.clinics)} /> clinics
+        </span>
       </p>
-      <p className="mt-3 flex max-w-3xl gap-2 text-sm text-muted-foreground">
-        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <p className="mt-3 flex max-w-3xl gap-2 text-[0.8125rem] leading-relaxed text-muted-foreground">
+        <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
         <span>{READERS[payload.reader]}</span>
       </p>
     </header>
@@ -124,21 +144,20 @@ function Summary({ payload }: { payload: OpsPayload }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
       {payload.time.assumptions.map(({ status }, index) => (
-        <div key={status} className={cn('grid content-start gap-3 rounded-xl border border-t-4 bg-card p-4 shadow-sm md:p-5', ACCENT[status])}>
-          <StatusBadge path={`time.assumptions.${index}.status`} status={status} />
-          <div className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
+        <div key={status} className={CARD}>
+          <StatusWord path={`time.assumptions.${index}.status`} status={status} className="text-[0.8125rem]" />
+          <div className={VALUE}>
             <Fact path={`totals.${status}.count`} value={String(payload.totals[status].count)} />
-            <span className="ml-1.5 text-sm font-normal text-muted-foreground">cases</span>
+            <span className={cn(UNIT, 'ml-1.5')}>cases</span>
           </div>
         </div>
       ))}
-      <div className="grid content-start gap-3 rounded-xl border border-t-4 border-t-primary bg-card p-4 shadow-sm md:p-5">
-        <div className="flex items-center gap-1.5 text-sm font-medium">
-          <Clock aria-hidden className="size-4 text-primary" /> Estimated nurse time
+      <div className={CARD}>
+        <div className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-primary">
+          <Clock aria-hidden className="size-3.5" /> Estimated nurse time
         </div>
-        <div className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
-          <span className="text-sm font-normal text-muted-foreground">about</span> <Fact path="time.total.hours" value={String(payload.time.total.hours)} />{' '}
-          <span className="text-sm font-normal text-muted-foreground">hours</span>
+        <div className={VALUE}>
+          <span className={UNIT}>about</span> <Fact path="time.total.hours" value={String(payload.time.total.hours)} /> <span className={UNIT}>hours</span>
         </div>
         <Badge variant="outline" className={TAG}>
           assumption, illustrative
@@ -158,49 +177,49 @@ function ByClinic({ payload }: { payload: OpsPayload }) {
         record.
       </p>
       {/* Fixed columns, so opening a count does not shift the others. */}
-      <Table className="mt-4 mb-0 table-fixed [&_td]:align-top [&_th]:align-top">
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead scope="col" className="w-22 md:w-40">
-              Clinic
-            </TableHead>
-            {statuses.map(({ status }, index) => (
-              <TableHead scope="col" key={status}>
-                {/* At 390 px the three badges wrap inside their columns rather than scroll the table sideways. */}
-                <span className="max-sm:[&>*]:rounded-md max-sm:[&>*]:whitespace-normal">
-                  <StatusBadge path={`time.assumptions.${index}.status`} status={status} />
-                </span>
+      <div className={FRAME}>
+        <Table className={cn('table-fixed tabular-nums [&_td]:align-top [&_tbody_th]:align-top [&_tfoot_th]:align-top', HEADS)}>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col" className="w-20 md:w-40">
+                Clinic
               </TableHead>
+              {statuses.map(({ status }, index) => (
+                <TableHead scope="col" key={status}>
+                  {/* At 390 px the three labels wrap inside their columns rather than scroll the table sideways. */}
+                  <StatusWord path={`time.assumptions.${index}.status`} status={status} className="whitespace-normal" />
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {payload.byClinic.map((row, at) => (
+              <TableRow key={row.clinic}>
+                <TableHead scope="row" className="h-auto py-2.5 font-mono text-[0.8125rem] font-normal text-muted-foreground">
+                  <Fact path={`byClinic.${at}.clinic`} value={row.clinic} />
+                </TableHead>
+                {statuses.map(({ status }) => (
+                  <TableCell key={status} className="py-2.5">
+                    <Cases path={`byClinic.${at}.${status}`} list={row[status]} />
+                  </TableCell>
+                ))}
+              </TableRow>
             ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {payload.byClinic.map((row, at) => (
-            <TableRow key={row.clinic}>
-              <TableHead scope="row" className="h-auto py-2 font-mono">
-                <Fact path={`byClinic.${at}.clinic`} value={row.clinic} />
+          </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableHead scope="row" className="h-auto py-2.5">
+                All clinics
               </TableHead>
               {statuses.map(({ status }) => (
                 <TableCell key={status}>
-                  <Cases path={`byClinic.${at}.${status}`} list={row[status]} />
+                  <Cases path={`totals.${status}`} list={payload.totals[status]} />
                 </TableCell>
               ))}
             </TableRow>
-          ))}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableHead scope="row" className="h-auto py-2">
-              All clinics
-            </TableHead>
-            {statuses.map(({ status }) => (
-              <TableCell key={status}>
-                <Cases path={`totals.${status}`} list={payload.totals[status]} />
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableFooter>
-      </Table>
+          </TableFooter>
+        </Table>
+      </div>
       <p className={cn(NOTE, 'mt-4 max-w-3xl')}>
         <strong className="font-medium text-foreground">Assumption:</strong> {STATUS_RULE}
       </p>
@@ -238,7 +257,7 @@ function Held({ payload }: { payload: OpsPayload }) {
       <p className={cn(NOTE, 'mt-1')}>
         One case can have several reasons, and a possible duplicate can hold a case on its own, so the reasons can add up to more than the cases held.
       </p>
-      <ol className="mt-4 grid gap-4">
+      <ol className="mt-5 grid gap-4">
         {payload.held.map((held, at) => (
           <li key={at}>
             <Cases path={`held.${at}`} list={held}>
@@ -246,8 +265,8 @@ function Held({ payload }: { payload: OpsPayload }) {
                 <Reason held={held} at={at} />
               </span>
               {/* The bar is the served count over the served cases waiting: a picture of two served numbers, not a count. */}
-              <span aria-hidden className="order-last ml-5.5 block h-2 basis-full overflow-hidden rounded-full bg-muted">
-                <span className="block h-full rounded-full bg-primary/70" style={{ width: `${(held.count / payload.waiting) * 100}%` }} />
+              <span aria-hidden className="order-last ml-5.5 block h-1.5 basis-full overflow-hidden rounded-full bg-muted">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${(held.count / payload.waiting) * 100}%` }} />
               </span>
             </Cases>
           </li>
@@ -350,12 +369,15 @@ function Waiting({
 }) {
   return (
     <section aria-labelledby="waiting" className={PANEL}>
-      <h2 id="waiting" tabIndex={-1} className={TITLE}>
+      <h2 id="waiting" tabIndex={-1} className={cn(TITLE, 'flex items-center gap-2')}>
+        <span aria-hidden className="grid size-7 place-items-center rounded-md bg-primary/10 text-primary ring-1 ring-primary/15 ring-inset">
+          <Stamp className="size-4" />
+        </span>
         Waiting for approval
       </h2>
       <ul className="mt-4 grid gap-4">
         {payload.awaiting.map((awaiting, at) => (
-          <li key={awaiting.item.id} className="rounded-lg border bg-muted/30 p-4">
+          <li key={awaiting.item.id} className="rounded-lg border bg-background/60 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground">{AWAITING[awaiting.kind]}</span> <Item path={`awaiting.${at}.item`} item={awaiting.item} />{' '}
               <Badge variant="outline" className={TAG}>
@@ -387,7 +409,7 @@ function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTML
     <Panel id="approved" title="Approvals" heading={heading}>
       <ul className="mt-4 grid gap-3">
         {payload.approvals.map((approval, at) => (
-          <li key={approval.item.id} className="grid gap-2 rounded-lg border bg-muted/30 p-4 text-sm">
+          <li key={approval.item.id} className="grid gap-2.5 rounded-lg border bg-background/60 p-4">
             <span>
               <Item path={`approvals.${at}.item`} item={approval.item} /> approved by <Fact path={`approvals.${at}.role`} value={approval.role} /> on{' '}
               <When path={`approvals.${at}.date`} value={approval.date} />: <Fact path={`approvals.${at}.basis`} value={approval.basis} />
@@ -399,39 +421,41 @@ function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTML
           </li>
         ))}
       </ul>
-      <Table className="mt-4 mb-0 caption-top">
-        <TableCaption className="mt-0 mb-2 text-left font-medium text-foreground">Cases the approval changed</TableCaption>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead scope="col">Case</TableHead>
-            <TableHead scope="col">Clinic</TableHead>
-            <TableHead scope="col">Before</TableHead>
-            <TableHead scope="col" className="whitespace-normal">
-              After the simulated approval
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {payload.changes.cases.map((change, at) => (
-            <TableRow key={change.case}>
-              <TableCell>
-                <a className="font-mono text-primary underline-offset-4 hover:underline" href={`?case=${change.case}`}>
-                  <Fact path={`changes.cases.${at}.case`} value={change.case} />
-                </a>
-              </TableCell>
-              <TableCell className="font-mono">
-                <Fact path={`changes.cases.${at}.clinic`} value={change.clinic} />
-              </TableCell>
-              <TableCell>
-                <StatusBadge path={`changes.cases.${at}.before`} status={change.before} />
-              </TableCell>
-              <TableCell>
-                <StatusBadge path={`changes.cases.${at}.after`} status={change.after} />
-              </TableCell>
+      <div className={FRAME}>
+        <Table className={cn('caption-top', HEADS)}>
+          <TableCaption className="m-0 border-b px-3 py-2.5 text-left font-semibold text-foreground">Cases the approval changed</TableCaption>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col">Case</TableHead>
+              <TableHead scope="col">Clinic</TableHead>
+              <TableHead scope="col">Before</TableHead>
+              <TableHead scope="col" className="whitespace-normal">
+                After the simulated approval
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {payload.changes.cases.map((change, at) => (
+              <TableRow key={change.case}>
+                <TableCell>
+                  <a className="font-mono text-primary underline-offset-4 hover:underline" href={`?case=${change.case}`}>
+                    <Fact path={`changes.cases.${at}.case`} value={change.case} />
+                  </a>
+                </TableCell>
+                <TableCell className="font-mono text-[0.8125rem] text-muted-foreground">
+                  <Fact path={`changes.cases.${at}.clinic`} value={change.clinic} />
+                </TableCell>
+                <TableCell>
+                  <StatusBadge path={`changes.cases.${at}.before`} status={change.before} />
+                </TableCell>
+                <TableCell>
+                  <StatusBadge path={`changes.cases.${at}.after`} status={change.after} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
       <p className={cn(NOTE, 'mt-4')}>
         <Fact path="changes.count" value={String(payload.changes.count)} /> cases changed.
       </p>
@@ -474,7 +498,7 @@ function Time({ payload }: { payload: OpsPayload }) {
             </li>
           ))}
         </ul>
-        <p className="rounded-lg bg-muted/50 p-4 text-sm tabular-nums">
+        <p className="rounded-lg border bg-muted/40 p-4 tabular-nums">
           {total.terms.map((term, at) => (
             <span key={term.status}>
               {at > 0 && ' + '}
@@ -533,14 +557,22 @@ export function Ops({ initial }: { initial: OpsPayload }) {
   return (
     <>
       <Header payload={payload} />
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 pb-16">
-        <p className="text-base">
-          <strong className="font-semibold">
-            <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person
-          </strong>
-          : needs review <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
-          <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />.
-          <Advice payload={payload} />
+      <main className="mx-auto grid max-w-6xl gap-5 px-4 pb-16 lg:gap-6 lg:px-6">
+        <p className="flex items-start gap-3 rounded-xl border bg-card p-4 text-[0.9375rem] leading-relaxed shadow-card">
+          <span
+            aria-hidden
+            className="grid size-7 shrink-0 place-items-center rounded-md bg-needs-review-tint text-needs-review ring-1 ring-needs-review/25 ring-inset"
+          >
+            <Inbox className="size-4" />
+          </span>
+          <span className="min-w-0 pt-0.5">
+            <strong className="font-semibold">
+              <Fact path="waiting" value={String(payload.waiting)} /> cases wait for a person
+            </strong>
+            : needs review <Fact path="totals.needs_review.count" value={String(payload.totals.needs_review.count)} />, escalated{' '}
+            <Fact path="totals.escalated.count" value={String(payload.totals.escalated.count)} />.
+            <Advice payload={payload} />
+          </span>
         </p>
         <Summary payload={payload} />
         <ByClinic payload={payload} />
@@ -553,16 +585,16 @@ export function Ops({ initial }: { initial: OpsPayload }) {
             {/* Always in the page, so the result is announced when it arrives. */}
             <div role="status">
               {announced !== '' && (
-                <Alert role="none" className="mt-4 border-counts/40 bg-counts-tint text-counts">
+                <Alert role="none" className="mt-4 border-counts/20 bg-counts-tint text-counts">
                   <CircleCheck />
                   <AlertDescription className="text-counts">{announced}</AlertDescription>
                 </Alert>
               )}
             </div>
             {problem !== '' && (
-              <Alert variant="destructive" className="mt-4">
+              <Alert className="mt-4 border-needs-review/25 bg-needs-review-tint text-needs-review">
                 <CircleAlert />
-                <AlertDescription>{problem}</AlertDescription>
+                <AlertDescription className="text-needs-review">{problem}</AlertDescription>
               </Alert>
             )}
           </Waiting>
