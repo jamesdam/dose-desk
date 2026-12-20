@@ -87,12 +87,11 @@ async function view() {
         <Cases />
       </Page>
     );
+  document.title = `${caseId} · Dose Desk`;
   try {
     return (
       <Page>
-        <div className="legacy">
-          <Screen caseId={caseId} payload={await assess(caseId, [])} />
-        </div>
+        <Screen caseId={caseId} payload={await assess(caseId, [])} />
       </Page>
     );
   } catch (error) {

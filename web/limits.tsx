@@ -1,4 +1,6 @@
 import type { Assessment, Escalated, KnowledgeRef } from '../src/types.ts';
+import { Info } from 'lucide-react';
+import { Alert, AlertDescription } from './components/ui/alert.tsx';
 import { StatusLabel } from './fact.tsx';
 
 /** Every way a case can stop before a verdict, in a nurse's words; the code itself is never shown. */
@@ -21,16 +23,20 @@ const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
 
 export function Escalation({ assessment }: { assessment: Escalated }) {
   return (
-    <>
-      <p>
-        Not assessed: {REASONS[assessment.reason]}. Lines: {assessment.lines.join(', ') || 'none'}.
-      </p>
-      {assessment.reason === 'agent_escalated' && (
-        <p>
-          Commentary: <span data-path="assessment.commentary">{assessment.commentary}</span>
+    <Alert className="border-2 border-double border-unsupported/50 bg-unsupported-tint">
+      <Info />
+      <AlertDescription className="text-foreground">
+        <p className="font-medium">
+          Not assessed: {REASONS[assessment.reason]}. Lines: {assessment.lines.join(', ') || 'none'}.
         </p>
-      )}
-    </>
+        {assessment.reason === 'agent_escalated' && (
+          // The model's explanation is commentary, never styled as a fact (DESIGN.md "Needs review").
+          <p className="text-muted-foreground italic">
+            Commentary: <span data-path="assessment.commentary">{assessment.commentary}</span>
+          </p>
+        )}
+      </AlertDescription>
+    </Alert>
   );
 }
 
@@ -43,7 +49,10 @@ export function Limits({ assessment }: { assessment: Extract<Assessment, { kind:
   const { leads = [], proposedLinks = [], awaitingApproval = [] } = assessment;
   if (unsupported.length + leads.length + proposedLinks.length + awaitingApproval.length === 0) return null;
   return (
-    <ul className="limits-list" aria-label="Limits of this assessment">
+    <ul
+      className="grid list-disc gap-1 rounded-md border bg-muted/40 py-3 ps-8 pe-3 text-sm text-muted-foreground marker:text-border"
+      aria-label="Limits of this assessment"
+    >
       {unsupported.map(({ entry, at }) => (
         <li key={entry.line}>
           {entry.line}: <StatusLabel path={`assessment.entries.${at}.status`} status={entry.status} />, under {ref(entry.policy)}.
