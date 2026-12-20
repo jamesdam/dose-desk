@@ -111,7 +111,7 @@ Three columns on a 1280 px or wider screen; the status strip stays visible when 
 ## Accessibility and density
 
 - Counter use: keyboard first. Tab order follows evidence, steps, assessment; answers pick with arrow keys, Enter confirms; `?` lists shortcuts.
-- Visible 2 px teal focus ring (offset on a filled button); interactive targets at least 40 px, apart from links inside a line of text; UI text at least 14 px, secondary text at least 12 px.
+- Visible teal focus: a field or answer card turns its border teal with a soft 3 px halo; a button gets a 2 px ring, offset; anything else a 2 px outline, offset; interactive targets at least 40 px, apart from links inside a line of text; UI text at least 14 px, secondary text at least 12 px.
 - Status and span highlights readable in greyscale; screen-reader labels spell out status and source.
 - Dense but calm: tables over cards, one accent, no animation beyond 150 ms colour and chevron transitions; respect `prefers-reduced-motion`.
 
