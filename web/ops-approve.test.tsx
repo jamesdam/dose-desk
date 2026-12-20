@@ -151,3 +151,23 @@ test.each([
     fetched.mockRestore();
   }
 });
+
+// QA item O-1: while the server reruns the cases, the button says so and takes no second press.
+test('while the approval runs, the button reads "Approving…" and is disabled', async () => {
+  const { container, findByRole } = render(<Ops initial={initial} />);
+  const { role, basis, form } = formOf(container);
+  fireEvent.change(role, { target: { value: 'medical lead' } });
+  fireEvent.change(basis, { target: { value: 'Same product as M-M-R II; synthetic sign-off' } });
+  let answer!: (reply: Response) => void;
+  const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>((resolve) => (answer = resolve)));
+  try {
+    fireEvent.submit(form);
+    const running = (await within(form).findByRole('button', { name: 'Approving…' })) as HTMLButtonElement;
+    expect(running.disabled).toBe(true);
+    answer(Response.json({ error: 'ops_failed' }, { status: 500 }));
+    await findByRole('alert');
+    expect((within(form).getByRole('button', { name: 'Approve' }) as HTMLButtonElement).disabled).toBe(false);
+  } finally {
+    fetched.mockRestore();
+  }
+});

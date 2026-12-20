@@ -34,7 +34,7 @@ The case screen, the home page and the operations view look like a finished shad
 | --- | --- | --- | --- | --- |
 | 1 | PR A: foundation, shell, home | A | None: no behaviour changes. The shell and home are restyled; `web/nav.test.tsx` (links, wordmark, skip link, alert text) and the layout and focus tests pass unchanged | [x] |
 | 2 | PR B: case screen | B | None: no behaviour changes. The case screen is restyled; the screen, question, trace and limits tests and the layout and focus tests pass unchanged | [x] |
-| 3 | PR C: operations view | C | | [ ] |
+| 3 | PR C: operations view | C | Restyle: none, no behaviour changes; the ops tests pass unchanged. O-1: `Unable to find role="button" and name "Approving…"`. O-2: `expected 'Proposed rule awaiting approval: P4 v…' to contain 'A proposed rule waits for the medical…'` | [x] |
 
 ## Verification
 
@@ -58,5 +58,17 @@ The case screen, the home page and the operations view look like a finished shad
 | 4 | Real browser at 1280 and 390 px: `routine-01`, `hard-01` (before answering, a why-trace open, answered 4 March, 3 April and "I don't know", undone), `lead-01` and `gen-004`. No sideways scroll on the page or inside a table at either width; the operations view's clinic table still fits 390 px. The page has an h1 (the case) and a tab title such as `hard-01 · Dose Desk`. Keyboard: Tab goes wordmark, nav, then the first radio; arrow keys move the answer; the chosen tile shows a 2 px brand ring, and Confirm a 2 px ring | Pass |
 
 The `.case` grid and the global element rules stay in screen.css: spec 013's layout and focus tests read them there, and the operations view still uses them under `.legacy`. The case screen overrides them with utilities; whoever removes screen.css moves those two tests' rules with it.
+
+### PR C
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | `pnpm typecheck`; `pnpm eslint . --ignore-pattern '.local/**'`; `pnpm format:check`; `VITEST_MAX_WORKERS=3 pnpm test`: 73 files, 785 tests passed. No existing test changed; two added (O-1 pending button, O-2 rule note). Under a load average near 40, `test/invariants/run-logged.test.ts` twice hit its 5 s timeout and passed alone and on the next full run | Pass |
+| 2 | The ops invariant tests (`expectEveryFactAtItsPath` on served and renumbered payloads) pass unchanged: every number, date and status, the new stat cards included, sits at its payload path. Bars are drawn from two served numbers (a reason's count over the cases waiting) and show no number of their own; the `.length`, `reduce` and `filter` lint rule still holds | Pass |
+| 3 | Case statuses on the view are `Badge` status variants with DESIGN.md's icon, word, colour and border style | Pass |
+| 4 | Real browser at 1280 and 390 px: top, full page, form disabled, pending ("Approving…", disabled), refused, accepted with the before/after table, a count opened in the clinic table and in the held reasons. No sideways scroll at either width; the clinic table fits 328 px with fixed columns. Keyboard: skip link first, then the nav, then the counts; the select, Basis and Approve take a visible 2 px ring; after an approval focus is on the Approvals heading | Pass |
+| 5 | Every request went to the dev server alone | Pass |
+
+The operations view no longer sits under `.legacy`; screen.css loses the rules only it used (`.ops*`, `.case-ids`, `.tag`, `.assumption`, `.ops-header`). The shared element rules stay for PR B.
 
 ## Code review
