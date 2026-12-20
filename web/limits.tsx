@@ -23,7 +23,7 @@ const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
 
 export function Escalation({ assessment }: { assessment: Escalated }) {
   return (
-    <Alert className="border-2 border-double border-unsupported/50 bg-unsupported-tint">
+    <Alert className="border-escalated/20 bg-escalated-tint">
       <Info />
       <AlertDescription className="text-foreground">
         <p className="font-medium">
@@ -50,7 +50,7 @@ export function Limits({ assessment }: { assessment: Extract<Assessment, { kind:
   if (unsupported.length + leads.length + proposedLinks.length + awaitingApproval.length === 0) return null;
   return (
     <ul
-      className="grid list-disc gap-1 rounded-md border bg-muted/40 py-3 ps-8 pe-3 text-sm text-muted-foreground marker:text-border"
+      className="grid list-disc gap-1.5 rounded-lg border bg-muted/40 py-3 ps-8 pe-3.5 text-[0.8125rem] text-muted-foreground marker:text-input"
       aria-label="Limits of this assessment"
     >
       {unsupported.map(({ entry, at }) => (

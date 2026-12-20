@@ -13,8 +13,8 @@ import { PROPOSED } from './limits.tsx';
 export type Marking = { readonly open: (row: string, open: boolean) => void; readonly point: (line: LineId | undefined) => void };
 
 // DESIGN.md "Why": the trace as source chips, grouped by where each came from.
-const GROUP = 'text-xs font-medium tracking-wider text-muted-foreground uppercase';
-const CHIPS = 'chips flex flex-wrap gap-1.5 text-sm [&>li]:rounded-md [&>li]:border [&>li]:bg-card [&>li]:px-2 [&>li]:py-0.5';
+const GROUP = 'text-xs font-medium text-muted-foreground';
+const CHIPS = 'chips flex flex-wrap gap-1.5 text-[0.8125rem] leading-5 [&>li]:rounded-md [&>li]:border [&>li]:bg-card [&>li]:px-2 [&>li]:py-1 [&>li]:shadow-xs';
 
 const CHILD = { dob: "Child's date of birth", visit: 'Visit date' } as const;
 const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
@@ -135,11 +135,14 @@ export function Trace(props: Props) {
   };
   return (
     <details className="group" onToggle={(event) => toggled(event.currentTarget.open)}>
-      <summary className="flex w-fit cursor-pointer list-none items-center max-lg:flex-wrap gap-1.5 rounded-sm [&::-webkit-details-marker]:hidden">
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
+      <summary className="-mx-1 -my-0.5 flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-muted/70 max-lg:flex-wrap [&::-webkit-details-marker]:hidden">
+        <ChevronRight
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"
+          aria-hidden
+        />
         {summary}
       </summary>
-      <div className="mt-2 grid gap-1.5 lg:min-w-64 rounded-md border bg-muted/40 p-3">
+      <div className="mt-2 mb-1 grid gap-2 rounded-lg border bg-muted/40 p-3 lg:min-w-64">
         <h4 className={GROUP}>From the record</h4>
         <ul className={CHIPS}>
           {because.lines.map((line) => (
@@ -173,7 +176,7 @@ export function Trace(props: Props) {
             </li>
           ))}
         </ul>
-        <h4 className={cn(GROUP, 'mt-1')}>From the rules</h4>
+        <h4 className={cn(GROUP, 'mt-1.5')}>From the rules</h4>
         <ul className={CHIPS}>
           {because.rules.map((rule) => (
             <Rule key={ref(rule)} rule={rule} knowledge={knowledge} approvals={approvals} />
