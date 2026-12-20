@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3040,
+      "noCache": 3040,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 600,
+      "text": 600,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CsT84rHHNRb7Rz78Paesqz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Mar 2024\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 14 Mar 2024\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses, both dated 14 Mar 2024: MMR Priorix (S1-L3; measles, mumps, rubella) and Varicella Varivax (S1-L4; varicella). The two products share no antigen, so they are not possible duplicates. S1-L5 (\\\"Next MMR M-M-R II due 20/06/2024\\\") is a future appointment, not a recorded dose, so it has no entry. Its product alias, M-M-R II, resolves to an approved product with measles, mumps and rubella antigens. No S2 (parent recall) lines are present, so there are no leads. Note that the next MMR is due 20/06/2024; that appointment is not yet a dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

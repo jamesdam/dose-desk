@@ -23,6 +23,8 @@ const EXPECTED = 'data/expected/generated';
 const LABEL = 'small';
 const RECORDINGS = join('data/recordings', LABEL);
 const NONE = { answers: [], travel: [], approvals: [] };
+/** Hand-written booklets whose last line names a vaccine and a date but records no dose (spec 019). */
+const TRAPS = { cases: 'data/traps', expected: 'data/expected/traps', recordings: join('data/recordings', `${LABEL}-traps`) };
 
 const line = z.templateLiteral(['S1-L', z.number()]);
 const antigen = z.enum(['measles', 'mumps', 'rubella', 'varicella']);
@@ -110,8 +112,8 @@ export async function variantOne(id: string): Promise<{ readonly expected: Expec
 }
 
 /** The code-read assessment: code points at every booklet line that may record a dose, with no model (spec 009). */
-export async function codeRead(id: string): Promise<{ readonly expected: Expected; readonly assessment: Assessment }> {
-  return { expected: await readExpected(id), assessment: await assessByCode(join(CASES, id), NONE) };
+export async function codeRead(id: string, cases = CASES, labels = EXPECTED): Promise<{ readonly expected: Expected; readonly assessment: Assessment }> {
+  return { expected: await readExpected(id, labels), assessment: await assessByCode(join(cases, id), NONE) };
 }
 
 /**
@@ -119,16 +121,16 @@ export async function codeRead(id: string): Promise<{ readonly expected: Expecte
  * then verified and decided by code. Replay is forced whatever the environment says, so a missing recording fails the
  * row. Each replayed call's usage is read back from the run's own log.
  */
-export async function fullSystem(id: string, recordings = RECORDINGS) {
+export async function fullSystem(id: string, recordings = RECORDINGS, cases = CASES, labels = EXPECTED) {
   const runs = await mkdtemp(join(tmpdir(), 'eval-runs-'));
   const agent = { settings: settingsFrom({ DOSE_DESK_MODEL: LABEL }), runs, recordingsOf: () => join(recordings, id) };
-  const assessment = await runCase(join(CASES, id), NONE, agent);
+  const assessment = await runCase(join(cases, id), NONE, agent);
   const [log] = await readdir(runs);
   const events = (await readFile(join(runs, String(log)), 'utf8'))
     .trimEnd()
     .split('\n')
     .map((line) => JSON.parse(line) as { event: string; usage?: unknown });
-  return { expected: await readExpected(id), assessment, usage: events.filter(({ event }) => event === 'model_call').map(({ usage }) => usage) };
+  return { expected: await readExpected(id, labels), assessment, usage: events.filter(({ event }) => event === 'model_call').map(({ usage }) => usage) };
 }
 
 type Row = (id: string) => Promise<{ readonly expected: Expected; readonly assessment: Assessment; readonly usage?: readonly unknown[] }>;
@@ -153,6 +155,15 @@ async function scoreRow(run: Row, ids: readonly string[]): Promise<Scored[]> {
     scored.push({ id, score: score(expected, assessment), usage, ...(assessment.kind === 'escalated' && { escalation: assessment.reason }) });
   }
   return scored;
+}
+
+/** The code-read assessment and the full system on the trap cases, in name order (spec 019). */
+export async function trapRows(): Promise<{ readonly code: Scored[]; readonly model: Scored[] }> {
+  const ids = (await readdir(TRAPS.cases)).sort();
+  return {
+    code: await scoreRow((id) => codeRead(id, TRAPS.cases, TRAPS.expected), ids),
+    model: await scoreRow((id) => fullSystem(id, TRAPS.recordings, TRAPS.cases, TRAPS.expected), ids),
+  };
 }
 
 const sum = (cases: readonly Scored[], pick: (score: CaseScore) => number) => cases.reduce((total, { score: one }) => total + pick(one), 0);

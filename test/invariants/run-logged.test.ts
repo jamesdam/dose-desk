@@ -48,10 +48,10 @@ test('a run logs each call masked, a blocked request by its reason only, and a m
 });
 
 /** Every committed recording under a data root that holds its own case's identity: demo cases keep theirs in
- * cases/<case>/recordings/, generated cases in recordings/<label>/<case>/ beside the label's summary.json. */
+ * cases/<case>/recordings/, generated and trap cases in recordings/<label>/<case>/ beside the label's summary.json. */
 async function leakingRecordings(root: string) {
   const caseDirs = new Map<string, string>();
-  for (const set of ['cases', 'generated']) {
+  for (const set of ['cases', 'generated', 'traps']) {
     for (const caseId of await readdir(join(root, set))) caseDirs.set(caseId, join(root, set, caseId));
   }
   const folders = [...caseDirs].map(([caseId, dir]) => ({ caseId, dir: join(dir, 'recordings') })).filter(({ dir }) => existsSync(dir));
@@ -78,6 +78,7 @@ async function dataCopy() {
   const root = await mkdtemp(join(tmpdir(), 'data-'));
   await cp('data/cases', join(root, 'cases'), { recursive: true });
   await cp('data/generated', join(root, 'generated'), { recursive: true });
+  await cp('data/traps', join(root, 'traps'), { recursive: true });
   return root;
 }
 

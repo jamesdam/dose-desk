@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3043,
+      "noCache": 3043,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 857,
+      "text": 857,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01P3EQhi2iKJiVwcguHDPWJw",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Mar 2024\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 14 Mar 2024\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has five lines. Two record a vaccine dose: S1-L3, MMR (Priorix) on 14 Mar 2024, and S1-L4, Varicella (Varivax) on 14 Mar 2024. S1-L5 is not a recorded dose: it says the MMR (M-M-R II) dose dated 20/06/2024 was not given because the child was febrile, and that it should be rebooked, so it has no entry. No recalled (S2) lines exist, so there are no leads. The MMR dose from 20/06/2024 is still outstanding and needs rebooking. The two entries are different vaccines on the same date, so they are not possible duplicates. The schedule rules were reviewed but no verdict was given, since the record has no schedule question to settle.\"}"
+    }
+  ]
+}

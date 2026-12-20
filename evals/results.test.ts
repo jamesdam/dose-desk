@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { readIndex } from '../src/server/ops.ts';
 import type { Verdict } from '../src/types.ts';
-import { fullSystem, readExpected, renderResults, variantOne } from './results.ts';
+import { fullSystem, readExpected, renderResults, trapRows, variantOne } from './results.ts';
 import { score } from './score.ts';
 
 // Spec 010 check 4: variant 1 runs the rules on each case's true history, scored against the clean hand labels.
@@ -150,4 +150,12 @@ test('the table says what the full-system row shows and how to read it', () => {
   expect(fresh).toContain('The ten cases used to choose the tier are among the 300.');
   expect(fresh).toMatch(/historical/);
   expect(fresh).toMatch(/requestClarification/);
+});
+
+// Spec 019 check 2: a line naming a vaccine and a date that records no dose fools code alone, not the full system.
+test('on the trap lines, code alone makes a critical error in every case and the full system none', async () => {
+  const { code, model } = await trapRows();
+  expect(code.map(({ id }) => id)).toEqual(['trap-appointment', 'trap-in-error', 'trap-not-given']);
+  for (const { id, score: one } of code) expect(one.critical.length, id).toBeGreaterThan(0);
+  expect(model.flatMap(({ score: one }) => one.critical)).toEqual([]);
 });
