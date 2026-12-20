@@ -1,4 +1,6 @@
 import type { Alternative, CasePayload, Question } from '../src/types.ts';
+import { Button } from './components/ui/button.tsx';
+import { Card } from './components/ui/card.tsx';
 import { Fact, StatusLabel, When } from './fact.tsx';
 
 const isDate = (answer: string) => /^\d{4}-\d{2}-\d{2}$/.test(answer);
@@ -72,70 +74,80 @@ export function QuestionForm({
 }) {
   const effects = effectsOf(asked, question);
   return (
-    <form
-      className="question"
-      // A different answer sent, or a failed rerun, is a new form: the radios show the saved answer and an undone one leaves none chosen.
-      key={`${sent ?? 'unanswered'}:${resets}`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        const answer = new FormData(event.currentTarget).get('answer');
-        if (typeof answer === 'string') onConfirm(answer);
-      }}
-    >
-      <fieldset disabled={pending}>
-        <legend data-path={`${root}assessment.question.text`}>{question.text}</legend>
-        {question.answers.map((answer, at) => {
-          return (
-            <label key={answer}>
-              <input type="radio" name="answer" value={answer} required defaultChecked={answer === sent} />{' '}
-              {isDate(answer) ? (
-                <When path={`${root}assessment.question.answers.${at}`} value={answer} />
-              ) : (
-                <Fact path={`${root}assessment.question.answers.${at}`} value={answer} />
-              )}
-              {effects.get(answer)?.map((effect) => (
-                <span className="effect" key={effect.path}>
-                  {' — '}
-                  <span data-path={`${root}${effect.line.path}`}>{effect.line.id}</span>{' '}
-                  {effect.antigens.map(({ antigen, path }, i) => (
-                    <span key={antigen}>
-                      {i > 0 && ', '}
-                      <span data-path={`${root}${path}`}>{antigen}</span>
-                    </span>
-                  ))}
-                  {': '}
-                  {effect.alternative.outcomes.map((outcome, o) => (
-                    <span key={outcome}>
-                      {o > 0 && ', '}
-                      <StatusLabel path={`${root}${effect.path}.outcomes.${o}`} status={outcome} />
-                    </span>
-                  ))}
-                  {effect.alternative.intervals.map((interval, i) => (
-                    <span key={`${interval.from} ${interval.days}`}>
-                      , <span data-path={`${root}${effect.path}.intervals.${i}.days`}>{interval.days}</span> days from{' '}
-                      <span data-path={`${root}${effect.path}.intervals.${i}.from`}>{interval.from}</span>
-                    </span>
-                  ))}
-                </span>
-              ))}
-            </label>
-          );
-        })}
-      </fieldset>
-      <button type="submit" disabled={pending}>
-        Confirm
-      </button>
-      {sent !== undefined && (
-        <button type="button" disabled={pending} onClick={onUndo}>
-          Undo answer
-        </button>
-      )}
-      {sent === "I don't know" && (
-        <>
-          <p>Your answer: {sent}</p>
-          <p>Next step: ask a senior nurse to check the booklet. This case stays held for review until a date is confirmed.</p>
-        </>
-      )}
-    </form>
+    <Card className="mt-4 gap-0 border-primary/30 py-0 shadow-sm">
+      <form
+        className="question p-4"
+        // A different answer sent, or a failed rerun, is a new form: the radios show the saved answer and an undone one leaves none chosen.
+        key={`${sent ?? 'unanswered'}:${resets}`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const answer = new FormData(event.currentTarget).get('answer');
+          if (typeof answer === 'string') onConfirm(answer);
+        }}
+      >
+        <fieldset disabled={pending} className="grid min-w-0 gap-2 disabled:opacity-60">
+          <legend data-path={`${root}assessment.question.text`} className="mb-3 leading-snug font-semibold">
+            {question.text}
+          </legend>
+          {question.answers.map((answer, at) => {
+            return (
+              // DESIGN.md "Question": large native radios, each answer an equal target, "I don't know" included.
+              <label
+                key={answer}
+                className="grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 rounded-md border bg-card px-3 py-2.5 transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-due-tint/60 has-focus-visible:ring-2 has-focus-visible:ring-ring [&>.effect]:col-start-2 [&>.effect]:text-sm [&>.effect]:text-muted-foreground"
+              >
+                <input type="radio" name="answer" value={answer} required defaultChecked={answer === sent} className="size-5 accent-primary outline-none" />{' '}
+                {isDate(answer) ? (
+                  <When path={`${root}assessment.question.answers.${at}`} value={answer} />
+                ) : (
+                  <Fact path={`${root}assessment.question.answers.${at}`} value={answer} />
+                )}
+                {effects.get(answer)?.map((effect) => (
+                  <span className="effect" key={effect.path}>
+                    <span className="sr-only">{' — '}</span>
+                    <span data-path={`${root}${effect.line.path}`}>{effect.line.id}</span>{' '}
+                    {effect.antigens.map(({ antigen, path }, i) => (
+                      <span key={antigen}>
+                        {i > 0 && ', '}
+                        <span data-path={`${root}${path}`}>{antigen}</span>
+                      </span>
+                    ))}
+                    {': '}
+                    {effect.alternative.outcomes.map((outcome, o) => (
+                      <span key={outcome}>
+                        {o > 0 && ', '}
+                        <StatusLabel path={`${root}${effect.path}.outcomes.${o}`} status={outcome} />
+                      </span>
+                    ))}
+                    {effect.alternative.intervals.map((interval, i) => (
+                      <span key={`${interval.from} ${interval.days}`}>
+                        , <span data-path={`${root}${effect.path}.intervals.${i}.days`}>{interval.days}</span> days from{' '}
+                        <span data-path={`${root}${effect.path}.intervals.${i}.from`}>{interval.from}</span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </label>
+            );
+          })}
+        </fieldset>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="submit" size="lg" disabled={pending}>
+            Confirm
+          </Button>
+          {sent !== undefined && (
+            <Button type="button" variant="outline" size="lg" disabled={pending} onClick={onUndo}>
+              Undo answer
+            </Button>
+          )}
+        </div>
+        {sent === "I don't know" && (
+          <div className="mt-4 grid gap-1 rounded-md border-2 border-needs-review/40 bg-needs-review-tint p-3 text-sm text-needs-review">
+            <p className="font-medium">Your answer: {sent}</p>
+            <p>Next step: ask a senior nurse to check the booklet. This case stays held for review until a date is confirmed.</p>
+          </div>
+        )}
+      </form>
+    </Card>
   );
 }

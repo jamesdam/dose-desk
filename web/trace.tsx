@@ -1,6 +1,8 @@
+import { ChevronRight } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import type { Alternative, Antigen, ApprovalRecord, Because, Child, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
+import { cn } from './lib/utils.ts';
 import { PROPOSED } from './limits.tsx';
 
 /**
@@ -8,6 +10,10 @@ import { PROPOSED } from './limits.tsx';
  * updates them), and the line chip pointed at.
  */
 export type Marking = { readonly open: (row: string, open: boolean) => void; readonly point: (line: LineId | undefined) => void };
+
+// DESIGN.md "Why": the trace as source chips, grouped by where each came from.
+const GROUP = 'text-xs font-medium tracking-wider text-muted-foreground uppercase';
+const CHIPS = 'chips flex flex-wrap gap-1.5 text-sm [&>li]:rounded-md [&>li]:border [&>li]:bg-card [&>li]:px-2 [&>li]:py-0.5';
 
 const CHILD = { dob: "Child's date of birth", visit: 'Visit date' } as const;
 const ref = ({ id, version }: KnowledgeRef) => `${id} v${version}`;
@@ -22,7 +28,14 @@ function LineChip({ line, marking }: { line: LineId; marking: Marking }) {
   const point = () => marking.point(line);
   const leave = () => marking.point(undefined);
   return (
-    <a href={`#${line}`} onMouseEnter={point} onMouseLeave={leave} onFocus={point} onBlur={leave}>
+    <a
+      className="rounded-sm font-mono text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+      href={`#${line}`}
+      onMouseEnter={point}
+      onMouseLeave={leave}
+      onFocus={point}
+      onBlur={leave}
+    >
       {line}
     </a>
   );
@@ -119,55 +132,60 @@ export function Trace(props: Props) {
     if (open && because.lines[0]) document.getElementById(because.lines[0])?.scrollIntoView({ block: 'nearest' });
   };
   return (
-    <details onToggle={(event) => toggled(event.currentTarget.open)}>
-      <summary>{summary}</summary>
-      <h4>From the record</h4>
-      <ul className="chips">
-        {because.lines.map((line) => (
-          <li key={line}>
-            <LineChip line={line} marking={marking} />
-          </li>
-        ))}
-        {'travel' in because &&
-          because.travel?.map((line) => (
-            <li key={`travel ${line}`}>
-              Travel: <LineChip line={line} marking={marking} />
+    <details className="group" onToggle={(event) => toggled(event.currentTarget.open)}>
+      <summary className="flex w-fit cursor-pointer list-none items-center max-lg:flex-wrap gap-1.5 rounded-sm [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none" aria-hidden />
+        {summary}
+      </summary>
+      <div className="mt-2 grid gap-1.5 lg:min-w-64 rounded-md border bg-muted/40 p-3">
+        <h4 className={GROUP}>From the record</h4>
+        <ul className={CHIPS}>
+          {because.lines.map((line) => (
+            <li key={line}>
+              <LineChip line={line} marking={marking} />
             </li>
           ))}
-        {'alternatives' in props &&
-          props.alternatives.map((alternative, at) => (
-            <Reading
-              key={`${alternative.dimension} ${alternative.reading}`}
-              alternative={alternative}
-              path={`${path}.alternatives.${at}`}
-              rules={because.rules}
-            />
+          {'travel' in because &&
+            because.travel?.map((line) => (
+              <li key={`travel ${line}`}>
+                Travel: <LineChip line={line} marking={marking} />
+              </li>
+            ))}
+          {'alternatives' in props &&
+            props.alternatives.map((alternative, at) => (
+              <Reading
+                key={`${alternative.dimension} ${alternative.reading}`}
+                alternative={alternative}
+                path={`${path}.alternatives.${at}`}
+                rules={because.rules}
+              />
+            ))}
+          {'antigens' in props && (
+            <li>
+              {props.because.alias.id.replace(/^alias:/, '')} is read as {props.antigens.join(', ')}
+            </li>
+          )}
+          {because.child?.map((field) => (
+            <li key={field}>
+              {CHILD[field]}: <When path={`child.${field}`} value={child[field]} />
+            </li>
           ))}
-        {'antigens' in props && (
-          <li>
-            {props.because.alias.id.replace(/^alias:/, '')} is read as {props.antigens.join(', ')}
-          </li>
-        )}
-        {because.child?.map((field) => (
-          <li key={field}>
-            {CHILD[field]}: <When path={`child.${field}`} value={child[field]} />
-          </li>
-        ))}
-      </ul>
-      <h4>From the rules</h4>
-      <ul className="chips">
-        {because.rules.map((rule) => (
-          <Rule key={ref(rule)} rule={rule} knowledge={knowledge} approvals={approvals} />
-        ))}
-        {because.answers?.map((answer, at) => (
-          <li key={answer.line}>
-            Answer: {answer.line} is <When path={`${path}.because.answers.${at}.reading`} value={answer.reading} />
-          </li>
-        ))}
-        {because.approvals?.map((approved) => (
-          <Approval key={ref(approved)} approved={approved} approvals={approvals} />
-        ))}
-      </ul>
+        </ul>
+        <h4 className={cn(GROUP, 'mt-1')}>From the rules</h4>
+        <ul className={CHIPS}>
+          {because.rules.map((rule) => (
+            <Rule key={ref(rule)} rule={rule} knowledge={knowledge} approvals={approvals} />
+          ))}
+          {because.answers?.map((answer, at) => (
+            <li key={answer.line}>
+              Answer: {answer.line} is <When path={`${path}.because.answers.${at}.reading`} value={answer.reading} />
+            </li>
+          ))}
+          {because.approvals?.map((approved) => (
+            <Approval key={ref(approved)} approved={approved} approvals={approvals} />
+          ))}
+        </ul>
+      </div>
     </details>
   );
 }

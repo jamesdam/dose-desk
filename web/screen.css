@@ -61,22 +61,9 @@ h2 {
   letter-spacing: 0.05em;
 }
 
-h3 {
-  font-size: 0.95rem;
-}
-
 code,
 .id {
   font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-}
-
-.lines {
-  list-style: none;
-  padding: 0;
-}
-
-.id {
-  color: var(--ink-muted);
 }
 
 table {
@@ -110,157 +97,12 @@ td ul {
   outline-offset: 2px;
 }
 
-.status {
-  display: inline-block;
-  white-space: nowrap;
-  padding: 0 0.4rem;
-  border: 1px solid;
-  border-radius: 3px;
-}
-
-.counts,
-.complete {
-  color: #166534;
-  background: #dcfce7;
-}
-
-.does_not_count {
-  color: #5b21b6;
-  background: #ede9fe;
-}
-
-.needs_review {
-  color: #854d0e;
-  background: #fef9c3;
-  border-width: 2px;
-}
-
-.unsupported {
-  color: #44403c;
-  background: #e7e5e4;
-  border-style: dashed;
-}
-
-.extraneous {
-  color: #44403c;
-  background: #f5f5f4;
-}
-
-.due {
-  color: #0f5f6b;
-  background: #e0f2f1;
-}
-
-.settled {
-  color: #166534;
-  background: #dcfce7;
-}
-
-.escalated {
-  color: #44403c;
-  background: #e7e5e4;
-  border-style: double;
-  border-width: 3px;
-}
-
-.undecided {
-  color: #57534e;
-  background: #ffffff;
-  border-style: dotted;
-}
-
 td p {
   margin: 0.25rem 0 0;
 }
 
-.flag {
-  color: var(--ink-muted);
-}
-
-/* DESIGN.md source spans: a marked line has a 2 px brand underline on a tint, never yellow. */
-.lines li[aria-current='true'] {
-  background: #e0f2f1;
-  text-decoration: underline 2px var(--brand);
-  text-underline-offset: 3px;
-}
-
 summary {
   cursor: pointer;
-}
-
-details h4 {
-  margin: 0.5rem 0 0.25rem;
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-}
-
-td .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-
-.chips > li {
-  padding: 0 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  font-size: 0.85rem;
-}
-
-.chips a {
-  color: var(--brand);
-  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-}
-
-/* DESIGN.md "Question": a card in the steps, large radios, "I don't know" equal in weight. */
-.question fieldset {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 0.75rem 1rem 1rem;
-}
-
-/* Floated, a legend sits inside the card: a question that wraps no longer runs through the top border. */
-.question legend {
-  float: left;
-  width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0;
-  font-weight: 600;
-}
-
-.question legend + * {
-  clear: both;
-}
-
-.question label {
-  display: block;
-  padding: 0.35rem 0;
-}
-
-.question input {
-  width: 1.1rem;
-  height: 1.1rem;
-  accent-color: var(--brand);
-}
-
-.question button {
-  margin-top: 0.75rem;
-  padding: 0.4rem 1.2rem;
-  color: #ffffff;
-  background: var(--brand);
-  border: 0;
-  border-radius: 4px;
-  font: inherit;
-}
-
-.limits-list {
-  padding-left: 1.2rem;
-  color: var(--ink-muted);
-}
-
-.confirmed {
-  display: block;
-  font-weight: 600;
 }
 
 /* Spec 009: the operations view, a column of plain sections. */
