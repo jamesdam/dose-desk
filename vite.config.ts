@@ -1,4 +1,5 @@
 import type { ServerResponse } from 'node:http';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { caseApi } from './src/server/api.ts';
 import { opsApi } from './src/server/ops.ts';
@@ -43,6 +44,7 @@ export default defineConfig({
   // against the root, so '.' allows web/ alone.
   server: { host: '127.0.0.1', fs: { strict: true, allow: ['.'] } },
   plugins: [
+    tailwindcss(),
     {
       name: 'case-api',
       configureServer(server) {
