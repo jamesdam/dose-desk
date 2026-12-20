@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { assess, runOps } from './api.ts';
+import './app.css';
 import { Page, Problem } from './nav.tsx';
 import { Ops } from './ops.tsx';
 import { Screen } from './screen.tsx';
@@ -28,7 +29,9 @@ async function view() {
     try {
       return (
         <Page skipToApprovals>
-          <Ops initial={await runOps([])} />
+          <div className="legacy">
+            <Ops initial={await runOps([])} />
+          </div>
         </Page>
       );
     } catch (error) {
@@ -44,7 +47,9 @@ async function view() {
   try {
     return (
       <Page>
-        <Screen caseId={caseId} payload={await assess(caseId, [])} />
+        <div className="legacy">
+          <Screen caseId={caseId} payload={await assess(caseId, [])} />
+        </div>
       </Page>
     );
   } catch (error) {

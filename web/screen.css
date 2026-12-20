@@ -7,7 +7,8 @@
   --line: #d6d3d1;
   --brand: #0f5f6b;
   font:
-    15px/1.5 system-ui,
+    15px/1.5 'Inter Variable',
+    system-ui,
     sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -98,7 +99,7 @@ h3 {
 
 code,
 .id {
-  font-family: ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
 .lines {
@@ -240,7 +241,7 @@ td .chips {
 
 .chips a {
   color: var(--brand);
-  font-family: ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
 /* DESIGN.md "Question": a card in the steps, large radios, "I don't know" equal in weight. */
@@ -320,7 +321,7 @@ td .chips {
 
 .case-ids {
   columns: 6 7rem;
-  font-family: ui-monospace, monospace;
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
   font-size: 0.85rem;
 }
 
