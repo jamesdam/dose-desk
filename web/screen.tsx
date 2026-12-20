@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader } from './components/ui/card.tsx';
 import { cn } from './lib/utils.ts';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from './components/ui/table.tsx';
 import { StatusLabel, When } from './fact.tsx';
+import { lineName } from './format.ts';
 import { Escalation, Limits } from './limits.tsx';
 import { QuestionForm } from './question.tsx';
 import { Trace, type Marking } from './trace.tsx';
@@ -37,6 +38,22 @@ const described = (dimension: DimensionId) => {
 
 type Marked = ReadonlySet<string>;
 
+// The token src/agent/mask.ts puts in place of a name or ID (ADR 0007): the screen shows the masked text, as the model saw it.
+const MASK = '[REDACTED]';
+
+/** A masked line, each masked value shown as a quiet "hidden" mark rather than the raw token. */
+const Masked = ({ text }: { text: string }) =>
+  text.split(MASK).map((part, at) => (
+    <span key={at}>
+      {at > 0 && (
+        <span title="Hidden from the AI model" className="rounded-sm bg-muted px-1 font-sans text-xs text-muted-foreground">
+          hidden
+        </span>
+      )}
+      {part}
+    </span>
+  ));
+
 const SUBHEADING = 'mb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase';
 
 function Lines({ source, lines, marked }: { source: 'S1' | 'S2'; lines: readonly (Line | RecollectionLine)[]; marked: Marked }) {
@@ -50,9 +67,11 @@ function Lines({ source, lines, marked }: { source: 'S1' | 'S2'; lines: readonly
           // DESIGN.md source spans: a marked line has a 2 px brand underline on a tint, never yellow.
           className="flex scroll-mt-24 gap-2.5 px-2.5 py-1.5 aria-[current=true]:bg-due-tint aria-[current=true]:[&>code]:underline aria-[current=true]:[&>code]:decoration-primary aria-[current=true]:[&>code]:decoration-2 aria-[current=true]:[&>code]:underline-offset-4"
         >
-          <span className="w-10 shrink-0 text-xs leading-5 text-muted-foreground select-none">{line.id}</span>{' '}
+          <span title={lineName(line.id)} className="w-10 shrink-0 text-xs leading-5 text-muted-foreground select-none">
+            {line.id}
+          </span>{' '}
           <code className="min-w-0 leading-5" data-path={`sources.${source}.${index}.text`}>
-            {line.text}
+            <Masked text={line.text} />
           </code>
         </li>
       ))}
@@ -65,6 +84,7 @@ function Evidence({ sources, marked }: Pick<CasePayload, 'sources'> & { marked: 
   return (
     <>
       <h3 className={SUBHEADING}>Booklet</h3>
+      <p className="mb-2 text-sm text-muted-foreground">Names and IDs are hidden from the AI model.</p>
       <Lines source="S1" lines={sources.S1} marked={marked} />
       {sources.S2 && (
         <>
@@ -344,7 +364,7 @@ function Recollections({ leads, sources }: { leads: readonly string[]; sources: 
                 <>
                   :{' '}
                   <span className="text-foreground" data-path={`sources.S2.${at}.text`}>
-                    {lines[at]!.text}
+                    <Masked text={lines[at]!.text} />
                   </span>
                 </>
               )}
@@ -494,7 +514,9 @@ export function Screen({ caseId, payload }: { caseId: string; payload: CasePaylo
         </Column>
         <Column id="assessment" title="Assessment" icon={ClipboardCheck}>
           {shown.reader === 'code' && (
-            <p className="mb-4 text-sm text-muted-foreground">Read by code, no model. Excludes the simulated approvals made on the operations page.</p>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Assessed by the rules alone, without the AI model. Simulated approvals made on the operations page are not included.
+            </p>
           )}
           <Result
             assessment={shown.assessment}

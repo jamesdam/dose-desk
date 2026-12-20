@@ -17,7 +17,7 @@ import { cn } from './lib/utils.ts';
 // number comes with the case ids it counts (invariant 2).
 
 const READERS: Record<OpsPayload['reader'], string> = {
-  code: 'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings of the generated cases are for the evaluation only.',
+  code: 'Assessed by the rules alone, without the AI model: every booklet line that may record a dose is taken as an entry. The AI model reads these cases only for the evaluation.',
 };
 
 const STATUS_RULE =

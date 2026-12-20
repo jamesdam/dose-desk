@@ -57,7 +57,7 @@ test('the header names the period, the clinics and the code reader', () => {
   expect(header.textContent).toContain('30 Nov 2026');
   expect(header.textContent).toContain('20 clinics');
   expect(header.textContent).toContain(
-    'Read by code, no model: every booklet line that may record a dose is taken as an entry. Model recordings of the generated cases are for the evaluation only.',
+    'Assessed by the rules alone, without the AI model: every booklet line that may record a dose is taken as an entry. The AI model reads these cases only for the evaluation.',
   );
 });
 

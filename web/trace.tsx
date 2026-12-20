@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import type { Alternative, Antigen, ApprovalRecord, Because, Child, CitedItem, KnowledgeRef, LineId, PlanBecause } from '../src/types.ts';
 import { Fact, StatusLabel, When } from './fact.tsx';
+import { lineName } from './format.ts';
 import { cn } from './lib/utils.ts';
 import { PROPOSED } from './limits.tsx';
 
@@ -31,6 +32,7 @@ function LineChip({ line, marking }: { line: LineId; marking: Marking }) {
     <a
       className="rounded-sm font-mono text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
       href={`#${line}`}
+      title={lineName(line)}
       onMouseEnter={point}
       onMouseLeave={leave}
       onFocus={point}
