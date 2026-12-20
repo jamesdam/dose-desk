@@ -249,10 +249,11 @@ export type AppliesTo = 'plan' | 'past dose' | 'both';
 
 /**
  * An approved rule names the wording of its thresholds ("4 weeks"), which must lie inside one of its quotes;
- * a proposed rule names its external precedents instead.
+ * a proposed rule names its external precedents instead, and what it would decide in one line, as QUESTIONS.md proposes it.
  */
 export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (
-  (Approved & { readonly thresholdText: readonly [string, ...string[]] }) | (Proposed & { readonly precedents: readonly [PrecedentRef, ...PrecedentRef[]] })
+  | (Approved & { readonly thresholdText: readonly [string, ...string[]] })
+  | (Proposed & { readonly precedents: readonly [PrecedentRef, ...PrecedentRef[]]; readonly proposes: string })
 );
 
 /** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */

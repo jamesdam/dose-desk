@@ -150,6 +150,8 @@ export const P1 = {
   status: 'proposed',
   silence: 'NCIS silent: spacing between two different live vaccines not given on the same day',
   precedents: ['F1'],
+  proposes:
+    'Of two different live vaccines given on different days, the later counts only 28 days or more after the earlier, with no grace; MMR and varicella products only.',
   minIntervalDays: 28,
 } as const satisfies Rule & { readonly minIntervalDays: number };
 
@@ -159,6 +161,7 @@ export const P2 = {
   status: 'proposed',
   silence: 'NCIS silent: a grace period on minimum ages or intervals',
   precedents: ['F2'],
+  proposes: 'A past dose up to 4 days early still counts, only against the minimums it names: R2, R4.',
   graceDays: 4,
   // Only past-dose minimums chosen one by one; never P1, P4, R7 or planning (QUESTIONS.md, P2). v2 adds R4 (spec 003).
   graceFor: ['R2', 'R4'],
@@ -171,6 +174,7 @@ export const P3 = {
   status: 'proposed',
   silence: 'NCIS silent: a minimum age for an MMR or varicella dose to count, beyond R7',
   precedents: ['F3', 'F5'],
+  proposes: 'An MMR or varicella dose counts only from 12 months of age, with no grace; R7 covers an earlier MMR dose given for travel.',
   minAgeMonths: 12,
 } as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly minAgeMonths: number };
 
@@ -181,6 +185,7 @@ export const P4 = {
   status: 'proposed',
   silence: 'NCIS silent: whether a past varicella dose 2 under 13, given at least 4 weeks but under 3 months after dose 1, counts',
   precedents: ['F4'],
+  proposes: 'A past varicella dose 2 under 13 counts when given 28 days or more after dose 1, with no extra grace.',
   belowAgeYears: 13,
   minIntervalDays: 28,
 } as const satisfies Rule & { readonly antigens: readonly Antigen[]; readonly belowAgeYears: number; readonly minIntervalDays: number };
@@ -193,6 +198,7 @@ export const P5 = {
   silence: 'NCIS silent: which earlier dose an interval is measured from when a dose did not count',
   // In force, the previous dose, counted or not (CDSi); out of force, the last dose that counted (spec 003, decision 1).
   precedents: ['F6', 'F7'],
+  proposes: 'An interval is measured from the previous dose, whether or not it counted.',
 } as const satisfies Rule & { readonly antigens: readonly Antigen[] };
 
 export const RULES = { R1, R2, R3, R4, R5, R6, R7, P1, P2, P3, P4, P5 } as const satisfies Table<RuleId, Rule>;
