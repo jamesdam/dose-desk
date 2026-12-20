@@ -1,4 +1,4 @@
-import { Cake, CalendarDays, ClipboardCheck, FileText, Info, ListChecks, MessageSquareQuote, type LucideIcon } from 'lucide-react';
+import { Cake, CalendarDays, ClipboardCheck, FileText, Flag, Info, ListChecks, MessageSquareQuote, type LucideIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import type {
   ApprovalRecord,
@@ -260,14 +260,44 @@ function Verdicts({ assessment, knowledge, approvals, child, marking }: Rows) {
   );
 }
 
-/** A flag the engine set on a plan row: the rule's id and version, and the wording it was approved with. */
-function Flag({ flag, knowledge }: { flag: KnowledgeRef; knowledge: readonly CitedItem[] }) {
-  const at = knowledge.findIndex(({ key }) => key.id === flag.id && key.version === flag.version);
-  const item = knowledge[at];
+const flagId = ({ id, version }: KnowledgeRef) => `flag-${id}-v${version}`;
+
+/** A flag the engine set on a plan row, as the row shows it: the rule's id and version, linking to its wording under the table. */
+const FlagMarker = ({ flag }: { flag: KnowledgeRef }) => (
+  <a
+    href={`#${flagId(flag)}`}
+    className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground ring-1 ring-border ring-inset hover:bg-accent hover:ring-input"
+  >
+    <Flag aria-hidden className="size-3 text-muted-foreground" />
+    Flag: {flag.id} v{flag.version}
+  </a>
+);
+
+/**
+ * Each rule that flags a plan row, with the wording it was approved with, once for the whole plan: the same sentence on
+ * every row it flags would bury the rows (spec 016).
+ */
+function FlagNotes({ plan, knowledge }: { plan: readonly Plan[]; knowledge: readonly CitedItem[] }) {
+  const flags = [...new Map(plan.flatMap((row) => ('flags' in row ? row.flags : [])).map((flag) => [flagId(flag), flag])).values()];
+  if (flags.length === 0) return null;
   return (
-    <span className="text-muted-foreground">
-      Flag: {flag.id} v{flag.version}. {item && 'approval' in item && <span data-path={`knowledge.${at}.approval.basis`}>{item.approval.basis}</span>}
-    </span>
+    <ul aria-label="Flags on this plan" className="grid gap-1.5 border-t bg-muted/30 px-3 py-2.5 text-[0.8125rem] text-muted-foreground">
+      {flags.map((flag) => {
+        const at = knowledge.findIndex(({ key }) => key.id === flag.id && key.version === flag.version);
+        const item = knowledge[at];
+        return (
+          <li key={flagId(flag)} id={flagId(flag)} className="flex scroll-mt-28 items-start gap-1.5">
+            <Flag aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span>
+              <span className="font-medium text-foreground">
+                Flag: {flag.id} v{flag.version}.
+              </span>{' '}
+              {item && 'approval' in item && <span data-path={`knowledge.${at}.approval.basis`}>{item.approval.basis}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -349,8 +379,8 @@ function Plans({ assessment, knowledge, approvals, child, dueRelations, marking 
                 {'vaccines' in plan && plan.vaccines.join(', ')}
                 {'flags' in plan &&
                   plan.flags.map((flag) => (
-                    <p key={flag.id} className="mt-1 text-sm">
-                      <Flag flag={flag} knowledge={knowledge} />
+                    <p key={flag.id} className="mt-1.5 text-sm">
+                      <FlagMarker flag={flag} />
                       {flag.id === CONSENT_RULE && plan.dose !== 1 && <AlsoDoseOne plans={assessment.plan} />}
                     </p>
                   ))}
@@ -359,6 +389,7 @@ function Plans({ assessment, knowledge, approvals, child, dueRelations, marking 
           ))}
         </TableBody>
       </Table>
+      <FlagNotes plan={assessment.plan} knowledge={knowledge} />
     </div>
   );
 }
