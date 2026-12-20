@@ -16,7 +16,7 @@ It answers three questions a clinic asks:
 
 In scenes 1 and 2, the model step is replayed from hand-written model replies, not live model output: one replay per run, whose only call is the final answer. Scene 3 reads every case by code, with no model; model recordings of the generated cases are for the evaluation only. The whole tour is in [docs/demo.txt](docs/demo.txt).
 
-1. **Routine** (`routine-01`), question 1. A two-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
+1. **Routine** (`routine-01`), question 1. A three-year-old's booklet: each brand maps to its antigens, each dose counts under a cited rule, and the plan says varicella dose 2 is due.<br>`varicella: → Due, dose 2, from 14 Jun 2024 (R3, R5)`
 
    ![The case screen for routine-01: three doses that count, and the plan with the trace behind varicella's due date open](docs/screenshots/case-routine-01.png)
 

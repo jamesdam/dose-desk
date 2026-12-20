@@ -138,7 +138,7 @@ test('a body over 64 KiB is 413 with a fixed body', async () => {
 test("the payload holds the child dates and each due row's relation to the visit", async () => {
   const { assess } = await api();
   const payload = (await (await assess('hard-01', ['S1-L4=2025-03-04'])).json()) as { child: unknown; dueRelations: unknown };
-  expect(payload.child).toEqual({ dob: '2023-06-15', visit: '2025-05-20' });
+  expect(payload.child).toEqual({ dob: '2023-06-15', visit: '2026-11-18' });
   expect(payload.dueRelations).toEqual(['measles', 'mumps', 'rubella', 'varicella'].map((antigen) => ({ antigen, relation: 'Due before the visit date' })));
 });
 

@@ -141,7 +141,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the components, the trust boundaries 
 
 ## Demo scenarios
 
-1. **Routine.** A two-year-old has just arrived with an overseas booklet. Dose Desk maps the brands, says which doses count and what is due, and cites every fact.
+1. **Routine.** A three-year-old has just arrived with an overseas booklet. Dose Desk maps the brands, says which doses count and what is due, and cites every fact.
 2. **Hard case** (`hard-01`). The booklet's MMR dose 1 is on 11 Feb 2025, and dose 2 is written `03/04/2025`. Read as 4 March, that's 21 days later, so it doesn't count (R2). Read as 3 April, it's 51 days later, so it counts. Dose Desk asks one question. The user can answer it on screen, including "I don't know", and code decides the case again with the answer. A parent's recollection and an earlier clinic's record disagreeing with the booklet are designed but not built ([README](../README.md#designed-but-not-built)).
 3. **Operations view.** Across 20 clinics last month it shows:
    - the number of overseas-record cases;
