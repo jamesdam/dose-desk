@@ -23,7 +23,7 @@ It answers three questions a clinic asks:
 
 Dose Desk is an MVP built as a forward-deployed engineering exercise, with a fictional customer and synthetic data. The demo replays hand-written AI replies, so it shows the rules and the safety boundary at work, not how good a model is.
 
-**Start here (10 minutes):** the [brief](docs/brief.md), then `pnpm demo` (below), the [architecture](docs/ARCHITECTURE.md) and its trust boundaries, the [evaluation](evals/results.md), and the [founding decision](docs/adr/0001-model-points-code-decides.md): the AI points, code decides.
+**Start here (10 minutes):** the [brief](docs/brief.md), then the [reviewer's guide](docs/GUIDE.md) (where to click and what to notice) or `pnpm demo` (below), the [architecture](docs/ARCHITECTURE.md) and its trust boundaries, the [evaluation](evals/results.md), and the [founding decision](docs/adr/0001-model-points-code-decides.md): the AI points, code decides.
 
 ## The demo in three scenes
 
@@ -100,7 +100,7 @@ Each has an automated test; [SPEC.md](docs/SPEC.md#invariants) gives the detail 
 
 ## Project documents
 
-- **Project brief:** [docs/brief.md](docs/brief.md)
+- **Project brief:** [docs/brief.md](docs/brief.md) · **Reviewer's guide:** [docs/GUIDE.md](docs/GUIDE.md)
 - **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Users and personas:** [docs/USERS.md](docs/USERS.md) · **Design:** [docs/DESIGN.md](docs/DESIGN.md) · **Tasks:** [TASKS.md](TASKS.md) · **Open questions:** [QUESTIONS.md](QUESTIONS.md)
 - **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Decisions:** [docs/adr/](docs/adr/README.md) · **How features are built:** [docs/WORKFLOW.md](docs/WORKFLOW.md)
 - **Status:** an MVP, built in vertical slices ([TASKS.md](TASKS.md)).

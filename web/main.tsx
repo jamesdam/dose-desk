@@ -69,7 +69,8 @@ const Cases = () => (
         <h2 className={SECTION}>Across clinics</h2>
         <ul className={LIST}>
           <Place href="?view=ops" icon={ChartColumn} title="Operations view">
-            A month of generated cases across 20 clinics: why cases are held, the time they take, and a simulated approval of one brand mapping.
+            A month of generated cases across 20 clinics: why cases are held, the time they take, and simulated approvals of brand names, some proposed by the
+            AI model.
           </Place>
         </ul>
       </div>
