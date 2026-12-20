@@ -107,7 +107,38 @@ sequenceDiagram
   end
 ```
 
-## 3. Code layout (target)
+## 3. How a rule is resolved
+
+The rules are typed data in `src/knowledge/`, each with an id, a version, a status and its source. The engine in `src/decide/` is plain code that reads them. It never asks the model, and it never guesses: whatever it is unsure of becomes a *dimension*, and it judges every combination.
+
+```mermaid
+flowchart TD
+  K["Knowledge tables<br/>rules R1–R7 approved · P1–P5 proposed<br/>products · names · policies"]
+  E["A case's verified dose entries"]
+  R["Rules that can touch these doses<br/>(by antigen; P1 when two vaccines)"]
+  D["Dimensions: what is uncertain<br/>· a date with two readings<br/>· an unknown product's contents<br/>· each proposed rule: in force | out of force<br/>· a possible same dose: one | two"]
+  A["Approvals and nurse answers<br/>pin a dimension to one reading"]
+  W["Worlds: every combination<br/>(over 4096: escalate the case)"]
+  J["In each world, walk each antigen's doses<br/>in date order under the rules"]
+  C{"Do all worlds<br/>agree on this dose?"}
+  S["Settled verdict<br/>with its trace: rules, dates, interval"]
+  H["Held: needs review<br/>splitBy names what decides it,<br/>for example rule:P4"]
+  O["Operations view<br/>card for P4: cases it holds"]
+
+  K --> R
+  E --> R --> D
+  A --> D
+  D --> W --> J --> C
+  C -- yes --> S
+  C -- no --> H --> O
+  O -. "medical lead approves" .-> A
+```
+
+**Example: P4.** A child under 13 had varicella dose 2 six weeks after dose 1. The approved R3 judges a past dose 2 only at 3 months or more, so no approved rule decides this one; P4, proposed, would count it from 28 days. The engine judges two worlds: with P4 in force the dose counts, and with P4 out of force it is undecided. The worlds disagree, so the verdict is *needs review*, split by `rule:P4`, and the case is one of the 34 on P4's card. Had the gap been 4 months, both worlds would agree under R3: the verdict settles, and P4 appears in the trace only as consulted. That's why P2 and P5 hold no cases: no case turns on them alone.
+
+**Approving** a proposed item leaves it one reading, *in force*. The same code then reruns, with no model, and the cases it alone held settle. A new version of a rule is a new key (`R3 v2`), so every verdict's trace names the exact version it was judged by.
+
+## 4. Code layout (target)
 
 ```
 src/

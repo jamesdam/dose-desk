@@ -139,3 +139,27 @@ test('a mapping the model proposed carries its product, reason and evidence; a c
   });
   expect(ops.awaiting.find((item) => item.item.id === 'alias:MMR-II')!.proposal).toBeUndefined();
 });
+
+// Spec 018 check 1: every knowledge item once, with what it rests on and the cases it holds while proposed.
+test('the knowledge list holds every rule, product, name and policy once, and what each proposed item holds', () => {
+  const ids = ops.knowledge.map(({ item }) => item.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(['rule', 'product', 'name', 'policy'].map((kind) => ops.knowledge.filter((one) => one.kind === kind).length)).toEqual([12, 3, 6, 3]);
+  for (const entry of ops.knowledge) {
+    const held = ops.awaiting.find(({ item }) => item.id === entry.item.id);
+    expect(entry.holds, entry.item.id).toBe(held?.count ?? 0);
+    if (entry.status !== 'proposed') expect(entry.holds, entry.item.id).toBe(0);
+  }
+  expect(ops.knowledge.find(({ item }) => item.id === 'R3')).toMatchObject({ item: { id: 'R3', version: 2 }, kind: 'rule', status: 'approved', cites: ['Q6'] });
+  expect(ops.knowledge.find(({ item }) => item.id === 'P4')).toMatchObject({
+    item: { id: 'P4', version: 1 },
+    status: 'proposed',
+    note: expect.stringContaining('NCIS silent') as string,
+    proposes: expect.stringContaining('28 days') as string,
+    cites: ['F4'],
+    holds: 34,
+  });
+  expect(ops.knowledge.find(({ item }) => item.id === 'alias:Prioriks')).toMatchObject({ kind: 'name', status: 'proposed', by: 'model', holds: 12 });
+  expect(ops.knowledge.find(({ item }) => item.id === 'alias:MMR-II')).not.toHaveProperty('by');
+  expect(ops.knowledge.find(({ item }) => item.id === 'conflicting-date')).toMatchObject({ kind: 'policy', status: 'policy', holds: 0 });
+});

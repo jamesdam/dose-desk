@@ -35,7 +35,7 @@ In scenes 1 and 2, the model step is replayed from hand-written model replies, n
 
    ![The case screen for hard-01: the nurse answers 4 March (doesn't count), then 3 April (counts), then I don't know (needs review), and code decides the case again each time](docs/screenshots/case-hard-01-answers.gif)
 
-3. **Operations view**, question 3. A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and simulated approvals of brand names. `alias:MMR-II` was proposed by hand and moves 30 cases to settled; `alias:Prioriks` and `alias:Varivaks` were proposed by the AI model, which says so on their cards with its reason and a line it read.<br>`30 cases moved, ? Needs review → ✓ Settled:`
+3. **Operations view**, question 3. A month of generated cases across 20 clinics: why cases are held, the time they take under labelled assumptions, and simulated approvals of brand names. `alias:MMR-II` was proposed by hand and moves 30 cases to settled; `alias:Prioriks` and `alias:Varivaks` were proposed by the AI model, which says so on their cards with its reason and a line it read. A proposed rule's card says what the schedule is silent on and what the rule would decide. The Knowledge section lists every rule, product, name and policy with its version, status and basis; [how a rule is resolved](docs/ARCHITECTURE.md#3-how-a-rule-is-resolved).<br>`30 cases moved, ? Needs review → ✓ Settled:`
 
    ![The approval card for alias:Prioriks: proposed by the AI model, reads as Priorix, the model's reason and a booklet line it read](docs/screenshots/ops-model-proposal.png)
 
@@ -64,7 +64,7 @@ pnpm demo
 > Variant 1 reads a perfect structured record and the code-read assessment reads the corrupted booklets; their targets differ, so this table does not show a performance gain.
 
 - **Variant 1, a perfect record.** Variant 1 is rules on a structured record built from the ground truth, with no model.
-- **Code-read assessment, no model: 0 escalated.** In the code-read assessment, no model, 125 of 300 cases were settled, 0 escalated whole and the rest held for review, with no critical error (a wrong confident verdict).
+- **Code-read assessment, no model: 0 escalated.** In the code-read assessment, no model, 125 of 300 cases were settled and every one was right (no critical error); the other 175 were held for a person rather than guessed, and 0 escalated whole.
 - **Full system, with the model: 7 escalated.** The model is measured in one row, Full system (variant 3), small tier, $0.10 / $0.50 per million tokens list price, replayed from committed recordings of one model run, with the 30 cases [spec 017](docs/specs/017-model-proposals.md) changed recorded again. It assessed 293 of 300 cases and escalated 7 whole, with 0 critical errors, in 961 model calls costing about $0.49 at list price. Latency and price are historical, measured once at recording. As with the code-read assessment, an assessed case can still need review. The ten cases used to choose the tier are among the 300.
 
 The 300 cases reuse 14 templates, so they are not 300 independent examples. The booklets mix three date formats (`22/09/2025`, `2025-09-22`, `22.09.2025`); [spec 014](docs/specs/014-date-formats.md) taught the parser the last two, which had escalated 60 cases whole ([a German booklet, read](docs/screenshots/case-gen-004-iso-dates.png)).

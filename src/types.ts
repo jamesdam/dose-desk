@@ -249,10 +249,11 @@ export type AppliesTo = 'plan' | 'past dose' | 'both';
 
 /**
  * An approved rule names the wording of its thresholds ("4 weeks"), which must lie inside one of its quotes;
- * a proposed rule names its external precedents instead.
+ * a proposed rule names its external precedents instead, and what it would decide in one line, as QUESTIONS.md proposes it.
  */
 export type Rule = { readonly key: KnowledgeRef; readonly appliesTo: AppliesTo } & (
-  (Approved & { readonly thresholdText: readonly [string, ...string[]] }) | (Proposed & { readonly precedents: readonly [PrecedentRef, ...PrecedentRef[]] })
+  | (Approved & { readonly thresholdText: readonly [string, ...string[]] })
+  | (Proposed & { readonly precedents: readonly [PrecedentRef, ...PrecedentRef[]]; readonly proposes: string })
 );
 
 /** A knowledge table whose every entry is filed under its own id, so `R3` can't sit under key `R2`. */
@@ -269,6 +270,22 @@ export type HeldReason =
   | { readonly reason: Escalated['reason'] }
   | { readonly reason: 'possible_same_dose' | 'unknown_product' | 'date_question' }
   | { readonly reason: 'awaiting_approval'; readonly item: KnowledgeRef; readonly kind: 'mapping' | 'rule' };
+
+/** One item of the knowledge base as the operations view lists it (spec 018), with the cases it holds while proposed. */
+export type KnowledgeEntry = {
+  readonly item: KnowledgeRef;
+  readonly kind: 'rule' | 'product' | 'name' | 'policy';
+  readonly status: 'approved' | 'proposed' | 'policy';
+  /** A name the model proposed (spec 017). */
+  readonly by?: 'model';
+  /** The sign-off's basis, what the source is silent on, or a policy's source. */
+  readonly note: string;
+  /** What a proposed rule would decide. */
+  readonly proposes?: string;
+  /** The extract's references: quotes for an approved item, precedents for a proposed rule. */
+  readonly cites: readonly string[];
+  readonly holds: number;
+};
 
 /** What the operations view serves (spec 009 check 2), computed on request from the S5a cases read by code. */
 export type ProposalView = {
@@ -296,6 +313,7 @@ export type OpsPayload = {
   readonly held: readonly (HeldReason & CaseList)[];
   /** A name the model proposed (spec 017) carries what it reads as, the model's reason and the masked lines it read. */
   readonly awaiting: readonly (Extract<HeldReason, { reason: 'awaiting_approval' }> & CaseList & { readonly proposal?: ProposalView })[];
+  readonly knowledge: readonly KnowledgeEntry[];
   readonly recordProblems: readonly ({ readonly field: Exclude<keyof Quality, 'case'> } & CaseList)[];
   readonly time: {
     readonly assumptions: readonly { readonly status: CaseStatus; readonly minutes: number; readonly source: 'assumption' }[];

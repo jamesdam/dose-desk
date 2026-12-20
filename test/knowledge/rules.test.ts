@@ -206,3 +206,18 @@ test.each(['R1', 'R3', 'R5', 'R6'] as const)("%s's boundary pair gives its outco
   });
   expect(outcomes).toEqual(outcomesOf(pair));
 });
+
+// Spec 018 check 2: a proposed rule's one-line proposal restates its own thresholds, so the words can't drift from the numbers.
+test('each proposed rule says what it would decide, naming every threshold it carries', () => {
+  for (const rule of Object.values(RULES)) {
+    if (rule.status !== 'proposed') continue;
+    const named = Object.entries(rule).flatMap(([field, value]) => {
+      if (typeof value === 'number' && field.endsWith('Days')) return [`${value} days`];
+      if (typeof value === 'number' && field.endsWith('Months')) return [`${value} months`];
+      if (field === 'graceFor') return value as string[];
+      return [];
+    });
+    expect(rule.proposes, rule.key.id).toMatch(/\S/);
+    for (const threshold of named) expect(rule.proposes, rule.key.id).toContain(threshold);
+  }
+});

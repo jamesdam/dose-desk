@@ -177,3 +177,31 @@ test("a name the model proposed says so on its card, with the model's reason and
   const mmrII = [...container.querySelectorAll('#waiting ~ ul > li')].find((li) => li.textContent!.includes('alias:MMR-II'))!;
   expect(mmrII.textContent).not.toContain('Proposed by the AI model');
 });
+
+// Spec 018 check 3: a proposed rule's card says what the schedule is silent on and what the rule would decide.
+test('a proposed rule card shows its silence and its proposal', () => {
+  const { container } = render(<Ops initial={payload} />);
+  const p4 = payload.knowledge.find(({ item }) => item.id === 'P4')!;
+  const card = [...container.querySelectorAll('#waiting ~ ul > li')].find((li) => li.textContent!.includes('P4 v1'))!;
+  const text = card.textContent!.replace(/\s+/g, ' ');
+  expect(text).toContain(p4.note);
+  expect(text).toContain(p4.proposes!);
+  expect(text).toContain('F4');
+});
+
+test('the Knowledge section lists every item with its version, status and basis', () => {
+  const { getByRole } = render(<Ops initial={payload} />);
+  const section = getByRole('region', { name: 'Knowledge' });
+  const rows = within(section).getAllByRole('row').slice(1);
+  expect(rows.length).toBeGreaterThanOrEqual(payload.knowledge.length);
+  for (const entry of payload.knowledge) {
+    const row = rows.find((one) => within(one).queryByText(entry.item.id, { exact: true }) !== null)!;
+    expect(row, entry.item.id).toBeDefined();
+    const text = row.textContent!.replace(/\s+/g, ' ');
+    expect(text).toContain(`v${entry.item.version}`);
+    expect(text).toContain(entry.note);
+  }
+  const prioriks = rows.find((one) => one.textContent!.includes('alias:Prioriks'))!;
+  expect(prioriks.textContent).toContain('Proposed by the AI model');
+  expect(rows.find((one) => one.textContent!.includes('R3'))!.textContent).toContain('Approved');
+});

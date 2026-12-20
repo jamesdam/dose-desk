@@ -12,10 +12,11 @@ import {
   LoaderCircle,
   Stamp,
   Bot,
+  BookOpen,
 } from 'lucide-react';
 import { Fragment, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
-import type { ProposalView, CaseList, CaseStatus, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
+import type { ProposalView, CaseList, CaseStatus, KnowledgeEntry, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
 import { Refused, runOps, type Submitted } from './api.ts';
 import { Alert, AlertDescription } from './components/ui/alert.tsx';
 import { Badge } from './components/ui/badge.tsx';
@@ -386,6 +387,7 @@ function Waiting({
               </Badge>
             </div>
             {awaiting.proposal && <ModelProposal path={`awaiting.${at}.proposal`} proposal={awaiting.proposal} />}
+            {awaiting.kind === 'rule' && <RuleProposal payload={payload} item={awaiting.item} />}
             <div className="mt-3 text-sm">
               <Cases path={`awaiting.${at}`} list={awaiting}>
                 <span className="text-muted-foreground">Cases it holds</span>
@@ -404,6 +406,38 @@ function Waiting({
     </section>
   );
 }
+
+/** What the schedule is silent on and what the proposed rule would decide (spec 018), from the knowledge list. */
+function RuleProposal({ payload, item }: { payload: OpsPayload; item: KnowledgeRef }) {
+  const at = payload.knowledge.findIndex((entry) => entry.item.id === item.id);
+  const rule = payload.knowledge[at]!;
+  return (
+    <div className="mt-3 grid gap-2 rounded-md border bg-muted/40 p-3 text-sm">
+      <p>
+        <Fact path={`knowledge.${at}.note`} value={rule.note} />
+      </p>
+      <p>
+        <span className="text-muted-foreground">Would decide: </span>
+        <Fact path={`knowledge.${at}.proposes`} value={rule.proposes!} />
+      </p>
+      <Cites path={`knowledge.${at}`} entry={rule} label="Precedent" />
+    </div>
+  );
+}
+
+const Cites = ({ path, entry, label }: { path: string; entry: KnowledgeEntry; label: string }) =>
+  entry.cites[0] !== undefined && (
+    <p className={NOTE}>
+      {label}{' '}
+      {entry.cites.map((ref, at) => (
+        <Fragment key={ref}>
+          {at > 0 && ', '}
+          <Fact path={`${path}.cites.${at}`} value={ref} />
+        </Fragment>
+      ))}
+      , quoted in docs/ncis-extract.md
+    </p>
+  );
 
 /** What the model said when it proposed the name (spec 017): what it reads as, why, and one line it read. */
 const ModelProposal = ({ path, proposal }: { path: string; proposal: ProposalView }) => (
@@ -434,6 +468,102 @@ const ModelProposal = ({ path, proposal }: { path: string; proposal: ProposalVie
     </p>
   </div>
 );
+
+const KINDS: Record<KnowledgeEntry['kind'], string> = {
+  rule: 'Schedule rules',
+  product: 'Products, from their labels',
+  name: 'Product names written in booklets',
+  policy: 'Policies: when to ask or hold',
+};
+
+/** An item's standing: approved, approved on this page by a simulated record, proposed (by whom), or a policy. */
+function Standing({ payload, entry }: { payload: OpsPayload; entry: KnowledgeEntry }) {
+  if (entry.status === 'policy') return <span className="text-muted-foreground">Policy</span>;
+  if (entry.status === 'approved') return <Badge variant="outline">Approved</Badge>;
+  const pinned = payload.approvals.some(({ item }) => item.id === entry.item.id && item.version === entry.item.version);
+  if (pinned) return <Badge variant="outline">Approved here, simulated</Badge>;
+  return (
+    <Badge variant="outline" className={TAG}>
+      {entry.by === 'model' ? (
+        <>
+          <Bot aria-hidden className="size-3" /> Proposed by the AI model
+        </>
+      ) : (
+        'Proposed'
+      )}
+    </Badge>
+  );
+}
+
+/** Every rule, product, name and policy the engine reads (spec 018): what each rests on, and what a proposed one holds. */
+function Knowledge({ payload }: { payload: OpsPayload }) {
+  const kinds = [...new Set(payload.knowledge.map(({ kind }) => kind))];
+  return (
+    <Panel id="knowledge" title="Knowledge">
+      <p className={cn(NOTE, 'mt-1 flex items-start gap-1.5')}>
+        <BookOpen aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+        Everything the engine decides by, at the version in force. An approved item decides; a proposed one only holds the cases it could change, until the
+        medical lead approves it.
+      </p>
+      <div className="mt-4 overflow-x-auto rounded-lg border">
+        <Table className={HEADS}>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead scope="col">Item</TableHead>
+              <TableHead scope="col" className="max-sm:hidden">
+                Status
+              </TableHead>
+              <TableHead scope="col">Basis</TableHead>
+              <TableHead scope="col" className="text-right">
+                Cases it holds
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {kinds.map((kind) => (
+              <Fragment key={kind}>
+                <TableRow className="bg-muted/30 hover:bg-muted/30">
+                  <TableHead scope="colgroup" colSpan={4} className="h-8 text-xs font-medium text-muted-foreground">
+                    {KINDS[kind]}
+                  </TableHead>
+                </TableRow>
+                {payload.knowledge.map((entry, at) =>
+                  entry.kind !== kind ? null : (
+                    <TableRow key={entry.item.id} className="align-top">
+                      <TableCell className="whitespace-nowrap max-sm:align-top">
+                        <Item path={`knowledge.${at}.item`} item={entry.item} />
+                        {/* A phone has no room for the status column, so the status sits under the item. */}
+                        <div className="mt-1.5 sm:hidden">
+                          <Standing payload={payload} entry={entry} />
+                        </div>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap max-sm:hidden">
+                        <Standing payload={payload} entry={entry} />
+                      </TableCell>
+                      <TableCell className="min-w-52 text-[0.8125rem] whitespace-normal sm:min-w-72">
+                        <Fact path={`knowledge.${at}.note`} value={entry.note} />
+                        {entry.proposes !== undefined && (
+                          <p className="mt-1">
+                            <span className="text-muted-foreground">Would decide: </span>
+                            <Fact path={`knowledge.${at}.proposes`} value={entry.proposes} />
+                          </p>
+                        )}
+                        <Cites path={`knowledge.${at}`} entry={entry} label={entry.status === 'proposed' ? 'Precedent' : 'Source'} />
+                      </TableCell>
+                      <TableCell className={cn('text-right tabular-nums', entry.holds === 0 && 'text-muted-foreground')}>
+                        <Fact path={`knowledge.${at}.holds`} value={String(entry.holds)} />
+                      </TableCell>
+                    </TableRow>
+                  ),
+                )}
+              </Fragment>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </Panel>
+  );
+}
 
 /** The records the server ran with, as it dated them, and the cases they moved. */
 function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTMLHeadingElement> }) {
@@ -633,6 +763,7 @@ export function Ops({ initial }: { initial: OpsPayload }) {
         </div>
         {payload.approvals[0] !== undefined && <Approved payload={payload} heading={approvalsHeading} />}
         <Time payload={payload} />
+        <Knowledge payload={payload} />
       </main>
     </>
   );
