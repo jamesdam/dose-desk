@@ -535,7 +535,7 @@ test('hard-01 answered 4 March with P5 approved, and routine-01: no proposed-rul
 test('the header shows the visit date and date of birth', async () => {
   const screen = render(<Screen caseId="hard-01" payload={await payloadOf('hard-01')} />);
   const header = screen.container.querySelector('header')!;
-  expect(header.textContent).toContain('Visit date: 20 May 2025');
+  expect(header.textContent).toContain('Visit date: 18 Nov 2026');
   expect(header.textContent).toContain('Date of birth: 15 Jun 2023');
 });
 

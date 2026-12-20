@@ -102,7 +102,7 @@ test('a plan row opens to its rules with version and status and the child fields
   expect([...chips(details, 'From the record')].map((chip) => chip.textContent)).toEqual([
     'S1-L4',
     "Child's date of birth: 14 Mar 2023",
-    'Visit date: 20 Mar 2025',
+    'Visit date: 10 Nov 2026',
   ]);
   expect([...chips(details, 'From the rules')].map((chip) => chip.textContent)).toEqual([
     `R3 v2 approved: ${noteOf(payload, 'R3')}`,
