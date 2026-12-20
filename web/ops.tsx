@@ -141,8 +141,8 @@ function Summary({ payload }: { payload: OpsPayload }) {
           <Clock aria-hidden className="size-4 text-primary" /> Estimated nurse time
         </div>
         <div className="text-2xl font-semibold tracking-tight tabular-nums md:text-3xl">
-          <Fact path="time.total.minutes" value={String(payload.time.total.minutes)} />
-          <span className="ml-1.5 text-sm font-normal text-muted-foreground">minutes</span>
+          <span className="text-sm font-normal text-muted-foreground">about</span> <Fact path="time.total.hours" value={String(payload.time.total.hours)} />{' '}
+          <span className="text-sm font-normal text-muted-foreground">hours</span>
         </div>
         <Badge variant="outline" className={TAG}>
           assumption, illustrative
@@ -488,7 +488,7 @@ function Time({ payload }: { payload: OpsPayload }) {
           ))}{' '}
           ={' '}
           <strong className="font-semibold">
-            <Fact path="time.total.minutes" value={String(total.minutes)} /> minutes
+            <Fact path="time.total.minutes" value={String(total.minutes)} /> minutes, about <Fact path="time.total.hours" value={String(total.hours)} /> hours
           </strong>{' '}
           <span className="mt-1 block text-xs text-muted-foreground">Illustrative: built from the assumptions above</span>
         </p>

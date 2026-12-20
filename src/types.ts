@@ -288,7 +288,12 @@ export type OpsPayload = {
   readonly recordProblems: readonly ({ readonly field: Exclude<keyof Quality, 'case'> } & CaseList)[];
   readonly time: {
     readonly assumptions: readonly { readonly status: CaseStatus; readonly minutes: number; readonly source: 'assumption' }[];
-    readonly total: { readonly minutes: number; readonly terms: readonly { readonly status: CaseStatus; readonly count: number; readonly minutes: number }[] };
+    readonly total: {
+      readonly minutes: number;
+      /** The minutes rounded to the nearest hour, for the view to show as an estimate. */
+      readonly hours: number;
+      readonly terms: readonly { readonly status: CaseStatus; readonly count: number; readonly minutes: number }[];
+    };
   };
   /** The cases whose status the approvals moved, against the same cases with no approvals. */
   readonly changes: {

@@ -111,6 +111,15 @@ test('time: each assumption and the total are tagged illustrative', () => {
   expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(125 * 5 + 175 * 20 + 0 * 30));
 });
 
+test('the estimated nurse time leads with the served hours, the minutes kept in the sum', () => {
+  const { getByRole, container } = render(<Ops initial={payload} />);
+  const card = within(getByRole('main')).getAllByText('Estimated nurse time')[0]!.closest('div')!.parentElement!;
+  expect(card.textContent).toContain('about 69 hours');
+  expect(card.textContent).not.toContain('minutes');
+  expect(getByRole('region', { name: 'Estimated nurse time' }).textContent).toContain('= 4125 minutes, about 69 hours');
+  expect(container.querySelectorAll('[data-path="time.total.hours"]')).toHaveLength(2);
+});
+
 // Spec 013 check 4: a case id on the operations view opens that case's screen.
 test('every case id the view names, in a count or in a changed row, links to its case screen', () => {
   const { container } = render(<Ops initial={distinctNumbers(payload)} />);
