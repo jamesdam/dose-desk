@@ -51,6 +51,20 @@ test('approving alias:MMR-II settles exactly the 30 cases that waited on it, and
   expect([...new Set(after.held.flatMap((reason) => reason.cases))].sort()).toEqual(held);
 }, 30_000);
 
+// Spec 017 check 5: approving the model's proposed name settles exactly the cases it alone held; the rest keep a reason.
+test('approving alias:Prioriks moves only cases it held, and settles each one that nothing else holds', async () => {
+  const { ops } = await api();
+  const before = payloadOf(await ops([]));
+  const waited = before.awaiting.find((item) => item.item.id === 'alias:Prioriks')!.cases;
+  const heldOtherwise = new Set(before.held.filter((reason) => !('item' in reason && reason.item.id === 'alias:Prioriks')).flatMap((reason) => reason.cases));
+  const after = payloadOf(
+    await ops([{ item: { id: 'alias:Prioriks', version: 1 }, role: 'medical lead', basis: 'Priorix, transliterated; synthetic sign-off' }]),
+  );
+  expect(after.changes.cases.map((change) => change.case)).toEqual(waited.filter((id) => !heldOtherwise.has(id)));
+  expect(after.changes.count).toBeGreaterThan(0);
+  expect(after.awaiting.some((item) => item.item.id === 'alias:Prioriks')).toBe(false);
+}, 30_000);
+
 test("every other case's assessment is byte-identical under the approval", async () => {
   const { ops } = await api();
   const changed = payloadOf(await ops([MMR_II])).changes.cases.map((change) => change.case);

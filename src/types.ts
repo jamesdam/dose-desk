@@ -271,6 +271,16 @@ export type HeldReason =
   | { readonly reason: 'awaiting_approval'; readonly item: KnowledgeRef; readonly kind: 'mapping' | 'rule' };
 
 /** What the operations view serves (spec 009 check 2), computed on request from the S5a cases read by code. */
+export type ProposalView = {
+  readonly by: 'model';
+  readonly product: string;
+  readonly antigens: readonly Antigen[];
+  readonly reason: string;
+  readonly evidence: readonly { readonly case: string; readonly line: LineId; readonly text: string }[];
+  /** How many lines the model read it in, served so the view counts nothing. */
+  readonly lines: number;
+};
+
 export type OpsPayload = {
   readonly reader: 'code';
   /** The longest approval basis the server accepts, in characters as the browser counts them. */
@@ -284,7 +294,8 @@ export type OpsPayload = {
   readonly totals: Readonly<Record<CaseStatus, CaseList>>;
   /** Ranked by count. */
   readonly held: readonly (HeldReason & CaseList)[];
-  readonly awaiting: readonly (Extract<HeldReason, { reason: 'awaiting_approval' }> & CaseList)[];
+  /** A name the model proposed (spec 017) carries what it reads as, the model's reason and the masked lines it read. */
+  readonly awaiting: readonly (Extract<HeldReason, { reason: 'awaiting_approval' }> & CaseList & { readonly proposal?: ProposalView })[];
   readonly recordProblems: readonly ({ readonly field: Exclude<keyof Quality, 'case'> } & CaseList)[];
   readonly time: {
     readonly assumptions: readonly { readonly status: CaseStatus; readonly minutes: number; readonly source: 'assumption' }[];

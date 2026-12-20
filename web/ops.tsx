@@ -11,10 +11,11 @@ import {
   Info,
   LoaderCircle,
   Stamp,
+  Bot,
 } from 'lucide-react';
-import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { Fragment, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { flushSync } from 'react-dom';
-import type { CaseList, CaseStatus, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
+import type { ProposalView, CaseList, CaseStatus, KnowledgeRef, OpsPayload, Quality } from '../src/types.ts';
 import { Refused, runOps, type Submitted } from './api.ts';
 import { Alert, AlertDescription } from './components/ui/alert.tsx';
 import { Badge } from './components/ui/badge.tsx';
@@ -384,6 +385,7 @@ function Waiting({
                 Proposed, not yet approved
               </Badge>
             </div>
+            {awaiting.proposal && <ModelProposal path={`awaiting.${at}.proposal`} proposal={awaiting.proposal} />}
             <div className="mt-3 text-sm">
               <Cases path={`awaiting.${at}`} list={awaiting}>
                 <span className="text-muted-foreground">Cases it holds</span>
@@ -402,6 +404,36 @@ function Waiting({
     </section>
   );
 }
+
+/** What the model said when it proposed the name (spec 017): what it reads as, why, and one line it read. */
+const ModelProposal = ({ path, proposal }: { path: string; proposal: ProposalView }) => (
+  <div className="mt-3 grid gap-2 rounded-md border border-primary/20 bg-primary/[0.03] p-3 text-sm">
+    <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+      <Bot aria-hidden className="size-3.5" />
+      Proposed by the AI model
+    </p>
+    <p>
+      Reads as <Fact path={`${path}.product`} value={proposal.product} /> (
+      {proposal.antigens.map((antigen, at) => (
+        <Fragment key={antigen}>
+          {at > 0 && ', '}
+          <Fact path={`${path}.antigens.${at}`} value={antigen} />
+        </Fragment>
+      ))}
+      )
+    </p>
+    <p className="text-muted-foreground">
+      <Fact path={`${path}.reason`} value={proposal.reason} />
+    </p>
+    <p className={NOTE}>
+      Proposed from <Fact path={`${path}.lines`} value={String(proposal.lines)} /> booklet lines, for example{' '}
+      <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+        <Fact path={`${path}.evidence.0.text`} value={proposal.evidence[0]!.text} />
+      </code>{' '}
+      (<Fact path={`${path}.evidence.0.case`} value={proposal.evidence[0]!.case} />)
+    </p>
+  </div>
+);
 
 /** The records the server ran with, as it dated them, and the cases they moved. */
 function Approved({ payload, heading }: { payload: OpsPayload; heading: Ref<HTMLHeadingElement> }) {
