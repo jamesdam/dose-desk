@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2914,
+      "noCache": 2914,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 671,
+      "text": 671,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VrNae1nfVZeHwbPfnuSoYZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16.06.2026 Lot LE379V\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 16.06.2026 Lot XH699T\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two vaccine doses, both dated 16.06.2026: MMR Priorix (Lot LE379V), which resolves to the approved product Priorix covering measles, mumps and rubella, and Varicella Varivax (Lot XH699T), which resolves to the approved product VARIVAX covering varicella. The two doses share no antigen, so no possible duplicates were found. The S2 recall is not a recorded dose. The father's recollection of a chickenpox vaccine at a clinic abroad is kept as a lead to follow up. It may concern the varicella dose already recorded in S1-L4, or a separate dose not in the booklet, and it cannot be confirmed from the record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3025,
+      "noCache": 3025,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 882,
+      "text": 882,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HN8YbDkCY2ZJ7gA8PKrZgx",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 30 Sep 2026 Lot EW512M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 14 Oct 2026 Lot JQ811W (Klinik Melati)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (alias approved, product VARIVAX, antigen varicella). Dose 1 is on 30 Sep 2026 (lot EW512M) and dose 2 on 14 Oct 2026 (lot JQ811W, Klinik Melati). They are 14 days apart, with different lots and dates, so I did not treat them as possible duplicates. The 14-day gap is short. The approved schedule rules give thresholds for other vaccines, and none names varicella, so I did not judge the interval against a rule; a nurse should check it against the varicella schedule. No S2 recalled doses were present.\"}"
+    }
+  ]
+}

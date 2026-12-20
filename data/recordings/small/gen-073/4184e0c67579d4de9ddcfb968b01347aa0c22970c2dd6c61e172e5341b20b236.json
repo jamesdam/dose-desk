@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 271,
-      "text": 271,
+      "total": 391,
+      "text": 391,
       "reasoning": 0
     }
   },
@@ -19,15 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01QLpAtqQkmRch497V9RxBvN",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
+      "toolCallId": "toolu_01FqQbvH8kmfhugZCA6XN84S",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix 1 Jan 2026 Lot DO116R; Cacar air Varivax 1 Jan 2026 Lot DI822G; MMR MMR-II 21 May 2026 Lot HQ356M\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01QSGCqyYhRLdFtuqhMT9V1g",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
+      "toolCallId": "toolu_012pT2HG3w4YHDPjnxhvVZrq",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
     }
   ]
 }

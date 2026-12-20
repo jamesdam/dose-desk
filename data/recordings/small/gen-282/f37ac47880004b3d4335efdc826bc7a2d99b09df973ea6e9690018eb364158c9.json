@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2984,
+      "noCache": 2984,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 328,
+      "text": 328,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias lookup resolved only MMR-II, so I'll check the other two brand names separately."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XXEaPuVjEhWNFsiawtQWB8",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HxDJBXxjYnNu18v56buksz",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    }
+  ]
+}

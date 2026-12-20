@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 521,
-      "text": 521,
+      "total": 422,
+      "text": 422,
       "reasoning": 0
     }
   },
@@ -19,25 +19,13 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0119f5HcVnmARRYEu9mZciMu",
+      "toolCallId": "toolu_014o5VU4SdXq4gT9zqSkyTbe",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix\"}"
+      "input": "{\"text\": \"MMR Priorix; Varivax; MMR-II\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01L7jtzdpx1QtJEXNjiuMk4f",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varivax\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01VcPJkVstE5KrZobbYKER1Y",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR-II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_0192AgQGEtLd2zQEwxAqwuUh",
+      "toolCallId": "toolu_01EGkCZPgY4J1arXZ6JCjsiz",
       "toolName": "findPossibleDuplicates",
       "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
     }

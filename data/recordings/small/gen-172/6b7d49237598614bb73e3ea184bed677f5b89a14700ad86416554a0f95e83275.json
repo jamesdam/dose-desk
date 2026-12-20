@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2990,
+      "noCache": 2990,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 644,
+      "text": 644,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018FYbKjfezkkCj3dBSNv7ms",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-10-16 Lot WJ601E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 2025-10-16 Lot SE543G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2025-12-15 Lot XB229G\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 2025-12-15 Lot GL713N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all approved products: two MMR doses (Priorix on 2025-10-16, M-M-R II on 2025-12-15) and two Varivax varicella doses (2025-10-16 and 2025-12-15). The duplicate check found no pairs that share an antigen and a date, so no possible duplicates are flagged. The MMR doses are about two months apart. No parent-recalled (S2) entries exist, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

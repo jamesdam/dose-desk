@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 244,
-      "text": 244,
+      "total": 301,
+      "text": 301,
       "reasoning": 0
     }
   },
@@ -19,15 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01XNRBSCz1mV3xidEVVSmpaF",
+      "toolCallId": "toolu_016zdMbZSJVXjLmq7k6dDJeB",
       "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
+      "input": "{\"source\": \"S2\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01VC7kHMpMYnpe6MWU2VeAqQ",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
+      "toolCallId": "toolu_017SkggHX2by4JfUAv7MZQFZ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Prioriks\"}"
     }
   ]
 }

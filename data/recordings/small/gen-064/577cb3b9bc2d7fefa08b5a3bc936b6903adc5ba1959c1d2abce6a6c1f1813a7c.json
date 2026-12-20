@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2722,
+      "noCache": 2722,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 697,
+      "text": 697,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TfXr6D5xkwwvNHg9TfZteK",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 19/09/2026 Lot ZL962V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose line: S1-L3, varicella (Varivaks), dated 19/09/2026, lot ZL962V. S1-L1 and S1-L2 are a redacted name/ID and a title, so they are not doses. The S2 recall source is empty, so there are no recalled doses to follow up. The alias lookup returned no resolution for \\\"Varivaks\\\" or the line, so the product and antigen come from the written text (varicella) and were not confirmed by the knowledge table. No possible duplicates, since there is only one dose. Note for the nurse: the date 19/09/2026 is a future-looking year, so please check it against the actual administration date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

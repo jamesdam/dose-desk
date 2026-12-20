@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2540,
+      "noCache": 2540,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 736,
+      "text": 736,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MeysDbN6RQ5NRu9EQXeSPG",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 19/10/2026 Lot WA225I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 19/10/2026\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR (SRP) doses, both as Priorix (measles, mumps, rubella; alias approved) with the same date, 19/10/2026. Line S1-L3 includes lot WA225I; S1-L4 has no lot. They share a date and product, so they may be one dose entered twice, but the record does not confirm it. Please check with the booklet or clinic before treating them as separate doses or as a duplicate. Also verify the date: 19/10/2026 is later than the record's other entries would suggest, and I could not confirm today's date, so it may be a typo. No parent recall (S2) was provided, so there are no leads.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

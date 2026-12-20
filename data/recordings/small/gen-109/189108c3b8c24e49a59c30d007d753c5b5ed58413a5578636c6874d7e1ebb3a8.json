@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 342,
-      "text": 342,
+      "total": 325,
+      "text": 325,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_011RMDXgz29qwmiwfCJaumZ6",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varivaks\"}"
+      "toolCallId": "toolu_01SEJeVc8NvqBV74qHLoxw3Q",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_016CNh1iYfTDF6iHUAWbWf6B",
-      "toolName": "getPatientRecords",
-      "input": "{}"
+      "toolCallId": "toolu_01UcCcbDmHkFmcYPpN3HvBmw",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015W9uNce2qyQ5xwFzWUwzr9",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivaks\"}"
     }
   ]
 }

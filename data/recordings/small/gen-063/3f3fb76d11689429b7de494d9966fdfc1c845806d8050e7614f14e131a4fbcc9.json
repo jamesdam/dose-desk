@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 306,
-      "text": 306,
+      "total": 278,
+      "text": 278,
       "reasoning": 0
     }
   },
@@ -19,21 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_017eWMgs4NS976uZHXTUeEq3",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01RK7RgaVncDQcJtsQ9QVsqf",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_015GGwoY86gbApycBoff4jL1",
+      "toolCallId": "toolu_014bQmhfXhxpMhYYyFSt6onj",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013QxKHXthmrtGBjEHBRk4v1",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     }
   ]
 }

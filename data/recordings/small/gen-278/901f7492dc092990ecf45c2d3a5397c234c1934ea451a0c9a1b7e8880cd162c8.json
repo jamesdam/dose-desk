@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3466,
+      "noCache": 3466,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 690,
+      "text": 690,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017i8GN6hSU4o5ZjAE7yNnVv",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second varicella (Varivax) dose recorded 14 days after the first (S1-L3, 16 Sep 2026). Approved rule R2 has a 4-week threshold, and it is not confirmed whether it applies to varicella. A person should check the interval against the applicable schedule.\"}"
+    }
+  ]
+}

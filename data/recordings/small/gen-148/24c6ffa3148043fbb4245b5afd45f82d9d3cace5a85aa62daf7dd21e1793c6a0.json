@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2584,
+      "noCache": 2584,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 335,
+      "text": 335,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Pn2cxCuCnJhdruBRJxgc6j",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Cacar air Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R76BNYW9btw1ebovGmnnJA",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    }
+  ]
+}

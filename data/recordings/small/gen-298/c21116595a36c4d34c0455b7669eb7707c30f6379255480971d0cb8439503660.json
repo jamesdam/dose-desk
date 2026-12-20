@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 355,
-      "text": 355,
+      "total": 452,
+      "text": 452,
       "reasoning": 0
     }
   },
@@ -19,27 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Nf426USWGDbSwVWLUBz4Yj",
+      "toolCallId": "toolu_014STzfFLFZtC64EzjBegPX1",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_018MD1rbRrCA5bcHtSDdkvpG",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_015pZXNwNeb2eNUqMKv3PWQG",
+      "toolCallId": "toolu_011AuGC3tda4dW9xL2GQ34F8",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01MDLAS4hE8jK3bw8DA1x6RR",
+      "toolCallId": "toolu_015xE6b5MxrwH6njsorivchF",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W7ZnAcWBBhbmDHujMWArkd",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
     }
   ]
 }

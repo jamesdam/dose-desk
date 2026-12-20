@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3018,
+      "noCache": 3018,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 718,
+      "text": 718,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01S4AjvJHyRxLXuuvWhzeHpD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26/12/2025 Lot XL739H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 26/12/2025 Lot XL739H\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 26/12/2025 Lot TU893B\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 15/05/2026 Lot HW013K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four dose lines. S1-L3 and S1-L4 are identical (MMR Priorix, 26/12/2025, Lot XL739H), so they may be one dose recorded twice; please check the original booklet before counting two doses. S1-L5 is a Varicella Varivax dose on 26/12/2025. S1-L6 is an MMR dose (M-M-R II, Lot HW013K) on 15/05/2026, a different date from the December MMR doses, so it is treated as a separate dose. Aliases resolved to approved products (Priorix, VARIVAX, M-M-R II). No recalled (S2) material was provided, so there are no leads.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

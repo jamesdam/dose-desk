@@ -38,7 +38,7 @@ test('approving alias:MMR-II settles exactly the 30 cases that waited on it, and
   const before = payloadOf(await ops([]));
   expect(before.changes).toEqual({ count: 0, cases: [] });
   const after = payloadOf(await ops([MMR_II]));
-  expect([after.totals.settled.count, after.totals.needs_review.count, after.totals.escalated.count]).toEqual([111, 129, 60]);
+  expect([after.totals.settled.count, after.totals.needs_review.count, after.totals.escalated.count]).toEqual([155, 145, 0]);
   expect(after.changes.count).toBe(30);
   const waited = before.awaiting.find((item) => item.kind === 'mapping')!.cases;
   expect(after.changes.cases.map((change) => change.case)).toEqual(waited);

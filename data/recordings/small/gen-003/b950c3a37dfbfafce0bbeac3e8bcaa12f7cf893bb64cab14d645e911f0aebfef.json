@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 599,
-      "text": 599,
+      "total": 444,
+      "text": 444,
       "reasoning": 0
     }
   },
@@ -19,21 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01CLFMyx3CdNcmY9xUnPuNex",
+      "toolCallId": "toolu_01QTLrWQk6BmxSVS6JoJRjLs",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01L6Qs1ZCCDHBNX2LGfpj9L2",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RewAkTgyKxnT4L4vFn7gzE",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_013oT6kwwEGQGn86tg1uHuEB",
+      "toolCallId": "toolu_01Ci7r4shjTS81LciiJm5Xcr",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix; Varizellen Varivax; MMR M-M-R II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01UCdubTGuaiTCTJxR4pn14H",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
     }
   ]
 }

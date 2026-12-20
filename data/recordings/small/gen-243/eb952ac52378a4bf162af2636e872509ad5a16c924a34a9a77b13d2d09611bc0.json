@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3416,
+      "noCache": 3416,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1120,
+      "text": 1120,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TBNU1UDKvb5F883wY342wb",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Varivax dose (24 Oct 2026) is 14 days after the first (10 Oct 2026). The R2 threshold is 4 weeks, so this interval is shorter than the threshold. Please confirm whether the dose was given early, the date is wrong, or the dose should not count.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JS2sZbubY3ndD5E7obD1dg",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivax 10 Oct 2026 Lot HU925C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 24 Oct 2026 Lot JB227P (Riverside Clinic)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records two varicella doses (Varivax, approved alias, varicella antigen): 10 Oct 2026 (S1-L3) and 24 Oct 2026 (S1-L4), 14 days apart. The interval is shorter than the 4-week threshold in schedule rule R2, so S1-L4 is flagged for clarification. The different dates mean these are two separate doses, not a duplicate. The parent's recall of an MMR dose given abroad (S2-L1) is not a recorded dose and is listed as a lead to follow up; it has no booklet line to match against.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

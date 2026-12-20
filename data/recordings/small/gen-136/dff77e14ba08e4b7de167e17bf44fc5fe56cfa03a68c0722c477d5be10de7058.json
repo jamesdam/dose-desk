@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3363,
+      "noCache": 3363,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 622,
+      "text": 622,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MsdT2BwS7uFR1YJ3TWnDmd",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29 Sep 2025 Lot GM740M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 27 Jan 2026 Lot VX036S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP Priorix 15 Aug 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three measles-mumps-rubella dose lines. Both product aliases resolve to approved products covering measles, mumps and rubella: \\\"SRP Priorix\\\" to Priorix and \\\"SRP M-M-R II\\\" to M-M-R II. No parent-recalled (S2) entries exist, so there are no leads. No possible duplicates were found among the three lines. S1-L5 (SRP Priorix, 15 Aug 2026) has no lot number and is dated later than the other two doses; I logged it for clarification. I did not apply schedule rules to these doses, because the schedule tool returns rule thresholds only and no verdict for this record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

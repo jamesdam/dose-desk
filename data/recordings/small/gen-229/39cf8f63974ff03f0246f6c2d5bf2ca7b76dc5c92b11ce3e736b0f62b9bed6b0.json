@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2751,
+      "noCache": 2751,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 439,
+      "text": 439,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KzDVD6b6vriQXCqqHyf3ma",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 21 Jun 2026 Lot SO963N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 21 Jun 2026 Lot KS209Z\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two vaccine doses, each with a date and lot number: MMR (Priorix, covering measles, mumps and rubella) on 21 Jun 2026 at S1-L3, and Varicella (Varivax) on 21 Jun 2026 at S1-L4. Both product aliases resolved to approved products. They cover different antigens, so they are not possible duplicates. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. I did not evaluate the schedule, so this does not confirm the doses are on time for age.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

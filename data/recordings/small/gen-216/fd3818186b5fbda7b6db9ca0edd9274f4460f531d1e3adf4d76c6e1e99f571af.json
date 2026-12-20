@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2682,
+      "noCache": 2682,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 474,
+      "text": 474,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01P8LZ8ySbFhkpXQm5XPR1m6",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivax 2026-10-10 Lot OK931T\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the name and ID, which are redacted, and S1-L2 is the heading. S1-L3 records one varicella dose: Varivax, dated 2026-10-10, lot OK931T. The alias \\\"Varivax\\\" resolves to the approved product VARIVAX (version 1), which covers varicella. There is no recalled-dose source (S2) and no other dose line, so there are no leads and no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

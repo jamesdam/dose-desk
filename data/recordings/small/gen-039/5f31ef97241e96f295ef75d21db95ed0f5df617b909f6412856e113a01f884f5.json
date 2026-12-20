@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 392,
-      "text": 392,
+      "total": 475,
+      "text": 475,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_018fuSArpXrTX5MqifUp7DHp",
-      "toolName": "getPatientRecords",
-      "input": "{}"
+      "toolCallId": "toolu_01EPWr8knL8WQYnj5i3ZGTGX",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0194qoM1KiAJyrQrBfuvEVZC",
+      "toolCallId": "toolu_0171u9FRNvYAB1ZF1xUVcnW9",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix 26/06/2026 Lot YW688F\"}"
+      "input": "{\"text\": \"Varivax\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01YLUrMF2DF1ceWLLo2FRZvT",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varicela Varivax 26/06/2026 Lot SB897Z\"}"
+      "toolCallId": "toolu_012cUX7z1zuimRBZEH1jBZNG",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
     }
   ]
 }

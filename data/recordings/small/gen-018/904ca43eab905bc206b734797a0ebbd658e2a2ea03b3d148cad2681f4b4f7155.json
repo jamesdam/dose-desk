@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 242,
-      "text": 242,
+      "total": 374,
+      "text": 374,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01H1TDGTHMGXnSotBHYrJXK3",
+      "toolCallId": "toolu_018Jc95bg8FLLVp3CQzzWrmD",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01LJjUVVAVRPWwxmuBhoPK6E",
+      "toolCallId": "toolu_012MCkBdfnjHqS9xYCJmbH5S",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HPHdwRgt34c8jjxhj1JyFh",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varizellen Varivax 29 Sep 2026\"}"
     }
   ]
 }

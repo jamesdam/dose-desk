@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3503,
+      "noCache": 3503,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 845,
+      "text": 845,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Dyj11KmUPLd12NpUs8MXVL",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27.09.2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 25.01.2026 Lot LS991Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 13.08.2026 Lot JM167Z\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three MMR doses: Priorix on 27.09.2025 (S1-L3), M-M-R II on 25.01.2026 with lot LS991Q (S1-L4), and Priorix on 13.08.2026 with lot JM167Z (S1-L5). Both product aliases resolved to approved products covering measles, mumps and rubella. The three dates are separate and no pair was flagged as a possible duplicate. The grandmother's recollection (S2-L1) is not a recorded dose, so it is listed only as a lead to follow up: it names no vaccine, date or product, and it is not matched to any booklet entry. The schedule rules were reviewed, but I did not give a schedule verdict, since the rule table is for code alone and the dose intervals were not assessed here.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

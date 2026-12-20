@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 329,
-      "text": 329,
+      "total": 469,
+      "text": 469,
       "reasoning": 0
     }
   },
@@ -19,15 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_019f8dxzcLMTCTt7q4WyQLye",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix; SRP M-M-R II\"}"
+      "toolCallId": "toolu_01Xp4n2DuRme5nRZSHCm3rHA",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Gk42TZGz6TDTxzwH7D8XeS",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+      "toolCallId": "toolu_01TGJbeDtgdia8prkMHkZCQR",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VpWD3Qj9PUTfUZ3UuGRMBe",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019kQ6qhxEcbRM5o5qo85z83",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP M-M-R II\"}"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3307,
+      "noCache": 3307,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 756,
+      "text": 756,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UKN1F6u1QMUHenQ5bvdAjS",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 16 Dec 2025 Lot MP798I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 16 Dec 2025 Lot PR255J\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 5 May 2026 Lot ID619B\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has three recorded doses: an MMR dose (Priorix) on 16 Dec 2025, a varicella dose (Varivax) on 16 Dec 2025, and an MMR dose (MMR-II) on 5 May 2026. Priorix and Varivax were resolved to approved products. The MMR-II alias resolved with status \\\"proposed\\\" (product M-M-R II, measles, mumps, rubella), so that mapping should be confirmed. The two MMR-type doses are on different dates (Dec 2025 and May 2026), and the duplicate check found no possible duplicate pairs. The grandmother's recollection (S2-L1) of a vaccine before a family trip is not a recorded dose; it has no product or date, so it is listed only as a lead to follow up. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

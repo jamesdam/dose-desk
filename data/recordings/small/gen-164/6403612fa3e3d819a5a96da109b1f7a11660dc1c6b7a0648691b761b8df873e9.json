@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3360,
+      "noCache": 3360,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 700,
+      "text": 700,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015X1vDBQN5ZUui2A748d3z1",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Varivax dose recorded 14 days after the Varivax dose on S1-L3 (15 Sep 2026 and 29 Sep 2026). The schedule threshold for R2 is 4 weeks. Please confirm which rule applies to varicella and whether this interval is acceptable.\"}"
+    }
+  ]
+}

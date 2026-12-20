@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2700,
+      "noCache": 2700,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 700,
+      "text": 700,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VBXrpRfxXnU5NBbu7KSmS1",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivaks 15/09/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose line: S1-L3, \\\"Varicelle Varivaks 15/09/2026\\\". S1-L1 is the patient header (name and ID redacted) and S1-L2 is the title \\\"Carnet de vaccination\\\", so neither is a dose. The S2 recall source is empty, so there are no recalled doses to follow up. Two points need checking by a person. First, the alias lookup returned nothing for \\\"Varivaks\\\", so I could not confirm the product or its antigens from the knowledge table. Second, the date 15/09/2026 may be in the future depending on the current date, which should be checked against the booklet. I did not check the schedule rules and I did not record a clarification request for this line.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

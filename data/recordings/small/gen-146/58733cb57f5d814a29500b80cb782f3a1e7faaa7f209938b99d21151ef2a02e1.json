@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3187,
+      "noCache": 3187,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 783,
+      "text": 783,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ARwrN3UTKjiHob7kDNhkJG",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 30 Sep 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 14 Oct 2026 Lot GQ752Z (Centro de Salud Norte)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): S1-L3 on 30 Sep 2026 and S1-L4 on 14 Oct 2026 (lot GQ752Z, Centro de Salud Norte). The two lines do not look like the same dose; the duplicate check returned no pairs. There are no parent-recalled (S2) lines. The interval between the two doses is 14 days. That is shorter than the 4-week threshold in approved rule R2 (v1), so I logged a clarification on S1-L4 to confirm the dates and whether that interval is acceptable. I did not treat it as a confirmed violation, because the rule table does not say which vaccines R2 covers. The header lines S1-L1 and S1-L2 record no doses.\"}"
+    }
+  ]
+}

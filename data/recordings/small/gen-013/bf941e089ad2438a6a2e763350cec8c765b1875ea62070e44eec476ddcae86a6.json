@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3350,
+      "noCache": 3350,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 665,
+      "text": 665,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013GazoBF22Ctq2obYeKS6XL",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14/10/2025 Lot AH698S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 14/10/2025 Lot GN317G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 13/12/2025 Lot FJ921R\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 13/12/2025 Lot TN943E\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all with approved product aliases: two MMR doses (Priorix on 14/10/2025, M-M-R II on 13/12/2025) and two varicella doses (Varivax on 14/10/2025 and 13/12/2025). The two MMR doses share antigens (measles, mumps, rubella) and the two varicella doses share an antigen, but each pair has different dates and lots, so the duplicate check found no pairs that may be the same dose. No parent recall (S2) was provided, so there are no leads. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2788,
+      "noCache": 2788,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 628,
+      "text": 628,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018Wiwf4wbfLVx3YSp9VeCmZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27/09/2025 Lot KT227A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 27/09/2025 Lot WQ603P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 26/11/2025 Lot EE943G\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 26/11/2025 Lot UF262Y\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 27/09/2025, lot KT227A; M-M-R II on 26/11/2025, lot EE943G) and two Varicella doses (Varivax on 27/09/2025, lot WQ603P; Varivax on 26/11/2025, lot UF262Y). Each dose has its own date and lot number. The duplicate check found no pairs that may be the same dose. No recalled (S2) doses were present, so there are no leads. Lines S1-L1 and S1-L2 are header lines, not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

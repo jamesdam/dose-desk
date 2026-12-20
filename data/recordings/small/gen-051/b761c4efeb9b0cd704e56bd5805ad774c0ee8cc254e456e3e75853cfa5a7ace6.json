@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3413,
+      "noCache": 3413,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 990,
+      "text": 990,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RF3aq9kQsoR4rFZS4XmQm4",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 20/10/2025 Lot YV993W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 20 Oct 2025 Lot YV993W\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 20/10/2025 Lot GH841M\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"ROR M-M-R II 19/12/2025 Lot YZ000X\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varicelle Varivax 19/12/2025 Lot VG389A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records five vaccine doses. Priorix (measles, mumps, rubella) is recorded on 20/10/2025 in S1-L3 and S1-L4, and these two lines look like the same dose written twice: same product, same date written in two formats, and same lot YV993W. They are listed as a possible duplicate, so the nurse should confirm whether one dose or two was given. The Varivax dose on 20/10/2025 (S1-L5, lot GH841M) shares the date but has a different product and antigen (varicella), so it is not a duplicate of S1-L3/S1-L4. S1-L6 (M-M-R II, 19/12/2025, lot YZ000X) and S1-L7 (Varivax, 19/12/2025, lot VG389A) are separate doses with different products. No parent recall (S2) was provided, so there are no leads. I did not judge schedule compliance; the schedule tool returned rules for code use only.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

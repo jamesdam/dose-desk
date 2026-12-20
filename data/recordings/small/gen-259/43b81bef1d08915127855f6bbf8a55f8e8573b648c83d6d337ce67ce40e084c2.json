@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3551,
+      "noCache": 3551,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1007,
+      "text": 1007,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LpkD8zBtSQTkH7bdT5Bb3K",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29 Dec 2025 Lot NT647G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 29 Dec 2025 Lot RO104F\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 18 May 2026 Lot ZQ728T\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 29 Dec 2025 (S1-L3), Varivax varicella on 29 Dec 2025 (S1-L4), and MMR-II on 18 May 2026 (S1-L5). The alias for MMR-II resolves to M-M-R II (measles, mumps, rubella), but that alias is listed as proposed, not approved, so the product identification should be confirmed. The Priorix and Varivax aliases are approved. The duplicate check found no pairs among the three booklet lines, so none are listed as possible duplicates. The parent's recall (S2-L1) of another MMR dose given abroad is not a recorded dose; it is a lead to follow up, since it may be a separate dose not in the booklet. No schedule verdict is given here; the schedule rules are for code alone.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

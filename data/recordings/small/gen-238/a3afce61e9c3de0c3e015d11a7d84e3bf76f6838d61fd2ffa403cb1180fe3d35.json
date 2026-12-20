@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2676,
+      "noCache": 2676,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 395,
+      "text": 395,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014MaoePXyZFPHGVkvqFRkdV",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 20 Oct 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the name and ID, which are redacted, and S1-L2 is the heading \\\"Immunisation record\\\". S1-L3 records one dose: MMR Priorix on 20 Oct 2026. The alias \\\"MMR Priorix\\\" resolves to the approved product Priorix (version 1), which covers measles, mumps and rubella. There is one dose entry, so no possible duplicates need checking. The parent-recall source (S2) is empty, so there are no recalled doses to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

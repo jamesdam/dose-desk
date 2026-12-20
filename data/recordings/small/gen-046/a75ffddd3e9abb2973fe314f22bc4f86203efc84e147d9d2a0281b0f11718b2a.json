@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2729,
+      "noCache": 2729,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 558,
+      "text": 558,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019RnLLagMCaeVSbq3yFKUhN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicella Varivaks 14/09/2026 Lot ZO184G\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the name and ID, which are redacted, and S1-L2 is the heading \\\"Immunisation record\\\". S1-L3 is the only line that records a vaccine dose: a varicella dose given with Varivaks, dated 14/09/2026, lot ZO184G. The S2 recall source is empty, so there are no recalled doses to follow up. There is one dose entry, so no possible duplicates. The alias lookup for \\\"Varivaks\\\" returned no result, so the product is recorded as written. The date is in the future relative to a typical record, so please check it against the vaccination card before relying on it.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

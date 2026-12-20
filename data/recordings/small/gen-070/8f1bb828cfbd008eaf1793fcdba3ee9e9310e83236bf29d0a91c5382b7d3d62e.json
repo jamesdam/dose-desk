@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3271,
+      "noCache": 3271,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 804,
+      "text": 804,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017cY5Kv6Ug7sxZLuLroQofh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivax 26 Sep 2026 Lot LD985Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 10 Oct 2026 (Praxis am Markt)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records two varicella doses (Varivax, approved alias resolving to product VARIVAX, antigen varicella): 26 Sep 2026 (lot LD985Y) and 10 Oct 2026 (Praxis am Markt). They are 14 days apart. They do not share a date reading, so they are not flagged as possible duplicates. The schedule rule R2 (approved, 4-week threshold) is not labelled for varicella, so I did not apply it; the nurse should check whether the 14-day interval meets the varicella interval requirement. The mother's recall (S2-L1) of an MMR dose abroad is not a recorded dose and is listed only as a lead to follow up; no MMR dose appears in the booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

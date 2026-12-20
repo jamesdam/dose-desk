@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3205,
+      "noCache": 3205,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 671,
+      "text": 671,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016GDNSifxA36wkKJF7XfiA3",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024 Lot AH856X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 15/04/2024\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot ZQ221M\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varizellen Varivax 09/11/2024 Lot RP079X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (S1-L3 on 15/04/2024 and S1-L5 on 25/07/2024) and two varicella doses (S1-L4 on 15/04/2024 and S1-L6 on 09/11/2024). The S2 recall source is empty, so there are no recalled doses to follow up. The duplicate check found no pairs that may be the same dose: the two MMR doses and the two varicella doses are on different dates, so they are not the same dose. No schedule verdict is given here.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

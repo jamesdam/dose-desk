@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3172,
+      "noCache": 3172,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 784,
+      "text": 784,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TJkg9eTEH9irWJvGhzg2r5",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Vfa7aDdTsZr5XkczLbwXhF",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Date \\\"08/10/2025\\\" is ambiguous: 8 October 2025 (DD/MM, matching S1-L3's 25/07/2025) or 10 August 2025 (MM/DD). Interval from the 25/07/2025 dose is 75 days or 16 days; please confirm the date against the vaccination card.\"}"
+    }
+  ]
+}

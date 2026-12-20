@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2916,
+      "noCache": 2916,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 577,
+      "text": 577,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LQPxJeayqBrbVie74o4WUp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 20 Oct 2025 Lot JR031T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 20 Oct 2025 Lot PZ513T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 19 Dec 2025 Lot HA733O\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 19 Dec 2025 Lot QS470A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: two MMR doses (Priorix on 20 Oct 2025, M-M-R II on 19 Dec 2025) and two varicella doses (Varivax on 20 Oct 2025 and 19 Dec 2025). All product aliases resolved to approved products. The duplicate check found no pairs that may be the same dose, since each dose has a different date and lot number. No parent-recalled (S2) entries were present, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

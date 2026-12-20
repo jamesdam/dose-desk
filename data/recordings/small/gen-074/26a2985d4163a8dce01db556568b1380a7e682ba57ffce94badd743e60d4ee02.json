@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 402,
-      "text": 402,
+      "total": 392,
+      "text": 392,
       "reasoning": 0
     }
   },
@@ -19,25 +19,25 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01QJfgYB31Xk5tMF2ia2eJN8",
-      "toolName": "getPatientRecords",
-      "input": "{}"
+      "toolCallId": "toolu_012tHBb9YEhmbQeFf6YVj6wd",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_012Y6GP7kBRX47ucQMUVvHRp",
+      "toolCallId": "toolu_01886HUyAQeysnbgX2REpQYs",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0114rYEro9XdRs4syho8keBg",
+      "toolCallId": "toolu_01S1duYcK4J8314JT9uW6idf",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01UmtctV6jMvYwSMn3Zu8DY4",
+      "toolCallId": "toolu_01J7ciJPySb9CQPiGd6ToosK",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varivax\"}"
     }

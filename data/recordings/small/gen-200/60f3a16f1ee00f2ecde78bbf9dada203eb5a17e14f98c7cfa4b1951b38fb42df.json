@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3022,
+      "noCache": 3022,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 718,
+      "text": 718,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011RoX8QE3uSGLn98W8XQGLh",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Date \\\"08/10/2025\\\" is ambiguous: 8 October 2025 (DD/MM) or 10 August 2025 (MM/DD). On the August reading it falls 16 days after the MMR Priorix dose on S1-L3 and may be the same dose; on the October reading it is a separate dose 75 days later. Please confirm the date against the booklet or the vaccine lot record.\"}"
+    }
+  ]
+}

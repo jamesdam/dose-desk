@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 310,
-      "text": 310,
+      "total": 258,
+      "text": 258,
       "reasoning": 0
     }
   },
@@ -19,27 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_015x7dc1JY4qHWk6M6tmfHjv",
+      "toolCallId": "toolu_01JuMcZNavW6jS52s4erXnpc",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014ZBdMvFNsBT99oEXt2kdYv",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01Y37yejpRnWBrmSNyYy6QCh",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01TEEyex3FRmugnGcW37sWTg",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01KVYjks9tM59DUK7QkrT1xz",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varicela Varivax\"}"
     }
   ]
 }

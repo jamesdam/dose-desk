@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2910,
+      "noCache": 2910,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 812,
+      "text": 812,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014vCSUyRtEiMErRzyr7pcFp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28/12/2025 Lot VR124Z\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 28 Dec 2025\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 28/12/2025 Lot MZ065L\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 17/05/2026 Lot IR748X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses. Lines S1-L3 and S1-L4 both record Priorix (measles, mumps, rubella) on 28 December 2025, and they may be the same dose written twice; S1-L4 has no lot number, so I cannot confirm that from the record. S1-L5 is Varivax (varicella) on the same date, a different antigen, so it is not a duplicate. S1-L6 is M-M-R II (measles, mumps, rubella) dated 17 May 2026, a separate date from the Priorix doses, so it is not a duplicate of them. Lines S1-L1 and S1-L2 are the header and carry no dose. No recalled (S2) doses were supplied, so there are no leads. Note that the S1-L6 date is later than the others and should be checked against the actual date of administration. The lot numbers are recorded as written; I have not verified them against any source.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

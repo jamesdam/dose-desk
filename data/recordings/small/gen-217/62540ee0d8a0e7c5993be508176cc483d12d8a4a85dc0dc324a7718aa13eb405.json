@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3368,
+      "noCache": 3368,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 873,
+      "text": 873,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01V4b9chSXL4uygV8hmpcGEi",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 19/10/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 19 Oct 2025 Lot DO011V\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Cacar air Varivax 19/10/2025 Lot PM699B\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 18/12/2025 Lot MO124W\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Cacar air Varivax 18/12/2025 Lot IP292R\"}], \"leads\": [], \"narrative\": \"The booklet has five dose lines (S1-L3 to S1-L7); S1-L1 and S1-L2 are the header and record title. There are no recalled doses from S2, so no leads. S1-L3 and S1-L4 are both MMR Priorix on 19 Oct 2025, sharing the same product, antigens and date. S1-L4 adds the lot DO011V, so they are most likely one dose recorded twice. I have kept both entries and flagged them as a possible duplicate for the nurse to check. The Varivax dose on 19/10/2025 (S1-L5) shares a date with them but not an antigen, so it is a separate dose. S1-L6 (MMR M-M-R II, 18/12/2025) and S1-L7 (Varivax, 18/12/2025) are separate doses on a different date. I did not evaluate the schedule.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

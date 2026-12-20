@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 643,
-      "text": 643,
+      "total": 397,
+      "text": 397,
       "reasoning": 0
     }
   },
@@ -19,15 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_013LDFPnNYPzPspxuHq3a7y4",
+      "toolCallId": "toolu_012LhhemprezGMQstprz1fvk",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01BPWqKnLJFq4zHYL1hQgRL1",
+      "toolCallId": "toolu_01LBkkrTAhehW5qhJrHSqaPt",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LcUMzrqM8woqYVzJmst6y3",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix; Varizellen Varivax\"}"
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YBc4mYLK9Z9EbeqkzwNwj8",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varizellen Varivax\"}"
     }
   ]
 }

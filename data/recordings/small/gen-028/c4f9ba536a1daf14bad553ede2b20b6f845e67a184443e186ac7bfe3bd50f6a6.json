@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3175,
+      "noCache": 3175,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 908,
+      "text": 908,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YJku3fgCpuSapR55tjPRvh",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27/12/2025 Lot QK214B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 27/12/2025 Lot DU282P\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 16/05/2026 Lot VS378G\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines: MMR (Priorix, 27/12/2025, lot QK214B), Varicella (Varivax, 27/12/2025, lot DU282P) and MMR (M-M-R II, 16/05/2026, lot VS378G). There are no recalled doses (S2) to follow up. The duplicate check found no pairs that may be the same dose. The two MMR doses are about 4.5 months apart on different dates with different lots, so they are recorded as separate doses. I did not apply the schedule rules because the record has no date of birth, so the child's age, and therefore the applicable threshold, cannot be determined from it.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

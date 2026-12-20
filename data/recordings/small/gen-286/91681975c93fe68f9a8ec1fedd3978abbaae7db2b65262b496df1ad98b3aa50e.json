@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2588,
+      "noCache": 2588,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 656,
+      "text": 656,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ja2AciGoxW3asi85mk2GBB",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product name \\\"Prioriks\\\" did not resolve in the knowledge table (likely a misspelling of Priorix, an MMR vaccine). Confirm product, and check the date 23/10/2026 is a real administration date (it may be a future or mistyped date).\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BkdiKvQ5yeCRjJRFSUycVb",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    }
+  ]
+}

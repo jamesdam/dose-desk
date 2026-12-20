@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3483,
+      "noCache": 3483,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 663,
+      "text": 663,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EzHFQfGWT284jfumScV2bi",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Oct 2026 Lot DX313D\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 28 Oct 2026 (Klinik Melati)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records two MMR doses, both Priorix (approved alias, measles/mumps/rubella). S1-L3 is dated 14 Oct 2026 with lot DX313D. S1-L4 is dated 28 Oct 2026 at Klinik Melati, with no lot number. The two lines were not flagged as possible duplicates because they are separate dates. The interval between them is 14 days, which is shorter than the 4-week threshold in schedule rule R2. I logged a clarification request on S1-L4 to check the dates and the interval. I did not judge the schedule compliance further. S2-L1 is a grandmother's recall of a vaccine before a family trip. It is not a recorded dose, so it is only a lead to follow up. It does not match any booklet line by its text.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3589,
+      "noCache": 3589,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 792,
+      "text": 792,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DGc4YVVWWkekF2mTK3J99R",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14 Oct 2026 Lot OL625X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 28 Oct 2026 Lot WU204I (Klinik Melati)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two MMR doses, both Priorix (approved alias, product Priorix, covering measles, mumps and rubella). S1-L3 is dated 14 Oct 2026 and S1-L4 is dated 28 Oct 2026, 14 days apart. They are different dates, so they are not likely the same dose. The S2 recall source is empty, so there are no recalled-dose leads. I flagged S1-L4 for clarification: the interval of 14 days is shorter than the 4-week threshold listed in schedule rule R2, and a person should confirm whether both doses were given and whether the interval is acceptable. I did not decide the schedule verdict myself.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

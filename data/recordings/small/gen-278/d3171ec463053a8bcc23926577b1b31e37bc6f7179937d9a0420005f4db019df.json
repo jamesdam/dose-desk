@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2672,
+      "noCache": 2672,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 454,
+      "text": 454,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LhymqwkfEysib9RojJoJZZ",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01S5w37TazuTSR3bSTraJCCL",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KvdJALmFrEBx2GTa7Xd4Fh",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicelle Varivax 16 Sep 2026 Lot IR434N\"}"
+    }
+  ]
+}

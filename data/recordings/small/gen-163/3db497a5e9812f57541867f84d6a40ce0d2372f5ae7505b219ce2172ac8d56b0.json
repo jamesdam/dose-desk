@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3590,
+      "noCache": 3590,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 729,
+      "text": 729,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QN7bWq2niM7uMePDBtdAe8",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30/09/2025 Lot ZE627K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 30 Sep 2025 Lot ZE627K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 28/01/2026 Lot MF428R\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR Priorix 16/08/2026 Lot ZL715E\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four MMR doses, on lines 3 to 6. Priorix and M-M-R II both resolve to measles, mumps and rubella. Lines 3 and 4 give the same product, lot (ZE627K) and date (30 September 2025), written in two formats, so they may be one dose entered twice. I have listed both as entries and flagged the pair as a possible duplicate for review; I have not merged them. Lines 5 and 6 have different dates and lots and do not match any other line. No parent-recalled (S2) entries exist, so there are no leads. I did not apply schedule verdicts; the schedule tool returned threshold wording only.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

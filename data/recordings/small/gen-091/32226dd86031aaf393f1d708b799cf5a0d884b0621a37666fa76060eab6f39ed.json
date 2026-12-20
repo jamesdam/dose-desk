@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3145,
+      "noCache": 3145,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 985,
+      "text": 985,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01A3AXQwkyfJPS5GqdVZGTvw",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25 Dec 2025 Lot UW558T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 25 Dec 2025 Lot ST210O\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 14 May 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines, all readable. S1-L3 is MMR Priorix on 25 Dec 2025 (Lot UW558T), which resolves to the approved product Priorix, antigens measles, mumps and rubella. S1-L4 is Varicella Varivax on 25 Dec 2025 (Lot ST210O), resolving to the approved product VARIVAX, antigen varicella. S1-L5 is MMR M-M-R II on 14 May 2026, resolving to the approved product M-M-R II, antigens measles, mumps and rubella. S1-L3 and S1-L5 share antigens, but their dates do not share a reading (25 Dec 2025 and 14 May 2026), and the duplicate check returned no pairs, so they are recorded as two separate doses. Their products and dates differ, so the second MMR dose is not treated as a duplicate; a nurse may wish to confirm the interval between the two MMR doses is as intended. There are no S2 parent recollections, so there are no leads to follow up. I did not run the schedule check, so no verdict on schedule compliance is given.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

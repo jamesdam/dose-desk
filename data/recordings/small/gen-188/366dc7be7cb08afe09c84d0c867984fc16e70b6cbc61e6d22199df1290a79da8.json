@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01SbrXWdqk2a8nFWHscdNPLE",
+      "toolCallId": "toolu_01SshteKtdthwW1npfHxyfnc",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01FjJzc67d6Aq86bX8rMZHFW",
+      "toolCallId": "toolu_01KtpcDvp8VpgpvHnU658kSD",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01D3K2Jrh6oyc3cVAJ8SH3pB",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     }
   ]
 }

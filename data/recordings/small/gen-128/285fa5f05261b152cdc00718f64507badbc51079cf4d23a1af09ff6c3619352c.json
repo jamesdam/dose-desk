@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3135,
+      "noCache": 3135,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 639,
+      "text": 639,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YD5NWQ5UyPAoEnVQcLPChv",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 24 Apr 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 24 Apr 2026 Lot UO361D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 23 Jun 2026 Lot KV096A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines: MMR Priorix on 24 Apr 2026 (S1-L3), and two Varivax varicella doses, on 24 Apr 2026 (S1-L4, lot UO361D) and 23 Jun 2026 (S1-L5, lot KV096A). The two Varivax doses are different dates and lots, and the duplicate check found no likely duplicates among the three lines. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. I did not evaluate the schedule against these doses; the schedule rules were read for reference only.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

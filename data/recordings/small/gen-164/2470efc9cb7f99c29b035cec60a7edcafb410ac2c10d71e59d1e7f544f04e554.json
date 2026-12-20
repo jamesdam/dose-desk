@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2670,
+      "noCache": 2670,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 434,
+      "text": 434,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "Booklet lines S1-L3 and S1-L4 both record Varivax doses, and S2 is empty. I'll compare the two dose lines and check the schedule rules."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014Q4oJCkvjGqeY9mZ7F9mLu",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YDLnJMCMtEoJDawveKP2ii",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2792,
+      "noCache": 2792,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 514,
+      "text": 514,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DCroEcc1jjM46nreV4qeLp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Prioriks 31/10/2026 Lot IB098X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. Line S1-L1 holds the patient's name and ID, which are redacted. Line S1-L2 is the title \\\"Carnet de vaccination\\\". Line S1-L3 records one dose: \\\"ROR Prioriks 31/10/2026 Lot IB098X\\\". I could not resolve the product name \\\"ROR Prioriks\\\" in the knowledge table, so its product and antigen coverage are unconfirmed. I logged a clarification for S1-L3 asking someone to confirm the product name and that the date 31/10/2026 is the actual administration date. There are no S2 recalls and no possible duplicates.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

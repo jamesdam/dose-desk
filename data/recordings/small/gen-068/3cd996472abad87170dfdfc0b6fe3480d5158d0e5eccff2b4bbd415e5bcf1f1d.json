@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2803,
+      "noCache": 2803,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 520,
+      "text": 520,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W26WEQW7Hd9yqNb8Y7zETA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 20 Apr 2026 Lot KE792N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 5 May 2026 Lot UX040F\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has two recorded measles-mumps-rubella (SRP) doses. S1-L3 is Priorix, given 20 Apr 2026, lot KE792N. S1-L4 is M-M-R II, given 5 May 2026, lot UX040F. Both products are approved aliases for MMR products covering measles, mumps and rubella. They are different doses on different dates with different lots, and the duplicate check found no possible duplicate. S2 returned no lines, so there are no recalled doses to follow up. The lines S1-L1 and S1-L2 are header lines and record no dose.\"}"
+    }
+  ]
+}

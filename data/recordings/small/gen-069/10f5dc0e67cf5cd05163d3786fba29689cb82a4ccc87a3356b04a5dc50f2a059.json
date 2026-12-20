@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3733,
+      "noCache": 3733,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 552,
+      "text": 552,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019RLKYxijrVAuXqnN9Xb42Z",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"MMR Priorix dated 14 Nov 2026 is only 14 days after the Priorix dose on 31 Oct 2026 (S1-L3). Under approved rule R2 the threshold is 4 weeks, so this interval looks short. Please confirm both dates and lot numbers against the vaccine record.\"}"
+    }
+  ]
+}

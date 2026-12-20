@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2608,
+      "noCache": 2608,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 334,
+      "text": 334,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EdbzuZUowPsYQ9e8v5nKoi",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"The product name \\\"Prioriks\\\" does not resolve to any product or antigen in the knowledge table, so it is unclear which vaccine was given (the SRP label suggests measles, mumps and rubella). The date 31/10/2026 should also be checked, since it may be a future date or a typo.\"}"
+    }
+  ]
+}

@@ -31,7 +31,7 @@ const MESSY = [
   'MMR Priorix 27 Oct 2026 Lot CD456E (South Clinic)',
   'MMR M-M-R II 13/10/2026',
   'MMR MMR-II 03/04/2027 Lot EF789G',
-  'Varicella Varivaks 2026-10-13 Lot GH012I',
+  'Varicella Varivaks 13.10.26 Lot GH012I',
   '',
 ].join('\n');
 

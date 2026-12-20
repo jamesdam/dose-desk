@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3257,
+      "noCache": 3257,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 848,
+      "text": 848,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XZDcinrBszSDBHaxLh78jx",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 15/04/2024 Lot GJ424Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 15/04/2024 Lot AQ047T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 25/07/2024 Lot UX661W\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 09/11/2024 Lot PK092K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, one entry for each: S1-L3 Priorix (measles, mumps, rubella) on 15/04/2024; S1-L4 Varivax (varicella) on 15/04/2024; S1-L5 M-M-R II (measles, mumps, rubella) on 25/07/2024; S1-L6 Varivax (varicella) on 09/11/2024. The aliases resolved as approved, with no unresolved product names. No parent-recalled (S2) doses exist, so there are no leads. The duplicate check found no pairs: the two MMR-type doses (S1-L3 and S1-L5) are on different dates, 15/04/2024 and 25/07/2024, and the two varicella doses are also on different dates, so none is flagged as a possible repeat of the same dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

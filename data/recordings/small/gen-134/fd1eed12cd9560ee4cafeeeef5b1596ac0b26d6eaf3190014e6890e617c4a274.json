@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3299,
+      "noCache": 3299,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 727,
+      "text": 727,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012ahJahAhFNDBrsFyyqd23x",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30/09/2025 Lot KS659W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 30/09/2025 Lot KS659W\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 28/01/2026 Lot OI956C\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR Priorix 16/08/2026 Lot EJ798C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Lines 1 and 2 are the patient header and the title \\\"Impfpass\\\", so they record no dose. Lines 3 to 6 each record one MMR dose (measles, mumps, rubella): Priorix on 30/09/2025 (lot KS659W), M-M-R II on 28/01/2026 (lot OI956C), and Priorix on 16/08/2026 (lot EJ798C). Lines 3 and 4 are identical in product, date and lot, so they may be a double entry of the same dose. I have listed both as entries and flagged them as a possible duplicate. There is no recalled (S2) source, so there are no leads to follow up. I did not evaluate these doses against the schedule rules.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

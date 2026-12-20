@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3312,
+      "noCache": 3312,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 967,
+      "text": 967,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013EKsbZu4bxkhf7BxCAANwW",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"MMR dose dated 2026-05-28 is 15 days after the MMR dose on 2026-05-13 (S1-L3). This is shorter than the 4-week minimum interval in rule R2, so please confirm the date and whether this dose was valid.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NDBqmLnZT28XkEyM8zm7fP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-05-13 Lot HZ714Z\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 2026-05-28\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two MMR doses: Priorix on 2026-05-13 (S1-L3, lot HZ714Z) and M-M-R II on 2026-05-28 (S1-L4). Both products are approved and cover measles, mumps and rubella. The dates are 15 days apart, which is shorter than the 4-week threshold in approved rule R2. S1-L4 has been flagged for clarification. The two entries do not appear to be the same dose, since their dates do not match. No recalled doses (S2) were supplied, so there are no leads.\"}"
+    }
+  ]
+}

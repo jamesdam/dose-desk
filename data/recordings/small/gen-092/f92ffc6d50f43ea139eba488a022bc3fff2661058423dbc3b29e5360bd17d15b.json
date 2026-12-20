@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3314,
+      "noCache": 3314,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1101,
+      "text": 1101,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018tLmF3YZAsLDcaT7HDpkeJ",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR Priorix dose dated 13 Nov 2026 is 14 days after the first dose on 30 Oct 2026 (S1-L3). Schedule rule R2 lists a 4-week threshold, which may be a minimum interval between doses. Please confirm the interval and whether this dose was valid.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019wTagk8uy8KGW7jNV5GxVs",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30 Oct 2026 Lot XH381H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 13 Nov 2026 (Centro de Salud Norte)\"}], \"leads\": [], \"narrative\": \"The booklet records two MMR doses, both Priorix (approved alias, product Priorix, covering measles, mumps and rubella). S1-L3 is dated 30 Oct 2026 with lot XH381H; S1-L4 is dated 13 Nov 2026 at Centro de Salud Norte. The two doses are 14 days apart. The duplicate check found no possible duplicate, since they are separate dates and not the same dose. The interval of 14 days is shorter than the 4-week threshold in schedule rule R2; I could not confirm from the rule wording alone whether R2 applies as a minimum interval, so S1-L4 has been logged for clarification. No recalled (S2) doses exist in the record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

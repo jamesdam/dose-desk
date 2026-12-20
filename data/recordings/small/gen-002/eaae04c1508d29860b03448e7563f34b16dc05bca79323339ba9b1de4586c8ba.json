@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 432,
-      "text": 432,
+      "total": 365,
+      "text": 365,
       "reasoning": 0
     }
   },
@@ -19,25 +19,19 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_019qWHeiJk3x7TN1NZxNz7Dy",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01BDCzzTqrTxHbeS28kRXu4P",
+      "toolCallId": "toolu_014t1B3y2FXV8RudGXbumFHq",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01JRDBCEc64EDUy6hdAW895S",
+      "toolCallId": "toolu_01CU9Fq1RPRPMiJF3pLzeJwY",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01YLBXzNJo4xn6UMzNgP32We",
+      "toolCallId": "toolu_01KVqrjCxWaa1feJYYMzGbYR",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varivax\"}"
     }

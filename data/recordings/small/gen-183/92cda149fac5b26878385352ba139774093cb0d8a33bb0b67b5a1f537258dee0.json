@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2616,
+      "noCache": 2616,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 683,
+      "text": 683,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LM3TvheQgRmFqHgmY3odwA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Cacar air Varivaks 28/09/2026 Lot RI144N\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, a varicella (Cacar air) dose given as Varivaks on 28/09/2026, lot RI144N. The alias lookup for \\\"Varivaks\\\" returned no result, so the product mapping is unconfirmed; the entry is kept as written. S1-L1 and S1-L2 are the patient header and record title, not doses. S2-L1 is a grandmother's recollection of an unnamed vaccine before a family trip. It is not a recorded dose, so it is listed as a lead to follow up and not as an entry. No possible duplicates were found, since there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

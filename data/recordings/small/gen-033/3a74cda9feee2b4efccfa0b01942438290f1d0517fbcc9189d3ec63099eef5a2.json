@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 488,
-      "text": 488,
+      "total": 406,
+      "text": 406,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01VCQePiZxcf9BhnhFQNSPbr",
+      "toolCallId": "toolu_019QBF4bLWHx2Hks2rB7csRj",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PvXasfTNRKu72egqQ8Uoc8",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01WrkXfMPxWrDC2whXs1QZFx",
+      "toolCallId": "toolu_0181a53amBf3mAmyeP2KZw5E",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varivax\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01BbjJSP52pKyNCJRKmvM1Dc",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+      "input": "{\"text\": \"Cacar air Varivax\"}"
     }
   ]
 }

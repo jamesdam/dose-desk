@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2853,
+      "noCache": 2853,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 856,
+      "text": 856,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B877cnz3SRhjRUHDLNG9eu",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L5\", \"reason\": \"The product alias \\\"MMR-II\\\" resolves only to a proposed (not approved) status, so the product match to M-M-R II should be confirmed by a person.\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011yZyAL5E8hh1nHEXbGdFhW",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29 Dec 2025 Lot FZ391E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 29 Dec 2025 Lot UM016V\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 18 May 2026 Lot JO871F\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: Priorix (measles, mumps, rubella) on 29 Dec 2025, Varivax (varicella) on 29 Dec 2025, and MMR-II (measles, mumps, rubella) on 18 May 2026. Priorix and Varivax are approved aliases. The MMR-II alias has only a proposed status, so S1-L5 was flagged for a person to confirm the product match. No possible duplicates were found: the Priorix and MMR-II lines share antigens but their dates are different (Dec 2025 vs May 2026). No parent-recalled (S2) doses exist, so there are no leads.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2632,
+      "noCache": 2632,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 572,
+      "text": 572,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EQeMaojffYCsvZbamqNfdN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 29 Jul 2026 Lot JT770O\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 13 Aug 2026 Lot SL071M\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two vaccine doses. S1-L3 is varicella (Varivax, approved alias, product VARIVAX, antigen varicella), dated 29 Jul 2026. S1-L4 is MMR/SRP (Priorix, approved alias, product Priorix, antigens measles, mumps, rubella), dated 13 Aug 2026. The two doses cover different antigens and are separate doses, so no possible duplicates. S2 (parent recall) is empty, so there are no recalled doses to follow up. The lines S1-L1 and S1-L2 are header and identity lines, not doses. I did not evaluate the schedule against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

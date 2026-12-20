@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2692,
+      "noCache": 2692,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 349,
+      "text": 349,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LjEXGkr6nHAwPdbY3gJKCy",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix; Varicela Varivax; SRP M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01E37AfvNzbsct8bY6odE2yY",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
+    }
+  ]
+}

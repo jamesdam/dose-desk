@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3603,
+      "noCache": 3603,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 996,
+      "text": 996,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LgPmjTrGrbg58mMYKFBmAu",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 30/04/2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 15/05/2026 Lot PG869L\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records two MMR doses: Priorix on 30/04/2026 (S1-L3) and M-M-R II on 15/05/2026 with lot PG869L (S1-L4). Both products resolve to approved aliases covering measles, mumps and rubella. They are 15 days apart on different dates, and the duplicate check found no possible duplicate, so I have treated them as two separate doses. The interval is shorter than the 4-week threshold in schedule rule R2 (version 1, approved). I have not judged this against the schedule; a nurse should review whether the second dose was given too early. S2-L1 is a parent's recollection of a vaccine before a family trip, not a recorded dose, so it is listed as a lead to follow up and not as an entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -32,19 +32,18 @@ Each answer is decided again by code, on the same replayed reply.
 Scene 3: the operations view over the generated cases
 20 clinics, 1 Nov 2026 to 30 Nov 2026
 Every case is read by code, with no model. Model recordings of the generated cases are for the evaluation only.
-Before approval: ✓ Settled 81, ? Needs review 159, ↑ Escalated 60
+Before approval: ✓ Settled 125, ? Needs review 175, ↑ Escalated 0
 Why cases are held:
-  Date not read (escalated): 60
   Possible same dose, for a person to confirm: 60
+  Proposed rule awaiting approval: P4: 34
   Product name awaiting approval: alias:MMR-II: 30
   Unknown product, nothing to approve: 30
-  Proposed rule awaiting approval: P4: 27
+  Proposed rule awaiting approval: P1: 14
+  Proposed rule awaiting approval: P3: 13
   A date question is open: 10
-  Proposed rule awaiting approval: P1: 9
-  Proposed rule awaiting approval: P3: 9
-Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 5385 minutes in all
+Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 4125 minutes in all
 Simulated approval by the medical lead: alias:MMR-II, "Same product as M-M-R II; synthetic sign-off"
-After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all, from the same assumption
+After approval: ✓ Settled 155, ? Needs review 145, ↑ Escalated 0; 3675 minutes in all, from the same assumption
 30 cases moved, ? Needs review → ✓ Settled:
   gen-037 gen-040 gen-054 gen-073 gen-081 gen-083 gen-085 gen-089 gen-104 gen-117
   gen-126 gen-133 gen-137 gen-139 gen-145 gen-157 gen-161 gen-168 gen-171 gen-191

@@ -60,7 +60,7 @@ test('an accepted entry without exactly one readable date, or with two product m
   expect(unreadable('Immunisation record')).toEqual(escalation);
   expect(unreadable('MMR Priorix 11 Feb 2025 03/04/2025')).toEqual(escalation);
   expect(unreadable('MMR Priorix 31/04/2025')).toEqual(escalation);
-  expect(unreadable('MMR Priorix 2025-02-11')).toEqual(escalation);
+  expect(unreadable('MMR Priorix 11.02.25')).toEqual(escalation);
 });
 
 // Spec 003 check 6 and SPEC.md, Products: an entry whose product can't be mapped is unsupported with a visible reason,

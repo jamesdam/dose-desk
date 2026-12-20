@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2718,
+      "noCache": 2718,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 475,
+      "text": 475,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FnwCWubksv1dC5zh2z13HV",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 25/07/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 08/10/2025 Lot RE262W\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has 4 lines. Lines 1 and 2 are the patient header and title. Two booklet lines record a vaccine dose: S1-L3, ROR Priorix dated 25/07/2025, and S1-L4, ROR M-M-R II dated 08/10/2025 (lot RE262W). Both products are approved aliases covering measles, mumps and rubella. The two lines have different dates, so the duplicate check found no pair that may be the same dose. There are no recalled doses (S2) in the record, so there are no leads.\"}"
+    }
+  ]
+}

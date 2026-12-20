@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2652,
+      "noCache": 2652,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 792,
+      "text": 792,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012dAU72HoQfsWWSBobajojz",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 19/09/2026 Lot GY475V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records one vaccine dose: a varicella (chickenpox) dose, Varivaks, dated 19/09/2026, lot GY475V (S1-L3). The alias lookup for \\\"Varivaks\\\" returned no resolution, so the product is taken from the line as written. The parent's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose; it is listed as a lead to follow up, to check whether a foreign clinic dose exists and whether it should be added to the booklet. No possible duplicates were found. The dose date is in the future relative to my records; please confirm that date against the booklet's original entry.\"}"
+    }
+  ]
+}

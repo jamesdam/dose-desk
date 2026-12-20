@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2876,
+      "noCache": 2876,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 839,
+      "text": 839,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01B5cRoMw7aFd2tqCx1TNmYt",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 28 Dec 2025 Lot AR032G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 28 Dec 2025 Lot GC935G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 17 May 2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet records three vaccine doses. S1-L3 is Priorix (measles, mumps, rubella), approved alias, dated 28 Dec 2025, lot AR032G. S1-L4 is Varivax (varicella), approved alias, dated 28 Dec 2025, lot GC935G. S1-L5 is MMR-II (measles, mumps, rubella), dated 17 May 2026, with no lot number. Its alias is only \\\"proposed\\\", not approved, so the product mapping for that line is not yet confirmed. The S1-L5 date is also later than the other two doses and should be checked against the booklet. No possible duplicates were found among these three lines. The parent's recollection (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is a lead to follow up, and it is not an entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3180,
+      "noCache": 3180,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 525,
+      "text": 525,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013R24p6xvGwqNoWEgNj4TPm",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second Priorix dose is dated 14 days after S1-L3 (16 Oct 2026 and 30 Oct 2026). Approved rule R2 has a 4-week threshold, so this interval appears too short. Please confirm the dates and whether the dose was valid.\"}"
+    }
+  ]
+}

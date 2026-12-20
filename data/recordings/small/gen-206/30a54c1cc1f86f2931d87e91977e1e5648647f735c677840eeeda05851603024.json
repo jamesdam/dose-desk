@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3071,
+      "noCache": 3071,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 358,
+      "text": 358,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016GhhY6EEG9oqVhzyior6dD",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WGbwFF8HQEf9Z1oVcaYBso",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; Varizellen Varivax; MMR M-M-R II\"}"
+    }
+  ]
+}

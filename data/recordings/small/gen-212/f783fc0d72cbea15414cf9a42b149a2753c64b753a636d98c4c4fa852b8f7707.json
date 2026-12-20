@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2718,
+      "noCache": 2718,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 472,
+      "text": 472,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CaK88LwKFogwJeTxh1WgUf",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2026 Lot JD692R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 13/08/2026 Lot CF121L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded MMR doses: Priorix on 15/04/2026 (lot JD692R) and M-M-R II on 13/08/2026 (lot CF121L). Both products resolve to approved aliases covering measles, mumps and rubella. The dates are about four months apart, and the duplicate check found no pair that may be the same dose. No parent-recalled (S2) entries were present, so there are no leads. Line 1 (name and ID) and line 2 (the record heading) are not doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

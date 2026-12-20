@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3237,
+      "noCache": 3237,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 644,
+      "text": 644,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TbbK2XG9Rz6JLP6LYQwAnT",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Varicella dose on 28 Sep 2026 is 14 days after the dose on 14 Sep 2026 (S1-L3). The schedule rule R2 lists a 4-week threshold for this interval. Date of birth is not in the record, so the applicable rule cannot be confirmed. Please check the interval and the patient's age.\"}"
+    }
+  ]
+}

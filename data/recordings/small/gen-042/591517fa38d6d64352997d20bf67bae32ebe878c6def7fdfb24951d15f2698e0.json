@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2645,
+      "noCache": 2645,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 516,
+      "text": 516,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Nqk7uhRdhdE3JQbtvHLY7A",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 28 Oct 2026 Lot AV528X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has one vaccine dose, on S1-L3: SRP Priorix, dated 28 Oct 2026, lot AV528X. The alias \\\"SRP Priorix\\\" resolves to the approved product Priorix (measles, mumps, rubella). S1-L1 and S1-L2 are the header lines, with no dose recorded. The S2 recall source is empty, so there are no recalled doses to follow up. No possible duplicates were found. Note that the dose date is 28 Oct 2026; please confirm it is not a future-dated entry, since I did not check it against today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

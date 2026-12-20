@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2860,
+      "noCache": 2860,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 377,
+      "text": 377,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011MmTPQuwz3mBRgvYzZv6Mi",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0143uGXN7G1HtHTGAP4neD9Q",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Cacar air Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LnjzLRryKbSeqEk11p7KDn",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
+    }
+  ]
+}

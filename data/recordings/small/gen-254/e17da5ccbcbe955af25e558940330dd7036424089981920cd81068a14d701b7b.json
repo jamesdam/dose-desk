@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3364,
+      "noCache": 3364,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 744,
+      "text": 744,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01F9bRqQnLRozbHsnoZAJiRa",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-09-29 Lot VL522A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 2025-09-29 Lot MA741F\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2025-11-28 Lot RF956Y\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 2025-11-28 Lot KF798F\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: MMR Priorix on 2025-09-29 (L3) and MMR M-M-R II on 2025-11-28 (L5), and Varicella Varivax on 2025-09-29 (L4) and 2025-11-28 (L6). All products resolved to approved aliases: Priorix and M-M-R II carry measles, mumps and rubella; Varivax carries varicella. The same-vaccine pairs (L3/L5 and L4/L6) are dated 60 days apart with different lots, so they are separate doses rather than duplicates, and the duplicate check found no possible duplicates. No recalled (S2) entries exist, so there are no leads. I did not evaluate the schedule against these doses, since the schedule rules are only partly approved and that verdict is outside this record review.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

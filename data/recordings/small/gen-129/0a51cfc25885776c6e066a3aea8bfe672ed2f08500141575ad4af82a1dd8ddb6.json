@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 401,
-      "text": 401,
+      "total": 286,
+      "text": 286,
       "reasoning": 0
     }
   },
@@ -19,27 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01CFCfyVCZXqwii3V8ySZASB",
+      "toolCallId": "toolu_01GRyQ1zD1PjuNbDdRz9zYPH",
+      "toolName": "getPatientRecords",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CUkt5pkMDZNNMLeS1zcqvW",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01DKAXFE4qUtkTqe7zSrW1ig",
+      "toolCallId": "toolu_011bh4yTrriDjaunDrQzjrw9",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01GjqcYrkzevUULTSVHruXr9",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01UD4xo6JqyrUcYJKDmdxqYE",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varizellen Varivax\"}"
     }
   ]
 }

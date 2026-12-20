@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3175,
+      "noCache": 3175,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 843,
+      "text": 843,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01RzRhraHvRkVVo4RScJxPoM",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29.09.2025 Lot MY657P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 27.01.2026 Lot WJ649K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP Priorix 15.08.2026 Lot IF317Q\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded MMR-type doses (SRP). Priorix and M-M-R II are both approved aliases covering measles, mumps and rubella. Each dose is listed as its own entry with its date and lot as written. The duplicate check found no pairs: the three doses have different dates and lots. No parent-recalled (S2) entries exist, so there are no leads. I did not assess schedule compliance. Note for the nurse: the third dose is dated 15.08.2026, which is later than the other two; please confirm that date against the booklet, since I cannot verify today's date from the record.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

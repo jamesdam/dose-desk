@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 234,
-      "text": 234,
+      "total": 441,
+      "text": 441,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_012r2xrLbR5piboV7TrUcjcL",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
+      "toolCallId": "toolu_019goBojtnb91nZsTdbggmva",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01AuyfzQsyxciZqcawdPYLVc",
-      "toolName": "getPatientRecords",
-      "input": "{}"
+      "toolCallId": "toolu_01NxfL3bHy9817T5X4FhJrLT",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicella Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01W2tKy7EcyVVJC3Rp5TX3H1",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
     }
   ]
 }

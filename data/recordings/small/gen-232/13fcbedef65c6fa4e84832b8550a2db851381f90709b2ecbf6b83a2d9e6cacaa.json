@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2844,
+      "noCache": 2844,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 720,
+      "text": 720,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Tig7Sfrut7EYKAk2KAycAs",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 26 Dec 2025 Lot XA655B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 26 Dec 2025 Lot YB243B\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 15 May 2026\"}], \"leads\": [], \"narrative\": \"Three booklet lines record a vaccine dose: S1-L3 (Priorix, measles/mumps/rubella, 26 Dec 2025), S1-L4 (Varivax, varicella, 26 Dec 2025) and S1-L5 (MMR-II, measles/mumps/rubella, 15 May 2026). No S2 recall lines are present, so there are no leads. No possible duplicates were found among the three lines: S1-L3 and S1-L5 share antigens, but their dates do not share a reading. Note for the nurse: the alias \\\"MMR-II\\\" resolves to product M-M-R II with status \\\"proposed\\\", not \\\"approved\\\", so its product mapping should be confirmed. The date on S1-L5 (15 May 2026) is later than the other two entries; please check it against the source card, since it may be a transcription error.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

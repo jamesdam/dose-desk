@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2766,
+      "noCache": 2766,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 474,
+      "text": 474,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GvoQhouXyDxVTXbkeJhufk",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 31/10/2026 Lot OQ616X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient header with redacted name and ID, and S1-L2 is the heading \\\"Impfpass\\\". Only S1-L3 records a vaccine dose: \\\"MMR Prioriks 31/10/2026 Lot OQ616X\\\". The product alias \\\"Prioriks\\\" did not resolve in the knowledge table, with or without \\\"MMR\\\", so I could not confirm the product or its antigens from the table. I did not infer them from the name. The date 31/10/2026 is recorded as written and should be checked, since it may be a future date or a typo. I logged a clarification request for S1-L3. There are no S2 recalled doses, so there are no leads and no possible duplicates to report.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

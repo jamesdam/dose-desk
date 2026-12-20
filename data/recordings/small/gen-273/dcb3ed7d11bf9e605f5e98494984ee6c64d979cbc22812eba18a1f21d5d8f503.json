@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3016,
+      "noCache": 3016,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 566,
+      "text": 566,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FCKsDZjMGjg2mGMPzvL1nr",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Recorded dose date 14/09/2026 may be a future date or a typo; please confirm the date against the vaccine card and lot ML503I.\"}"
+    }
+  ]
+}

@@ -218,7 +218,9 @@ describe('seed 7', async () => {
     expect(new Set(cases.map(({ expected }) => expected.language))).toEqual(new Set(['English', 'French', 'Spanish', 'Malay', 'German']));
   });
 
-  test('80% of cases use a parsed format; each entry line holds one date, and only a recorded ambiguous date reads two ways', () => {
+  // Spec 014: ISO and dotted dates are read too; a dotted date with day and month both 12 or less reads two ways, though
+  // no ambiguous-date injection is recorded there.
+  test('80% of cases use a format that carries injections; each entry line holds one readable date, every true dose is read, and in those formats only a recorded ambiguous date reads two ways', () => {
     expect(parsedCount(cases)).toBe(240);
     for (const { entry, booklet, expected } of cases) {
       const ambiguous = expected.injections.filter(({ kind }) => kind === 'ambiguous-date').flatMap(({ lines }) => lines);
@@ -226,9 +228,10 @@ describe('seed 7', async () => {
         const [date, ...others] = dateLikeMatches(line);
         expect(others, line).toEqual([]);
         const written = writtenDates(line);
+        expect(written, line).toHaveLength(1);
         if (!PARSED.includes(expected.format)) {
-          expect(written, line).toEqual([]);
           expect(date ?? '', line).toMatch(ENTRY_DATE[expected.format as keyof typeof ENTRY_DATE]);
+          if (expected.format === 'yyyy-mm-dd') expect(written[0]!.readings, line).toHaveLength(1);
         } else
           expect(
             written.map((reading) => reading.readings.length),
@@ -237,7 +240,7 @@ describe('seed 7', async () => {
         return written.flatMap((reading) => reading.readings);
       });
       // Every true dose is written: its date is a reading of some line.
-      if (PARSED.includes(expected.format)) for (const { date } of expected.history) expect(readings, entry.case).toContain(date);
+      for (const { date } of expected.history) expect(readings, entry.case).toContain(date);
     }
   });
 

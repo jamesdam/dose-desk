@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3313,
+      "noCache": 3313,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 551,
+      "text": 551,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BYXkKcbzNcW2fwrkC6MwNk",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Date 08/10/2025 is ambiguous: 8 October 2025 (DD/MM, matching S1-L3's 25/07/2025 format) or 10 August 2025 (MM/DD). Please confirm the dose date against the vaccination record.\"}"
+    }
+  ]
+}

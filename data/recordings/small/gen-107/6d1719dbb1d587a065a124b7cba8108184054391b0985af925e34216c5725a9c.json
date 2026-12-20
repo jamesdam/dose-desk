@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2841,
+      "noCache": 2841,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1006,
+      "text": 1006,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KXV8Eh6KkCf2KhS1WjPf7a",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29/09/2025 Lot ZU385W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 29/09/2025 Lot ZU385W\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 27/01/2026\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR Priorix 15/08/2026 Lot IO987L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. L1 is the patient identifier, and L2 is the record title. Four lines record MMR vaccine doses (measles, mumps, rubella), all with approved product aliases: Priorix (L3, L4, L6) and M-M-R II (L5). No parent-recalled (S2) lines are present, so there are no leads.\\n\\nL3 and L4 are identical (Priorix, 29/09/2025, Lot ZU385W). They may be the same dose entered twice, so they are listed as a possible duplicate pair. I have kept both entries as written rather than merging them, since the booklet records two lines and only a clinician can confirm whether a second dose was given.\\n\\nL5 (M-M-R II, 27/01/2026) and L6 (Priorix, 15/08/2026, Lot IO987L) are different products or dates and are not flagged as duplicates. I did not check the schedule rules or dose intervals, and I did not check whether any date is in the future. The nurse may want to confirm the 15/08/2026 date.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

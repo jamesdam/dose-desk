@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2698,
+      "noCache": 2698,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 284,
+      "text": 284,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The booklet has four dose lines (L3–L6). I'll check the possible duplicates and the schedule rules."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018dtMNyqtnVrS64C378MFXQ",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Xqy9WAQYQzL91n1Gior5mm",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

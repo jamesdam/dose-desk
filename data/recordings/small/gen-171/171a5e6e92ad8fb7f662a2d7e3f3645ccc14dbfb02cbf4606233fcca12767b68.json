@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 647,
-      "text": 647,
+      "total": 454,
+      "text": 454,
       "reasoning": 0
     }
   },
@@ -19,27 +19,33 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_016LxwhVLb7CFPuV8d7FpToy",
+      "toolCallId": "toolu_01EEyc2GQP5TSbh1jccusjMP",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QjYCPP2cwUaGoqCUNiEQeX",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KhwvsZHrQ2kia3wKfwRZx5",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP Priorix 1 Jan 2026 Lot XO855A\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Am946ZQe4YpMd9UmEuW9BF",
+      "toolCallId": "toolu_01BfvgS3nL1KGWfdLd3xfsp5",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varicela Varivax 1 Jan 2026 Lot ZG466T\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01TERwHjZPFX1uuiDxyQDZXK",
+      "toolCallId": "toolu_01GfPyPv1iXDnSD6gWwDmeXu",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"SRP MMR-II 21 May 2026 Lot RW882S\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01DFCRrAoZKPp3vF5iUa4VCX",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
     }
   ]
 }

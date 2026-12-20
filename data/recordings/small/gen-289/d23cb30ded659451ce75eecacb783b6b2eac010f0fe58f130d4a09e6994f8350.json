@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2739,
+      "noCache": 2739,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 721,
+      "text": 721,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011yBHtnSJmwHdjJHMwQtVHK",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 13 May 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 28 May 2026 Lot AS006W\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two vaccine doses, both measles-mumps-rubella (ROR) products: Priorix on 13 May 2026 (S1-L3) and M-M-R II on 28 May 2026, lot AS006W (S1-L4). Both aliases resolved as approved and cover measles, mumps and rubella. The two dates differ and the lines do not look like one dose recorded twice, so no possible duplicate was found. There are no parent-recalled (S2) lines, so there are no leads. Note that the two doses are 15 days apart; I did not check this against the schedule rules, so the nurse may want to confirm the interval is acceptable.\"}"
+    }
+  ]
+}

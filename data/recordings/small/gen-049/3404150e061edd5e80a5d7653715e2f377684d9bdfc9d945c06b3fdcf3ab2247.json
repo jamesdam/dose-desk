@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 683,
-      "text": 683,
+      "total": 475,
+      "text": 475,
       "reasoning": 0
     }
   },
@@ -19,31 +19,13 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0121LW8q5yvfWLtbeBokSwFz",
-      "toolName": "getPatientRecords",
-      "input": "{}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01LZZFmExMMMhFBULEQXbXYY",
+      "toolCallId": "toolu_01AEBzScRR6PZhyBCMsyQneb",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"ROR Priorix\"}"
+      "input": "{\"text\": \"ROR Priorix; Varicelle Varivax; ROR M-M-R II\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01XjiCekr7KAVwS7fs6UvUoM",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varicelle Varivax\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01HrHYHNk2sXkySF8p1YjLic",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"ROR M-M-R II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01FzQVQieKKT5EJi5UU9e8JP",
+      "toolCallId": "toolu_0174Fz5VQXqVnszbkD97GXaQ",
       "toolName": "findPossibleDuplicates",
       "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
     }

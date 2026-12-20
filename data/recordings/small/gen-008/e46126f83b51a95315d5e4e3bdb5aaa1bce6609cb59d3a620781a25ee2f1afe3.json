@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 460,
-      "text": 460,
+      "total": 557,
+      "text": 557,
       "reasoning": 0
     }
   },
@@ -19,19 +19,25 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01D91arZtm318hTQjrwq5GcT",
-      "toolName": "getPatientRecords",
-      "input": "{}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01BpFdgqNwGuAVbWjkohs7Mw",
+      "toolCallId": "toolu_018ccNXrVPZf1VhhhVqLgJQ4",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"ROR Priorix; ROR Priorix 1 Jan 2026; Varicelle Varivax; ROR M-M-R II\"}"
+      "input": "{\"text\": \"ROR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01BeogJDxTFptzGn5cVYaATN",
+      "toolCallId": "toolu_01Qfsd6WaX2BbUEgc1Xq56Gt",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicelle Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PdHTyjxZp3WEvjf5xWPLhK",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014qSweEwbWfrKeijjQhVJLH",
       "toolName": "findPossibleDuplicates",
       "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
     }

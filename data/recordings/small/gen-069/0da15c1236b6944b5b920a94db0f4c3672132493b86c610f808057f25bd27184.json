@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 450,
-      "text": 450,
+      "total": 463,
+      "text": 463,
       "reasoning": 0
     }
   },
@@ -19,19 +19,19 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01PezDPN8WWj2fF2MSS3hTgb",
+      "toolCallId": "toolu_012MSvm5tYciwKKxg4GKG8Ti",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LA6SPqfDg8Uwx9sBaZFjvD",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_018nvHBQao1yt7BmhquizobP",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_014PgkoR15ddo1eiR9c6kgUm",
+      "toolCallId": "toolu_013PcTt3oMisny15hz9ZHCM1",
       "toolName": "compareEvidence",
       "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
     }

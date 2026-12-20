@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2777,
+      "noCache": 2777,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 813,
+      "text": 813,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FBPFVLeMcceQeD3STrzbgE",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-10-14\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 2025-10-14 Lot RR880K\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2025-12-13 Lot RP294J\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 2025-12-13 Lot HA586H\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses: MMR on 2025-10-14 (Priorix, S1-L3) and 2025-12-13 (M-M-R II, S1-L5), and varicella (Cacar air, Varivax) on the same two dates (S1-L4 and S1-L6, with lot numbers RR880K and HA586H). The two MMR lines and the two varicella lines have different dates, so they are separate doses, not duplicates; the duplicate check returned no pairs. No recalled doses were found (S2 is empty). I did not evaluate these doses against the schedule.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

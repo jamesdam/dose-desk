@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2634,
+      "noCache": 2634,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 301,
+      "text": 301,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "Both booklet dose lines name the same product, so I'll check the alias and compare the two dates."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01A1ignFrq97YowBsn2TbJZB",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"ROR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R6WyMn1AnpiTeKVun18Y2T",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    }
+  ]
+}

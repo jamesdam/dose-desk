@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 429,
-      "text": 429,
+      "total": 371,
+      "text": 371,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01HgmQv8PcU3AvPHVaxaMy5U",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
+      "toolCallId": "toolu_01DqBFbGub5EAafWX1jjL21u",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01XW93GKBRAdfEAmjD1XhxTn",
+      "toolCallId": "toolu_013SqeW7zkZiD6ZNfrsuPr3w",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"ROR Priorix\"}"
+      "input": "{\"text\": \"ROR Priorix; Varicelle Varivax\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01QcwgYpFXttUDg6hfBbrYug",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varicelle Varivax\"}"
+      "toolCallId": "toolu_01Kt87Gpzkjv49rc8RCnTyH7",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
     }
   ]
 }

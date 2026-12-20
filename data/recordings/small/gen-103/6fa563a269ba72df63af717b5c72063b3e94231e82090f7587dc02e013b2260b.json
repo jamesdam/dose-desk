@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3467,
+      "noCache": 3467,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 669,
+      "text": 669,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019tCzcS81SRnRVsMVjhTiy8",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 29/09/2025 Lot OZ068Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 27/01/2026 Lot OJ417Q\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 15/08/2026 Lot NE056S\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three MMR dose records, on lines 3, 4 and 5. Both products are approved aliases: Priorix and M-M-R II each cover measles, mumps and rubella. The three lines have different dates and lot numbers, and the duplicate check found no pairs, so each line is a separate dose. No recalled (S2) entries were available, so there are no leads. The last dose is dated 15/08/2026. I did not check it against today's date, so the nurse may want to confirm that date is correct.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

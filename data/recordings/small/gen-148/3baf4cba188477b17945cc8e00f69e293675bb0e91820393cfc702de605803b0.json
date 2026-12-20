@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3339,
+      "noCache": 3339,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 761,
+      "text": 761,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016Kwm8cDK8dh6HqL5HoVLSa",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CgQr8hfNEcBxrir8Jwnbuh",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Varicella second dose recorded 14 days after the first (15 Sep 2026 to 29 Sep 2026). This is shorter than the 4-week threshold in rule R2 and the 4-8 week minimum in R4. Patient age is not in the record, so the applicable threshold cannot be confirmed. Please check the dates and the interval.\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2579,
+      "noCache": 2579,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 217,
+      "text": 217,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NBssPLiNAQvwCQfomwXzZU",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicela Varivaks 17/09/2026 Lot XA614A\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3317,
+      "noCache": 3317,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 878,
+      "text": 878,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YLhp2n2pD5t6nTVZiNh7wK",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 18.12.2025 Lot PS755M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 27.01.2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 16.06.2026 Lot GG364O\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 16.06.2026 Lot QB274D\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records four vaccine doses: MMR Priorix on 18.12.2025 (L3), Varicella Varivax on 27.01.2026 (L4), MMR M-M-R II on 16.06.2026 (L5), and Varicella Varivax on 16.06.2026 (L6). All four are approved products and each line has its own date. The two MMR doses share antigens (measles, mumps, rubella) but have different dates, and the two varicella doses also have different dates, so none are flagged as possible duplicates. The grandmother's recollection (S2-L1) names a vaccine before a family trip but gives no product, date or dose, so it is not a recorded dose; it is listed only as a lead to follow up with the family and the clinic records.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

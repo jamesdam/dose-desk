@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2728,
+      "noCache": 2728,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 446,
+      "text": 446,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017x7UWPuJmBDvZhHSWek4Yt",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 22 Apr 2026 Lot CL887S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 20 Aug 2026 Lot IG394Z\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses, both measles-mumps-rubella (ROR) vaccines from approved products: Priorix on 22 Apr 2026 (lot CL887S) and M-M-R II on 20 Aug 2026 (lot IG394Z). They have different dates and lots, and the duplicate check found no likely duplicate pair. No recalled doses (S2) were provided, so there are no leads to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2909,
+      "noCache": 2909,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 777,
+      "text": 777,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Sm4svB7eNgYDgN2cqUcxC1",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 17/12/2025 Lot VK988K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 26/01/2026 Lot YZ090J\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 15/06/2026 Lot GT998M\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 15/06/2026 Lot VC587Z\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses, all approved products: Priorix (measles, mumps, rubella), VARIVAX (varicella) and M-M-R II (measles, mumps, rubella). Two doses are Varivax (lines 4 and 6) and two are MMR-type (lines 3 and 5). No possible duplicates were found. Lines 5 and 6 share the date 15/06/2026, but they are different products with different antigens, so they are separate doses. No recalled doses (S2) were provided, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

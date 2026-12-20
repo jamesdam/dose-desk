@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2868,
+      "noCache": 2868,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 521,
+      "text": 521,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SwDvZGUDwJPgV3a56N31eR",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 16 Jul 2026 Lot QB366W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 31 Jul 2026 Lot UJ164V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses. S1-L3: varicella (Varivax), 16 Jul 2026, lot QB366W. S1-L4: MMR (SRP, Priorix; measles, mumps, rubella), 31 Jul 2026, lot UJ164V. Both aliases resolved as approved. The two doses cover different antigens and have different dates, so they are not possible duplicates. No parent-recalled (S2) entries were present, so there are no leads. Line S1-L1 (patient name/ID, redacted) and S1-L2 (title) record no dose. I did not evaluate the schedule rules, since the question was only which doses are recorded.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

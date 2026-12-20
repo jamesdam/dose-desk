@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2639,
+      "noCache": 2639,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 379,
+      "text": 379,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012Tt2Mu2RWU4aQ8BjJJghMf",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product name \\\"ROR Prioriks\\\" did not resolve in the knowledge table, so its antigens and product are unconfirmed. The date 31/10/2026 should also be checked against the actual administration date.\"}"
+    }
+  ]
+}

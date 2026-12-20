@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3636,
+      "noCache": 3636,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 955,
+      "text": 955,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016kooGcEaYauejy62jvpgbo",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 1 Jan 2026 Lot BK042A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 1 Jan 2026 Lot NJ763Z\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 21 May 2026 Lot PE562V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded dose lines, S1-L3 to S1-L5. There are no recalled doses (S2 is not present), so there are no leads. S1-L3 (MMR, Priorix, 1 Jan 2026) and S1-L5 (MMR, MMR-II, 21 May 2026) share the measles, mumps and rubella antigens, but their dates do not share a reading, and the duplicate check returned no pairs, so they are recorded as separate doses. S1-L4 (Varicella, Varivax, 1 Jan 2026) is a separate antigen. The Priorix and Varivax aliases resolved as approved. The \\\"MMR-II\\\" alias resolved only as proposed (product M-M-R II), so the product identity for S1-L5 should be confirmed by a nurse. I did not evaluate the schedule against these doses, because the record only gives dates and no date of birth to check age thresholds against.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

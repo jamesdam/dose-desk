@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2832,
+      "noCache": 2832,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 528,
+      "text": 528,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WkGY1zLkQu9nskcJeUDEWw",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 31/07/2026 Lot GS770Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 15/08/2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses. S1-L3 is a varicella dose given with Varivax, which resolves to the approved product VARIVAX (varicella). S1-L4 is an MMR dose given with Priorix, which resolves to the approved product Priorix (measles, mumps, rubella). The two doses cover different antigens, so they are not possible duplicates. There are no S2 (parent recall) lines, so there are no leads to follow up. The dates are recorded as written (31/07/2026 and 15/08/2026); I did not check them against the schedule or today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

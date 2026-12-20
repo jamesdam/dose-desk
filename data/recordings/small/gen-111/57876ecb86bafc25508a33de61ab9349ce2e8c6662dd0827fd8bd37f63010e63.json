@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 401,
-      "text": 401,
+      "total": 295,
+      "text": 295,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01NVznR1zu3Jet4e364TCciC",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Varivaks\"}"
+      "toolCallId": "toolu_018584DTn6maPghdPhPuiKx7",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01VpCvjHHzCqjNxYqwfqraHf",
+      "toolCallId": "toolu_01CEgGTcakHk7UiQ1C4Xahqh",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GVLnx2oNTRgmVPe8c1tEj6",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivaks\"}"
     }
   ]
 }

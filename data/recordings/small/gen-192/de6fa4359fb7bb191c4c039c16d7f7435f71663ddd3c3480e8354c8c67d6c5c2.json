@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2898,
+      "noCache": 2898,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 537,
+      "text": 537,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PxRp56hVhtdtykjDQQpnFj",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivaks 23/09/2026 Lot XN423N\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose, S1-L3: Varicelle, Varivaks, dated 23/09/2026, lot XN423N. The knowledge table did not resolve the \\\"Varivaks\\\" alias, so I could not confirm its product or antigen from the table; the entry rests on the booklet's own wording. The date 23/09/2026 may be a future date or a transcription error, so I have logged a clarification request on S1-L3 to check the date and lot against the source. The S2 recollection (S2-L1) says a mother recalls an MMR dose given abroad. It is not a recorded dose, so it is a lead to follow up and not an entry. No possible duplicates were found, since there is only one booklet dose line.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

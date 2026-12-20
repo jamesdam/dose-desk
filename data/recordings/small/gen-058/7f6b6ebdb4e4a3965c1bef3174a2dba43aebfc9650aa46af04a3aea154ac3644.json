@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2579,
+      "noCache": 2579,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 526,
+      "text": 526,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The booklet has two varicella dose lines (S1-L3 and S1-L4) and no recalled doses from S2. I'll check the schedule rules and whether the two lines could be the same dose."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VYNPA9AYY1Vn7SzmdKSTTh",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PFfyBgGfCP7NSoVRaReBni",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    }
+  ]
+}

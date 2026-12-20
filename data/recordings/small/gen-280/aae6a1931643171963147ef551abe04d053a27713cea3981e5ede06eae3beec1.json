@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3321,
+      "noCache": 3321,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1144,
+      "text": 1144,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01JCKWqJ1qfuGxELnVGDj6s6",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 16/12/2025 Lot GX912S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 16/12/2025 Lot GX912S\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicelle Varivax 16/12/2025 Lot CE165B\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"ROR M-M-R II 05/05/2026 Lot LE435K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Line 1 is the patient header and line 2 is the title, so neither is a dose. Four lines record doses:\\n- S1-L3 and S1-L4 are identical: ROR Priorix, 16/12/2025, lot GX912S. Both map to the approved product Priorix (measles, mumps, rubella). They may be a double entry of one dose, or two doses given the same day from the same lot. Please check the booklet and the vaccination log.\\n- S1-L5: Varivax (varicella), 16/12/2025, lot CE165B. Approved product VARIVAX.\\n- S1-L6: M-M-R II (measles, mumps, rubella), 05/05/2026, lot LE435K. Approved product M-M-R II. This is a different date and lot from the Priorix doses. I did not check it against today's date, so please confirm 05/05/2026 is not a future date.\\nNo S2 (parent recall) lines were present, so there are no leads. I did not run the schedule evaluation, so this record makes no judgement on whether the doses meet the schedule.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

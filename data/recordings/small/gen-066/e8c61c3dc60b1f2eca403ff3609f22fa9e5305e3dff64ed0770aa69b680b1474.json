@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2623,
+      "noCache": 2623,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 511,
+      "text": 511,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VWnzAbfCaCM8sbK5esyHJJ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 2026-07-13 Lot WB858B\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 2026-07-28\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded vaccine doses. Line 3 is Varivax (approved alias, product VARIVAX), antigen varicella, dated 2026-07-13, lot WB858B. Line 4 is Priorix (approved alias, product Priorix), antigens measles, mumps and rubella, dated 2026-07-28. The two doses cover different antigens, so they cannot be the same dose. No parent-recalled (S2) lines exist, so there are no leads. Lines 1 and 2 are the header and contain no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

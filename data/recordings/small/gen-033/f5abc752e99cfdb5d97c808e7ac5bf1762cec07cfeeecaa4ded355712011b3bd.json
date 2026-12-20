@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2808,
+      "noCache": 2808,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 541,
+      "text": 541,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TmpHFWreoz1nUUhh19PacE",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 14.06.2026 Lot AH191T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 14.06.2026 Lot BS186K\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two doses, both dated 14.06.2026: MMR Priorix (measles, mumps, rubella; approved alias) and Varivax (varicella; approved alias). They share no antigen, so they are not possible duplicates. The father's recall (S2-L1) of a chickenpox vaccine given abroad is not a recorded dose. It is a lead to follow up, since it could be a separate varicella dose not in the booklet, and it is not in S1.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

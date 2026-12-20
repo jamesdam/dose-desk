@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3427,
+      "noCache": 3427,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 684,
+      "text": 684,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012akny29xhSrmnbVHb5nubG",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 1 Jan 2026 Lot XO855A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 1 Jan 2026 Lot ZG466T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP MMR-II 21 May 2026 Lot RW882S\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three doses: Priorix (measles, mumps, rubella) on 1 Jan 2026, Varivax (varicella) on 1 Jan 2026, and MMR-II (measles, mumps, rubella) on 21 May 2026. Priorix and Varivax share a date but have no shared antigen, so they are not flagged as possible duplicates. The MMR-II alias resolves only to a proposed status (M-M-R II, not approved), so I asked for clarification on S1-L5. Its antigens overlap Priorix, but the dates differ, so no duplicate pair was found. The grandmother's recollection (S2-L1) is not a recorded dose; it is listed as a lead to follow up on which vaccine was given and when.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2924,
+      "noCache": 2924,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 650,
+      "text": 650,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01C8P2NeAuBtrz2wdH1miVxm",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2025-12-16 Lot QW929L\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 2025-12-16 Lot CE821E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 2026-05-05 Lot LO533T\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses, S1-L3 to S1-L5. Lines L1 and L2 are the header and carry no dose. All three product aliases resolved as approved: Priorix to Priorix (measles, mumps, rubella), Varivax to VARIVAX (varicella), and M-M-R II to M-M-R II (measles, mumps, rubella). S1-L3 and S1-L5 are both MMR products but are dated 2025-12-16 and 2026-05-05, so they are separate doses rather than the same one, and the duplicate check found no possible duplicates. No recalled (S2) entries exist, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

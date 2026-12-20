@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 424,
-      "text": 424,
+      "total": 517,
+      "text": 517,
       "reasoning": 0
     }
   },
@@ -19,27 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01ARPeNih1NtixWL3LrSKRpq",
+      "toolCallId": "toolu_01T3dx7cM8wQYJS5sYiuipWQ",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01DaFdCt8K7A9ogdBFb2Zsjf",
+      "toolCallId": "toolu_016gn7kfwjU5qzJvGb2zyjhu",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varicelle Varivax\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01PUhKiSnM5L3DpKygQ7AiNV",
+      "toolCallId": "toolu_01CMdjHjboMiEdCTnmEfcJFZ",
       "toolName": "findPossibleDuplicates",
       "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_017x1sBZ9bo5q8mQq9AgD9TN",
-      "toolName": "evaluateSchedule",
-      "input": "{}"
     }
   ]
 }

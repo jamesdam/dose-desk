@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2903,
+      "noCache": 2903,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 818,
+      "text": 818,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0148pdaoUazfsYVEGDZd5uTM",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivax 16/07/2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 31/07/2026 Lot TW406A\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two vaccine doses. S1-L3 is varicella (Varivax, approved alias, product VARIVAX), dated 16/07/2026. S1-L4 is MMR (SRP) given as Priorix, approved alias, antigens measles, mumps and rubella, dated 31/07/2026, lot TW406A. S1-L1 and S1-L2 are the header and title, not doses. The parent recall (S2-L1) says a chickenpox vaccine may have been given abroad. It is not a recorded dose, so it is listed as a lead to follow up, not an entry. The recalled dose does not match either booklet line in any way that shows it is the same dose; it is unverified. No possible duplicates: the two recorded doses share no antigen.\"}"
+    }
+  ]
+}

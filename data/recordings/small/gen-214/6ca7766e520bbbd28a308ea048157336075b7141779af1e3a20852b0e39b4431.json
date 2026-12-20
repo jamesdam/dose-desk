@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 387,
-      "text": 387,
+      "total": 385,
+      "text": 385,
       "reasoning": 0
     }
   },
@@ -19,21 +19,15 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_012zF3oS9Sy46bCGc2b78GmB",
+      "toolCallId": "toolu_01Y5vG2JgCGNdDmGjPy8yekL",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varivax\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01ErEsdzakj86WdJXoBEQE9K",
+      "toolCallId": "toolu_01BvZcJzFeTStXzYos3Y8SqY",
       "toolName": "compareEvidence",
       "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01AsMSKLC5Df3mvaqwkK1qds",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
     }
   ]
 }

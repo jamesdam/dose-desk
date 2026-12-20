@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 359,
-      "text": 359,
+      "total": 421,
+      "text": 421,
       "reasoning": 0
     }
   },
@@ -19,13 +19,25 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01NUGVcY3gXPPQpcNZq3bSX5",
+      "toolCallId": "toolu_01UUo6wAXos7BcVE2XbJMkyD",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Mu2GvQiwjBWDYjHMTsuTEG",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S2\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01C5zP3Xok4mT9BijLf2HmjE",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01BRgZJv3NoDA5QBkRNThric",
+      "toolCallId": "toolu_01GJMzAfwTQmY7sZ2bxfCdZP",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"Varicella Varivax\"}"
     }

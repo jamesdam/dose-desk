@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3665,
+      "noCache": 3665,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 727,
+      "text": 727,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01BcPf8PNVu1PtHy3MVVVehP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 14 Oct 2026 Lot XH639R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 28 Oct 2026 Lot QV798E (Centro de Salud Norte)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) records two doses of Priorix, an approved MMR product (measles, mumps, rubella): one on 14 Oct 2026 (S1-L3, lot XH639R) and one on 28 Oct 2026 (S1-L4, lot QV798E, Centro de Salud Norte). They are 14 days apart. They share an antigen, but the duplicate check found no possible duplicate, since they are separate dates with different lot numbers. I flagged S1-L4 for clarification because the 14-day interval is shorter than the 4-week threshold in rule R2. I did not confirm that R2 governs MMR intervals, so this is a question for a person, not a verdict. The mother's recall (S2-L1) of an additional MMR dose abroad is not a recorded dose. It is listed as a lead to follow up and is not an entry. Lines S1-L1 and S1-L2 are header and identification lines with no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

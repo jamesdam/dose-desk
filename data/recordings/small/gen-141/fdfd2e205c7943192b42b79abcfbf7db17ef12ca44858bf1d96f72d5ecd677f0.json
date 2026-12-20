@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3103,
+      "noCache": 3103,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 896,
+      "text": 896,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017Ph7HFfxKUPd1t4tyC3R9K",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 22.09.2025 Lot RI200W\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR M-M-R II 20.01.2026 Lot MV263W\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR Priorix 08.08.2026 Lot DF202V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three measles-mumps-rubella (ROR) doses, each on a separate date: 22.09.2025 (Priorix), 20.01.2026 (M-M-R II) and 08.08.2026 (Priorix). Both products resolve to approved aliases with measles, mumps and rubella antigens. The three lines have different dates and lot numbers, and none were flagged as possible duplicates. Lines S1-L1 (patient identifier, redacted) and S1-L2 (title) are not doses. The grandmother's recollection (S2-L1) is not a recorded dose; it is listed as a lead to follow up, since it names no vaccine or date. The 08.08.2026 date is later than the other two; check it against the actual administration date, since I could not confirm today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 501,
-      "text": 501,
+      "total": 636,
+      "text": 636,
       "reasoning": 0
     }
   },
@@ -19,27 +19,33 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0188ujJ7SdMtog9mmtXBfXop",
-      "toolName": "getPatientRecords",
-      "input": "{}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01TrG6XSgLgKseRwUuyW6KTN",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_01Vh2xJLQ2VEuvfLQUQzY9zQ",
+      "toolCallId": "toolu_0136RarVxKbu3mxuTjAzv5Zd",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01JC79N6PwzYYmBxnvJ2u3bn",
+      "toolCallId": "toolu_01ELroSxzhosQAZgiWxwzPt4",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0121B3VTUjPfatyjWtwR2oBA",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AHiumuVhqP9n67NKCUoeAY",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GNdRhBjWbWJQXvfcmtL4Mx",
+      "toolName": "getPatientRecords",
+      "input": "{}"
     }
   ]
 }

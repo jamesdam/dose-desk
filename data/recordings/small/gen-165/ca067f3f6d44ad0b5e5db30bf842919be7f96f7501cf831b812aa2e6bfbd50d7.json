@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3408,
+      "noCache": 3408,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 753,
+      "text": 753,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FEbK93tXYq2pL7EcgsTr5n",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L4\", \"reason\": \"Second MMR (Priorix) dose recorded 14 days after the first (S1-L3, 14 Oct 2026). Schedule rule R2 lists a 4-week threshold; the interval is shorter. Please confirm whether both doses were given and whether the interval is acceptable.\"}"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2622,
+      "noCache": 2622,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 355,
+      "text": 355,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01EE2fJJwyCEghHMgnn5C94P",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Priorix 24.04.2026\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01T1WvdxfMY24PFdM9dBRRSZ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP M-M-R II 22.08.2026 Lot FH136C\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01PWsPpNxy7dETM4ehCARWpB",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\"]}"
+    }
+  ]
+}

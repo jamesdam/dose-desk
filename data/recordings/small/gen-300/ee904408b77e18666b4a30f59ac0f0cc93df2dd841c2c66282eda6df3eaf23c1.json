@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2925,
+      "noCache": 2925,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 630,
+      "text": 630,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XLyPjiX59PM6RiVvLtwp5E",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29/09/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 27/01/2026 Lot YS175J\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP Priorix 15/08/2026 Lot OP287Q\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three MMR (sarampi\\u00f3n, paperas, rub\\u00e9ola) doses, all with approved products: Priorix on 29/09/2025 (S1-L3), M-M-R II on 27/01/2026 (S1-L4, lot YS175J), and Priorix on 15/08/2026 (S1-L5, lot OP287Q). Each is a separate dose and the pairwise check found no possible duplicates. No parent recall (S2) was provided, so there are no leads. Note that the S1-L5 date (15/08/2026) is later than the other two; please confirm it against the actual administration date, since it may be a recording error.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2632,
+      "noCache": 2632,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 565,
+      "text": 565,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01LWugJQbP7i9Nr4ZdLZsrZt",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16.06.2026 Lot HS174H\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 16.06.2026 Lot IS219P\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four lines. Lines 1 and 2 are the patient header and the record title. Two lines record vaccine doses, both dated 16.06.2026. Line 3 is MMR Priorix, an approved alias for Priorix, covering measles, mumps and rubella. Line 4 is Varicella Varivax, an approved alias for VARIVAX, covering varicella. The two doses cover different antigens, so they are not possible duplicates. There are no recalled (S2) doses to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

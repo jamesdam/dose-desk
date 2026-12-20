@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2956,
+      "noCache": 2956,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 841,
+      "text": 841,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AAFhAqvZomyVQCn1i6bfrn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 19.12.2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 28.01.2026 Lot EF914A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 17.06.2026 Lot DO028U\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 17.06.2026 Lot RR104D\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded vaccine doses: ROR Priorix (measles, mumps, rubella) on 19.12.2025, Varivax (varicella) on 28.01.2026, M-M-R II (measles, mumps, rubella) on 17.06.2026, and a second Varivax on 17.06.2026. Priorix and M-M-R II are both approved aliases for measles, mumps and rubella products; Varivax is an approved alias for the varicella product. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. No pairs were flagged as possible duplicates: the two lines dated 17.06.2026 have different products with no shared antigen, and the two ROR doses fall on different dates. I did not evaluate the schedule rules.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

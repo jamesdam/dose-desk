@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3647,
+      "noCache": 3647,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 762,
+      "text": 762,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TN1uWuab36PM71W3WpG3i4",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicelle Varivax 16 Sep 2026 Lot IR434N\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 30 Sep 2026 Lot YE924T (Praxis am Markt)\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (alias resolved to product VARIVAX, antigen varicella): 16 Sep 2026, lot IR434N (S1-L3), and 30 Sep 2026, lot YE924T, given at Praxis am Markt (S1-L4). They are 14 days apart with different lots, so they are two separate doses, not duplicates. No recalled doses were available (S2 is empty). The interval of 14 days is shorter than the 4-week threshold in approved rule R2. The rule's text does not say which antigen it covers, so I could not confirm that it applies to varicella. I logged S1-L4 for a person to check the interval against the applicable schedule. I did not decide whether the interval is valid. I also did not check the 2026 dates against today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2967,
+      "noCache": 2967,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 776,
+      "text": 776,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01UAHyFZct3SfJKeE8YnKNWG",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 18.12.2025 Lot KW439I\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicela Varivax 27.01.2026\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP M-M-R II 16.06.2026 Lot UR925C\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicela Varivax 16.06.2026 Lot RK492V\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has six lines. Lines 1 and 2 are the patient header and title, so they record no dose. Lines 3 to 6 each record one vaccine dose, and all four are entries. Priorix (L3) and M-M-R II (L5) are both approved measles-mumps-rubella products, but they carry different dates (18.12.2025 and 16.06.2026), so they are not treated as the same dose. The two varicella Varivax lines (L4 on 27.01.2026 and L6 on 16.06.2026) have different dates, so they are also separate doses. The duplicate check found no pairs. No S2 recall lines are present, so there are no leads. No clarification or escalation was needed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

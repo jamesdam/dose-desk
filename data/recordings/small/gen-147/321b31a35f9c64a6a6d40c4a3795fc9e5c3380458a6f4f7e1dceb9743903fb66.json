@@ -1,0 +1,45 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2946,
+      "noCache": 2946,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 593,
+      "text": 593,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019UQNuMHCMmXaACQCp3VZ5i",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\", \"S1-L7\"]}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01SPf7okdEhS2Lr8d9BoHsvZ",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ACyYyvkhKS6Kizs7S6zMVg",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01AwEoUTALt7F6SzXZLc3avW",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varivax\"}"
+    }
+  ]
+}

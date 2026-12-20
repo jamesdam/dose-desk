@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3664,
+      "noCache": 3664,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 896,
+      "text": 896,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01KemXGY3Snehagkq6uJxHz7",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 10 Oct 2026 Lot MW544T\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 24 Oct 2026 Lot SF854K (Clinique des Lilas)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two MMR doses, both Priorix (approved alias, measles/mumps/rubella): S1-L3 on 10 Oct 2026 (Lot MW544T) and S1-L4 on 24 Oct 2026 (Lot SF854K, Clinique des Lilas). They have different lot numbers and dates 14 days apart, and the duplicate check found no possible duplicate, so both are kept as separate doses. S1-L4 was flagged for clarification because the interval of 14 days is shorter than the 4-week threshold in approved rule R2. The rule's record gives only the threshold, not the vaccine it governs, so applying it to MMR is my inference and should be confirmed. S2-L1 is a parent's recollection of an MMR dose abroad. It is not a recorded dose, so it is listed as a lead to follow up and has no entry. Its date, lot and provider are unknown, and it may or may not match either booklet dose.\"}"
+    }
+  ]
+}

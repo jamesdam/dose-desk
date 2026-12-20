@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 486,
-      "text": 486,
+      "total": 339,
+      "text": 339,
       "reasoning": 0
     }
   },
@@ -19,27 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_0179HPpLP3AmSKh9ePLgrTcg",
+      "toolCallId": "toolu_01DtSaxzy1js3gLmRJBqr2rF",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_016rG82FGPpqwpSkwnrQk2ua",
+      "toolCallId": "toolu_01518Ywsb7JZU5dry2Da9anG",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01YMFYFeoPcJXqTkNCAr61LA",
+      "toolCallId": "toolu_01UQr7WJxbYHPnN2ge2ywSkY",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"ROR M-M-R II\"}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_013wiBEoigfyveJwy1VFGURi",
-      "toolName": "evaluateSchedule",
-      "input": "{}"
     }
   ]
 }

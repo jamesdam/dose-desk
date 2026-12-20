@@ -1,0 +1,31 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2650,
+      "noCache": 2650,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 228,
+      "text": 228,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias lookup returned nothing for the full line. I'll try the product name alone."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01F9dzoCRbkvr3bQ7vty4YEd",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Prioriks\"}"
+    }
+  ]
+}

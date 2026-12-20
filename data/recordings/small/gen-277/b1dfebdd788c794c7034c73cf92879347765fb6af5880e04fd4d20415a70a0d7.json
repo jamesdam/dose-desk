@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2548,
+      "noCache": 2548,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 601,
+      "text": 601,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012egg854gyWAgdy3DbyQqvs",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 24/10/2026 Lot MD101P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP Priorix 24/10/2026 Lot MD101P\"}], \"leads\": [], \"narrative\": \"The booklet records two identical measles-mumps-rubella doses (Priorix, approved alias, antigens: measles, mumps, rubella), both dated 24/10/2026 with lot MD101P. Lines S1-L3 and S1-L4 may be the same dose entered twice, so I have listed them as a possible duplicate for the nurse to confirm. I did not treat them as two doses. The date is 2026; please check it against today's date, since a future date would also need correction. No parent-recalled (S2) entries are present.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

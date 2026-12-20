@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3221,
+      "noCache": 3221,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 853,
+      "text": 853,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01QBhVt61w368kGDfiWk2Y6x",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 2025-12-31 Lot GP737E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 2025-12-31 Lot XJ346M\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 2026-05-20 Lot HS767N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three dose lines: S1-L3 (Priorix, measles/mumps/rubella, 2025-12-31, lot GP737E), S1-L4 (Varivax, varicella, 2025-12-31, lot XJ346M) and S1-L5 (M-M-R II, measles/mumps/rubella, 2026-05-20, lot HS767N). S1-L1 and S1-L2 are header lines and record no dose. Both product aliases resolved as approved. S1-L3 and S1-L5 both contain measles/mumps/rubella, but they have different dates and lots and were not flagged as possible duplicates. S2 is empty, so there are no recalled doses to follow up.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

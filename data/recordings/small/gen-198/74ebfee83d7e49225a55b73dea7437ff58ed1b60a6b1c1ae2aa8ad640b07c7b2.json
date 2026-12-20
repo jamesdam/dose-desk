@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2557,
+      "noCache": 2557,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 197,
+      "text": 197,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ATaPTzu8J4JkSdTXbxfoQ1",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Cacar air Varivaks 26/09/2026 Lot MF775N\"}"
+    }
+  ]
+}

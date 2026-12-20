@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3274,
+      "noCache": 3274,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 855,
+      "text": 855,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HPSDKS1wTVW48Uoy85czJ9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 17/10/2025 Lot OF023Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 17/10/2025 Lot OF023Y\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 17/10/2025 Lot IL498I\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 16/12/2025 Lot FC329X\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varicella Varivax 16/12/2025 Lot HS946R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five dose lines, S1-L3 to S1-L7, each with a product, date and lot. S1-L1 and S1-L2 are the patient header and title, so they are not doses. There is no S2 recall, so there are no leads.\\n\\nS1-L3 and S1-L4 are identical: MMR Priorix, 17/10/2025, Lot OF023Y. They share a product, antigen and date, so they may be a double entry of one dose. Both are kept here as written, and the nurse should confirm whether one was recorded in error. The other three doses (S1-L5, S1-L6 and S1-L7) have different dates or products and show no duplication.\\n\\nI did not apply schedule verdicts. The schedule tool returned threshold wording only, and I did not check these doses against it.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

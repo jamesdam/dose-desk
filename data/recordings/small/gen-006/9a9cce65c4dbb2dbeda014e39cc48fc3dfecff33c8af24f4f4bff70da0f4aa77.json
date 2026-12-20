@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 345,
-      "text": 345,
+      "total": 457,
+      "text": 457,
       "reasoning": 0
     }
   },
@@ -19,15 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_011Bf9pb8VxnngZod3Cx1rFn",
+      "toolCallId": "toolu_01W9RHpUYHo7nmgKscA5aqjM",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_011WQYLHJmdNbzZsFm9Fn7Ya",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix; Varicella Varivax\"}"
+      "toolCallId": "toolu_01BGtKJ8eW6TXD2EF1Ycs6Qn",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01CkTZJnrpW7iJac7ngBpwkj",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3140,
+      "noCache": 3140,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 838,
+      "text": 838,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_019F9KrubWF1JwUymMwutybQ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 29/09/2025 Lot RH476E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 27/01/2026 Lot NY551C\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP Priorix 15/08/2026 Lot WI636O\"}], \"leads\": [], \"narrative\": \"Three booklet entries record MMR-family (SRP) doses. Priorix and M-M-R II are approved aliases, each covering measles, mumps and rubella. No possible duplicates were found: the three lines have different dates and lot numbers. The dates are about four months apart (29/09/2025 and 27/01/2026) and about six and a half months apart (27/01/2026 and 15/08/2026). No recalled (S2) doses were provided, so there are no leads. The record has no date of birth, so I could not apply the age-based schedule rules and give no schedule verdict. The 15/08/2026 date may be later than the current date; a nurse should confirm it against the actual administration date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

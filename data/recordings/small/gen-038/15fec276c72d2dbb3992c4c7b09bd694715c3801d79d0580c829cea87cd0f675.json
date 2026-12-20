@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2845,
+      "noCache": 2845,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 242,
+      "text": 242,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ND2wiVfw2parggbWacEfqj",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix; MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Nxw7H85TAWHiYKV5p32fdT",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

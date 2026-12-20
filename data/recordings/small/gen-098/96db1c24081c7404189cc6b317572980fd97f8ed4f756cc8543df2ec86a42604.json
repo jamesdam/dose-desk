@@ -1,0 +1,31 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2529,
+      "noCache": 2529,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 257,
+      "text": 257,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias lookup came back empty for the bare product name, so I'll retry with the full booklet line."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01VenXhvzFCZXZj6fTNydYNi",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP Prioriks 14/10/2026 Lot WT562H\"}"
+    }
+  ]
+}

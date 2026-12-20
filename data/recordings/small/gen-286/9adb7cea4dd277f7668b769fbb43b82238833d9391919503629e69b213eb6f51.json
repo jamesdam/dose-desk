@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2887,
+      "noCache": 2887,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 642,
+      "text": 642,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01YLrvuSLSzihaewALZXEAEj",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Prioriks 23/10/2026 Lot EL757V\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, \\\"ROR Prioriks\\\" dated 23/10/2026, lot EL757V. The product name \\\"Prioriks\\\" did not resolve in the knowledge table, so I could not confirm its product or antigens. It looks like a misspelling of Priorix, an MMR vaccine, but this is unconfirmed. The date 23/10/2026 may also be mistyped or in the future. I logged a clarification request on S1-L3 for both points. The S2 recollection (S2-L1) of an MMR dose at a clinic abroad is not a recorded dose, so it is a lead to follow up and not an entry. No possible duplicates were identified, since only one booklet dose is recorded. The schedule was not evaluated because the product and date are unconfirmed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

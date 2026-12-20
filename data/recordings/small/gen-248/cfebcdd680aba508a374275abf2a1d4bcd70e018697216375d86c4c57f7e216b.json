@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2671,
+      "noCache": 2671,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 722,
+      "text": 722,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018JAY5NoWWbx8KN1e3HEiZL",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 28.09.2026 Lot NV764M\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet (S1) has one recorded dose: S1-L3, a varicella dose of Varivax (approved alias, product VARIVAX, antigen varicella), dated 28.09.2026, lot NV764M. S1-L1 (name/ID, redacted) and S1-L2 (title \\\"Impfpass\\\") are not doses. S2-L1 is a parent's recollection of an MMR dose given abroad; it is not a recorded dose and is listed as a lead to follow up (obtain the foreign clinic record). No possible duplicates were found, since the recalled MMR dose has no booklet counterpart. The date 28.09.2026 is in the future relative to typical record dates in some contexts; I did not verify today's date, so the nurse should confirm this date is correct against the physical booklet.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

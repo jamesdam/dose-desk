@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2986,
+      "noCache": 2986,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 695,
+      "text": 695,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01N9yE7UPim9gPx8UbVQiaHr",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 16.10.2025 Lot WB063C\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 16.10.2025 Lot EY223R\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR M-M-R II 15.12.2025 Lot FU632C\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicelle Varivax 15.12.2025 Lot CF720X\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses, all with approved product aliases. Priorix (L3) and M-M-R II (L5) are both measles, mumps and rubella products, dated 16.10.2025 and 15.12.2025. Varivax (L4 and L6) is varicella, dated 16.10.2025 and 15.12.2025. The duplicate check found no pairs. The two ROR doses have different dates and lot numbers, and the two varicella doses also differ, so none are flagged as possibly the same dose. No parent-recalled (S2) entries exist, so there are no leads.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -68,8 +68,8 @@ test('cases by clinic and status, with the status rule tagged as an assumption, 
   expect(within(table).getAllByRole('row')).toHaveLength(1 + 20 + 1);
   expect(region.textContent).toContain('Assumption:');
   const settled = region.querySelector('[data-path="totals.settled.count"]')!.closest('details')!;
-  expect(settled.querySelector('summary')!.textContent).toContain('81');
-  expect(within(settled).getAllByRole('listitem')).toHaveLength(81);
+  expect(settled.querySelector('summary')!.textContent).toContain('125');
+  expect(within(settled).getAllByRole('listitem')).toHaveLength(125);
 });
 
 test('why cases are held, ranked as served, and the record problems, unranked, with their caveat', () => {
@@ -78,8 +78,8 @@ test('why cases are held, ranked as served, and the record problems, unranked, w
   const reasons = within(held)
     .getAllByRole('listitem')
     .filter((item) => item.parentElement?.closest('section') === held && !item.closest('details'));
-  expect(reasons.map((item) => item.querySelector('summary [data-path$=".count"]')!.textContent)).toEqual(['60', '60', '30', '30', '27', '10', '9', '9']);
-  expect(reasons[0]!.textContent).toContain('Date not read');
+  expect(reasons.map((item) => item.querySelector('summary [data-path$=".count"]')!.textContent)).toEqual(['60', '34', '30', '30', '14', '13', '10']);
+  expect(reasons[0]!.textContent).toContain('Possible same dose, for a person to confirm');
   const problems = getByRole('region', { name: 'Record problems' });
   expect(problems.textContent).toContain('A case can have several; not all hold a case.');
   expect(problems.textContent).toContain('Missing lot number');
@@ -99,7 +99,7 @@ test('time: each assumption and the total are tagged illustrative', () => {
   const time = getByRole('region', { name: 'Estimated nurse time' });
   expect(within(time).getAllByText('Assumption, illustrative')).toHaveLength(3);
   expect(time.textContent).toContain('Illustrative: built from the assumptions above');
-  expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(81 * 5 + 159 * 20 + 60 * 30));
+  expect(time.querySelector('[data-path="time.total.minutes"]')!.textContent).toBe(String(125 * 5 + 175 * 20 + 0 * 30));
 });
 
 // Spec 013 check 4: a case id on the operations view opens that case's screen.

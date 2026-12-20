@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3378,
+      "noCache": 3378,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 994,
+      "text": 994,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016GtXRSuoeHys6n9eaJgVuK",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/10/2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 15/10/2025 Lot QG356U\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 15/10/2025 Lot LB960I\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 14/12/2025 Lot NT353F\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varicella Varivax 14/12/2025 Lot HK538L\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five lines that record a vaccine dose: two MMR doses (Priorix on 15/10/2025, M-M-R II on 14/12/2025) and two Varicella (Varivax) doses (15/10/2025 and 14/12/2025). Lines S1-L1 and S1-L2 are the name/ID header and title, not doses. All products resolved to approved aliases with the expected antigens. S1-L3 and S1-L4 are the same Priorix dose on 15/10/2025 written twice: L4 adds the lot number, L3 does not, so they are listed as a possible duplicate. The Varivax dose on 15/10/2025 shares a date with that MMR dose but not an antigen, so it is not a duplicate. No recalled (S2) entries exist, so there are no leads. I did not run the schedule evaluation, so no verdict on schedule compliance is given.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

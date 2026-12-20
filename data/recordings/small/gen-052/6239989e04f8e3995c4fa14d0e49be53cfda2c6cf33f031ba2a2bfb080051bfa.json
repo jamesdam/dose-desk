@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 600,
-      "text": 600,
+      "total": 475,
+      "text": 475,
       "reasoning": 0
     }
   },
@@ -19,21 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01LWqcvUiNULEyMp6j586uqp",
+      "toolCallId": "toolu_01Lrb2TB3VKv8xHGS2Txze4Q",
       "toolName": "readBooklet",
-      "input": "{\"source\": \"S2\"}"
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01REdkVNVKoxAu7LphgETZep",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\", \"S1-L6\"]}"
-    },
-    {
-      "type": "tool-call",
-      "toolCallId": "toolu_012dra55iSfWY6LERfXBAvnE",
+      "toolCallId": "toolu_01QWFcsaywjBj8qFkCeE1HdJ",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"SRP Priorix; Varicela Varivax; SRP M-M-R II\"}"
+      "input": "{\"text\": \"SRP Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GW3wj3M9SkAkP32QJ9DLWY",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varicela Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Q2AkrgkSF8c9gcZmmC2hVF",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP M-M-R II\"}"
     }
   ]
 }

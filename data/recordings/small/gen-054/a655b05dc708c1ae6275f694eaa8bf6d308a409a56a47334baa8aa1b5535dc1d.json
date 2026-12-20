@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2943,
+      "noCache": 2943,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 914,
+      "text": 914,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014m8NQv2YjYB8gg4xdBZVti",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 28 Dec 2025 Lot WZ571S\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 28 Dec 2025 Lot PF067D\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 17 May 2026\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three recorded doses, one per line: S1-L3 MMR (Priorix, measles/mumps/rubella, 28 Dec 2025, lot WZ571S), S1-L4 varicella (Varivax, 28 Dec 2025, lot PF067D), and S1-L5 MMR (MMR-II, 17 May 2026). There are no S2 recalled doses, so no leads. S1-L3 and S1-L5 are both MMR, but they are dated five months apart with different products, so they are not treated as the same dose; the duplicate check found no possible duplicates. The alias \\\"MMR-II\\\" resolved to the product M-M-R II with status \\\"proposed\\\" rather than \\\"approved\\\", so the product name on S1-L5 should be confirmed against the approved product list. Line S1-L1 and S1-L2 are a header and a title, with no dose recorded.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

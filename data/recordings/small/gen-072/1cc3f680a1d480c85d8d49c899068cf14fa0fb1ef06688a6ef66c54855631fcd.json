@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2740,
+      "noCache": 2740,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 500,
+      "text": 500,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ACdnBEvUced16YMJA6XGtm",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varicela Varivaks 30/09/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one vaccine dose line, S1-L3: \\\"Varicela Varivaks 30/09/2026\\\". The product alias \\\"Varivaks\\\" did not resolve in the knowledge table, so I could not confirm its product or antigens, and the entry is recorded as written. I flagged S1-L3 for clarification. The date 30/09/2026 should also be checked, since it may be a future date. S2-L1 is a parent's recollection, not a recorded dose, so it is listed as a lead to follow up and not as an entry. No possible duplicate pairs were found, since there is only one booklet dose. The schedule rules were not evaluated.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

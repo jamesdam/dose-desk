@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2465,
+      "noCache": 2465,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 558,
+      "text": 558,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HUDEh2AYyvJwXCPpK9wDhS",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2026-10-17 Lot XL582K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three lines. S1-L1 is the patient's name and ID (redacted), and S1-L2 is the title \\\"Cartilla de vacunaci\\u00f3n\\\". Neither records a dose. S1-L3 records one dose: \\\"SRP Priorix\\\", which resolves to Priorix (measles, mumps, rubella), dated 2026-10-17, lot XL582K. No S2 recall was present, so there are no leads. There is only one dose, so no possible duplicates. The date is recorded as written and I did not check it against today's date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

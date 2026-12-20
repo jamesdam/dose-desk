@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3303,
+      "noCache": 3303,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 273,
+      "text": 273,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01U8oXbktVWmgySdWYTmgpTS",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Priorix; Varivax\"}"
+    }
+  ]
+}

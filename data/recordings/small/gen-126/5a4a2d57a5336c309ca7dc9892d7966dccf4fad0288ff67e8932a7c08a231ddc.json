@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3264,
+      "noCache": 3264,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 981,
+      "text": 981,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01MfnEGve4gs1kgFNpiHzksG",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 16 Dec 2025 Lot SS202E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 16 Dec 2025 Lot ER159W\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 5 May 2026 Lot NA933R\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet records three doses: MMR Priorix on 16 Dec 2025, Varicella Varivax on 16 Dec 2025, and MMR MMR-II on 5 May 2026. Priorix and Varivax resolve to approved products. The MMR-II alias is only proposed in the knowledge table (product M-M-R II, measles, mumps, rubella), so that product identification is provisional. The two MMR doses are five months apart on different dates, and the duplicate check found no pairs. The grandmother's recall (S2-L1) is not a recorded dose; it is a lead to follow up, since it gives no vaccine name or date.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

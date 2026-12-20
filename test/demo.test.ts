@@ -54,12 +54,12 @@ test("scene 2 prints hard-01's question and each reading's interval and outcome,
 test('scene 3 prints the counts before and after the simulated approval, the cases moved, why cases are held and the time', () => {
   const ops = scene(3);
   expect(ops).toContain('20 clinics, 1 Nov 2026 to 30 Nov 2026');
-  expect(ops).toContain('Before approval: ✓ Settled 81, ? Needs review 159, ↑ Escalated 60');
+  expect(ops).toContain('Before approval: ✓ Settled 125, ? Needs review 175, ↑ Escalated 0');
   expect(ops).toContain('  Product name awaiting approval: alias:MMR-II: 30');
-  expect(ops).toContain('  Date not read (escalated): 60');
-  expect(ops).toContain('Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 5385 minutes in all');
+  expect(ops).toContain('  Possible same dose, for a person to confirm: 60');
+  expect(ops).toContain('Time, an assumption: ✓ Settled 5, ? Needs review 20, ↑ Escalated 30 minutes a case; 4125 minutes in all');
   expect(ops).toContain('Simulated approval by the medical lead: alias:MMR-II');
-  expect(ops).toContain('After approval: ✓ Settled 111, ? Needs review 129, ↑ Escalated 60; 4935 minutes in all, from the same assumption');
+  expect(ops).toContain('After approval: ✓ Settled 155, ? Needs review 145, ↑ Escalated 0; 3675 minutes in all, from the same assumption');
   expect(ops).toContain('30 cases moved, ? Needs review → ✓ Settled:');
 });
 

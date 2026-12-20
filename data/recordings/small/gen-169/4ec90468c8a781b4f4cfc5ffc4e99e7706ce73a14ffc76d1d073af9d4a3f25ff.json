@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2837,
+      "noCache": 2837,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 571,
+      "text": 571,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015LgPWuptvsRUjd3EvcaWzW",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"SRP Priorix 2025-09-28 Lot OP454P\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"SRP M-M-R II 2026-01-26 Lot KH041H\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"SRP Priorix 2026-08-14 Lot LX583N\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three measles-mumps-rubella doses: Priorix on 2025-09-28 (lot OP454P), M-M-R II on 2026-01-26 (lot KH041H), and Priorix on 2026-08-14 (lot LX583N). Both products are approved aliases for measles, mumps and rubella. The duplicate check found no pairs, since the three doses fall on different dates. There are no parent-recalled (S2) lines, so there are no leads to follow up. The patient name and ID are redacted in the record and were not used.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

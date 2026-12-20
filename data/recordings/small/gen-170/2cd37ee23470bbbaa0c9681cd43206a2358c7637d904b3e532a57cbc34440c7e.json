@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2696,
+      "noCache": 2696,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 711,
+      "text": 711,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01F8vF86nGKhS47aY9QB6AwB",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 27/10/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has one dose line: S1-L3, \\\"MMR Prioriks 27/10/2026\\\". \\\"Prioriks\\\" is read as the MMR product Priorix (approved alias; measles, mumps, rubella). The date is written as 27/10/2026 and was not checked against today's date. S1-L1 and S1-L2 are header lines (name/ID and the booklet title), not doses. S2-L1 is a parent's recollection of another MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to follow up, not as an entry. No other booklet line could be the same dose, so there are no possible duplicates. The parent's abroad dose may be a separate dose that is not in the booklet, and it should be checked with the clinic or the abroad vaccination record before it is recorded.\"}"
+    }
+  ]
+}

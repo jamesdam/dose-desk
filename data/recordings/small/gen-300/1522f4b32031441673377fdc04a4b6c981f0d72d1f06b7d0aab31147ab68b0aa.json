@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 509,
-      "text": 509,
+      "total": 340,
+      "text": 340,
       "reasoning": 0
     }
   },
@@ -19,21 +19,21 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01Hw7UXCQzqMiQvj7gTpiWKP",
-      "toolName": "resolveAlias",
-      "input": "{\"text\": \"Priorix\"}"
+      "toolCallId": "toolu_017V9DQ8PDftRYJFA4KhEB11",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01D8Rvxn581VT8uD1LxsUtxJ",
+      "toolCallId": "toolu_01N5A3bzqCLvhFenCVYpi2aL",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"M-M-R II\"}"
+      "input": "{\"text\": \"SRP Priorix\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01LXvburkrPiFjxDxV1Y1GkQ",
-      "toolName": "findPossibleDuplicates",
-      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
+      "toolCallId": "toolu_01LNfbfePCGSbBh8NeZCtZB1",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"SRP M-M-R II\"}"
     }
   ]
 }

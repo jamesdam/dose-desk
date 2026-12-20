@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3403,
+      "noCache": 3403,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 700,
+      "text": 700,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01A8iznpw5CtrdqjfTUovpjN",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 15/04/2024 Lot VC407E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 15/04/2024 Lot CZ566G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 25/07/2024 Lot LL963T\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Varicella Varivax 09/11/2024 Lot ZD319K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four recorded doses: two MMR doses (Priorix on 15/04/2024 and M-M-R II on 25/07/2024) and two Varicella doses (Varivax on 15/04/2024 and 09/11/2024). Product aliases resolved to approved products with the expected antigens. No S2 recall was supplied, so there are no leads. The duplicate check found no pairs: the two MMR doses and the two varicella doses are on different dates, so they are recorded as separate doses. I did not evaluate the doses against the schedule rules, since the schedule verdicts are for code only.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

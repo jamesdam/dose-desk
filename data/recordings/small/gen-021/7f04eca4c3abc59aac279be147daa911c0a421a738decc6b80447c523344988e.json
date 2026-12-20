@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3051,
+      "noCache": 3051,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 871,
+      "text": 871,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DFndEW3CymvVwrWEfdKpbA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 21.10.2025 Lot KY376R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 21.10.2025 Lot GW813L\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR M-M-R II 20.12.2025 Lot ZN936F\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"Cacar air Varivax 20.12.2025 Lot ON225P\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records four vaccine doses, all from approved products. Two are MMR (Priorix on 21.10.2025, lot KY376R; M-M-R II on 20.12.2025, lot ZN936F). Two are varicella (Varivax on 21.10.2025, lot GW813L; Varivax on 20.12.2025, lot ON225P). Each product appears on two dates about two months apart, so the pairs are separate doses, not duplicates. The duplicate check flagged no pairs. The grandmother's recall (S2-L1) names a vaccine before a family trip but gives no product, date, or antigen. It is not a recorded dose, so it is listed only as a lead to follow up. The schedule was not checked against these doses.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

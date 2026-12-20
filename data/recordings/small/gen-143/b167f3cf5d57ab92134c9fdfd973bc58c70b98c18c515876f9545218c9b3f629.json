@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 229,
-      "text": 229,
+      "total": 540,
+      "text": 540,
       "reasoning": 0
     }
   },
@@ -19,15 +19,33 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01RBXLD7HipvD4VYLm6uhMFW",
+      "toolCallId": "toolu_01LPhC6uHgakm34H2tdwdhhy",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01TTzi2ZwKyPgA2WU7yXcpwW",
-      "toolName": "readBooklet",
-      "input": "{\"source\": \"S1\"}"
+      "toolCallId": "toolu_01UHMeacM5UayGnYpAEqb1Rs",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01R7WPswCK93s7n1sWsV4Ffu",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"Varizellen Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01HXp2MkPSAP48LtPxRAytCj",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Eb6UHxNiz6TSSnkK2wWMCT",
+      "toolName": "findPossibleDuplicates",
+      "input": "{\"lines\": [\"S1-L3\", \"S1-L4\", \"S1-L5\"]}"
     }
   ]
 }

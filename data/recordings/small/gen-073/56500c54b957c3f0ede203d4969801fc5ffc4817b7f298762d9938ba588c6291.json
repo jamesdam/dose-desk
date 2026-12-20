@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2780,
+      "noCache": 2780,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1018,
+      "text": 1018,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01S1XPs1dBke1hTXWxMHbNbU",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 1 Jan 2026 Lot DO116R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 1 Jan 2026 Lot DI822G\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 21 May 2026 Lot HQ356M\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"narrative\": \"The booklet records three vaccine doses. S1-L3 is MMR (Priorix, measles/mumps/rubella) given 1 Jan 2026, lot DO116R. S1-L4 is varicella (Varivax) given 1 Jan 2026, lot DI822G. S1-L5 is MMR (MMR-II, measles/mumps/rubella) given 21 May 2026, lot HQ356M. The S1-L5 alias \\\"MMR-II\\\" is only proposed in the knowledge table, not approved; it resolves to M-M-R II with the same three antigens, so the mapping should be confirmed. The two MMR entries have different dates and were not flagged as possible duplicates. S2-L1 is a parent's recollection of another MMR dose given abroad. It is not a recorded dose, so it is listed as a lead to verify with the clinic abroad, not as an entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

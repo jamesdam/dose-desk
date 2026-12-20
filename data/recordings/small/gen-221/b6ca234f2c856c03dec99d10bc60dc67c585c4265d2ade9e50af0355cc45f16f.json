@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 564,
-      "text": 564,
+      "total": 403,
+      "text": 403,
       "reasoning": 0
     }
   },
@@ -19,15 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01KGp3RMKtkLbUYtjDg3nup1",
+      "toolCallId": "toolu_01VCskC2fDwHuGUgRKS6hzki",
+      "toolName": "readBooklet",
+      "input": "{\"source\": \"S1\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Hk7jATd32RWF4x4VhTGCaU",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01N1Rqy6FScsaiRGdzntx2jg",
+      "toolCallId": "toolu_01K8B7ZwfNB8qiPww9ku4NyQ",
       "toolName": "resolveAlias",
-      "input": "{\"text\": \"MMR Priorix; Varizellen Varivax; MMR M-M-R II\"}"
+      "input": "{\"text\": \"MMR Priorix; MMR M-M-R II; Varizellen Varivax\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01ToNopSvHUoaqM3CJs6Q2tc",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
     }
   ]
 }

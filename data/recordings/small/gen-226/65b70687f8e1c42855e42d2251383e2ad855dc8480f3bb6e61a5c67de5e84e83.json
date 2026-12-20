@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3266,
+      "noCache": 3266,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 947,
+      "text": 947,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014yyBgcRZ6jNH1imEqrASon",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26/12/2025 Lot RX523A\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 26/12/2025 Lot RX523A\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 26/12/2025\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 15/05/2026 Lot BA295R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records four vaccine doses across lines 3 to 6. S1-L3 and S1-L4 are identical (MMR Priorix, 26/12/2025, Lot RX523A) and may be the same dose entered twice; both are kept as entries, and the duplicate check flagged them as a possible match on the same date. S1-L5 records a Varicella Varivax dose on 26/12/2025. S1-L6 records an MMR M-M-R II dose on 15/05/2026 with Lot BA295R. It is a different product, date and lot from the Priorix doses, so it is not flagged as a duplicate and reads as a separate MMR dose. There are no parent-recalled (S2) doses, so there are no leads. I did not assess schedule compliance for these doses.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

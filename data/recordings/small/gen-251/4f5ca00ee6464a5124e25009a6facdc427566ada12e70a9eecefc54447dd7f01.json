@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2668,
+      "noCache": 2668,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 562,
+      "text": 562,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Xk7tXmbJG5ktgZQty9tDMW",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 10.10.2026 Lot BK586G\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records one vaccine dose: line 3, MMR Priorix dated 10.10.2026, lot BK586G. The alias \\\"MMR Priorix\\\" resolves to an approved product, Priorix, covering measles, mumps and rubella. Lines 1 and 2 are the name/ID header and the record title, so they hold no dose. The grandmother's recollection (S2) of a vaccine before a family trip is not a recorded dose; it is listed as a lead to follow up, since it gives no product, date or source. No possible duplicates were found, as there is only one booklet dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

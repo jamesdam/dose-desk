@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3447,
+      "noCache": 3447,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 564,
+      "text": 564,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_018q25ydXsRjsBCiA9s1DJ1J",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"Varizellen Varivax 14 Sep 2026 Lot VL022Y\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 28 Sep 2026 Lot RG104P (Klinik Melati)\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) records two varicella doses, both Varivax (approved alias, product VARIVAX, antigen varicella): 14 Sep 2026 (lot VL022Y) and 28 Sep 2026 (lot RG104P, Klinik Melati). The lines have different dates and lots, and the duplicate check found no possible duplicates. No parent-recalled (S2) entries were present, so there are no leads. The interval between the two doses is 14 days. The approved schedule rule R2 has a 4-week threshold, but the record does not give the patient's date of birth or confirm that R2 applies to varicella, so I did not give a schedule verdict. I logged a clarification request for S1-L4 asking a person to confirm the interval and the patient's age at each dose.\"}"
+    }
+  ]
+}

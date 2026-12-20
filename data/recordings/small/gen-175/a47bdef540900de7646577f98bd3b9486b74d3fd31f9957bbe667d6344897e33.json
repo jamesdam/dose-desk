@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3028,
+      "noCache": 3028,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 516,
+      "text": 516,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01247tx5WxDVYfdqYMxMH3qp",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Prioriks 26/10/2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) has one dose line, S1-L3: \\\"MMR Prioriks 26/10/2026\\\". The knowledge table did not resolve the alias \\\"MMR Prioriks\\\" (tried several forms), so its product and antigens are unconfirmed. The date 26/10/2026 may be a typo or a future date, and I flagged the line for clarification. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so it is a lead only, with no date, product or source line to match against the booklet. No possible duplicates were found, since there is only one booklet dose. The schedule was not checked because the product could not be identified.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

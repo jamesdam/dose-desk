@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2841,
+      "noCache": 2841,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1177,
+      "text": 1177,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01NRUdzgSjXLyJCMJiTkThAR",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 25/07/2025 Lot FA237Q\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 08/10/2025 Lot TJ851N\"}], \"leads\": [], \"possibleDuplicates\": [], \"narrative\": \"The booklet (S1) has four lines: the name and ID header (S1-L1), the title \\\"Impfpass\\\" (S1-L2), and two MMR doses. Both dose lines are recorded in the booklet, so both get entries. S1-L3 is MMR Priorix, dated 25/07/2025, lot FA237Q. S1-L4 is MMR M-M-R II, dated 08/10/2025, lot TJ851N. Both aliases resolve to approved products covering measles, mumps and rubella. The dates are written day/month. S1-L3 fixes that convention, so S1-L4 reads as 8 October 2025. The alternate reading, 10 August 2025, is the one the comparison tool also returned. Under the day/month reading the two doses are 75 days apart. The lines share antigens, but their dates do not share a reading, so they are not flagged as possible duplicates. No recalled doses (S2) were in the record, so there are no leads. No schedule verdict was requested.\"}"
+    }
+  ]
+}

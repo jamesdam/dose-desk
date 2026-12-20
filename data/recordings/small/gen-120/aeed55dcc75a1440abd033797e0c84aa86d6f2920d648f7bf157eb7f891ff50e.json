@@ -1,0 +1,33 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2972,
+      "noCache": 2972,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 371,
+      "text": 371,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01V1MVM2sTe2fefYtnZjVGqk",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01V69V2rto4g5USNsDCpN32v",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    }
+  ]
+}

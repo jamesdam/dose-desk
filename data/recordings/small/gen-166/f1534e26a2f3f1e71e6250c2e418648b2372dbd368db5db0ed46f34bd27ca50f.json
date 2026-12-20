@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2857,
+      "noCache": 2857,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 497,
+      "text": 497,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01WCmHSjCBrvWR823VV2JmqD",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 21/10/2026 Lot ZI358R\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 21 Oct 2026 Lot ZI358R\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two lines recording an MMR dose given from the Priorix product (approved alias, covering measles, mumps and rubella). Both lines give the same date (21 October 2026) and the same lot number (ZI358R), so they are probably one dose written twice. Each is listed as its own entry, and the pair is flagged as a possible duplicate. No recalled (S2) entries were present, so there are no leads. The name and ID lines were redacted and are not recorded here.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3049,
+      "noCache": 3049,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 1069,
+      "text": 1069,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_0175MjgysKmucjCQqmZ82YcA",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 26/10/2025 Lot MW093X\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR Priorix 26 Oct 2025 Lot MW093X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varizellen Varivax 26/10/2025 Lot PA193N\"}, {\"source\": \"S1\", \"line\": 6, \"text\": \"MMR M-M-R II 25/12/2025 Lot SB588Y\"}, {\"source\": \"S1\", \"line\": 7, \"text\": \"Varizellen Varivax 25/12/2025 Lot KW135A\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has five dose lines, S1-L3 to S1-L7. Lines S1-L1 (name and ID) and S1-L2 (heading) record no dose. Each dose line resolved to an approved product: Priorix and M-M-R II (measles, mumps, rubella) and Varivax (varicella). S1-L3 and S1-L4 are the same Priorix dose written twice: same product, same date (26 Oct 2025, written in two formats) and same lot MW093X. I kept both as entries and flagged them as a possible duplicate, so the nurse can decide whether to count one dose or two. S1-L5 is Varivax on the same date but is a different antigen and lot, so it is not a duplicate of the MMR dose. S1-L6 (M-M-R II, 25/12/2025) and S1-L7 (Varivax, 25/12/2025) are separate doses with different products and antigens. There are no recalled (S2) entries, so there are no leads. The schedule was not evaluated for this record.\", \"possibleDuplicates\": [[\"S1-L3\", \"S1-L4\"]]}"
+    }
+  ]
+}

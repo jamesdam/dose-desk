@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2857,
+      "noCache": 2857,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 477,
+      "text": 477,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01M9DQqw8A7tawVNbTUDLUAt",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 17 Jun 2026 Lot MQ917M\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Cacar air Varivax 17 Jun 2026 Lot XF672K\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has two recorded doses, both dated 17 Jun 2026. S1-L3 is MMR (Priorix, approved alias, antigens measles, mumps, rubella). S1-L4 is varicella (Varivax, approved alias). They share no antigen, so they are not possible duplicates. S2 (parent recall) is empty, so there are no leads. Lines S1-L1 and S1-L2 are the header and contain no dose.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

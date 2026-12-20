@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3612,
+      "noCache": 3612,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 799,
+      "text": 799,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01Ddd5TUbM97WiYCuQrM8TyP",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 13 Oct 2026\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"ROR Priorix 27 Oct 2026 Lot IQ640Y (Klinik Melati)\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Mother says another MMR dose was given at a clinic abroad\"}], \"possibleDuplicates\": [[\"S1-L3 ROR Priorix 13 Oct 2026\", \"S1-L4 ROR Priorix 27 Oct 2026 Lot IQ640Y (Klinik Melati)\"]], \"narrative\": \"The booklet records two doses of Priorix (MMR: measles, mumps, rubella), on 13 Oct 2026 (S1-L3) and 27 Oct 2026 (S1-L4, lot IQ640Y, Klinik Melati). They are 14 days apart and share the same product and antigens, so they may be the same dose entered twice; I flagged them as a possible duplicate and logged a clarification request on S1-L4. The interval of 14 days is shorter than the 4-week threshold in rule R2, but the applicable rule depends on the child's age, which the record does not show, so I have not given a verdict on the schedule. The parent's recall (S2-L1) of an MMR dose abroad is not a recorded dose; it is logged as a lead to verify with the clinic abroad. The name and ID are redacted and were not used.\"}"
+    }
+  ]
+}

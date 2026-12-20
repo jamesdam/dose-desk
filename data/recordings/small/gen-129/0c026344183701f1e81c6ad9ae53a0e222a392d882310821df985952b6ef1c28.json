@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2932,
+      "noCache": 2932,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 587,
+      "text": 587,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01FHSYfdVMaNrHQifmTb7hUV",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 2026-06-28 Lot CX659G\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 2026-06-28 Lot MJ829J\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has four lines. S1-L1 is the patient name and ID (redacted), and S1-L2 is the heading \\\"Impfpass\\\". Two lines record vaccine doses: S1-L3, MMR Priorix dated 2026-06-28, lot CX659G, and S1-L4, Varizellen Varivax dated 2026-06-28, lot MJ829J. Both product aliases resolved to approved products: Priorix (measles, mumps, rubella) and VARIVAX (varicella). The two doses share a date but have no antigen in common, so they are not possible duplicates. The parent-recall source (S2) is empty, so there are no recalled doses to follow up. I did not run a schedule check, and the dates are reported as written.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2578,
+      "noCache": 2578,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 407,
+      "text": 407,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "Two MMR entries are dated 14 days apart with different lots. I'll check the schedule rules and compare the two lines."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_017zBRHcGGZ2hevA18iE4TyK",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_012NuJXYUwjqioK8759WncaH",
+      "toolName": "compareEvidence",
+      "input": "{\"first\": \"S1-L3\", \"second\": \"S1-L4\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_015yYyQwyqtuXzq3i8iGgtUs",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    }
+  ]
+}

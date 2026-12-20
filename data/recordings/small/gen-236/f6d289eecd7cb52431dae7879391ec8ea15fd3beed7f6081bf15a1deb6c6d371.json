@@ -1,0 +1,37 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2672,
+      "noCache": 2672,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 308,
+      "text": 308,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias lookup only returned Varivax, so I'll check the two MMR product names separately."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_016Wvt7a9TymjbJBoSdyxzi6",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR Priorix\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01GcuLfgCTaYLDFGjNbbgEH5",
+      "toolName": "resolveAlias",
+      "input": "{\"text\": \"MMR M-M-R II\"}"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2714,
+      "noCache": 2714,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 610,
+      "text": 610,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01XUvkAZsuhwst3iwTgBvZaZ",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 31 Mar 2026 Lot PV145E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicella Varivax 31 Mar 2026 Lot BU181C\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"Varicella Varivax 30 May 2026 Lot JD745C\"}], \"leads\": [], \"narrative\": \"The booklet (S1) records three vaccine doses: MMR Priorix on 31 Mar 2026 (lot PV145E), and two Varivax varicella doses, on 31 Mar 2026 (lot BU181C) and 30 May 2026 (lot JD745C). The duplicate check flagged no pairs among these lines. The two varicella doses have different dates and lots, so they are recorded as separate doses. No S2 recalled doses were present, so there are no leads. The record was readable and no escalation was needed.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

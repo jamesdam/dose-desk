@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3450,
+      "noCache": 3450,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 722,
+      "text": 722,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01TPtVRq6pA1RYD8iQWJiiR9",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 22 Sep 2025 Lot HB695K\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"MMR M-M-R II 20 Jan 2026 Lot CM303E\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR Priorix 8 Aug 2026 Lot EZ620M\"}], \"leads\": [], \"narrative\": \"The booklet (S1) has three MMR dose lines, S1-L3 to S1-L5. \\\"MMR Priorix\\\" resolves to the approved Priorix product (measles, mumps, rubella). \\\"MMR M-M-R II\\\" resolves to the approved M-M-R II product (measles, mumps, rubella). Each line has a different date and lot number, and the duplicate check flagged no pairs, so all three are recorded as separate doses. S1-L1 and S1-L2 are the header and carry no dose. No S2 recall lines are present. Note for the nurse: the last dose is dated 8 Aug 2026, which may be a future date; please confirm it against today's date. I did not apply the schedule rules, since the only approved MMR-related thresholds are general ones and the record does not state the child's age.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

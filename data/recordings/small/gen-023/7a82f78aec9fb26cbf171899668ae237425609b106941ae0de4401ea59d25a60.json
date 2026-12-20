@@ -1,0 +1,31 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 2738,
+      "noCache": 2738,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 511,
+      "text": 511,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "text",
+      "text": "The alias table doesn't recognise \"Prioriks\", so I'll flag the line for a person to clarify before answering."
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_013HrgVzAS8A5rKgchYMMo58",
+      "toolName": "requestClarification",
+      "input": "{\"line\": \"S1-L3\", \"reason\": \"Product name \\\"MMR Prioriks\\\" did not resolve in the knowledge table (no status, product or antigens found). Dose date written as 21/10/2026. Please confirm the product and that the date is correct.\"}"
+    }
+  ]
+}

@@ -10,8 +10,8 @@
       "cacheRead": 0
     },
     "outputTokens": {
-      "total": 451,
-      "text": 451,
+      "total": 435,
+      "text": 435,
       "reasoning": 0
     }
   },
@@ -19,21 +19,27 @@
   "content": [
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01GHc1cRY8gAwDrBwpn2iFVY",
+      "toolCallId": "toolu_01Djc92ELmstLNWFssDb2FLq",
       "toolName": "getPatientRecords",
       "input": "{}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01RD92NkHa6WXQumyBzrLQGw",
+      "toolCallId": "toolu_01Qp7pmghosN5zbZPYSwGEwo",
       "toolName": "readBooklet",
       "input": "{\"source\": \"S1\"}"
     },
     {
       "type": "tool-call",
-      "toolCallId": "toolu_01MTqjsgkL2UWaB6HcEHpHPE",
+      "toolCallId": "toolu_01MeH7QamPgL3a67CMgw5FCZ",
       "toolName": "resolveAlias",
       "input": "{\"text\": \"MMR Priorix; MMR M-M-R II\"}"
+    },
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_014ACGQU1BYcBKuosfP9C4Xk",
+      "toolName": "evaluateSchedule",
+      "input": "{}"
     }
   ]
 }

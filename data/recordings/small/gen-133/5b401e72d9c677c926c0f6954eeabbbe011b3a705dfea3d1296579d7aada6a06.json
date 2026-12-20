@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3366,
+      "noCache": 3366,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 783,
+      "text": 783,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_011ujb9e8a1QDjhRQs3aMqTn",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"MMR Priorix 27 Dec 2025 Lot BY028E\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varizellen Varivax 27 Dec 2025 Lot XC324X\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"MMR MMR-II 16 May 2026\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Father thinks a chickenpox vaccine was given at a clinic abroad\"}], \"narrative\": \"The booklet records three vaccine doses. S1-L3 is MMR Priorix (measles, mumps, rubella), given 27 Dec 2025, lot BY028E. S1-L4 is Varivax (varicella), given 27 Dec 2025, lot XC324X. S1-L5 is an MMR dose written as \\\"MMR-II\\\", dated 16 May 2026, with no lot number. \\\"MMR-II\\\" resolves only to a proposed alias (M-M-R II), not an approved product, so the product should be confirmed. S1-L1 and S1-L2 are header lines and are not doses. The recalled chickenpox vaccine from abroad (S2-L1) is not a recorded dose; it is a lead to follow up, for example by checking with the clinic or obtaining foreign records. No possible duplicate pairs were found among S1-L3, S1-L4 and S1-L5, since their products and dates do not overlap.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}

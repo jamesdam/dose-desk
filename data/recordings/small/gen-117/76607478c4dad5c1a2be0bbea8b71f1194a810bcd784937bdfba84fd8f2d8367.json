@@ -1,0 +1,27 @@
+{
+  "finishReason": {
+    "unified": "tool-calls",
+    "raw": "tool_calls"
+  },
+  "usage": {
+    "inputTokens": {
+      "total": 3240,
+      "noCache": 3240,
+      "cacheRead": 0
+    },
+    "outputTokens": {
+      "total": 917,
+      "text": 917,
+      "reasoning": 0
+    }
+  },
+  "warnings": [],
+  "content": [
+    {
+      "type": "tool-call",
+      "toolCallId": "toolu_01DVYMbhkkLnJGHPFRmCdgcF",
+      "toolName": "answer",
+      "input": "{\"entries\": [{\"source\": \"S1\", \"line\": 3, \"text\": \"ROR Priorix 27 Dec 2025\"}, {\"source\": \"S1\", \"line\": 4, \"text\": \"Varicelle Varivax 27 Dec 2025 Lot HH086T\"}, {\"source\": \"S1\", \"line\": 5, \"text\": \"ROR MMR-II 16 May 2026 Lot MS950I\"}], \"leads\": [{\"source\": \"S2\", \"line\": 1, \"text\": \"Grandmother remembers a vaccine before a family trip\"}], \"narrative\": \"The booklet (S1) records three doses. S1-L3 is an MMR-type dose (measles, mumps, rubella) given as Priorix on 27 Dec 2025. S1-L4 is a varicella dose given as Varivax on 27 Dec 2025, lot HH086T. S1-L5 is an MMR-type dose given as MMR-II on 16 May 2026, lot MS950I. The alias for MMR-II resolves with status \\\"proposed\\\" (product M-M-R II), not approved, so that identification should be confirmed. No possible duplicates were found: S1-L3 and S1-L5 are the same vaccine family but have different dates (about five months apart), and S1-L4 is a different antigen. S2-L1 is a grandmother's recollection of a vaccine before a family trip. It is not a recorded dose, so it is listed only as a lead to follow up, not as an entry.\", \"possibleDuplicates\": []}"
+    }
+  ]
+}
