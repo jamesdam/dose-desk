@@ -8,10 +8,11 @@ import { renderDemo } from '../src/demo.ts';
 
 let tour = '';
 let runs = '';
+// The tour reruns the 300 generated cases twice for scene 3, so it gets the 30 s every other rerun of the cases has.
 beforeAll(async () => {
   runs = await mkdtemp(join(tmpdir(), 'demo-runs-'));
   tour = await renderDemo({ cases: 'data/cases', runs });
-});
+}, 30_000);
 
 const scene = (n: number) => tour.slice(tour.indexOf(`Scene ${n}:`), n < 3 ? tour.indexOf(`Scene ${n + 1}:`) : undefined);
 const REPLAYED = 'The model step is replayed from a hand-written model reply, not live model output: one replay per run, whose only call is the final answer.';
@@ -110,7 +111,7 @@ test('with a live mode and a key in the environment, the tour is the same', asyn
   } finally {
     vi.unstubAllEnvs();
   }
-});
+}, 30_000);
 
 test('a demo case with no recording fails the tour', async () => {
   const cases = await mkdtemp(join(tmpdir(), 'demo-cases-'));
